@@ -235,6 +235,11 @@ export class FluentLayoutManager extends Component {
 			this.plugin.app.workspace.on(
 				"task-genius:leaf-width-updated",
 				(width: number) => {
+					// Auto-collapse is for the in-view sidebar. With side
+					// leaves, toggleSidebar() toggles the workspace left split
+					// and isSidebarCollapsed is not tracked, so this would
+					// close the split again right after the user opens it.
+					if (this.useSideLeaves()) return;
 					if (
 						width <= 600 &&
 						width !== 0 &&
