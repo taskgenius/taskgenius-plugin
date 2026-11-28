@@ -96,30 +96,40 @@ export interface EnhancedParseResult {
 }
 
 /**
+ * Time-specific task metadata (separate from date timestamps)
+ */
+export type TaskTimeComponents = {
+	/** Start time component */
+	startTime?: TimeComponent;
+	/** End time component (for time ranges) */
+	endTime?: TimeComponent;
+	/** Due time component */
+	dueTime?: TimeComponent;
+	/** Scheduled time component */
+	scheduledTime?: TimeComponent;
+};
+
+/**
+ * Enhanced date fields that combine date + time
+ */
+export type TaskEnhancedDates = {
+	/** Full datetime for start (combines startDate + startTime) */
+	startDateTime?: Date;
+	/** Full datetime for end (combines date + endTime) */
+	endDateTime?: Date;
+	/** Full datetime for due (combines dueDate + dueTime) */
+	dueDateTime?: Date;
+	/** Full datetime for scheduled (combines scheduledDate + scheduledTime) */
+	scheduledDateTime?: Date;
+};
+
+/**
  * Enhanced task metadata interface with time components
  */
 export interface EnhancedStandardTaskMetadata extends StandardTaskMetadata {
 	/** Time-specific metadata (separate from date timestamps) */
-	timeComponents?: {
-		/** Start time component */
-		startTime?: TimeComponent;
-		/** End time component (for time ranges) */
-		endTime?: TimeComponent;
-		/** Due time component */
-		dueTime?: TimeComponent;
-		/** Scheduled time component */
-		scheduledTime?: TimeComponent;
-	};
+	timeComponents?: TaskTimeComponents;
 	
 	/** Enhanced date fields that combine date + time */
-	enhancedDates?: {
-		/** Full datetime for start (combines startDate + startTime) */
-		startDateTime?: Date;
-		/** Full datetime for end (combines date + endTime) */
-		endDateTime?: Date;
-		/** Full datetime for due (combines dueDate + dueTime) */
-		dueDateTime?: Date;
-		/** Full datetime for scheduled (combines scheduledDate + scheduledTime) */
-		scheduledDateTime?: Date;
-	};
+	enhancedDates?: TaskEnhancedDates;
 }

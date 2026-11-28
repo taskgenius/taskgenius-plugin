@@ -124,7 +124,7 @@ export class DateInheritanceAugmentor {
 		batchContext: BatchDateResolutionContext
 	): Promise<Task> {
 		// Check if task has enhanced metadata with time components
-		const enhancedMetadata = task.metadata as EnhancedStandardTaskMetadata;
+		const enhancedMetadata: EnhancedStandardTaskMetadata = task.metadata;
 		if (!enhancedMetadata.timeComponents) {
 			return task; // No time components to process
 		}
@@ -361,7 +361,7 @@ export class DateInheritanceAugmentor {
 		resolvedDates: Array<{ type: string; date: Date; timeComponent: TimeComponent; result: DateResolutionResult }>
 	): Task {
 		const updatedTask = { ...task };
-		const updatedMetadata = { ...task.metadata } as EnhancedStandardTaskMetadata;
+		const updatedMetadata: EnhancedStandardTaskMetadata = { ...task.metadata };
 
 		// Update date fields with resolved dates
 		for (const { type, date, timeComponent, result } of resolvedDates) {

@@ -1162,8 +1162,8 @@ export class FluentActionHandlers extends Component {
 			const updatedValue = updatedTask.metadata?.[field];
 
 			if (field === "tags") {
-				const origTags = originalValue || [];
-				const updTags = updatedValue || [];
+				const origTags = (originalValue as string[] | undefined) || [];
+				const updTags = (updatedValue as string[] | undefined) || [];
 				if (
 					origTags.length !== updTags.length ||
 					!origTags.every((t: string, i: number) => t === updTags[i])

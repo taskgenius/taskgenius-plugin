@@ -112,9 +112,9 @@ export interface WorkspacesConfig {
 	byId: Record<string, WorkspaceData>;
 }
 
-export interface EffectiveSettings {
+export interface EffectiveSettings extends WorkspaceOverrides {
 	// Merged result of global + workspace overrides
-	[key: string]: any;
+	[key: string]: unknown;
 }
 
 // Keys that can be overridden per workspace

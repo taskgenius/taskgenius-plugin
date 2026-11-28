@@ -155,11 +155,12 @@ export class MarkdownTaskParser {
 					isSubtask,
 				);
 
-				// Extract time components from task content using enhanced time parsing
+				// Extract time components from task content using enhanced time parsing.
+				// The result is also consumed below as the legacy string metadata record.
 				const enhancedMetadata = this.extractTimeComponents(
 					taskContent,
 					inheritedMetadata,
-				);
+				) as EnhancedStandardTaskMetadata & Record<string, string>;
 
 				// Process inherited tags and merge with task's own tags
 				let finalTags = tags;

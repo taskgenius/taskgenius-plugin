@@ -317,9 +317,7 @@ export class FluentWorkspaceStateManager extends Component {
 		const effectiveSettings =
 			this.plugin.workspaceManager.getEffectiveSettings(workspaceId);
 		const activeViewId =
-			(effectiveSettings?.fluentActiveViewId as
-				| string
-				| undefined) ?? this.getCurrentViewId();
+			effectiveSettings?.fluentActiveViewId ?? this.getCurrentViewId();
 		const viewId = activeViewId || this.getCurrentViewId();
 
 		const saved = effectiveSettings.fluentFilterState?.[viewId] ?? null;
@@ -328,11 +326,13 @@ export class FluentWorkspaceStateManager extends Component {
 			const savedState = saved;
 
 			return {
-				filters: savedState.filters || {},
-				selectedProject: savedState.selectedProject,
-				advancedFilter: savedState.advancedFilter || null,
-				liveFilterState: savedState.advancedFilter || null,
-				viewMode: savedState.viewMode || "list",
+				filters: (savedState.filters as FluentViewFilters | undefined) || {},
+				selectedProject: savedState.selectedProject as string | undefined,
+				advancedFilter:
+					(savedState.advancedFilter as RootFilterState | null) || null,
+				liveFilterState:
+					(savedState.advancedFilter as RootFilterState | null) || null,
+				viewMode: (savedState.viewMode as ViewMode) || "list",
 				shouldClearSearch: true, // Always clear searchQuery on workspace restore
 				activeViewId: viewId,
 			};

@@ -1,6 +1,6 @@
 import { App, Component, Notice, Platform, TFile, Menu } from "obsidian";
 import TaskProgressBarPlugin from "../index";
-import type { Task } from "../types/task";
+import type { StandardTaskMetadata, Task } from "../types/task";
 import { TrayMenuBuilder } from "./tray-menu";
 import { getTaskGeniusIcon } from "../icon";
 import { t } from "@/translations/helper";
@@ -27,6 +27,9 @@ type TraySingletonHost = Record<string, TraySingleton>;
 
 /** Minimal moment factory exposed globally by Obsidian */
 type MomentFactory = (input: string) => { valueOf(): number } | undefined;
+
+/** ICS-derived tasks may record their source in metadata */
+type MetadataWithSource = StandardTaskMetadata & { source?: { type?: string } };
 
 /** Desktop integration manager for system tray, notifications, and desktop features */
 export class DesktopIntegrationManager extends Component {
@@ -533,7 +536,7 @@ export class DesktopIntegrationManager extends Component {
 	private isIcsBadge(task: Task): boolean {
 		try {
 			const srcType =
-				(task as IcsTask)?.metadata?.source?.type ??
+				((task as IcsTask)?.metadata as MetadataWithSource | undefined)?.source?.type ??
 				(task as IcsTask)?.source?.type;
 			const isIcs = srcType === "ics";
 			const isBadge =
@@ -554,7 +557,7 @@ export class DesktopIntegrationManager extends Component {
 			)
 				return true;
 			const srcType =
-				(task as IcsTask)?.metadata?.source?.type ??
+				((task as IcsTask)?.metadata as MetadataWithSource | undefined)?.source?.type ??
 				(task as IcsTask)?.source?.type;
 			return srcType === "ics";
 		} catch {

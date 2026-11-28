@@ -22,8 +22,9 @@ export function getTaskProperty<K extends TaskFieldName>(
 	}
 
 	// Check if this is a metadata property on new structure
-	if ("metadata" in task && task.metadata && key in task.metadata) {
-		return task.metadata[key];
+	const metadata = "metadata" in task ? (task as Task).metadata : undefined;
+	if (metadata && key in metadata) {
+		return metadata[key];
 	}
 
 	// Fallback for legacy structure

@@ -3,6 +3,7 @@
  */
 
 import { Component, TFile } from "obsidian";
+import type { TaskEnhancedDates, TaskTimeComponents } from "./time-parsing";
 
 /** Base task interface with only core required fields */
 export interface BaseTask {
@@ -75,7 +76,13 @@ export interface StandardTaskMetadata {
 	/** Task Genius enhanced project information */
 	tgProject?: TgProject;
 
-	[key: string]: any;
+	/** Time components parsed from the task text (enhanced time parsing) */
+	timeComponents?: TaskTimeComponents;
+
+	/** Date + time values derived from timeComponents (enhanced time parsing) */
+	enhancedDates?: TaskEnhancedDates;
+
+	[key: string]: unknown;
 }
 
 
