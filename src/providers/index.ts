@@ -101,7 +101,7 @@ export class ProviderFactory {
 		}
 
 		throw new Error(
-			`Unknown calendar provider type: ${(source as any).type}`,
+			`Unknown calendar provider type: ${(source as CalendarSource).type}`,
 		);
 	}
 

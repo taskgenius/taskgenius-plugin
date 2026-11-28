@@ -62,8 +62,7 @@ export class DataflowBridge {
 				if (project) {
 					tasks = tasks.filter((t) => {
 						const p =
-							t.metadata?.project ||
-							(t.metadata as any)?.tgProject?.name;
+							t.metadata?.project || t.metadata?.tgProject?.name;
 						return p === project;
 					});
 				}
@@ -92,23 +91,29 @@ export class DataflowBridge {
 			if (params.sort) {
 				const { field, order } = params.sort;
 				tasks.sort((a, b) => {
-					let aVal: any = a;
-					let bVal: any = b;
+					let aVal: unknown = a;
+					let bVal: unknown = b;
 
 					// Navigate nested fields
 					const fieldParts = field.split(".");
 					for (const part of fieldParts) {
-						aVal = aVal?.[part];
-						bVal = bVal?.[part];
+						aVal = (aVal as Record<string, unknown> | undefined)?.[
+							part
+						];
+						bVal = (bVal as Record<string, unknown> | undefined)?.[
+							part
+						];
 					}
 
 					// Handle null/undefined
 					if (aVal === null || aVal === undefined) return 1;
 					if (bVal === null || bVal === undefined) return -1;
 
-					// Compare
-					if (aVal < bVal) return order === "asc" ? -1 : 1;
-					if (aVal > bVal) return order === "asc" ? 1 : -1;
+					// Compare (JS relational comparison of the field values)
+					const aCmp = aVal as string | number;
+					const bCmp = bVal as string | number;
+					if (aCmp < bCmp) return order === "asc" ? -1 : 1;
+					if (aCmp > bCmp) return order === "asc" ? 1 : -1;
 					return 0;
 				});
 			}
@@ -364,15 +369,15 @@ export class DataflowBridge {
 
 	// Write operations using WriteAPI
 
-	async createTask(args: CreateTaskArgs): Promise<any> {
+	async createTask(args: CreateTaskArgs): Promise<Awaited<ReturnType<WriteAPI["createTask"]>>> {
 		return this.writeAPI.createTask(args);
 	}
 
-	async updateTask(args: UpdateTaskArgs): Promise<any> {
+	async updateTask(args: UpdateTaskArgs): Promise<Awaited<ReturnType<WriteAPI["updateTask"]>>> {
 		return this.writeAPI.updateTask(args);
 	}
 
-	async deleteTask(args: DeleteTaskArgs): Promise<any> {
+	async deleteTask(args: DeleteTaskArgs): Promise<Awaited<ReturnType<WriteAPI["deleteTask"]>>> {
 		return this.writeAPI.deleteTask(args);
 	}
 
@@ -380,7 +385,7 @@ export class DataflowBridge {
 		taskId: string;
 		status?: string;
 		completed?: boolean;
-	}): Promise<any> {
+	}): Promise<Awaited<ReturnType<WriteAPI["updateTaskStatus"]>>> {
 		return this.writeAPI.updateTaskStatus(args);
 	}
 
@@ -388,28 +393,32 @@ export class DataflowBridge {
 		taskIds: string[];
 		status?: string;
 		completed?: boolean;
-	}): Promise<any> {
+	}): Promise<Awaited<ReturnType<WriteAPI["batchUpdateTaskStatus"]>>> {
 		return this.writeAPI.batchUpdateTaskStatus(args);
 	}
 
 	async postponeTasks(args: {
 		taskIds: string[];
 		newDate: string;
-	}): Promise<any> {
+	}): Promise<Awaited<ReturnType<WriteAPI["postponeTasks"]>>> {
 		return this.writeAPI.postponeTasks(args);
 	}
 
-	async batchUpdateText(args: BatchUpdateTextArgs): Promise<any> {
+	async batchUpdateText(
+		args: BatchUpdateTextArgs,
+	): Promise<Awaited<ReturnType<WriteAPI["batchUpdateText"]>>> {
 		return this.writeAPI.batchUpdateText(args);
 	}
 
-	async batchCreateSubtasks(args: BatchCreateSubtasksArgs): Promise<any> {
+	async batchCreateSubtasks(
+		args: BatchCreateSubtasksArgs,
+	): Promise<Awaited<ReturnType<WriteAPI["batchCreateSubtasks"]>>> {
 		return this.writeAPI.batchCreateSubtasks(args);
 	}
 
 	async createTaskInDailyNote(
 		args: CreateTaskArgs & { heading?: string },
-	): Promise<any> {
+	): Promise<Awaited<ReturnType<WriteAPI["createTaskInDailyNote"]>>> {
 		return this.writeAPI.createTaskInDailyNote(args);
 	}
 
@@ -424,7 +433,7 @@ export class DataflowBridge {
 		heading?: string;
 		completed?: boolean;
 		completedDate?: string;
-	}): Promise<any> {
+	}): Promise<Awaited<ReturnType<WriteAPI["addProjectTaskToQuickCapture"]>>> {
 		return this.writeAPI.addProjectTaskToQuickCapture(args);
 	}
 
@@ -459,9 +468,11 @@ export class DataflowBridge {
 						`Task ${i + 1}: ${result.error || "Failed to create"}`,
 					);
 				}
-			} catch (error: any) {
+			} catch (error: unknown) {
 				results.success = false;
-				results.errors.push(`Task ${i + 1}: ${error.message}`);
+				results.errors.push(
+					`Task ${i + 1}: ${(error as Error).message}`,
+				);
 			}
 		}
 

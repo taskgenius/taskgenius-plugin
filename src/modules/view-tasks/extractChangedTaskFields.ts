@@ -42,13 +42,13 @@ export function extractChangedTaskFields(
 
 	// Compare each metadata field
 	for (const field of METADATA_FIELDS) {
-		const originalValue = (originalTask.metadata as any)?.[field];
-		const updatedValue = (updatedTask.metadata as any)?.[field];
+		const originalValue = originalTask.metadata?.[field];
+		const updatedValue = updatedTask.metadata?.[field];
 
 		// Handle arrays specially (tags)
 		if (field === "tags") {
-			const origTags = originalValue || [];
-			const updTags = updatedValue || [];
+			const origTags = (originalValue as string[] | undefined) || [];
+			const updTags = (updatedValue as string[] | undefined) || [];
 			if (
 				origTags.length !== updTags.length ||
 				!origTags.every((t: string, i: number) => t === updTags[i])
@@ -57,14 +57,14 @@ export function extractChangedTaskFields(
 				hasMetadataChanges = true;
 			}
 		} else if (originalValue !== updatedValue) {
-			(metadataChanges as any)[field] = updatedValue;
+			(metadataChanges as Record<string, unknown>)[field] = updatedValue;
 			hasMetadataChanges = true;
 		}
 	}
 
 	// Only include metadata if there are changes
 	if (hasMetadataChanges) {
-		changes.metadata = metadataChanges as any;
+		changes.metadata = metadataChanges as Task["metadata"];
 	}
 
 	return changes;

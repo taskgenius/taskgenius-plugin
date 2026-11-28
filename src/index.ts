@@ -98,6 +98,27 @@ import {
 	setPriorityAtCursor,
 } from "./utils/task/curosr-priority-utils";
 
+/** Inheritance flags that used to live in projectConfig.metadataConfig */
+interface LegacyInheritanceFlags {
+	inheritFromFrontmatter?: boolean;
+	inheritFromFrontmatterForSubtasks?: boolean;
+}
+
+type LegacyMetadataConfig =
+	TaskProgressBarSettings["projectConfig"]["metadataConfig"] &
+		LegacyInheritanceFlags;
+
+/** Raw saved data fields read by migrateInheritanceSettings */
+interface LegacyInheritanceSavedData {
+	projectConfig?: { metadataConfig?: LegacyInheritanceFlags };
+	fileMetadataInheritance?: unknown;
+}
+
+/** Settings with the raw saved data stashed for the legacy migration step */
+type SettingsWithTransientSavedData = TaskProgressBarSettings & {
+	__transient_savedData__?: unknown;
+};
+
 export default class TaskProgressBarPlugin extends Plugin {
 	settings: TaskProgressBarSettings;
 
@@ -314,7 +335,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 				// Subscribe to task cache updates to inform notifications
 				this.registerEvent(
 					this.app.workspace.on(
-						Events.TASK_CACHE_UPDATED as any,
+						Events.TASK_CACHE_UPDATED,
 						() => this.notificationManager?.onTaskCacheUpdated(),
 					),
 				);
@@ -561,7 +582,11 @@ export default class TaskProgressBarPlugin extends Plugin {
 			);
 		};
 
-		const idle = (window as any)?.requestIdleCallback;
+		const idle = (
+			window as {
+				requestIdleCallback?: (callback: () => void) => number;
+			}
+		)?.requestIdleCallback;
 		if (typeof idle === "function") {
 			idle(registerIcons);
 		} else {
@@ -766,7 +791,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 
 		console.time("[Task Genius] migratePresetTaskFilters");
 		this.settings.taskFilter.presetTaskFilters = presets.map(
-			(preset: any) => {
+			(preset) => {
 				if (preset.options) {
 					preset.options = migrateOldFilterOptions(preset.options);
 				}
@@ -1017,7 +1042,8 @@ export default class TaskProgressBarPlugin extends Plugin {
 		// got dropped during the Object.assign with DEFAULT_SETTINGS — we
 		// stash it on the settings object briefly so the step can see it.
 		try {
-			(this.settings as any).__transient_savedData__ = savedData;
+			(this.settings as SettingsWithTransientSavedData).__transient_savedData__ =
+				savedData;
 			const registry = createMigrationRegistry();
 			const result = await registry.run(this.settings, {
 				toVersion: this.manifest.version,
@@ -1038,7 +1064,8 @@ export default class TaskProgressBarPlugin extends Plugin {
 				);
 			}
 		} finally {
-			delete (this.settings as any).__transient_savedData__;
+			delete (this.settings as SettingsWithTransientSavedData)
+				.__transient_savedData__;
 		}
 
 		// Repair and validate status cycles (independent of migration registry —
@@ -1050,7 +1077,9 @@ export default class TaskProgressBarPlugin extends Plugin {
 		}
 	}
 
-	private migrateInheritanceSettings(savedData: any) {
+	private migrateInheritanceSettings(
+		savedData: LegacyInheritanceSavedData | null | undefined,
+	) {
 		// Check if old inheritance settings exist and new ones don't
 		if (
 			savedData?.projectConfig?.metadataConfig &&
@@ -1069,10 +1098,14 @@ export default class TaskProgressBarPlugin extends Plugin {
 
 			// Remove old inheritance settings from project config
 			if (this.settings.projectConfig?.metadataConfig) {
-				delete (this.settings.projectConfig.metadataConfig as any)
-					.inheritFromFrontmatter;
-				delete (this.settings.projectConfig.metadataConfig as any)
-					.inheritFromFrontmatterForSubtasks;
+				delete (
+					this.settings.projectConfig
+						.metadataConfig as LegacyMetadataConfig
+				).inheritFromFrontmatter;
+				delete (
+					this.settings.projectConfig
+						.metadataConfig as LegacyMetadataConfig
+				).inheritFromFrontmatterForSubtasks;
 			}
 
 			// Save the migrated settings

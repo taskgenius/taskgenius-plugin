@@ -21,7 +21,7 @@ import {
 } from "./calendar-provider-base";
 import { OutlookCalendarSourceConfig } from "../types/calendar-provider";
 import { CalendarAuthManager } from "../managers/calendar-auth-manager";
-import { IcsEvent } from "../types/ics";
+import { IcsEvent, IcsSource } from "../types/ics";
 
 // ============================================================================
 // Microsoft Graph API Configuration
@@ -483,7 +483,7 @@ export class OutlookCalendarProvider extends CalendarProviderBase<OutlookCalenda
 					"X-OUTLOOK-SENSITIVITY": oEvent.sensitivity,
 				}),
 			},
-			source: this.config as any, // Type assertion needed for now
+			source: this.config as unknown as IcsSource, // Type assertion needed for now
 
 			// Sync metadata for two-way sync
 			providerEventId: oEvent.id,

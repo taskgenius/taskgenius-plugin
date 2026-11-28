@@ -4,7 +4,7 @@
  */
 
 import { Platform } from "obsidian";
-import type { IncomingMessage, ServerResponse } from "http";
+import type { IncomingMessage, Server, ServerResponse } from "http";
 import { AuthMiddleware } from "./auth/AuthMiddleware";
 import { DataflowBridge } from "./bridge/DataflowBridge";
 import { McpServerConfig } from "./types/mcp";
@@ -29,19 +29,20 @@ const NOISE_FIELDS = new Set([
  * Recursively remove noise fields from an object
  * Preserves empty arrays/objects for user-facing fields like tags, children
  */
-function removeNoiseFields(obj: any): any {
+function removeNoiseFields(obj: unknown): unknown {
 	if (obj === null || obj === undefined) return obj;
 	if (typeof obj !== "object") return obj;
 
 	if (Array.isArray(obj)) {
-		return obj.map((item) => removeNoiseFields(item));
+		return obj.map((item: unknown) => removeNoiseFields(item));
 	}
 
-	const result: any = {};
-	for (const key of Object.keys(obj)) {
+	const source = obj as Record<string, unknown>;
+	const result: Record<string, unknown> = {};
+	for (const key of Object.keys(source)) {
 		if (NOISE_FIELDS.has(key)) continue;
 
-		const value = obj[key];
+		const value = source[key];
 		if (typeof value === "object" && value !== null) {
 			result[key] = removeNoiseFields(value);
 		} else {
@@ -55,13 +56,13 @@ function removeNoiseFields(obj: any): any {
  * Pick specific fields from an object, supporting dot notation for nested access
  * @example pickFields(task, ["id", "content", "metadata.priority"])
  */
-function pickFields(obj: any, fields: string[]): any {
+function pickFields(obj: unknown, fields: string[]): unknown {
 	if (!obj || typeof obj !== "object") return obj;
-	const result: any = {};
+	const result: Record<string, unknown> = {};
 
 	for (const field of fields) {
 		const parts = field.split(".");
-		let src = obj;
+		let src = obj as Record<string, unknown>;
 		let dest = result;
 
 		for (let i = 0; i < parts.length; i++) {
@@ -72,8 +73,8 @@ function pickFields(obj: any, fields: string[]): any {
 				dest[key] = src[key];
 			} else {
 				if (!dest[key]) dest[key] = {};
-				dest = dest[key];
-				src = src[key];
+				dest = dest[key] as Record<string, unknown>;
+				src = src[key] as Record<string, unknown>;
 			}
 		}
 	}
@@ -88,21 +89,22 @@ function pickFields(obj: any, fields: string[]): any {
  * @param stripNoise - Remove internal/noise fields (default: true)
  */
 function filterResponseFields(
-	result: any,
+	result: unknown,
 	fields: string[],
 	stripNoise = true,
-): any {
+): unknown {
 	let processed = result;
 
 	// Step 1: Pick specific fields if requested
 	if (fields && fields.length > 0) {
-		if (result && Array.isArray(result.tasks)) {
+		const withTasks = result as { tasks?: unknown } | null | undefined;
+		if (withTasks && Array.isArray(withTasks.tasks)) {
 			processed = {
-				...result,
-				tasks: result.tasks.map((t: any) => pickFields(t, fields)),
+				...withTasks,
+				tasks: withTasks.tasks.map((t: unknown) => pickFields(t, fields)),
 			};
 		} else if (Array.isArray(result)) {
-			processed = result.map((t: any) => pickFields(t, fields));
+			processed = result.map((t: unknown) => pickFields(t, fields));
 		} else {
 			processed = pickFields(result, fields);
 		}
@@ -124,15 +126,96 @@ export interface McpLogEntry {
 	sessionId?: string;
 	method: string;
 	toolName?: string;
-	arguments: any;
-	result: any;
+	arguments: Record<string, unknown>;
+	result: unknown;
 	error?: string;
 	duration: number;
 	truncated?: boolean;
 }
 
+/** JSON-RPC request id */
+type JsonRpcId = string | number | null;
+
+/**
+ * Tool call arguments as received over JSON-RPC. Values are not validated
+ * here; each tool's inputSchema describes the expected shape.
+ */
+interface ToolArgs {
+	[key: string]: unknown;
+	category?: string;
+	toolName?: string;
+	project?: string;
+	context?: string;
+	priority?: number;
+	limit?: number;
+	from?: string;
+	to?: string;
+	fields?: string[];
+	raw?: boolean;
+}
+
+/** Arguments accepted by the prompt templates */
+interface PromptArgs {
+	includeCompleted?: boolean;
+	weekOffset?: number;
+	daysOverdue?: number;
+	query?: string;
+	project?: string;
+	priority?: string | number;
+}
+
+/** Incoming JSON-RPC request (parsed from the request body, not validated) */
+interface JsonRpcRequest {
+	jsonrpc?: string;
+	id?: JsonRpcId;
+	method?: string;
+	params?: {
+		name?: string;
+		arguments?: ToolArgs;
+	};
+}
+
+/** Outgoing JSON-RPC response */
+interface JsonRpcResponse {
+	jsonrpc: "2.0";
+	id?: JsonRpcId;
+	result?: unknown;
+	error?: { code: number; message: string };
+	/** Internal field for header processing, removed before sending */
+	_sessionId?: string;
+}
+
+interface McpToolDefinition {
+	name: string;
+	title: string;
+	description: string;
+	inputSchema: Record<string, unknown>;
+}
+
+interface McpPromptDefinition {
+	name: string;
+	title: string;
+	description: string;
+	arguments: Array<{ name: string; description: string; required: boolean }>;
+}
+
+interface McpPromptMessage {
+	role: "user";
+	content: { type: "text"; text: string };
+}
+
+interface McpToolCallResult {
+	content: Array<{ type: "text"; text: string }>;
+	isError?: boolean;
+}
+
+/** First parameter of a DataflowBridge method */
+type BridgeArgs<K extends keyof DataflowBridge> = Parameters<
+	DataflowBridge[K]
+>[0];
+
 export class McpServer {
-	private httpServer: any;
+	private httpServer?: Server;
 	private authMiddleware: AuthMiddleware;
 	private taskBridge?: DataflowBridge;
 	private bridgeReady: Promise<void>;
@@ -182,7 +265,7 @@ export class McpServer {
 	/**
 	 * Truncate large data for logging
 	 */
-	private truncateForLog(data: any, maxLength = 500): any {
+	private truncateForLog(data: unknown, maxLength = 500): unknown {
 		const str = JSON.stringify(data);
 		if (str.length <= maxLength) {
 			return data;
@@ -233,7 +316,7 @@ export class McpServer {
 	/**
 	 * Get prompt definitions
 	 */
-	private getPrompts(): any[] {
+	private getPrompts(): McpPromptDefinition[] {
 		return [
 			{
 				name: "daily_review",
@@ -378,7 +461,7 @@ export class McpServer {
 	/**
 	 * Get resource definitions
 	 */
-	private getResources(): any[] {
+	private getResources(): unknown[] {
 		// Return empty array for now - could be expanded to provide
 		// vault statistics, task metrics, etc.
 		return [];
@@ -387,7 +470,7 @@ export class McpServer {
 	/**
 	 * Get tool definitions
 	 */
-	private getTools(): any[] {
+	private getTools(): McpToolDefinition[] {
 		return [
 			// === Meta Tools for dynamic tool discovery ===
 			{
@@ -997,8 +1080,11 @@ export class McpServer {
 	/**
 	 * Build prompt messages based on prompt name and arguments
 	 */
-	private buildPromptMessages(promptName: string, args: any): any[] {
-		const messages = [];
+	private buildPromptMessages(
+		promptName: string | undefined,
+		args: PromptArgs | undefined,
+	): McpPromptMessage[] {
+		const messages: McpPromptMessage[] = [];
 
 		switch (promptName) {
 			case "daily_review":
@@ -1131,12 +1217,12 @@ export class McpServer {
 	}
 
 	private async executeTool(
-		toolName: string,
-		args: any,
+		toolName: string | undefined,
+		args: ToolArgs,
 		sessionId?: string,
-	): Promise<any> {
+	): Promise<McpToolCallResult> {
 		const startTime = Date.now();
-		let result: any;
+		let result: unknown;
 		let error: string | undefined;
 
 		try {
@@ -1177,37 +1263,49 @@ export class McpServer {
 				default: {
 					// All other tools need the bridge
 					const taskBridge = await this.requireTaskBridge();
+					// Tool arguments are passed to the bridge as-is; each tool's
+					// inputSchema documents the expected shape.
+					const bridgeArgs: unknown = args;
 
 					switch (toolName) {
 						case "query_tasks":
-							result = await taskBridge.queryTasks(args);
+							result = await taskBridge.queryTasks(
+								bridgeArgs as BridgeArgs<"queryTasks">,
+							);
 							break;
 						case "update_task":
-							result = await taskBridge.updateTask(args);
+							result = await taskBridge.updateTask(
+								bridgeArgs as BridgeArgs<"updateTask">,
+							);
 							break;
 						case "delete_task":
-							result = await taskBridge.deleteTask(args);
+							result = await taskBridge.deleteTask(
+								bridgeArgs as BridgeArgs<"deleteTask">,
+							);
 							break;
 						case "create_task":
-							result = await taskBridge.createTask(args);
+							result = await taskBridge.createTask(
+								bridgeArgs as BridgeArgs<"createTask">,
+							);
 							break;
 						case "create_task_in_daily_note":
-							result =
-								await taskBridge.createTaskInDailyNote(args);
+							result = await taskBridge.createTaskInDailyNote(
+								bridgeArgs as BridgeArgs<"createTaskInDailyNote">,
+							);
 							break;
 						case "query_project_tasks":
 							result = await taskBridge.queryProjectTasks(
-								args.project,
+								args.project as string,
 							);
 							break;
 						case "query_context_tasks":
 							result = await taskBridge.queryContextTasks(
-								args.context,
+								args.context as string,
 							);
 							break;
 						case "query_by_priority":
 							result = await taskBridge.queryByPriority(
-								args.priority,
+								args.priority as number,
 								args.limit,
 							);
 							break;
@@ -1228,47 +1326,61 @@ export class McpServer {
 							});
 							break;
 						case "batch_update_text":
-							result = await taskBridge.batchUpdateText(args);
+							result = await taskBridge.batchUpdateText(
+								bridgeArgs as BridgeArgs<"batchUpdateText">,
+							);
 							break;
 						case "batch_create_subtasks":
-							result = await taskBridge.batchCreateSubtasks(args);
+							result = await taskBridge.batchCreateSubtasks(
+								bridgeArgs as BridgeArgs<"batchCreateSubtasks">,
+							);
 							break;
 						case "search_tasks":
-							result = await taskBridge.searchTasks(args);
+							result = await taskBridge.searchTasks(
+								bridgeArgs as BridgeArgs<"searchTasks">,
+							);
 							break;
 						case "batch_create_tasks":
-							result = await taskBridge.batchCreateTasks(args);
+							result = await taskBridge.batchCreateTasks(
+								bridgeArgs as BridgeArgs<"batchCreateTasks">,
+							);
 							break;
 						case "add_project_quick_capture":
 							result =
 								await taskBridge.addProjectTaskToQuickCapture(
-									args,
+									bridgeArgs as BridgeArgs<"addProjectTaskToQuickCapture">,
 								);
 							break;
 						case "update_task_status":
-							result = await taskBridge.updateTaskStatus(args);
+							result = await taskBridge.updateTaskStatus(
+								bridgeArgs as BridgeArgs<"updateTaskStatus">,
+							);
 							break;
 						case "batch_update_task_status":
-							result =
-								await taskBridge.batchUpdateTaskStatus(args);
+							result = await taskBridge.batchUpdateTaskStatus(
+								bridgeArgs as BridgeArgs<"batchUpdateTaskStatus">,
+							);
 							break;
 						case "postpone_tasks":
-							result = await taskBridge.postponeTasks(args);
+							result = await taskBridge.postponeTasks(
+								bridgeArgs as BridgeArgs<"postponeTasks">,
+							);
 							break;
 						case "list_all_metadata":
 							result = taskBridge.listAllTagsProjectsContexts();
 							break;
 						case "list_tasks_for_period":
-							result = await taskBridge.listTasksForPeriod(args);
+							result = await taskBridge.listTasksForPeriod(
+								bridgeArgs as BridgeArgs<"listTasksForPeriod">,
+							);
 							break;
 						case "list_tasks_in_range":
 							if (
-								typeof (taskBridge as any).listTasksInRange ===
-								"function"
+								typeof taskBridge.listTasksInRange === "function"
 							) {
-								result = await (
-									taskBridge as any
-								).listTasksInRange(args);
+								result = await taskBridge.listTasksInRange(
+									bridgeArgs as BridgeArgs<"listTasksInRange">,
+								);
 							} else {
 								result = {
 									error: "Not implemented in DataflowBridge",
@@ -1292,7 +1404,7 @@ export class McpServer {
 			if (hasFieldFilter || stripNoise) {
 				result = filterResponseFields(
 					result,
-					hasFieldFilter ? args.fields : [],
+					hasFieldFilter ? (args.fields as string[]) : [],
 					stripNoise,
 				);
 			}
@@ -1318,7 +1430,8 @@ export class McpServer {
 					},
 				],
 			};
-		} catch (err: any) {
+		} catch (caught: unknown) {
+			const err = caught as Error;
 			error = err.message;
 			const duration = Date.now() - startTime;
 
@@ -1358,9 +1471,9 @@ export class McpServer {
 	 * Handle MCP protocol request
 	 */
 	private async handleMcpRequest(
-		request: any,
+		request: JsonRpcRequest,
 		sessionId?: string,
-	): Promise<any> {
+	): Promise<JsonRpcResponse> {
 		const { method, params, id } = request;
 
 		try {
@@ -1480,7 +1593,8 @@ export class McpServer {
 							id,
 							result,
 						};
-					} catch (error: any) {
+					} catch (caught: unknown) {
+						const error = caught as Error;
 						if (
 							error.message.includes("Unknown tool") ||
 							error.message.includes("Tool not found")
@@ -1508,13 +1622,13 @@ export class McpServer {
 						},
 					};
 			}
-		} catch (error: any) {
+		} catch (error: unknown) {
 			return {
 				jsonrpc: "2.0",
 				id,
 				error: {
 					code: -32603,
-					message: error.message,
+					message: (error as Error).message,
 				},
 			};
 		}
@@ -1700,9 +1814,9 @@ export class McpServer {
 							);
 						}
 
-						let request;
+						let request: JsonRpcRequest;
 						try {
-							request = JSON.parse(body);
+							request = JSON.parse(body) as JsonRpcRequest;
 						} catch {
 							res.statusCode = 400;
 							res.setHeader("Content-Type", "application/json");
@@ -1795,7 +1909,7 @@ export class McpServer {
 							res.statusCode = 200;
 							res.setHeader("Content-Type", "application/json");
 							res.end(JSON.stringify(response));
-						} catch (error: any) {
+						} catch (error: unknown) {
 							console.error("MCP request error:", error);
 							res.statusCode = 500;
 							res.setHeader("Content-Type", "application/json");
@@ -1899,7 +2013,7 @@ export class McpServer {
 		// Start the server
 		return new Promise((resolve, reject) => {
 			try {
-				this.httpServer.listen(
+				this.httpServer!.listen(
 					{
 						port: this.config.port,
 						host: this.config.host,
@@ -1909,7 +2023,10 @@ export class McpServer {
 						this.startTime = new Date();
 
 						// Get actual port after binding (important when port is 0)
-						const address = this.httpServer.address();
+						const address = this.httpServer!.address() as Exclude<
+							ReturnType<Server["address"]>,
+							string
+						>;
 						this.actualPort = address?.port || this.config.port;
 
 						console.log(
@@ -1934,7 +2051,7 @@ export class McpServer {
 					},
 				);
 
-				this.httpServer.on("error", (error: any) => {
+				this.httpServer!.on("error", (error: Error) => {
 					console.error("MCP Server error:", error);
 					this.isRunning = false;
 					reject(error instanceof Error ? error : new Error(String(error)));
@@ -1955,7 +2072,7 @@ export class McpServer {
 
 		// Close HTTP server
 		return new Promise((resolve) => {
-			this.httpServer.close(() => {
+			this.httpServer!.close(() => {
 				this.isRunning = false;
 				console.log("MCP Server stopped");
 				resolve();

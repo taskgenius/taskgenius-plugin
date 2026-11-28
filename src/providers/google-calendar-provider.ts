@@ -21,7 +21,7 @@ import {
 } from "./calendar-provider-base";
 import { GoogleCalendarSourceConfig } from "../types/calendar-provider";
 import { CalendarAuthManager } from "../managers/calendar-auth-manager";
-import { IcsEvent } from "../types/ics";
+import { IcsEvent, IcsSource } from "../types/ics";
 
 // ============================================================================
 // Google Calendar API Configuration
@@ -424,7 +424,7 @@ export class GoogleCalendarProvider extends CalendarProviderBase<GoogleCalendarS
 					"X-GOOGLE-HTML-LINK": gEvent.htmlLink,
 				}),
 			},
-			source: this.config as any, // Type assertion needed for now
+			source: this.config as unknown as IcsSource, // Type assertion needed for now
 
 			// Sync metadata for two-way sync
 			providerEventId: gEvent.id,

@@ -15,14 +15,14 @@ export interface McpServerConfig {
 
 export interface McpToolRequest {
 	tool: string;
-	arguments: Record<string, any>;
+	arguments: Record<string, unknown>;
 }
 
 export interface McpToolResponse {
 	content: Array<{
 		type: "text" | "resource";
 		text?: string;
-		resource?: any;
+		resource?: unknown;
 	}>;
 	isError?: boolean;
 }

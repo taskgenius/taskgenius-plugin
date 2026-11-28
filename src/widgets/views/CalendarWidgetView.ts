@@ -101,8 +101,11 @@ export class CalendarWidgetView extends BaseWidgetView<CalendarWidgetState> {
 						event: CalendarEvent,
 					) => {
 						ev.preventDefault();
-						const realTask = (event as any)?.metadata
-							?.originalTask as Task;
+						const realTask = (
+							event?.metadata as
+								| (Task["metadata"] & { originalTask?: Task })
+								| undefined
+						)?.originalTask;
 						if (realTask) {
 							void this.openTask(realTask);
 						} else {

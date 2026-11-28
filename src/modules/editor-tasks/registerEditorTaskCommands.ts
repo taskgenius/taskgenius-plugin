@@ -30,7 +30,7 @@ export function registerTaskSortingCommands(plugin: TaskProgressBarPlugin): void
 			id: "sort-tasks-by-due-date",
 			name: t("Sort Tasks in Section"),
 			editorCallback: (editor: Editor, view: MarkdownView) => {
-				const editorView = (editor as any).cm as EditorView;
+				const editorView: EditorView = editor.cm;
 				if (!editorView) return;
 
 				const changes = sortTasksInDocument(editorView, plugin, false);
@@ -51,7 +51,7 @@ export function registerTaskSortingCommands(plugin: TaskProgressBarPlugin): void
 			id: "sort-tasks-in-entire-document",
 			name: t("Sort Tasks in Entire Document"),
 			editorCallback: (editor: Editor, view: MarkdownView) => {
-				const editorView = (editor as any).cm as EditorView;
+				const editorView: EditorView = editor.cm;
 				if (!editorView) return;
 
 				const changes = sortTasksInDocument(editorView, plugin, true);

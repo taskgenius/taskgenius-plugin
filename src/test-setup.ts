@@ -7,7 +7,7 @@ import './__mocks__/dom-helpers';
 // Add Jest types
 declare global {
 	namespace jest {
-		interface Mock<T = any, Y extends any[] = any[]> {
+		interface Mock<T = unknown, Y extends unknown[] = unknown[]> {
 			(...args: Y): T;
 		}
 	}
@@ -27,4 +27,4 @@ global.console = {
 // Setup performance mock
 global.performance = {
 	now: jest.fn(() => Date.now()),
-} as any;
+} as unknown as Performance;

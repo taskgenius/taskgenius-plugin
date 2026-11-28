@@ -24,6 +24,14 @@ import { TaskParserConfig, EnhancedTask } from "../types/TaskParserConfig";
 import { Task, TgProject } from "../types/task";
 import { EnhancedProjectData } from "@/dataflow/workers/task-index-message";
 
+/**
+ * Optional file cache size read defensively from the project data worker
+ * cache stats (not part of the declared stats shape).
+ */
+type WorkerCacheStats = {
+	fileCacheSize?: number;
+};
+
 export interface TaskParsingServiceOptions {
 	vault: Vault;
 	metadataCache: MetadataCache;
@@ -106,8 +114,8 @@ export class TaskParsingService {
 		content: string,
 		filePath: string
 	): Promise<EnhancedTask[]> {
-		let fileMetadata: Record<string, any> | undefined;
-		let projectConfigData: Record<string, any> | undefined;
+		let fileMetadata: Record<string, unknown> | undefined;
+		let projectConfigData: Record<string, unknown> | undefined;
 		let tgProject: TgProject | undefined;
 
 		// Get metadata based on whether enhanced project is enabled
@@ -179,8 +187,8 @@ export class TaskParsingService {
 		content: string,
 		filePath: string
 	): Promise<Task[]> {
-		let fileMetadata: Record<string, any> | undefined;
-		let projectConfigData: Record<string, any> | undefined;
+		let fileMetadata: Record<string, unknown> | undefined;
+		let projectConfigData: Record<string, unknown> | undefined;
 		let tgProject: TgProject | undefined;
 
 		// Get metadata based on whether enhanced project is enabled
@@ -287,7 +295,9 @@ export class TaskParsingService {
 	/**
 	 * Get enhanced metadata for a file
 	 */
-	async getEnhancedMetadata(filePath: string): Promise<Record<string, any>> {
+	async getEnhancedMetadata(
+		filePath: string
+	): Promise<Record<string, unknown>> {
 		if (!this.projectConfigManager) {
 			return {};
 		}
@@ -455,8 +465,8 @@ export class TaskParsingService {
 				readonly: boolean;
 			}
 		> = {};
-		const fileMetadataMap: Record<string, Record<string, any>> = {};
-		const projectConfigMap: Record<string, Record<string, any>> = {};
+		const fileMetadataMap: Record<string, Record<string, unknown>> = {};
+		const projectConfigMap: Record<string, Record<string, unknown>> = {};
 
 		// Use optimized batch processing with worker manager if available
 		if (this.projectDataWorkerManager) {
@@ -627,8 +637,8 @@ export class TaskParsingService {
 	 */
 	async getEnhancedDataForFile(filePath: string): Promise<{
 		tgProject?: TgProject;
-		fileMetadata?: Record<string, any>;
-		projectConfigData?: Record<string, any>;
+		fileMetadata?: Record<string, unknown>;
+		projectConfigData?: Record<string, unknown>;
 	}> {
 		// Early return if enhanced project features are disabled
 		if (
@@ -734,7 +744,7 @@ export class TaskParsingService {
 			workerManager: workerStats,
 			configManager: configStats,
 			combined: {
-				totalFiles: ((workerStats as any)?.fileCacheSize || 0) + (configStats?.fileMetadataCache.size || 0),
+				totalFiles: ((workerStats as WorkerCacheStats | undefined)?.fileCacheSize || 0) + (configStats?.fileMetadataCache.size || 0),
 				totalMemory: (configStats?.totalMemoryUsage.estimatedBytes || 0),
 			}
 		};
@@ -744,8 +754,8 @@ export class TaskParsingService {
 	 * Get detailed cache statistics for monitoring and debugging
 	 */
 	getDetailedCacheStats(): {
-		projectConfigManager?: any;
-		projectDataWorkerManager?: any;
+		projectConfigManager?: ReturnType<ProjectConfigManager["getCacheStats"]>;
+		projectDataWorkerManager?: ReturnType<ProjectDataWorkerManager["getCacheStats"]>;
 		summary: {
 			totalCachedFiles: number;
 			estimatedMemoryUsage: number;
@@ -757,13 +767,13 @@ export class TaskParsingService {
 
 		const totalFiles = (configStats?.fileMetadataCache.size || 0) +
 			(configStats?.enhancedMetadataCache.size || 0) +
-			((workerStats as any)?.fileCacheSize || 0);
+			((workerStats as WorkerCacheStats | undefined)?.fileCacheSize || 0);
 
 		const cacheTypes = [];
 		if (configStats?.fileMetadataCache.size) cacheTypes.push('fileMetadata');
 		if (configStats?.enhancedMetadataCache.size) cacheTypes.push('enhancedMetadata');
 		if (configStats?.configCache.size) cacheTypes.push('projectConfig');
-		if ((workerStats as any)?.fileCacheSize) cacheTypes.push('projectData');
+		if ((workerStats as WorkerCacheStats | undefined)?.fileCacheSize) cacheTypes.push('projectData');
 
 		return {
 			projectConfigManager: configStats,
