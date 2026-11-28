@@ -44,7 +44,7 @@ export class TransitionMessage {
 			}, delay);
 		} else {
 			// Immediate fade in
-			requestAnimationFrame(() => {
+			window.requestAnimationFrame(() => {
 				messageEl.style.opacity = "1";
 				messageEl.style.transform = "translateY(0)";
 			});

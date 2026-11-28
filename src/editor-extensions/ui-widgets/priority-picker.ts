@@ -556,7 +556,7 @@ export function priorityPickerExtension(
 						this.updateDecorations(update.view, update);
 					} else {
 						// Schedule an update in the near future to ensure rendering
-						setTimeout(() => {
+						window.setTimeout(() => {
 							if (this.view && !this.isDestroyed) {
 								this.updateDecorations(this.view);
 							}

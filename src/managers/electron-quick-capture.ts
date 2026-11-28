@@ -113,7 +113,7 @@ export class ElectronQuickCapture {
 						this.captureWindow?.show();
 					}
 					// Only focus when necessary for keyboard input
-					setTimeout(() => {
+					window.setTimeout(() => {
 						this.captureWindow?.focus();
 					}, 100);
 					// Send initial data to window

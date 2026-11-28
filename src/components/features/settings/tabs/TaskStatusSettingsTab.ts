@@ -461,7 +461,7 @@ export function renderTaskStatusSettingsTab(
 					settingTab.plugin.settings.useOnlyCountMarks = value;
 					settingTab.applySettingsUpdate();
 
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 200);
 				}),
@@ -537,7 +537,7 @@ export function renderTaskStatusSettingsTab(
 					settingTab.plugin.settings.enableTaskStatusSwitcher = value;
 					settingTab.applySettingsUpdate();
 
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 200);
 				});
@@ -607,7 +607,7 @@ export function renderTaskStatusSettingsTab(
 					}
 
 					// Refresh display to show/hide dependent options
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 200);
 				});
@@ -682,7 +682,7 @@ export function renderTaskStatusSettingsTab(
 						value;
 					settingTab.applySettingsUpdate();
 
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 200);
 				});
@@ -887,7 +887,7 @@ export function renderTaskStatusSettingsTab(
 				.onChange(async (value) => {
 					settingTab.plugin.settings.autoDateManager.enabled = value;
 					settingTab.applySettingsUpdate();
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 200);
 				}),
@@ -987,7 +987,7 @@ function renderMultiCycleManagement(
 						enabled: true,
 					});
 					settingTab.applySettingsUpdate();
-					setTimeout(() => settingTab.display(), 200);
+					window.setTimeout(() => settingTab.display(), 200);
 				});
 		})
 		.addButton((button) => {
@@ -1010,7 +1010,7 @@ function renderMultiCycleManagement(
 						enabled: true,
 					});
 					settingTab.applySettingsUpdate();
-					setTimeout(() => settingTab.display(), 200);
+					window.setTimeout(() => settingTab.display(), 200);
 				});
 		})
 		.addButton((button) => {
@@ -1034,7 +1034,7 @@ function renderMultiCycleManagement(
 						enabled: true,
 					});
 					settingTab.applySettingsUpdate();
-					setTimeout(() => settingTab.display(), 200);
+					window.setTimeout(() => settingTab.display(), 200);
 				});
 		});
 
@@ -1100,7 +1100,7 @@ function renderMultiCycleManagement(
 						cycles[currentIndex].priority;
 					cycles[currentIndex].priority = temp;
 					settingTab.applySettingsUpdate();
-					setTimeout(() => settingTab.display(), 200);
+					window.setTimeout(() => settingTab.display(), 200);
 				}
 			});
 		}
@@ -1123,7 +1123,7 @@ function renderMultiCycleManagement(
 						cycles[currentIndex].priority;
 					cycles[currentIndex].priority = temp;
 					settingTab.applySettingsUpdate();
-					setTimeout(() => settingTab.display(), 200);
+					window.setTimeout(() => settingTab.display(), 200);
 				}
 			});
 		}
@@ -1161,7 +1161,7 @@ function renderMultiCycleManagement(
 					.onChange(async (value) => {
 						cycle.enabled = value;
 						settingTab.applySettingsUpdate();
-						setTimeout(() => settingTab.display(), 200);
+						window.setTimeout(() => settingTab.display(), 200);
 					});
 			})
 			.addExtraButton((button) => {
@@ -1186,7 +1186,7 @@ function renderMultiCycleManagement(
 							copiedCycle,
 						);
 						settingTab.applySettingsUpdate();
-						setTimeout(() => settingTab.display(), 200);
+						window.setTimeout(() => settingTab.display(), 200);
 					});
 			})
 			.addExtraButton((button) => {
@@ -1204,7 +1204,7 @@ function renderMultiCycleManagement(
 								1,
 							);
 							settingTab.applySettingsUpdate();
-							setTimeout(() => settingTab.display(), 200);
+							window.setTimeout(() => settingTab.display(), 200);
 						}
 					});
 			});
@@ -1282,7 +1282,7 @@ function renderMultiCycleManagement(
 							);
 							delete cycle.marks[removedStatus];
 							settingTab.applySettingsUpdate();
-							setTimeout(() => settingTab.display(), 200);
+							window.setTimeout(() => settingTab.display(), 200);
 						});
 				});
 		});
@@ -1306,7 +1306,7 @@ function renderMultiCycleManagement(
 					cycle.cycle.splice(evt.newIndex, 0, movedStatus);
 
 					settingTab.applySettingsUpdate();
-					setTimeout(() => settingTab.display(), 200);
+					window.setTimeout(() => settingTab.display(), 200);
 				}
 			},
 		});
@@ -1318,7 +1318,7 @@ function renderMultiCycleManagement(
 				cycle.cycle.push(newStatus);
 				cycle.marks[newStatus] = " ";
 				settingTab.applySettingsUpdate();
-				setTimeout(() => settingTab.display(), 200);
+				window.setTimeout(() => settingTab.display(), 200);
 			});
 		});
 	});
@@ -1342,7 +1342,7 @@ function renderMultiCycleManagement(
 					enabled: true,
 				});
 				settingTab.applySettingsUpdate();
-				setTimeout(() => settingTab.display(), 200);
+				window.setTimeout(() => settingTab.display(), 200);
 			});
 	});
 }

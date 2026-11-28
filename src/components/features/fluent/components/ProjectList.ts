@@ -109,16 +109,16 @@ export class ProjectList extends Component {
 		);
 	}
 
-	private refreshTimeoutId: NodeJS.Timeout | null = null;
+	private refreshTimeoutId: number | null = null;
 
 	private refreshWithDelay() {
 		// Clear any pending refresh
 		if (this.refreshTimeoutId) {
-			clearTimeout(this.refreshTimeoutId);
+			window.clearTimeout(this.refreshTimeoutId);
 		}
 
 		// Schedule a refresh with a small delay to allow tasks to load
-		this.refreshTimeoutId = setTimeout(() => {
+		this.refreshTimeoutId = window.setTimeout(() => {
 			this.refresh();
 			this.refreshTimeoutId = null;
 		}, 100);
@@ -127,7 +127,7 @@ export class ProjectList extends Component {
 	onunload() {
 		// Clean up any pending refresh timeout
 		if (this.refreshTimeoutId) {
-			clearTimeout(this.refreshTimeoutId);
+			window.clearTimeout(this.refreshTimeoutId);
 			this.refreshTimeoutId = null;
 		}
 

@@ -48,7 +48,7 @@ export function renderBasesSettingsTab(settingTab: TaskProgressBarSettingTab,
 							cancelText: t("Cancel"),
 							onConfirm: (confirmed: boolean) => {
 								if (!confirmed) {
-									setTimeout(() => {
+									window.setTimeout(() => {
 										toggle.setValue(false);
 										settingTab.display();
 									}, 200);
@@ -63,7 +63,7 @@ export function renderBasesSettingsTab(settingTab: TaskProgressBarSettingTab,
 								settingTab.plugin.settings.betaTest.enableBaseView =
 									confirmed;
 								settingTab.applySettingsUpdate();
-								setTimeout(() => {
+								window.setTimeout(() => {
 									settingTab.display();
 								}, 200);
 							},
@@ -74,7 +74,7 @@ export function renderBasesSettingsTab(settingTab: TaskProgressBarSettingTab,
 								false;
 						}
 						settingTab.applySettingsUpdate();
-						setTimeout(() => {
+						window.setTimeout(() => {
 							settingTab.display();
 						}, 200);
 					}

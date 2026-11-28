@@ -479,7 +479,7 @@ export class MarkdownRendererComponent extends Component {
 				}
 
 				// Small delay to prevent UI freezing with large content
-				await new Promise((resolve) => setTimeout(resolve, 0));
+				await new Promise((resolve) => window.setTimeout(resolve, 0));
 			}
 		} finally {
 			this.isRendering = false;

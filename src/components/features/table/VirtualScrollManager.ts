@@ -160,11 +160,11 @@ export class VirtualScrollManager extends Component {
 
 		// Cancel any existing RAF
 		if (this.scrollRAF) {
-			cancelAnimationFrame(this.scrollRAF);
+			window.cancelAnimationFrame(this.scrollRAF);
 		}
 
 		// Use requestAnimationFrame for smooth updates
-		this.scrollRAF = requestAnimationFrame(() => {
+		this.scrollRAF = window.requestAnimationFrame(() => {
 			this.handleScroll();
 			this.pendingScrollUpdate = false;
 			this.scrollRAF = null;
@@ -326,7 +326,7 @@ export class VirtualScrollManager extends Component {
 		}
 
 		// Simulate loading delay (in real implementation, this would be async data loading)
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.loadedRows += nextBatchSize;
 			this.isLoading = false;
 
@@ -445,7 +445,7 @@ export class VirtualScrollManager extends Component {
 
 		// Cancel any pending scroll RAF
 		if (this.scrollRAF) {
-			cancelAnimationFrame(this.scrollRAF);
+			window.cancelAnimationFrame(this.scrollRAF);
 			this.scrollRAF = null;
 		}
 
@@ -507,7 +507,7 @@ export class VirtualScrollManager extends Component {
 	private cleanup() {
 		// Cancel any pending animation frame
 		if (this.scrollRAF) {
-			cancelAnimationFrame(this.scrollRAF);
+			window.cancelAnimationFrame(this.scrollRAF);
 			this.scrollRAF = null;
 		}
 

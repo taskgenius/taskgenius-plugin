@@ -1831,13 +1831,13 @@ export class McpServer {
 					res.write('data: {"type":"connected"}\n\n');
 
 					// Keep connection alive with heartbeat
-					const heartbeat = setInterval(() => {
+					const heartbeat = window.setInterval(() => {
 						res.write(": heartbeat\n\n");
 					}, 30000);
 
 					// Clean up on close
 					req.on("close", () => {
-						clearInterval(heartbeat);
+						window.clearInterval(heartbeat);
 					});
 
 					return;
@@ -1911,7 +1911,7 @@ export class McpServer {
 						);
 
 						// Clean up old sessions periodically
-						setInterval(() => {
+						window.setInterval(() => {
 							const now = Date.now();
 							for (const [id, session] of this.sessions) {
 								if (

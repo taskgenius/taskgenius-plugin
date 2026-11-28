@@ -491,7 +491,7 @@ export class CalendarAuthManager extends Component {
 		this.handleOAuthCallback(params);
 
 		// Stop the server after a short delay
-		setTimeout(() => this.stopCallbackServer(), 1000);
+		window.setTimeout(() => this.stopCallbackServer(), 1000);
 	}
 
 	/**

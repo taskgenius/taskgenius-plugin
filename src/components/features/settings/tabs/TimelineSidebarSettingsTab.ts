@@ -32,7 +32,7 @@ export function renderTimelineSidebarSettingsTab(
 						settingTab.plugin.closeTimelineSidebarView();
 					}
 
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 200);
 				})

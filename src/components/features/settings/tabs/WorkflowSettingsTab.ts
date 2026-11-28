@@ -25,7 +25,7 @@ export function renderWorkflowSettingsTab(
 					settingTab.plugin.settings.workflow.enableWorkflow = value;
 					settingTab.applySettingsUpdate();
 
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 200);
 				});
@@ -46,7 +46,7 @@ export function renderWorkflowSettingsTab(
 						value;
 					settingTab.applySettingsUpdate();
 
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 200);
 				});
@@ -121,7 +121,7 @@ export function renderWorkflowSettingsTab(
 							value;
 						settingTab.applySettingsUpdate();
 
-						setTimeout(() => {
+						window.setTimeout(() => {
 							settingTab.display();
 						}, 200);
 					});

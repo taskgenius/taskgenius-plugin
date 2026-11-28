@@ -423,7 +423,7 @@ class ProgressBar extends Component {
 		for (const el of this.group.childrenElement) {
 			if (this.type === "normal") {
 				el.on("click", "input", () => {
-					setTimeout(() => {
+					window.setTimeout(() => {
 						// Update this progress bar
 						this.updateCompletedAndTotal();
 						this.changePercentage();
@@ -442,7 +442,7 @@ class ProgressBar extends Component {
 							if (container) {
 								// Force refresh of the view by triggering a layout change
 								container.hide();
-								setTimeout(() => {
+								window.setTimeout(() => {
 									container.show();
 								}, 10);
 							}
@@ -453,7 +453,7 @@ class ProgressBar extends Component {
 				this.registerDomEvent(el, "mousedown", (ev) => {
 					if (!ev.target) return;
 					if ((ev.target as HTMLElement).tagName === "INPUT") {
-						setTimeout(() => {
+						window.setTimeout(() => {
 							// Update this progress bar
 							this.updateCompletedAndTotalDataview();
 							this.changePercentage();
@@ -473,7 +473,7 @@ class ProgressBar extends Component {
 								if (container) {
 									// Force refresh of the view by triggering a layout change
 									container.hide();
-									setTimeout(() => {
+									window.setTimeout(() => {
 										container.show();
 									}, 10);
 								}

@@ -332,7 +332,7 @@ export function workflowDecoratorExtension(
 
 					// Debounce updates to avoid rapid re-renders
 					if (this.updateTimeout) {
-						clearTimeout(this.updateTimeout);
+						window.clearTimeout(this.updateTimeout);
 					}
 
 					this.updateTimeout = window.setTimeout(
@@ -349,7 +349,7 @@ export function workflowDecoratorExtension(
 				this.decorations = Decoration.none;
 				this.decorationCache.clear();
 				if (this.updateTimeout) {
-					clearTimeout(this.updateTimeout);
+					window.clearTimeout(this.updateTimeout);
 				}
 			}
 

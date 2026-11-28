@@ -985,7 +985,7 @@ export class InlineEditor extends Component {
 
 	private focusEditor(): void {
 		// Use requestAnimationFrame for better timing
-		requestAnimationFrame(() => {
+		window.requestAnimationFrame(() => {
 			if (this.embeddedEditor?.activeCM) {
 				this.embeddedEditor.activeCM.focus();
 				// Select all text
@@ -1187,7 +1187,7 @@ export class InlineEditor extends Component {
 			console.log("Save already in progress, waiting...");
 			// Wait for current save to complete
 			while (this.isSaving) {
-				await new Promise((resolve) => setTimeout(resolve, 50));
+				await new Promise((resolve) => window.setTimeout(resolve, 50));
 			}
 		}
 
@@ -1257,7 +1257,7 @@ export class InlineEditor extends Component {
 		if (this.isSaving) {
 			console.log("Save already in progress, waiting...");
 			while (this.isSaving) {
-				await new Promise((resolve) => setTimeout(resolve, 50));
+				await new Promise((resolve) => window.setTimeout(resolve, 50));
 			}
 		}
 

@@ -136,7 +136,7 @@ export class ProjectPopover extends Component {
 		});
 
 		// Focus input
-		setTimeout(() => this.nameInput?.focus(), 50);
+		window.setTimeout(() => this.nameInput?.focus(), 50);
 	}
 
 	private setupPopper() {
@@ -193,7 +193,7 @@ export class ProjectPopover extends Component {
 		};
 
 		// Delay to avoid immediate close
-		setTimeout(() => {
+		window.setTimeout(() => {
 			if (this.clickHandler) {
 				document.addEventListener("click", this.clickHandler);
 			}
@@ -232,7 +232,7 @@ export class ProjectPopover extends Component {
 		if (!inputValue) {
 			this.nameInput.focus();
 			this.nameInput.addClass("is-error");
-			setTimeout(() => this.nameInput?.removeClass("is-error"), 300);
+			window.setTimeout(() => this.nameInput?.removeClass("is-error"), 300);
 			return;
 		}
 
@@ -427,7 +427,7 @@ export class EditProjectPopover extends Component {
 		);
 
 		// Focus input
-		setTimeout(() => this.displayNameInput?.focus(), 50);
+		window.setTimeout(() => this.displayNameInput?.focus(), 50);
 	}
 
 	private setupPopper() {
@@ -484,7 +484,7 @@ export class EditProjectPopover extends Component {
 		};
 
 		// Delay to avoid immediate close
-		setTimeout(() => {
+		window.setTimeout(() => {
 			if (this.clickHandler) {
 				document.addEventListener("click", this.clickHandler);
 			}
@@ -703,7 +703,7 @@ export class ProjectModal extends Modal {
 		});
 
 		// Focus input
-		setTimeout(() => this.nameInput?.focus(), 100);
+		window.setTimeout(() => this.nameInput?.focus(), 100);
 	}
 
 	onClose() {
@@ -748,7 +748,7 @@ export class ProjectModal extends Modal {
 		if (!inputValue) {
 			this.nameInput.focus();
 			this.nameInput.addClass("is-error");
-			setTimeout(() => this.nameInput?.removeClass("is-error"), 300);
+			window.setTimeout(() => this.nameInput?.removeClass("is-error"), 300);
 			return;
 		}
 
@@ -927,7 +927,7 @@ export class EditProjectModal extends Modal {
 		);
 
 		// Focus input
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.displayNameInput?.focus();
 			this.displayNameInput?.select();
 		}, 100);

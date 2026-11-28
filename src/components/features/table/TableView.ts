@@ -771,7 +771,7 @@ export class TableView extends Component {
 
 		// Fallback: If the table doesn't seem to be updating properly, force a complete refresh
 		// This is a safety net for any edge cases in the rendering logic
-		setTimeout(() => {
+		window.setTimeout(() => {
 			const currentRowCount =
 				this.bodyEl.querySelectorAll("tr[data-row-id]").length;
 			const expectedRowCount = this.displayedRows.length;
@@ -795,11 +795,11 @@ export class TableView extends Component {
 	private handleScroll = () => {
 		// Cancel any pending animation frame
 		if (this.scrollRAF) {
-			cancelAnimationFrame(this.scrollRAF);
+			window.cancelAnimationFrame(this.scrollRAF);
 		}
 
 		// Use requestAnimationFrame for smooth scrolling
-		this.scrollRAF = requestAnimationFrame(() => {
+		this.scrollRAF = window.requestAnimationFrame(() => {
 			// Handle virtual scrolling only if enabled and needed
 			if (
 				this.virtualScroll &&
@@ -846,7 +846,7 @@ export class TableView extends Component {
 	private performRender(viewport: any, currentTime: number) {
 		// Cancel any pending render
 		if (this.renderThrottleRAF) {
-			cancelAnimationFrame(this.renderThrottleRAF);
+			window.cancelAnimationFrame(this.renderThrottleRAF);
 			this.renderThrottleRAF = null;
 		}
 
@@ -1043,13 +1043,13 @@ export class TableView extends Component {
 	private cleanup() {
 		// Cancel any pending scroll animation
 		if (this.scrollRAF) {
-			cancelAnimationFrame(this.scrollRAF);
+			window.cancelAnimationFrame(this.scrollRAF);
 			this.scrollRAF = null;
 		}
 
 		// Cancel any pending render
 		if (this.renderThrottleRAF) {
-			cancelAnimationFrame(this.renderThrottleRAF);
+			window.cancelAnimationFrame(this.renderThrottleRAF);
 			this.renderThrottleRAF = null;
 		}
 

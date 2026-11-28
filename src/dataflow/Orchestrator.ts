@@ -52,7 +52,7 @@ export class DataflowOrchestrator {
 	private eventRefs: EventRef[] = [];
 
 	// Processing queue for throttling
-	private processingQueue = new Map<string, NodeJS.Timeout>();
+	private processingQueue = new Map<string, number>();
 	private readonly DEBOUNCE_DELAY = 300; // ms
 
 	// Lightweight bookkeeping for filter-based pruning/restoration
@@ -647,10 +647,10 @@ export class DataflowOrchestrator {
 
 		// Debounce rapid changes
 		if (this.processingQueue.has(filePath)) {
-			clearTimeout(this.processingQueue.get(filePath));
+			window.clearTimeout(this.processingQueue.get(filePath));
 		}
 
-		const timeoutId = setTimeout(async () => {
+		const timeoutId = window.setTimeout(async () => {
 			this.processingQueue.delete(filePath);
 			await this.processFileImmediate(file, false);
 		}, this.DEBOUNCE_DELAY);
@@ -1288,7 +1288,7 @@ export class DataflowOrchestrator {
 				await processInlineBatch(batch);
 				if (i + this.RESTORE_BATCH_SIZE < inlineCandidates.length) {
 					await new Promise((r) =>
-						setTimeout(r, this.RESTORE_BATCH_INTERVAL_MS),
+						window.setTimeout(r, this.RESTORE_BATCH_INTERVAL_MS),
 					);
 				}
 			}
@@ -1926,7 +1926,7 @@ export class DataflowOrchestrator {
 	async cleanup(): Promise<void> {
 		// Clear all pending timeouts
 		for (const timeout of this.processingQueue.values()) {
-			clearTimeout(timeout);
+			window.clearTimeout(timeout);
 		}
 		this.processingQueue.clear();
 

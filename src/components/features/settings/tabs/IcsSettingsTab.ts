@@ -297,7 +297,7 @@ export class IcsSettingsComponent {
 							new Notice(t("Sync completed successfully"));
 							syncButton.removeClass("syncing");
 							syncButton.addClass("success");
-							setTimeout(
+							window.setTimeout(
 								() => syncButton.removeClass("success"),
 								2000,
 							);
@@ -305,7 +305,7 @@ export class IcsSettingsComponent {
 							new Notice(t("Sync failed: ") + result.error);
 							syncButton.removeClass("syncing");
 							syncButton.addClass("error");
-							setTimeout(
+							window.setTimeout(
 								() => syncButton.removeClass("error"),
 								2000,
 							);
@@ -315,7 +315,7 @@ export class IcsSettingsComponent {
 					new Notice(t("Sync failed: ") + error.message);
 					syncButton.removeClass("syncing");
 					syncButton.addClass("error");
-					setTimeout(() => syncButton.removeClass("error"), 2000);
+					window.setTimeout(() => syncButton.removeClass("error"), 2000);
 				} finally {
 					syncButton.disabled = false;
 					syncButton.setText(t("Sync"));

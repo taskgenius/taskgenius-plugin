@@ -25,7 +25,7 @@ export class Repository {
 
 	// Persistence queue management
 	private persistQueue = new Set<string>();
-	private persistTimer: NodeJS.Timeout | null = null;
+	private persistTimer: number | null = null;
 	private lastPersistTime = 0;
 	private readonly PERSIST_DELAY = 1000; // 1 second debounce
 	private readonly MAX_QUEUE_SIZE = 10; // Max 10 files before forcing persist
@@ -521,9 +521,9 @@ export class Repository {
 		} else {
 			// Schedule delayed persist
 			if (this.persistTimer) {
-				clearTimeout(this.persistTimer);
+				window.clearTimeout(this.persistTimer);
 			}
-			this.persistTimer = setTimeout(() => {
+			this.persistTimer = window.setTimeout(() => {
 				this.executePersist();
 			}, this.PERSIST_DELAY);
 		}
@@ -534,7 +534,7 @@ export class Repository {
 	 */
 	private async executePersist(): Promise<void> {
 		if (this.persistTimer) {
-			clearTimeout(this.persistTimer);
+			window.clearTimeout(this.persistTimer);
 			this.persistTimer = null;
 		}
 

@@ -1160,7 +1160,7 @@ export class TableRenderer extends Component {
 			this.registerDomEvent(input, "click", (e) => {
 				e.stopPropagation();
 				// Use requestAnimationFrame instead of setTimeout for better performance
-				requestAnimationFrame(() => input.focus());
+				window.requestAnimationFrame(() => input.focus());
 			});
 		} else {
 			// Display tags as chips - optimized version
@@ -1272,7 +1272,7 @@ export class TableRenderer extends Component {
 			// Stop click propagation to prevent row selection
 			this.registerDomEvent(input, "click", (e) => {
 				e.stopPropagation();
-				requestAnimationFrame(() => input.focus());
+				window.requestAnimationFrame(() => input.focus());
 			});
 		} else {
 			cellEl.textContent = displayText;

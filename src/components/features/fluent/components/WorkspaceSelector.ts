@@ -206,7 +206,7 @@ export class WorkspaceSelector {
 						"obsidian-task-progress-bar"
 					);
 
-					setTimeout(() => {
+					window.setTimeout(() => {
 						if (this.plugin.settingTab) {
 							this.plugin.settingTab.openTab("workspaces");
 						}

@@ -39,7 +39,7 @@ function createConfigBlock(
 		await navigator.clipboard.writeText(JSON.stringify(config, null, 2));
 		copyBtn.setText(t("Copied!"));
 		copyBtn.addClass("copied");
-		setTimeout(() => {
+		window.setTimeout(() => {
 			copyBtn.setText(t("Copy"));
 			copyBtn.removeClass("copied");
 		}, 2000);
@@ -127,7 +127,7 @@ export function renderMcpIntegrationSettingsTab(
 										)
 									);
 
-									setTimeout(() => {
+									window.setTimeout(() => {
 										settingTab.display();
 										settingTab.openTab("mcp-integration");
 									}, 800);
@@ -931,7 +931,7 @@ export function renderMcpIntegrationSettingsTab(
 					await navigator.clipboard.writeText(cursorDeeplink);
 					copyDeeplinkBtn.setText(t("Copied!"));
 					copyDeeplinkBtn.addClass("copied");
-					setTimeout(() => {
+					window.setTimeout(() => {
 						copyDeeplinkBtn.setText(t("Copy Install Link"));
 						copyDeeplinkBtn.removeClass("copied");
 					}, 2000);
@@ -980,7 +980,7 @@ export function renderMcpIntegrationSettingsTab(
 					await navigator.clipboard.writeText(client.commandLine!);
 					copyBtn.setText(t("Copied!"));
 					copyBtn.addClass("copied");
-					setTimeout(() => {
+					window.setTimeout(() => {
 						copyBtn.setText(t("Copy"));
 						copyBtn.removeClass("copied");
 					}, 2000);
@@ -1027,7 +1027,7 @@ export function renderMcpIntegrationSettingsTab(
 		await navigator.clipboard.writeText(endpointUrl);
 		copyEndpointBtn.setText(t("Copied!"));
 		copyEndpointBtn.addClass("copied");
-		setTimeout(() => {
+		window.setTimeout(() => {
 			copyEndpointBtn.setText(t("Copy URL"));
 			copyEndpointBtn.removeClass("copied");
 		}, 2000);
@@ -1390,7 +1390,7 @@ print(call_res.json())`,
 					await navigator.clipboard.writeText(code);
 					copyBtn.setText(t("Copied!"));
 					copyBtn.addClass("copied");
-					setTimeout(() => {
+					window.setTimeout(() => {
 						copyBtn.setText(t("Copy"));
 						copyBtn.removeClass("copied");
 					}, 2000);

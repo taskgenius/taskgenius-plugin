@@ -428,7 +428,7 @@ export class TableEditor extends Component {
 		this.currentInput.title = t("Invalid value");
 
 		// Remove error styling after a delay
-		setTimeout(() => {
+		window.setTimeout(() => {
 			if (this.currentInput) {
 				this.currentInput.removeClass("error");
 				this.currentInput.title = "";
@@ -456,7 +456,7 @@ export class TableEditor extends Component {
 		// Save on blur (focus lost)
 		this.registerDomEvent(input, "blur", () => {
 			// Small delay to allow for other events to process
-			setTimeout(() => {
+			window.setTimeout(() => {
 				if (this.currentInput === input) {
 					this.saveEdit();
 				}

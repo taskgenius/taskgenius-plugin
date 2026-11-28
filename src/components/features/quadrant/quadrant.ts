@@ -321,7 +321,7 @@ export class QuadrantComponent extends Component {
 							);
 						}
 						// Trigger a refresh to re-categorize tasks after any task update
-						setTimeout(() => {
+						window.setTimeout(() => {
 							this.refreshSelectively();
 						}, 100);
 					},
@@ -547,7 +547,7 @@ export class QuadrantComponent extends Component {
 			this.showUpdateFeedback(task, quadrant);
 
 			// Refresh the view after a short delay to show the feedback
-			setTimeout(() => {
+			window.setTimeout(() => {
 				this.refresh();
 			}, 500);
 		} catch (error) {
@@ -736,7 +736,7 @@ export class QuadrantComponent extends Component {
 
 				// Force load content only for this specific column if needed
 				if (!column.isEmpty() && !column.isLoaded()) {
-					setTimeout(() => {
+					window.setTimeout(() => {
 						column.forceLoadContent();
 					}, 50);
 				}
@@ -889,7 +889,7 @@ export class QuadrantComponent extends Component {
 		});
 
 		// Force load content for all visible columns after a short delay
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.forceLoadAllColumns();
 		}, 200);
 	}

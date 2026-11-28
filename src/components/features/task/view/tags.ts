@@ -896,7 +896,7 @@ export class TagsComponent extends Component {
 			this.leftColumnEl.removeClass("is-visible");
 
 			// Wait for animation to complete before hiding
-			setTimeout(() => {
+			window.setTimeout(() => {
 				if (!this.leftColumnEl.hasClass("is-visible")) {
 					this.leftColumnEl.hide();
 				}

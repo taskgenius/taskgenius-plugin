@@ -139,7 +139,7 @@ export class IcsSource {
 	}
 
 	private async delay(ms: number): Promise<void> {
-		await new Promise((resolve) => setTimeout(resolve, ms));
+		await new Promise((resolve) => window.setTimeout(resolve, ms));
 	}
 
 	/**

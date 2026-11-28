@@ -477,7 +477,7 @@ export abstract class TwoColumnViewBase<T extends string> extends Component {
 			this.leftColumnEl.removeClass("is-visible");
 
 			// 等待动画完成后隐藏
-			setTimeout(() => {
+			window.setTimeout(() => {
 				if (!this.leftColumnEl.hasClass("is-visible")) {
 					this.leftColumnEl.hide();
 				}

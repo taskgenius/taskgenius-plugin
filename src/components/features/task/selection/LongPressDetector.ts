@@ -108,7 +108,7 @@ export class LongPressDetector extends Component {
 		// Clear timer
 		const timer = this.timers.get(element);
 		if (timer) {
-			clearTimeout(timer);
+			window.clearTimeout(timer);
 			this.timers.delete(element);
 		}
 
@@ -128,7 +128,7 @@ export class LongPressDetector extends Component {
 	): void {
 		const timer = this.timers.get(element);
 		if (timer) {
-			clearTimeout(timer);
+			window.clearTimeout(timer);
 			this.timers.delete(element);
 			this.startPositions.delete(element);
 
@@ -145,7 +145,7 @@ export class LongPressDetector extends Component {
 	public cleanup(): void {
 		// Clear all timers
 		for (const timer of this.timers.values()) {
-			clearTimeout(timer);
+			window.clearTimeout(timer);
 		}
 		this.timers.clear();
 		this.startPositions.clear();

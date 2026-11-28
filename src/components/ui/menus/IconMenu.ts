@@ -45,7 +45,7 @@ export const attachIconMenu = (
 		win.setTimeout(() => searchInput.focus(), 50);
 
 		const searchInputClickHandler = () => {
-			setTimeout(() => {
+			window.setTimeout(() => {
 				searchInput.focus();
 			}, 400);
 		};

@@ -469,7 +469,7 @@ export class StageEditModal extends Modal {
 				});
 
 				// Remove after 3 seconds
-				setTimeout(() => {
+				window.setTimeout(() => {
 					errorMsg.remove();
 				}, 3000);
 

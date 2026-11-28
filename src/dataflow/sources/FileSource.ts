@@ -62,7 +62,7 @@ export class FileSource {
 	private fileTaskCache = new Map<string, FileTaskCache>();
 
 	// Debouncing for rapid changes
-	private pendingUpdates = new Map<string, NodeJS.Timeout>();
+	private pendingUpdates = new Map<string, number>();
 	private readonly DEBOUNCE_DELAY = 300; // ms
 
 	// Statistics tracking
@@ -173,11 +173,11 @@ export class FileSource {
 		// Clear existing timeout for this file
 		const existingTimeout = this.pendingUpdates.get(filePath);
 		if (existingTimeout) {
-			clearTimeout(existingTimeout);
+			window.clearTimeout(existingTimeout);
 		}
 
 		// Set new debounced timeout
-		const timeout = setTimeout(async () => {
+		const timeout = window.setTimeout(async () => {
 			this.pendingUpdates.delete(filePath);
 
 			try {
@@ -1412,7 +1412,7 @@ export class FileSource {
 
 		// Clear all debouncing timeouts
 		for (const timeout of this.pendingUpdates.values()) {
-			clearTimeout(timeout);
+			window.clearTimeout(timeout);
 		}
 		this.pendingUpdates.clear();
 
@@ -1463,7 +1463,7 @@ export class FileSource {
 		this.eventRefs = [];
 
 		// Clear pending updates
-		this.pendingUpdates.forEach((timeout) => clearTimeout(timeout));
+		this.pendingUpdates.forEach((timeout) => window.clearTimeout(timeout));
 		this.pendingUpdates.clear();
 
 		// Clear cache
