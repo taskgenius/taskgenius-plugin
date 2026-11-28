@@ -3,6 +3,7 @@ import {
 	ItemView,
 	requireApiVersion,
 	Scope,
+	ViewStateResult,
 	WorkspaceLeaf,
 } from "obsidian";
 import TaskProgressBarPlugin from "@/index";
@@ -315,9 +316,13 @@ export class FluentTaskView extends ItemView {
 			);
 
 			if (this.getInterfaceStyle() === "modern") {
-				(this.leaf as any).containerEl.addClass("fluent-modern");
+				(
+					this.leaf as WorkspaceLeaf & { containerEl: HTMLElement }
+				).containerEl.addClass("fluent-modern");
 			} else {
-				(this.leaf as any).containerEl.addClass("fluent-classic");
+				(
+					this.leaf as WorkspaceLeaf & { containerEl: HTMLElement }
+				).containerEl.addClass("fluent-classic");
 			}
 
 			// Create root container (use exact same class as original)
@@ -602,14 +607,14 @@ export class FluentTaskView extends ItemView {
 							nextState.filterGroups = (
 								nextState.filterGroups || []
 							)
-								.map((g: any) => ({
+								.map((g) => ({
 									...g,
 									filters: (g.filters || []).filter(
-										(f: any) => f.property !== "project"
+										(f) => f.property !== "project"
 									),
 								}))
 								.filter(
-									(g: any) =>
+									(g) =>
 										g.filters && g.filters.length > 0
 								);
 
@@ -684,13 +689,13 @@ export class FluentTaskView extends ItemView {
 
 					// Remove any existing project filters and empty groups to avoid duplicates
 					nextState.filterGroups = (nextState.filterGroups || [])
-						.map((g: any) => ({
+						.map((g) => ({
 							...g,
 							filters: (g.filters || []).filter(
-								(f: any) => f.property !== "project"
+								(f) => f.property !== "project"
 							),
 						}))
-						.filter((g: any) => g.filters && g.filters.length > 0); // Remove empty groups
+						.filter((g) => g.filters && g.filters.length > 0); // Remove empty groups
 
 					// Only add project filter if projectId is not empty
 					if (projectId && projectId.trim() !== "") {
@@ -1292,7 +1297,7 @@ export class FluentTaskView extends ItemView {
 		this.app.workspace.trigger("task-genius:filter-changed", {
 			rootCondition: "all",
 			filterGroups: [],
-		} as any);
+		});
 
 		// Clear any active project selection in sidebar
 		this.layoutManager.setActiveProject(null);
@@ -1337,7 +1342,7 @@ export class FluentTaskView extends ItemView {
 		};
 	}
 
-	async setState(state: any, result: any) {
+	async setState(state: unknown, result: ViewStateResult) {
 		// Restore state if needed
 	}
 

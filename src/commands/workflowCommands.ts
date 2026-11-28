@@ -8,6 +8,7 @@ import {
 	createWorkflowStartingTask,
 	convertCurrentTaskToWorkflowRoot,
 	suggestWorkflowFromExisting,
+	TaskStructure,
 } from "../core/workflow-converter";
 import { t } from "../translations/helper";
 
@@ -281,7 +282,7 @@ function showMenuAtCursor(menu: Menu, editor: Editor) {
 /**
  * Helper function to prompt for workflow details
  */
-function promptForWorkflowDetails(structure: any, plugin: TaskProgressBarPlugin) {
+function promptForWorkflowDetails(structure: TaskStructure, plugin: TaskProgressBarPlugin) {
 	// Create a simple prompt for workflow name
 	const workflowName = structure.content + " Workflow";
 	const workflowId = workflowName
@@ -297,7 +298,7 @@ function promptForWorkflowDetails(structure: any, plugin: TaskProgressBarPlugin)
  * Helper function to create workflow from structure
  */
 function createWorkflowFromStructure(
-	structure: any,
+	structure: TaskStructure,
 	name: string,
 	id: string,
 	plugin: TaskProgressBarPlugin

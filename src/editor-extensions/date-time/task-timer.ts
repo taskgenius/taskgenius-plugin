@@ -32,6 +32,23 @@ interface TaskTimerConfig {
 	plugin?: TaskProgressBarPlugin; // Add plugin reference
 }
 
+// Editor internals probed when looking up the CodeMirror EditorView
+interface EditorWithCmView {
+	cm?: EditorView;
+	cm6?: EditorView;
+}
+
+// Legacy global app handle (window.app) used as a last-resort lookup
+interface WindowWithLegacyApp {
+	app?: {
+		workspace?: {
+			activeLeaf?: {
+				view?: { editor?: EditorWithCmView };
+			} | null;
+		};
+	};
+}
+
 // Define a Facet to pass configuration to the StateField
 const taskTimerConfigFacet = Facet.define<TaskTimerConfig, TaskTimerConfig>({
 	combine: (values) => values[0] || null,
@@ -359,26 +376,27 @@ class TaskTimerWidget extends WidgetType {
 			const activeView =
 				this.plugin.app.workspace.getActiveViewOfType(MarkdownView);
 			if (activeView?.editor) {
-				const editor = activeView.editor;
+				const editor = activeView.editor as typeof activeView.editor &
+					EditorWithCmView;
 				// For CM6 editor
-				if ((editor as any).cm) {
+				if (editor.cm) {
 					console.log(
 						"[TaskTimer] Got EditorView from activeView.editor.cm"
 					);
-					return (editor as any).cm;
+					return editor.cm;
 				}
 				// Some versions might have it as cm6
-				if ((editor as any).cm6) {
+				if (editor.cm6) {
 					console.log(
 						"[TaskTimer] Got EditorView from activeView.editor.cm6"
 					);
-					return (editor as any).cm6;
+					return editor.cm6;
 				}
 			}
 		}
 
 		// Try from the app's active editor
-		const app = (window as any).app;
+		const app = (window as Window & WindowWithLegacyApp).app;
 		const activeLeaf = app?.workspace?.activeLeaf;
 
 		if (activeLeaf?.view?.editor) {
@@ -398,10 +416,12 @@ class TaskTimerWidget extends WidgetType {
 		if (this.dom && this.dom.parentElement) {
 			const cmContent = this.dom.closest(".cm-content");
 			if (cmContent) {
-				const cmEditor = cmContent.closest(".cm-editor");
-				if (cmEditor && (cmEditor as any).cmView) {
+				const cmEditor = cmContent.closest<
+					Element & { cmView?: { view: EditorView } }
+				>(".cm-editor");
+				if (cmEditor && cmEditor.cmView) {
 					console.log("[TaskTimer] Got EditorView from DOM element");
-					return (cmEditor as any).cmView.view;
+					return cmEditor.cmView.view;
 				}
 			}
 		}

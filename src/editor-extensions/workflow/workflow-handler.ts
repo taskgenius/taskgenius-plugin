@@ -1,4 +1,11 @@
-import { App, Editor, moment } from "obsidian";
+import {
+	App,
+	Editor,
+	MarkdownFileInfo,
+	Menu,
+	MenuItem,
+	moment,
+} from "obsidian";
 import {
 	EditorState,
 	Transaction,
@@ -711,7 +718,7 @@ export function processTimestampAndCalculateTime(
  * @param plugin The plugin instance
  */
 export function updateWorkflowContextMenu(
-	menu: any,
+	menu: Menu,
 	editor: Editor,
 	plugin: TaskProgressBarPlugin
 ) {
@@ -735,7 +742,7 @@ export function updateWorkflowContextMenu(
 
 	if (!workflowInfo) {
 		// Add option to add workflow
-		menu.addItem((item: any) => {
+		menu.addItem((item: MenuItem) => {
 			item.setTitle(t("Workflow"));
 			item.setIcon("list-ordered");
 
@@ -743,7 +750,7 @@ export function updateWorkflowContextMenu(
 			const submenu = item.setSubmenu();
 
 			// Add option to add workflow root
-			submenu.addItem((addItem: any) => {
+			submenu.addItem((addItem: MenuItem) => {
 				addItem.setTitle(t("Add as workflow root"));
 				addItem.setIcon("plus-circle");
 
@@ -751,7 +758,7 @@ export function updateWorkflowContextMenu(
 				const workflowSubmenu = addItem.setSubmenu();
 
 				plugin.settings.workflow.definitions.forEach((workflow) => {
-					workflowSubmenu.addItem((wfItem: any) => {
+					workflowSubmenu.addItem((wfItem: MenuItem) => {
 						wfItem.setTitle(workflow.name);
 						wfItem.onClick(() => {
 							// Add workflow tag using dispatch
@@ -771,7 +778,7 @@ export function updateWorkflowContextMenu(
 			submenu.addSeparator();
 
 			// Convert task to workflow template
-			submenu.addItem((convertItem: any) => {
+			submenu.addItem((convertItem: MenuItem) => {
 				convertItem.setTitle(t("Convert to workflow template"));
 				convertItem.setIcon("convert");
 				convertItem.onClick(() => {
@@ -779,35 +786,35 @@ export function updateWorkflowContextMenu(
 					convertTaskToWorkflowCommand(
 						false,
 						editor,
-						null as any,
+						null as unknown as MarkdownFileInfo,
 						plugin
 					);
 				});
 			});
 
 			// Start workflow here
-			submenu.addItem((startItem: any) => {
+			submenu.addItem((startItem: MenuItem) => {
 				startItem.setTitle(t("Start workflow here"));
 				startItem.setIcon("play");
 				startItem.onClick(() => {
 					startWorkflowHereCommand(
 						false,
 						editor,
-						null as any,
+						null as unknown as MarkdownFileInfo,
 						plugin
 					);
 				});
 			});
 
 			// Quick workflow creation
-			submenu.addItem((quickItem: any) => {
+			submenu.addItem((quickItem: MenuItem) => {
 				quickItem.setTitle(t("Create quick workflow"));
 				quickItem.setIcon("zap");
 				quickItem.onClick(() => {
 					createQuickWorkflowCommand(
 						false,
 						editor,
-						null as any,
+						null as unknown as MarkdownFileInfo,
 						plugin
 					);
 				});
@@ -835,7 +842,7 @@ export function updateWorkflowContextMenu(
 		workflow,
 	} = resolvedInfo;
 
-	menu.addItem((item: any) => {
+	menu.addItem((item: MenuItem) => {
 		item.setTitle(t("Workflow"));
 		item.setIcon("list-ordered");
 
@@ -846,7 +853,7 @@ export function updateWorkflowContextMenu(
 		if (currentStage.id === "_root_task_") {
 			if (workflow.stages.length > 0) {
 				const firstStage = workflow.stages[0];
-				submenu.addItem((nextItem: any) => {
+				submenu.addItem((nextItem: MenuItem) => {
 					nextItem.setTitle(
 						`${t("Move to stage")} ${firstStage.name}`
 					);
@@ -879,7 +886,7 @@ export function updateWorkflowContextMenu(
 				);
 
 				if (nextStage) {
-					submenu.addItem((nextItem: any) => {
+					submenu.addItem((nextItem: MenuItem) => {
 						// Check if this is the last stage
 						const isLastStage = isLastWorkflowStageOrNotWorkflow(
 							line,
@@ -923,7 +930,7 @@ export function updateWorkflowContextMenu(
 				}
 			});
 		} else if (currentStage.type === "terminal") {
-			submenu.addItem((nextItem: any) => {
+			submenu.addItem((nextItem: MenuItem) => {
 				nextItem.setTitle(t("Complete workflow"));
 				nextItem.onClick(() => {
 					const changes = createWorkflowStageTransition(
@@ -960,7 +967,7 @@ export function updateWorkflowContextMenu(
 					(s) => s.id === nextStageId
 				);
 				if (nextStage) {
-					submenu.addItem((nextItem: any) => {
+					submenu.addItem((nextItem: MenuItem) => {
 						nextItem.setTitle(`${t("Move to")} ${nextStage.name}`);
 						nextItem.onClick(() => {
 							const changes = createWorkflowStageTransition(
@@ -993,7 +1000,7 @@ export function updateWorkflowContextMenu(
 
 		// Add option to add a child task with same stage
 		submenu.addSeparator();
-		submenu.addItem((addItem: any) => {
+		submenu.addItem((addItem: MenuItem) => {
 			addItem.setTitle(t("Add child task with same stage"));
 			addItem.setIcon("plus-circle");
 			addItem.onClick(() => {

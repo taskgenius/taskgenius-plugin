@@ -1,9 +1,12 @@
 import {
 	ItemView,
 	WorkspaceLeaf,
+	TFile,
 	ExtraButtonComponent,
 	Menu,
 	Scope,
+	View,
+	ViewStateResult,
 	debounce,
 	// FrontmatterCache,
 } from "obsidian";
@@ -63,6 +66,19 @@ interface TaskSpecificViewState {
 	viewId: ViewMode;
 	project?: string | null;
 	filterState?: RootFilterState | null;
+}
+
+// Duck-typed surface of the view components that switchView can activate
+interface ActivatableViewComponent {
+	containerEl: HTMLElement;
+	setTasks?: (
+		tasks: Task[],
+		allTasks?: Task[],
+		forceRefresh?: boolean,
+	) => void;
+	updateTasks?: (tasks: Task[]) => void;
+	setViewMode?: (viewId: ViewMode, project?: string | null) => void;
+	refreshReviewSettings?: () => void;
 }
 
 export class TaskSpecificView extends ItemView {
@@ -135,7 +151,7 @@ export class TaskSpecificView extends ItemView {
 		};
 	}
 
-	async setState(state: unknown, result: any) {
+	async setState(state: unknown, result: ViewStateResult) {
 		await super.setState(state, result);
 
 		if (state && typeof state === "object") {
@@ -250,7 +266,7 @@ export class TaskSpecificView extends ItemView {
 		this.initializeComponents();
 
 		// 3. 获取初始视图状态
-		const state = this.leaf.getViewState().state as any;
+		const state = this.leaf.getViewState().state;
 		const specificState = state as unknown as TaskSpecificViewState;
 		console.log("TaskSpecificView initial state:", specificState);
 		this.currentViewId = specificState?.viewId || "inbox"; // Fallback if state is missing
@@ -447,8 +463,11 @@ export class TaskSpecificView extends ItemView {
 				},
 				onEventContextMenu: (ev: MouseEvent, event: CalendarEvent) => {
 					// Extract original task from metadata to ensure all fields (like filePath) are present
-					const realTask = (event as any)?.metadata
-						?.originalTask as Task;
+					const realTask = (
+						event?.metadata as
+							| (Task["metadata"] & { originalTask?: Task })
+							| undefined
+					)?.originalTask as Task;
 					if (realTask) {
 						this.handleTaskContextMenu(ev, realTask);
 					} else {
@@ -708,7 +727,7 @@ export class TaskSpecificView extends ItemView {
 		this.kanbanComponent.containerEl.hide();
 		this.ganttComponent.containerEl.hide();
 
-		let targetComponent: any = null;
+		let targetComponent: ActivatableViewComponent | null | undefined = null;
 		let modeForComponent: ViewMode = viewId;
 
 		// Get view configuration to check for specific view types
@@ -817,7 +836,7 @@ export class TaskSpecificView extends ItemView {
 				// Filter out badge tasks for forecast view - they should only appear in event view
 				if (viewId === "forecast") {
 					filteredTasks = filteredTasks.filter(
-						(task) => !(task as any).badge,
+						(task) => !(task as Task & { badge?: boolean }).badge,
 					);
 				}
 
@@ -883,7 +902,7 @@ export class TaskSpecificView extends ItemView {
 					// Filter out badge tasks for forecast view - they should only appear in event view
 					if (component.getViewId() === "forecast") {
 						filteredTasks = filteredTasks.filter(
-							(task) => !(task as any).badge,
+							(task) => !(task as Task & { badge?: boolean }).badge,
 						);
 					}
 
@@ -907,7 +926,7 @@ export class TaskSpecificView extends ItemView {
 	/**
 	 * Get the currently active component based on currentViewId
 	 */
-	private getActiveComponent(): any {
+	private getActiveComponent(): ActivatableViewComponent | null | undefined {
 		if (!this.currentViewId) return null;
 
 		// Check for special view types first
@@ -1506,7 +1525,8 @@ export class TaskSpecificView extends ItemView {
 		const existingLeaf = this.app.workspace
 			.getLeavesOfType("markdown")
 			.find(
-				(leaf) => (leaf.view as any).file === file, // Type assertion needed here
+				(leaf) =>
+					(leaf.view as View & { file?: TFile | null }).file === file, // Type assertion needed here
 			);
 
 		const leafToUse = existingLeaf || this.app.workspace.getLeaf("tab"); // Open in new tab if not open

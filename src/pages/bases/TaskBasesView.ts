@@ -4,6 +4,7 @@ import {
 	BasesView,
 	BasesViewConfig,
 	BooleanValue,
+	Component,
 	DateValue,
 	debounce,
 	ListValue,
@@ -58,11 +59,16 @@ export const TaskBasesViewType = "task-genius";
  */
 type ViewComponentInstance = {
 	containerEl: HTMLElement;
-	setTasks?: (...args: any[]) => void;
-	updateTasks?: (...args: any[]) => void;
+	setTasks?: (
+		tasks: Task[],
+		allTasks?: Task[],
+		forceRefresh?: boolean,
+	) => void;
+	updateTasks?: (tasks: Task[]) => void;
 	setViewMode?: (viewMode: ViewMode, project?: string | null) => void;
 	// Some view components expose extra methods; keep them optional and duck-typed
 	refreshReviewSettings?: () => void;
+	unload?: () => void;
 };
 
 export class TaskBasesView extends BasesView {
@@ -222,8 +228,8 @@ export class TaskBasesView extends BasesView {
 			if (instance.containerEl) {
 				instance.containerEl.remove();
 			}
-			if (typeof (instance as any).unload === "function") {
-				this.removeChild(instance as any);
+			if (typeof instance.unload === "function") {
+				this.removeChild(instance as unknown as Component);
 			}
 		}
 
@@ -666,7 +672,7 @@ export class TaskBasesView extends BasesView {
 				];
 				for (const prop of propsToTry) {
 					try {
-						const val = entry.getValue(prop as any);
+						const val = entry.getValue(prop as BasesPropertyId);
 						if (val) {
 							debugValues[prop] = val.toString();
 						}
@@ -922,7 +928,7 @@ export class TaskBasesView extends BasesView {
 			const value = entry.getValue(prop);
 			if (value instanceof DateValue && value.isTruthy()) {
 				// DateValue has a date property that returns a Date object
-				const dateObj = (value as any).date;
+				const dateObj = (value as DateValue & { date?: unknown }).date;
 				if (dateObj instanceof Date) {
 					return dateObj.getTime();
 				}
@@ -1125,7 +1131,9 @@ export class TaskBasesView extends BasesView {
 				componentKey = `special:${viewId}`;
 
 				// Inject Bases-derived per-view config override into the component (if supported)
-				const compAny = specialComponent as any;
+				const compAny = specialComponent as typeof specialComponent & {
+					setConfigOverride?: (override: unknown) => void;
+				};
 				if (typeof compAny.setConfigOverride === "function") {
 					const ovr =
 						viewId === "kanban"
@@ -1156,9 +1164,9 @@ export class TaskBasesView extends BasesView {
 				// Unload previous component if it has unload method
 				if (
 					prevInstance &&
-					typeof (prevInstance as any).unload === "function"
+					typeof prevInstance.unload === "function"
 				) {
-					this.removeChild(prevInstance as any);
+					this.removeChild(prevInstance as unknown as Component);
 				}
 			}
 
@@ -1318,8 +1326,13 @@ export class TaskBasesView extends BasesView {
 								event: CalendarEvent,
 							) => {
 								// Extract original task from metadata to ensure all fields (like filePath) are present
-								const realTask = (event as any)?.metadata
-									?.originalTask as Task;
+								const realTask = (
+									event?.metadata as
+										| (Task["metadata"] & {
+												originalTask?: Task;
+										  })
+										| undefined
+								)?.originalTask as Task;
 								if (realTask) {
 									this.handleTaskContextMenu(ev, realTask);
 								} else {
@@ -1447,7 +1460,7 @@ export class TaskBasesView extends BasesView {
 			// Filter out badge tasks for forecast view
 			if (viewId === "forecast") {
 				filteredTasks = filteredTasks.filter(
-					(task) => !(task as any).badge,
+					(task) => !(task as Task & { badge?: boolean }).badge,
 				);
 			}
 
@@ -1507,7 +1520,7 @@ export class TaskBasesView extends BasesView {
 
 				if (component.getViewId() === "forecast") {
 					filteredTasks = filteredTasks.filter(
-						(task) => !(task as any).badge,
+						(task) => !(task as Task & { badge?: boolean }).badge,
 					);
 				}
 

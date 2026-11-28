@@ -9,10 +9,20 @@ import {
 	setIcon,
 	moment,
 } from "obsidian";
-import { EditorView } from "@codemirror/view";
 import { Transaction } from "@codemirror/state";
 import TaskProgressBarPlugin from "../../index";
 import { t } from "../../translations/helper";
+
+interface QuickCaptureMetadata {
+	dueDate?: Date;
+	priority?: number;
+	tags?: string[];
+}
+
+type ButtonStateUpdater = (
+	button: HTMLButtonElement,
+	isActive: boolean
+) => void;
 
 interface SuggestOption {
 	id: string;
@@ -21,14 +31,18 @@ interface SuggestOption {
 	description: string;
 	replacement: string;
 	trigger?: string;
-	action?: (editor: Editor, cursor: EditorPosition, metadata: any) => void;
+	action?: (
+		editor: Editor,
+		cursor: EditorPosition,
+		metadata: QuickCaptureMetadata | null | undefined
+	) => void;
 }
 
 export class QuickCaptureSuggest extends EditorSuggest<SuggestOption> {
 	plugin: TaskProgressBarPlugin;
 	private isQuickCaptureMode = false;
-	private taskMetadata: any = null;
-	private updateButtonState: any = null;
+	private taskMetadata: QuickCaptureMetadata | null | undefined = null;
+	private updateButtonState: ButtonStateUpdater | null | undefined = null;
 	private dateButton: HTMLButtonElement | null = null;
 	private priorityButton: HTMLButtonElement | null = null;
 	private tagsButton: HTMLButtonElement | null = null;
@@ -44,8 +58,8 @@ export class QuickCaptureSuggest extends EditorSuggest<SuggestOption> {
 	 */
 	setQuickCaptureContext(
 		isActive: boolean, 
-		metadata?: any, 
-		updateButtonState?: any,
+		metadata?: QuickCaptureMetadata, 
+		updateButtonState?: ButtonStateUpdater,
 		buttons?: {
 			dateButton: HTMLButtonElement;
 			priorityButton: HTMLButtonElement;
@@ -78,7 +92,7 @@ export class QuickCaptureSuggest extends EditorSuggest<SuggestOption> {
 		}
 
 		// Check if we're in a quick capture context
-		const editorEl = (editor as any).cm?.dom as HTMLElement;
+		const editorEl = editor.cm?.dom;
 		if (!editorEl || !editorEl.closest(".quick-capture-panel")) {
 			return null;
 		}
@@ -450,7 +464,7 @@ export class QuickCaptureSuggest extends EditorSuggest<SuggestOption> {
 		if (!editor || !start || !end) return;
 
 		// Replace the entire trigger + query with the replacement text
-		const view = (editor as any).cm as EditorView;
+		const view = editor.cm;
 		if (!view) {
 			// Fallback to old method if view is not available
 			editor.replaceRange(suggestion.replacement, start, end);

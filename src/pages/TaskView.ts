@@ -66,6 +66,19 @@ import { isCompletedStatusMark } from "@/modules/view-tasks/completedStatusPredi
 
 export const TASK_VIEW_TYPE = "task-genius-view";
 
+// Duck-typed surface of the view components that switchView can activate
+interface ActivatableViewComponent {
+	containerEl: HTMLElement;
+	setTasks?: (
+		tasks: Task[],
+		allTasks?: Task[],
+		forceRefresh?: boolean,
+	) => void;
+	updateTasks?: (tasks: Task[]) => void;
+	setViewMode?: (viewId: ViewMode, project?: string | null) => void;
+	refreshReviewSettings?: () => void;
+}
+
 export class TaskView extends ItemView {
 	// Main container elements
 	private rootContainerEl: HTMLElement;
@@ -582,8 +595,11 @@ export class TaskView extends ItemView {
 				},
 				onEventContextMenu: (ev: MouseEvent, event: CalendarEvent) => {
 					// Extract original task from metadata to ensure all fields (like filePath) are present
-					const realTask = (event as any)?.metadata
-						?.originalTask as Task;
+					const realTask = (
+						event?.metadata as
+							| (Task["metadata"] & { originalTask?: Task })
+							| undefined
+					)?.originalTask as Task;
 					if (realTask) {
 						this.handleTaskContextMenu(ev, realTask);
 					} else {
@@ -1015,7 +1031,7 @@ export class TaskView extends ItemView {
 		this.kanbanComponent.containerEl.hide();
 		this.ganttComponent.containerEl.hide();
 
-		let targetComponent: any = null;
+		let targetComponent: ActivatableViewComponent | null | undefined = null;
 		let modeForComponent: ViewMode = viewId;
 
 		// Get view configuration to check for specific view types
@@ -1124,7 +1140,7 @@ export class TaskView extends ItemView {
 				// Filter out badge tasks for forecast view - they should only appear in event view
 				if (viewId === "forecast") {
 					filteredTasks = filteredTasks.filter(
-						(task) => !(task as any).badge,
+						(task) => !(task as Task & { badge?: boolean }).badge,
 					);
 				}
 
@@ -1196,7 +1212,7 @@ export class TaskView extends ItemView {
 					// Filter out badge tasks for forecast view - they should only appear in event view
 					if (component.getViewId() === "forecast") {
 						filteredTasks = filteredTasks.filter(
-							(task) => !(task as any).badge,
+							(task) => !(task as Task & { badge?: boolean }).badge,
 						);
 					}
 

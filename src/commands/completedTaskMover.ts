@@ -12,6 +12,7 @@ import {
 	moment,
 } from "obsidian";
 import TaskProgressBarPlugin from "../index";
+import type { TaskProgressBarSettings } from "../common/setting-definition";
 import { buildIndentString, getTabSize } from "../utils";
 import { t } from "../translations/helper";
 
@@ -54,7 +55,7 @@ export class TaskUtils {
 	// Add marker to task (version, date, or custom)
 	static addMarkerToTask(
 		taskLine: string,
-		settings: any,
+		settings: TaskProgressBarSettings,
 		currentFile: TFile,
 		app: App,
 		isRoot = false
@@ -130,7 +131,7 @@ export class TaskUtils {
 	// Add marker to incomplete task (version, date, or custom)
 	static addMarkerToIncompletedTask(
 		taskLine: string,
-		settings: any,
+		settings: TaskProgressBarSettings,
 		currentFile: TFile,
 		app: App,
 		isRoot = false
@@ -214,7 +215,10 @@ export class TaskUtils {
 	}
 
 	// Check if a task mark represents a completed task
-	static isCompletedTaskMark(mark: string, settings: any): boolean {
+	static isCompletedTaskMark(
+		mark: string,
+		settings: TaskProgressBarSettings
+	): boolean {
 		const completedMarks = settings.taskStatuses.completed?.split("|") || [
 			"x",
 			"X",
@@ -234,7 +238,10 @@ export class TaskUtils {
 	}
 
 	// Check if a task mark represents an incomplete task
-	static isIncompletedTaskMark(mark: string, settings: any): boolean {
+	static isIncompletedTaskMark(
+		mark: string,
+		settings: TaskProgressBarSettings
+	): boolean {
 		const completedMarks = settings.taskStatuses.completed?.split("|") || [
 			"x",
 			"X",
@@ -253,7 +260,10 @@ export class TaskUtils {
 	}
 
 	// Complete tasks if the setting is enabled
-	static completeTaskIfNeeded(taskLine: string, settings: any): string {
+	static completeTaskIfNeeded(
+		taskLine: string,
+		settings: TaskProgressBarSettings
+	): string {
 		// If completeAllMovedTasks is not enabled, return the original line
 		if (!settings.completedTaskMover.completeAllMovedTasks) {
 			return taskLine;
@@ -381,7 +391,7 @@ export class TaskUtils {
 			| "all"
 			| "allIncompleted"
 			| "directIncompletedChildren",
-		settings: any,
+		settings: TaskProgressBarSettings,
 		currentFile: TFile,
 		app: App,
 		isSourceFile = true
@@ -491,7 +501,7 @@ export class TaskUtils {
 			| "all"
 			| "allIncompleted"
 			| "directIncompletedChildren",
-		settings: any,
+		settings: TaskProgressBarSettings,
 		currentFile: TFile,
 		app: App,
 		isSourceFile = true
