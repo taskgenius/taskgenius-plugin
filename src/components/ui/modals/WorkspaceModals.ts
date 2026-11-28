@@ -141,7 +141,7 @@ export class CreateWorkspaceModal extends Modal {
 			text: t("Cancel"),
 		});
 
-		createButton.addEventListener("click", async () => {
+		createButton.addEventListener("click", () => void (async () => {
 			const name = this.name.trim();
 			const baseId = this.selectWorkspaceId || undefined;
 
@@ -168,7 +168,7 @@ export class CreateWorkspaceModal extends Modal {
 				this.onCreated(workspace);
 				this.close();
 			}
-		});
+		})());
 
 		cancelButton.addEventListener("click", () => {
 			this.close();
@@ -256,7 +256,7 @@ export class RenameWorkspaceModal extends Modal {
 			text: t("Cancel"),
 		});
 
-		saveButton.addEventListener("click", async () => {
+		saveButton.addEventListener("click", () => void (async () => {
 			const newName = this.nameInput.value.trim();
 
 			if (!newName) {
@@ -283,7 +283,7 @@ export class RenameWorkspaceModal extends Modal {
 				this.onRenamed();
 				this.close();
 			}
-		});
+		})());
 
 		cancelButton.addEventListener("click", () => {
 			this.close();
@@ -336,7 +336,7 @@ export class DeleteWorkspaceModal extends Modal {
 			text: t("Cancel"),
 		});
 
-		deleteButton.addEventListener("click", async () => {
+		deleteButton.addEventListener("click", () => void (async () => {
 			if (this.plugin.workspaceManager) {
 				console.log("[TG-WORKSPACE] modal:delete", {
 					id: this.workspace.id,
@@ -355,7 +355,7 @@ export class DeleteWorkspaceModal extends Modal {
 				this.onDeleted();
 				this.close();
 			}
-		});
+		})());
 
 		cancelButton.addEventListener("click", () => {
 			this.close();

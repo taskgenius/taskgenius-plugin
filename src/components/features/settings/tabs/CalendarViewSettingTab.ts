@@ -204,7 +204,7 @@ function renderCustomViewsList(
 		ghostClass: "sortable-ghost",
 		chosenClass: "sortable-chosen",
 		dragClass: "sortable-drag",
-		onEnd: async (evt) => {
+		onEnd: (evt) => void (async () => {
 			const views = settingTab.plugin.settings.customCalendarViews || [];
 			const [movedItem] = views.splice(evt.oldIndex!, 1);
 			views.splice(evt.newIndex!, 0, movedItem);
@@ -223,7 +223,7 @@ function renderCustomViewsList(
 				"task-genius:calendar-views-changed",
 				{ reason: "order-changed" },
 			);
-		},
+		})(),
 	});
 }
 
@@ -431,7 +431,7 @@ function openCreateViewModal(
 		settingTab.app,
 		settingTab.plugin,
 		newView,
-		async (savedView) => {
+		(savedView) => void (async () => {
 			const views = settingTab.plugin.settings.customCalendarViews || [];
 			views.push(savedView);
 			settingTab.plugin.settings.customCalendarViews = views;
@@ -444,7 +444,7 @@ function openCreateViewModal(
 				"task-genius:calendar-views-changed",
 				{ reason: "view-added", viewId: savedView.id },
 			);
-		},
+		})(),
 	).open();
 }
 
@@ -460,7 +460,7 @@ function openEditViewModal(
 		settingTab.app,
 		settingTab.plugin,
 		{ ...view },
-		async (savedView) => {
+		(savedView) => void (async () => {
 			const views = settingTab.plugin.settings.customCalendarViews || [];
 			const index = views.findIndex((v) => v.id === savedView.id);
 			if (index !== -1) {
@@ -477,6 +477,6 @@ function openEditViewModal(
 					{ reason: "view-updated", viewId: savedView.id },
 				);
 			}
-		},
+		})(),
 	).open();
 }

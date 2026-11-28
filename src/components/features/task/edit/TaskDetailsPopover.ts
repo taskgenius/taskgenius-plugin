@@ -82,7 +82,7 @@ export class TaskDetailsPopover
 		this.metadataEditor.showTask(this.task);
 
 		// Listen for metadata change events
-		this.metadataEditor.onMetadataChange = async (event) => {
+		this.metadataEditor.onMetadataChange = (event) => {
 			// Determine if the field is a top-level task property or metadata property
 			const topLevelFields = ["status", "completed", "content"];
 			const isTopLevelField = topLevelFields.includes(event.field);

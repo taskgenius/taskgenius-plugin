@@ -440,7 +440,7 @@ export class FluentDataManager extends Component {
 				on(
 					this.plugin.app,
 					Events.BATCH_OPERATION_COMPLETE,
-					async (payload) => {
+					(payload) => void (async () => {
 						console.log(
 							`[FluentData] Batch operation complete: ${payload.successCount} succeeded, ${payload.failCount} failed`,
 						);
@@ -451,16 +451,16 @@ export class FluentDataManager extends Component {
 							await this.loadTasks(false);
 							this.onUpdateNeeded?.("batch-operation-complete");
 						}
-					},
+					})(),
 				),
 			);
 
 			// Listen for cache ready event
 			this.registerEvent(
-				on(this.plugin.app, Events.CACHE_READY, async () => {
+				on(this.plugin.app, Events.CACHE_READY, () => void (async () => {
 					await this.loadTasks();
 					this.onUpdateNeeded?.("cache-ready");
-				}),
+				})()),
 			);
 
 			// Listen for task cache updates

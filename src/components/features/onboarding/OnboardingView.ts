@@ -112,9 +112,9 @@ export class OnboardingView extends ItemView {
 			this.renderCurrentStep();
 		});
 
-		this.controller.on("completed", async () => {
+		this.controller.on("completed", () => void (async () => {
 			await this.completeOnboarding();
-		});
+		})());
 	}
 
 	/**

@@ -12,7 +12,7 @@ export class WorkspaceSelector {
 	private containerEl: HTMLElement;
 	private plugin: TaskProgressBarPlugin;
 	private currentWorkspaceId: string;
-	private onWorkspaceChange: (workspaceId: string) => void;
+	private onWorkspaceChange: (workspaceId: string) => Promise<void>;
 	private selectorButton: HTMLDivElement | null = null;
 	private workspaceIconEl: HTMLDivElement | null = null;
 	private workspaceNameEl: HTMLSpanElement | null = null;
@@ -21,7 +21,7 @@ export class WorkspaceSelector {
 	constructor(
 		containerEl: HTMLElement,
 		plugin: TaskProgressBarPlugin,
-		onWorkspaceChange: (workspaceId: string) => void,
+		onWorkspaceChange: (workspaceId: string) => Promise<void>,
 	) {
 		this.containerEl = containerEl;
 		this.plugin = plugin;
@@ -219,7 +219,7 @@ export class WorkspaceSelector {
 
 	private showCreateWorkspaceDialog() {
 		new CreateWorkspaceModal(this.plugin, (workspace) => {
-			this.onWorkspaceChange(workspace.id);
+			void this.onWorkspaceChange(workspace.id);
 			this.currentWorkspaceId = workspace.id;
 			this.updateActiveWorkspaceView();
 		}).open();

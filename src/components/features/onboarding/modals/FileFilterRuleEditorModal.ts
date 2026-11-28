@@ -226,10 +226,10 @@ export class FileFilterRuleEditorModal extends Modal {
 				});
 			}
 
-			pathInput.addEventListener("input", async () => {
+			pathInput.addEventListener("input", () => void (async () => {
 				rule.path = pathInput.value;
 				await this.plugin.saveSettings();
-			});
+			})());
 
 			const enabledContainer = ruleContainer.createDiv({
 				cls: "file-filter-rule-enabled",
@@ -241,11 +241,11 @@ export class FileFilterRuleEditorModal extends Modal {
 			});
 			enabledCheckbox.checked = rule.enabled;
 
-			enabledCheckbox.addEventListener("change", async () => {
+			enabledCheckbox.addEventListener("change", () => void (async () => {
 				rule.enabled = enabledCheckbox.checked;
 				await this.plugin.saveSettings();
 				this.updateStats();
-			});
+			})());
 
 			const deleteButton = ruleContainer.createEl("button", {
 				cls: "file-filter-rule-delete mod-destructive",
@@ -253,12 +253,12 @@ export class FileFilterRuleEditorModal extends Modal {
 			setIcon(deleteButton, "trash");
 			deleteButton.title = t("Delete rule");
 
-			deleteButton.addEventListener("click", async () => {
+			deleteButton.addEventListener("click", () => void (async () => {
 				this.plugin.settings.fileFilter.rules.splice(index, 1);
 				await this.plugin.saveSettings();
 				this.renderRules();
 				this.updateStats();
-			});
+			})());
 		});
 	}
 

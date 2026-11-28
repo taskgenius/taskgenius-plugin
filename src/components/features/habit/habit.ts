@@ -35,7 +35,7 @@ export class Habit extends Component {
 		this.containerEl = parentEl.createDiv("tg-habit-component-container");
 	}
 
-	async onload() {
+	onload() {
 		if (this.plugin) {
 			// Cast to any to avoid TypeScript error about event name
 			this.registerEvent(
@@ -125,7 +125,7 @@ export class Habit extends Component {
 			this.plugin.app,
 			this.plugin,
 			null, // null for new habit
-			async (habitData) => {
+			(habitData) => void (async () => {
 				// Save the new habit
 				if (!this.plugin.settings.habit.habits) {
 					this.plugin.settings.habit.habits = [];
@@ -140,7 +140,7 @@ export class Habit extends Component {
 
 				new Notice(t("Habit created successfully"));
 				this.redraw();
-			}
+			})()
 		).open();
 	}
 

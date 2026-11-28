@@ -375,7 +375,7 @@ export abstract class BaseQuickCaptureModal extends Modal {
 			cls: "quick-capture-continue",
 		});
 		continueButton.addEventListener("click", () =>
-			this.handleContinueCreate(),
+			void this.handleContinueCreate(),
 		);
 
 		// Right side: Main action buttons
@@ -389,7 +389,7 @@ export abstract class BaseQuickCaptureModal extends Modal {
 				this.currentMode === "file" ? t("Save as File") : t("Add Task"),
 			cls: "mod-cta",
 		});
-		submitButton.addEventListener("click", () => this.handleSubmit());
+		submitButton.addEventListener("click", () => void this.handleSubmit());
 
 		// Cancel button
 		const cancelButton = rightContainer.createEl("button", {

@@ -168,7 +168,7 @@ export function renderTaskStatusSettingsTab(
 				const confirmButton = buttonContainer.createEl("button");
 				confirmButton.setText(t("Apply Theme"));
 				confirmButton.addClass("mod-cta");
-				confirmButton.addEventListener("click", async () => {
+				confirmButton.addEventListener("click", () => {
 					modal.close();
 
 					// Apply the selected theme's task statuses
@@ -337,11 +337,11 @@ export function renderTaskStatusSettingsTab(
 						description: t(config.description),
 						placeholder: config.placeholder,
 						values: getStatusSymbols(),
-						onSave: async (values) => {
+						onSave: (values) => {
 							settingTab.plugin.settings.taskStatuses[statusKey] =
 								values.join("|") ||
 								DEFAULT_SETTINGS.taskStatuses[statusKey];
-							await settingTab.applySettingsUpdate();
+							settingTab.applySettingsUpdate();
 							updateButtonText();
 
 							// Update Task Genius Icon Manager
@@ -754,7 +754,7 @@ export function renderTaskStatusSettingsTab(
 					const confirmButton = buttonContainer.createEl("button");
 					confirmButton.setText(t("Add Cycle"));
 					confirmButton.addClass("mod-cta");
-					confirmButton.addEventListener("click", async () => {
+					confirmButton.addEventListener("click", () => {
 						modal.close();
 
 						// Add a new cycle based on the selected theme

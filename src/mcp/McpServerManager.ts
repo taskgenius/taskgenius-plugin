@@ -124,7 +124,7 @@ export class McpServerManager {
 				console.log(
 					`Attempting auto-restart (${this.autoRestartAttempts}/${this.maxAutoRestartAttempts})`
 				);
-				window.setTimeout(() => this.start(), 5000);
+				window.setTimeout(() => void this.start(), 5000);
 			}
 		}
 	}

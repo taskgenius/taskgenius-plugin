@@ -50,7 +50,7 @@ export function renderAboutSettingsTab(
 						),
 						confirmText: t("Reset"),
 						cancelText: t("Cancel"),
-						onConfirm: async (confirmed) => {
+						onConfirm: (confirmed) => void (async () => {
 							if (confirmed) {
 								// Reset all settings to defaults
 								settingTab.plugin.settings = Object.assign(
@@ -69,7 +69,7 @@ export function renderAboutSettingsTab(
 									)
 								);
 							}
-						},
+						})(),
 					}).open();
 				});
 		});

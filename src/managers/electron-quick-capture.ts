@@ -172,7 +172,7 @@ export class ElectronQuickCapture {
 			} catch (error) {
 				console.error("Failed to create capture window:", error);
 				new Notice(t("Failed to open quick capture window"));
-				reject(error);
+				reject(error instanceof Error ? error : new Error(String(error)));
 			}
 		});
 	}

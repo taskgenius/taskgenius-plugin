@@ -138,7 +138,7 @@ export class HabitList {
 			this.app,
 			this.plugin,
 			habitData || null,
-			async (updatedHabit: BaseHabitData) => {
+			(updatedHabit: BaseHabitData) => void (async () => {
 				// 确保habits数组已初始化
 				if (!this.plugin.settings.habit.habits) {
 					this.plugin.settings.habit.habits = [];
@@ -164,7 +164,7 @@ export class HabitList {
 				await this.plugin.habitManager?.initializeHabits();
 				this.render();
 				new Notice(habitData ? t("Habit updated") : t("Habit added"));
-			},
+			})(),
 		);
 
 		dialog.open();

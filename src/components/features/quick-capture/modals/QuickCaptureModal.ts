@@ -227,7 +227,7 @@ export class QuickCaptureModal extends Modal {
 			text: t("Capture"),
 			cls: "mod-cta",
 		});
-		submitButton.addEventListener("click", () => this.handleSubmit());
+		submitButton.addEventListener("click", () => void this.handleSubmit());
 
 		const cancelButton = buttonContainer.createEl("button", {
 			text: t("Cancel"),
@@ -504,7 +504,7 @@ export class QuickCaptureModal extends Modal {
 			text: t("Capture"),
 			cls: "mod-cta",
 		});
-		submitButton.addEventListener("click", () => this.handleSubmit());
+		submitButton.addEventListener("click", () => void this.handleSubmit());
 
 		const cancelButton = buttonContainer.createEl("button", {
 			text: t("Cancel"),

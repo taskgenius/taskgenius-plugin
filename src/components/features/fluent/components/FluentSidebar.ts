@@ -491,7 +491,7 @@ export class FluentSidebar extends Component {
 			dragClass: "sortable-drag",
 			delay: Platform.isMobile ? 200 : 0,
 			delayOnTouchOnly: true,
-			onEnd: (evt) => this.handleReorder(evt),
+			onEnd: (evt) => void this.handleReorder(evt),
 		});
 		this.sortables.push(sortable);
 	}
@@ -713,7 +713,7 @@ export class FluentSidebar extends Component {
 					text: t("Cancel"),
 				});
 
-				createButton.addEventListener("click", async () => {
+				createButton.addEventListener("click", () => void (async () => {
 					const name = this.nameInput.value.trim();
 					if (name && this.plugin.workspaceManager) {
 						await this.plugin.workspaceManager.createWorkspace(
@@ -731,7 +731,7 @@ export class FluentSidebar extends Component {
 					} else {
 						new Notice(t("Please enter a workspace name"));
 					}
-				});
+				})());
 
 				cancelButton.addEventListener("click", () => {
 					this.close();

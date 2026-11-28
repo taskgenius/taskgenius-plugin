@@ -1004,7 +1004,7 @@ export class FluentTaskView extends ItemView {
 		// Workspace switch event
 		if (this.plugin.workspaceManager) {
 			this.registerEvent(
-				onWorkspaceSwitched(this.app, async (payload) => {
+				onWorkspaceSwitched(this.app, (payload) => void (async () => {
 					if (payload.workspaceId !== this.workspaceId) {
 						// Save current workspace state immediately (before switching)
 						const snapshot =
@@ -1083,25 +1083,25 @@ export class FluentTaskView extends ItemView {
 						// Reload tasks
 						await this.dataManager.loadTasks();
 					}
-				})
+				})())
 			);
 
 			// Workspace overrides saved event
 			this.registerEvent(
-				onWorkspaceOverridesSaved(this.app, async (payload) => {
+				onWorkspaceOverridesSaved(this.app, (payload) => void (async () => {
 					if (payload.workspaceId === this.workspaceId) {
 						await this.workspaceStateManager.applyWorkspaceSettings();
 						await this.dataManager.loadTasks();
 					}
-				})
+				})())
 			);
 
 			// Settings changed event (skip for filter state changes)
 			this.registerEvent(
-				on(this.app, Events.SETTINGS_CHANGED, async () => {
+				on(this.app, Events.SETTINGS_CHANGED, () => void (async () => {
 					// Reload on settings change (unless caused by filter state save)
 					await this.dataManager.loadTasks();
-				})
+				})())
 			);
 		}
 

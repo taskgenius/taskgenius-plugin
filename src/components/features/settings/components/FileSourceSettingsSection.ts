@@ -173,7 +173,7 @@ function createRecognitionStrategiesSection(
 						),
 						placeholder: t("Enter metadata field name"),
 						values: getTaskFields(),
-						onSave: async (values) => {
+						onSave: (values) => void (async () => {
 							plugin.settings.fileSource.recognitionStrategies.metadata.taskFields =
 								values;
 							await plugin.saveSettings();
@@ -184,7 +184,7 @@ function createRecognitionStrategiesSection(
 								),
 								6000,
 							);
-						},
+						})(),
 					}).open();
 				});
 			});
@@ -271,7 +271,7 @@ function createRecognitionStrategiesSection(
 						),
 						placeholder: t("Enter tag (e.g., #task)"),
 						values: getTaskTags(),
-						onSave: async (values) => {
+						onSave: (values) => void (async () => {
 							plugin.settings.fileSource.recognitionStrategies.tags.taskTags =
 								values;
 							await plugin.saveSettings();
@@ -282,7 +282,7 @@ function createRecognitionStrategiesSection(
 								),
 								6000,
 							);
-						},
+						})(),
 					}).open();
 				});
 			});
@@ -370,7 +370,7 @@ function createRecognitionStrategiesSection(
 							"Enter path (e.g., Projects/, Tasks/**/*.md)",
 						),
 						values: getTaskPaths(),
-						onSave: async (values) => {
+						onSave: (values) => void (async () => {
 							plugin.settings.fileSource.recognitionStrategies.paths.taskPaths =
 								values;
 							await plugin.saveSettings();
@@ -381,7 +381,7 @@ function createRecognitionStrategiesSection(
 								),
 								6000,
 							);
-						},
+						})(),
 					}).open();
 				});
 			});

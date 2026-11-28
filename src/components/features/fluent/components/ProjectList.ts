@@ -77,7 +77,11 @@ export class ProjectList extends Component {
 		});
 	}
 
-	async onload() {
+	onload() {
+		void this.onloadAsync();
+	}
+
+	private async onloadAsync() {
 		await this.loadSortPreference();
 		await this.loadExpandedNodes();
 		await this.loadProjects();
@@ -201,7 +205,7 @@ export class ProjectList extends Component {
 	}
 
 	private async saveSortPreference() {
-		await this.plugin.app.saveLocalStorage(
+		this.plugin.app.saveLocalStorage(
 			this.STORAGE_KEY,
 			this.currentSort,
 		);
@@ -226,7 +230,7 @@ export class ProjectList extends Component {
 	}
 
 	private async saveExpandedNodes() {
-		await this.plugin.app.saveLocalStorage(
+		this.plugin.app.saveLocalStorage(
 			this.EXPANDED_KEY,
 			Array.from(this.expandedNodes),
 		);
@@ -725,9 +729,9 @@ export class ProjectList extends Component {
 			const modal = new ProjectModal(
 				this.plugin.app,
 				this.plugin,
-				async (project) => {
+				(project) => void (async () => {
 					await this.saveProject(project);
-				},
+				})(),
 			);
 			modal.open();
 		} else {
@@ -735,13 +739,13 @@ export class ProjectList extends Component {
 			this.currentPopover = new ProjectPopover(
 				this.plugin,
 				buttonEl,
-				async (project) => {
+				(project) => void (async () => {
 					await this.saveProject(project);
 					if (this.currentPopover) {
 						this.removeChild(this.currentPopover);
 						this.currentPopover = null;
 					}
-				},
+				})(),
 				() => {
 					if (this.currentPopover) {
 						this.removeChild(this.currentPopover);
@@ -956,9 +960,9 @@ export class ProjectList extends Component {
 			this.plugin.app,
 			this.plugin,
 			customProject,
-			async (updatedProject) => {
+			(updatedProject) => void (async () => {
 				await this.updateProject(updatedProject);
-			},
+			})(),
 		);
 		modal.open();
 	}
@@ -1062,7 +1066,7 @@ export class ProjectList extends Component {
 				const { contentEl } = this;
 				contentEl.empty();
 			}
-		})(this.plugin.app, async () => {
+		})(this.plugin.app, () => void (async () => {
 			// Remove from custom projects
 			if (this.plugin.settings.projectConfig?.customProjects) {
 				const index =
@@ -1088,7 +1092,7 @@ export class ProjectList extends Component {
 					void this.loadProjects();
 				}
 			}
-		});
+		})());
 
 		modal.open();
 	}

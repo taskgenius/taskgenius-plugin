@@ -121,7 +121,7 @@ class ViewComponentFactory {
 							onTaskSelected: handlers.onTaskSelected,
 							onTaskCompleted: handlers.onTaskCompleted,
 							onTaskContextMenu: handlers.onTaskContextMenu,
-							onTaskUpdated: async (task: Task) => {
+							onTaskUpdated: (task: Task) => void (async () => {
 								// Handle task updates through WriteAPI
 								if (plugin.writeAPI) {
 									const result =
@@ -138,7 +138,7 @@ class ViewComponentFactory {
 								} else {
 									console.error("WriteAPI not available");
 								}
-							},
+							})(),
 						},
 					);
 				}

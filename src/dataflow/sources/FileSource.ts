@@ -177,7 +177,7 @@ export class FileSource {
 		}
 
 		// Set new debounced timeout
-		const timeout = window.setTimeout(async () => {
+		const timeout = window.setTimeout(() => void (async () => {
 			this.pendingUpdates.delete(filePath);
 
 			try {
@@ -188,7 +188,7 @@ export class FileSource {
 					error
 				);
 			}
-		}, this.DEBOUNCE_DELAY);
+		})(), this.DEBOUNCE_DELAY);
 
 		this.pendingUpdates.set(filePath, timeout);
 	}

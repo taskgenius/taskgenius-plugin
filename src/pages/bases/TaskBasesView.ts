@@ -1018,10 +1018,13 @@ export class TaskBasesView extends BasesView {
 	 * Setup event handlers for components
 	 */
 	private setupComponentEvents() {
-		this.detailsComponent.onTaskToggleComplete = (task: Task) =>
-			this.toggleTaskCompletion(task);
+		this.detailsComponent.onTaskToggleComplete = (task: Task) => {
+			this.toggleTaskCompletion(task).catch((error) => {
+				console.error("Failed to toggle task completion:", error);
+			});
+		};
 
-		this.detailsComponent.onTaskEdit = (task: Task) => this.editTask(task);
+		this.detailsComponent.onTaskEdit = (task: Task) => void this.editTask(task);
 		this.detailsComponent.onTaskUpdate = async (
 			originalTask: Task,
 			updatedTask: Task,
@@ -1170,8 +1173,11 @@ export class TaskBasesView extends BasesView {
 						{
 							onTaskSelected: (task: Task | null) =>
 								this.handleTaskSelection(task),
-							onTaskCompleted: (task: Task) =>
-								this.toggleTaskCompletion(task),
+							onTaskCompleted: (task: Task) => {
+								this.toggleTaskCompletion(task).catch((error) => {
+									console.error("Failed to toggle task completion:", error);
+								});
+							},
 							onTaskContextMenu: (
 								event: MouseEvent,
 								task: Task,
@@ -1193,8 +1199,11 @@ export class TaskBasesView extends BasesView {
 						{
 							onTaskSelected: (task: Task | null) =>
 								this.handleTaskSelection(task),
-							onTaskCompleted: (task: Task) =>
-								this.toggleTaskCompletion(task),
+							onTaskCompleted: (task: Task) => {
+								this.toggleTaskCompletion(task).catch((error) => {
+									console.error("Failed to toggle task completion:", error);
+								});
+							},
 							onTaskUpdate: async (
 								originalTask: Task,
 								updatedTask: Task,
@@ -1223,8 +1232,11 @@ export class TaskBasesView extends BasesView {
 						{
 							onTaskSelected: (task: Task | null) =>
 								this.handleTaskSelection(task),
-							onTaskCompleted: (task: Task) =>
-								this.toggleTaskCompletion(task),
+							onTaskCompleted: (task: Task) => {
+								this.toggleTaskCompletion(task).catch((error) => {
+									console.error("Failed to toggle task completion:", error);
+								});
+							},
 							onTaskContextMenu: (
 								event: MouseEvent,
 								task: Task,
@@ -1245,8 +1257,11 @@ export class TaskBasesView extends BasesView {
 						{
 							onTaskSelected: (task: Task | null) =>
 								this.handleTaskSelection(task),
-							onTaskCompleted: (task: Task) =>
-								this.toggleTaskCompletion(task),
+							onTaskCompleted: (task: Task) => {
+								this.toggleTaskCompletion(task).catch((error) => {
+									console.error("Failed to toggle task completion:", error);
+								});
+							},
 							onTaskContextMenu: (
 								event: MouseEvent,
 								task: Task,
@@ -1267,8 +1282,11 @@ export class TaskBasesView extends BasesView {
 						{
 							onTaskSelected: (task: Task | null) =>
 								this.handleTaskSelection(task),
-							onTaskCompleted: (task: Task) =>
-								this.toggleTaskCompletion(task),
+							onTaskCompleted: (task: Task) => {
+								this.toggleTaskCompletion(task).catch((error) => {
+									console.error("Failed to toggle task completion:", error);
+								});
+							},
 							onTaskContextMenu: (
 								event: MouseEvent,
 								task: Task,
@@ -1290,8 +1308,11 @@ export class TaskBasesView extends BasesView {
 						{
 							onTaskSelected: (task: Task | null) =>
 								this.handleTaskSelection(task),
-							onTaskCompleted: (task: Task) =>
-								this.toggleTaskCompletion(task),
+							onTaskCompleted: (task: Task) => {
+								this.toggleTaskCompletion(task).catch((error) => {
+									console.error("Failed to toggle task completion:", error);
+								});
+							},
 							onEventContextMenu: (
 								ev: MouseEvent,
 								event: CalendarEvent,
