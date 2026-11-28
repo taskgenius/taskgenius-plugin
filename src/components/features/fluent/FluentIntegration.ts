@@ -61,7 +61,7 @@ export class FluentIntegration {
 					TG_RIGHT_DETAIL_VIEW_TYPE,
 				]);
 				if (!watched.has(vt)) return;
-				const ws = this.plugin.app.workspace as Workspace & any;
+				const ws: Workspace = this.plugin.app.workspace;
 				this.revealingSideLeaves = true;
 				try {
 					// Ensure side leaves exist
@@ -76,8 +76,8 @@ export class FluentIntegration {
 						{ active: false },
 					);
 					// Bring them to front within their splits (without keeping focus)
-					if (leftLeaf) ws.revealLeaf(leftLeaf);
-					if (rightLeaf) ws.revealLeaf(rightLeaf);
+					if (leftLeaf) void ws.revealLeaf(leftLeaf);
+					if (rightLeaf) void ws.revealLeaf(rightLeaf);
 					// Expand sidebars if they are collapsed
 					if (
 						ws.leftSplit?.collapsed &&
@@ -90,8 +90,7 @@ export class FluentIntegration {
 					)
 						ws.rightSplit.expand();
 					// Restore focus to the currently active (incoming) leaf
-					if (ws.setActiveLeaf && leaf)
-						ws.setActiveLeaf(leaf, { focus: true });
+					if (leaf) ws.setActiveLeaf(leaf, { focus: true });
 				} catch (_) {
 					// noop
 				} finally {

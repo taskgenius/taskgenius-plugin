@@ -30,7 +30,7 @@ export type ViewMode =
 	| "tags"
 	| "review"
 	| "flagged" // Added flagged as it was in the default config attempt
-	| string; // Allow custom view IDs
+	| (string & {}); // Allow custom view IDs (`& {}` keeps literal autocompletion)
 
 export type DateExistType = "hasDate" | "noDate" | "any";
 export type PropertyExistType = "hasProperty" | "noProperty" | "any";

@@ -936,7 +936,10 @@ export class ContentComponent extends Component {
 		return rect.width > 0 && rect.height > 0;
 	}
 
-	private debounceRefreshTaskList = debounce(this.refreshTaskList, 150);
+	private debounceRefreshTaskList = debounce(
+		() => this.refreshTaskList(),
+		150,
+	);
 
 	private refreshTaskList() {
 		console.log("refreshing");

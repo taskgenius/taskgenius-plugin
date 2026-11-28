@@ -564,13 +564,11 @@ export class TimeParsingService {
 		const normalizeParsedDate = (
 			dateValue: Date,
 			textFragment: string,
-			timeExpr?:
-				| {
-						timeComponent?: TimeComponent;
-						rangeStart?: TimeComponent;
-						rangeEnd?: TimeComponent;
-				  }
-				| undefined,
+			timeExpr?: {
+				timeComponent?: TimeComponent;
+				rangeStart?: TimeComponent;
+				rangeEnd?: TimeComponent;
+			},
 		): Date => {
 			const normalized = new Date(dateValue);
 			const manualMatch = textFragment.match(DATE_TIME_PATTERN);

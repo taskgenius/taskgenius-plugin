@@ -141,6 +141,7 @@ export class EmbeddableMarkdownEditor {
 		this.scope.register(["Mod"], "Enter", () => true);
 
 		// Store reference to self for the patched method BEFORE using it
+		// eslint-disable-next-line @typescript-eslint/no-this-alias -- the patched prototype method needs its own dynamic `this` (the CodeMirror editor) and this wrapper instance, so an arrow function cannot replace the alias
 		const self = this;
 
 		// Use monkey-around to safely patch the method

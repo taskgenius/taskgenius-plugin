@@ -65,7 +65,7 @@ import { createTaskCheckbox } from "@/components/features/task/view/details";
 
 // View modes - now includes custom view IDs
 type BuiltinCalendarViewMode = "year" | "month" | "week" | "day" | "agenda";
-type CalendarViewMode = BuiltinCalendarViewMode | string;
+type CalendarViewMode = BuiltinCalendarViewMode | (string & {});
 
 // Legacy CalendarEvent interface (extends Task)
 export interface CalendarEvent extends Task {

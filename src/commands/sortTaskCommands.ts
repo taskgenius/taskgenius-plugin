@@ -101,7 +101,8 @@ export function parseTasksForSorting(
 
 			if (
 				!parsedTask.completed &&
-				parsedTask.status !== SortableTaskStatus.Cancelled && // Compare against enum
+				parsedTask.status !==
+					(SortableTaskStatus.Cancelled as string) && // Compare against enum
 				parsedTask.metadata.dueDate &&
 				parsedTask.metadata.dueDate < todayTimestamp
 			) {

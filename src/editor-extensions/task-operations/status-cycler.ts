@@ -751,7 +751,8 @@ export function handleCycleCompleteStatusTransaction(
 
 		// NEW: Check if user's input already matches the next mark in the cycle
 		// Get the user's input from the transaction
-		let userInputMark: string | null = null;
+		// Declared via `as` so TS doesn't narrow it to `null`: it is assigned in the callback below
+		let userInputMark = null as string | null;
 		tr.changes.iterChanges((fromA, toA, fromB, toB, inserted) => {
 			const insertedText = inserted.toString();
 			// Check if this change is at the task marker position

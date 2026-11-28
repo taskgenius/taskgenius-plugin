@@ -4,7 +4,7 @@ import type { Task } from "@/types/task";
 export class TrayMenuBuilder {
 	constructor(private plugin: TaskProgressBarPlugin) {}
 
-	private getElectron(): any | null {
+	private getElectron(): any {
 		try {
 			const injected =
 				(window as any).electron;

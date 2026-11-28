@@ -44,7 +44,9 @@ export function isSupportedFileWithFilter(
 /**
  * Check if a file extension is supported for task parsing
  */
-export function isSupportedFileExtension(extension: string): boolean {
+export function isSupportedFileExtension(
+	extension: string
+): extension is SupportedFileType {
 	return Object.values(SupportedFileType).includes(
 		extension as SupportedFileType
 	);
@@ -54,27 +56,21 @@ export function isSupportedFileExtension(extension: string): boolean {
  * Get the file type from a file
  */
 export function getFileType(file: TFile): SupportedFileType | null {
-	if (file.extension === SupportedFileType.MARKDOWN) {
-		return SupportedFileType.MARKDOWN;
-	}
-	if (file.extension === SupportedFileType.CANVAS) {
-		return SupportedFileType.CANVAS;
-	}
-	return null;
+	return isSupportedFileExtension(file.extension) ? file.extension : null;
 }
 
 /**
  * Check if a file is a markdown file
  */
 export function isMarkdownFile(file: TFile): boolean {
-	return file.extension === SupportedFileType.MARKDOWN;
+	return getFileType(file) === SupportedFileType.MARKDOWN;
 }
 
 /**
  * Check if a file is a canvas file
  */
 export function isCanvasFile(file: TFile): boolean {
-	return file.extension === SupportedFileType.CANVAS;
+	return getFileType(file) === SupportedFileType.CANVAS;
 }
 
 /**

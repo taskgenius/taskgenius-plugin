@@ -12,7 +12,7 @@ export class DesktopIntegrationManager extends Component {
 	private midnightTimeout: number | null = null;
 	private notifiedKeys: Set<string> = new Set();
 	private statusBarItem: HTMLElement | null = null;
-	private electronTray: any | null = null;
+	private electronTray: any = null;
 	private trayOwnerToken?: symbol;
 	private nativeThemeHandler?: () => void;
 	private beforeUnloadHandler?: () => void;
@@ -207,7 +207,7 @@ export class DesktopIntegrationManager extends Component {
 		return df.getQueryAPI?.();
 	}
 
-	private getElectron(): any | null {
+	private getElectron(): any {
 		try {
 			// Prefer window.electron injected by preload (per your change)
 			const injected =
@@ -337,7 +337,7 @@ export class DesktopIntegrationManager extends Component {
 		}
 	}
 
-	private getNativeTheme(): any | null {
+	private getNativeTheme(): any {
 		try {
 			const electron = this.getElectron();
 			return (
@@ -1066,7 +1066,7 @@ export class DesktopIntegrationManager extends Component {
 		}
 	}
 
-	private tryElectronNotification(title: string, body: string): any | null {
+	private tryElectronNotification(title: string, body: string): any {
 		try {
 			const req = (window as any).require;
 			const electron = req ? req("electron") : null;

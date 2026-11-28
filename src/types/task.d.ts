@@ -147,8 +147,12 @@ export interface ExtendedMetadata extends StandardTaskMetadata {
 /** Legacy Task type for backward compatibility during migration */
 export type LegacyTask = BaseTask & StandardTaskMetadata;
 
-/** Helper type to extract all possible field names from Task and its metadata */
-export type TaskFieldName = keyof BaseTask | keyof StandardTaskMetadata;
+/**
+ * Helper type to extract all possible field names from Task and its metadata.
+ * StandardTaskMetadata has an index signature, so its keys are string | number;
+ * `string & {}` keeps the BaseTask literals from being absorbed (autocompletion).
+ */
+export type TaskFieldName = keyof BaseTask | (string & {}) | number;
 
 /** Utility functions for working with tasks */
 export namespace TaskUtils {

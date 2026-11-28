@@ -213,7 +213,7 @@ export class GanttComponent extends Component {
 		// Containers are always visible, content determines if indicators show
 		// Debounced functions
 		this.debouncedRender = debounce(
-			this.renderInternal,
+			() => this.renderInternal(),
 			this.config.debounceRenderMs
 		);
 
@@ -221,7 +221,7 @@ export class GanttComponent extends Component {
 
 		// Debounce header updates triggered by scroll
 		this.debouncedHeaderUpdate = debounce(
-			this.updateHeaderComponent,
+			() => this.updateHeaderComponent(),
 			16 // Render header frequently on scroll
 		);
 	}
