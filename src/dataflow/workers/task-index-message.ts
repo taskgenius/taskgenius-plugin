@@ -3,7 +3,7 @@
  */
 
 import { CachedMetadata, FileStats, ListItemCache } from "obsidian";
-import { Task } from "../../types/task";
+import { Task, TgProject } from "../../types/task";
 import { MetadataFormat } from "@/utils/task/task-operations";
 import {
 	FileParsingConfiguration,
@@ -177,9 +177,9 @@ export interface EnhancedProjectData {
 		}
 	>;
 	/** File path to enhanced metadata mapping */
-	fileMetadataMap: Record<string, Record<string, any>>;
+	fileMetadataMap: Record<string, Record<string, unknown>>;
 	/** Computed project configuration data */
-	projectConfigMap: Record<string, Record<string, any>>;
+	projectConfigMap: Record<string, Record<string, unknown>>;
 }
 
 export type TaskWorkerSettings = {
@@ -286,32 +286,32 @@ export interface UpdateConfigMessage extends WorkerMessage {
 export interface ProjectDataMessage extends WorkerMessage {
 	type: "computeProjectData";
 	filePath: string;
-	fileMetadata: Record<string, any>;
-	configData: Record<string, any>;
+	fileMetadata: Record<string, unknown>;
+	configData: Record<string, unknown>;
 }
 
 export interface BatchProjectDataMessage extends WorkerMessage {
 	type: "computeBatchProjectData";
 	files: Array<{
 		filePath: string;
-		fileMetadata: Record<string, any>;
-		configData: Record<string, any>;
+		fileMetadata: Record<string, unknown>;
+		configData: Record<string, unknown>;
 		directoryConfigPath?: string;
 	}>;
 }
 
 export interface ProjectDataResponse {
 	filePath: string;
-	tgProject?: any;
-	enhancedMetadata: Record<string, any>;
+	tgProject?: TgProject;
+	enhancedMetadata: Record<string, unknown>;
 	timestamp: number;
 	error?: string;
 }
 
-export interface WorkerResponse {
+export interface WorkerResponse<T = unknown> {
 	type: string;
 	requestId: string;
 	success: boolean;
 	error?: string;
-	data?: any;
+	data?: T;
 }

@@ -11,6 +11,7 @@ import { ProjectDataCache, CachedProjectData } from "@/cache/project-data-cache"
 import {
 	ProjectDataResponse,
 	WorkerResponse,
+	WorkerMessage,
 	UpdateConfigMessage,
 	ProjectDataMessage,
 	BatchProjectDataMessage,
@@ -40,8 +41,8 @@ export class ProjectDataWorkerManager {
 	private pendingRequests = new Map<
 		string,
 		{
-			resolve: (value: any) => void;
-			reject: (error: any) => void;
+			resolve: (value: WorkerResponse) => void;
+			reject: (error: unknown) => void;
 		}
 	>();
 
@@ -244,7 +245,10 @@ export class ProjectDataWorkerManager {
 				configData: configData || {},
 			};
 
-			const response = await this.sendWorkerMessage(worker, message);
+			const response = await this.sendWorkerMessage<ProjectDataResponse>(
+				worker,
+				message
+			);
 
 			if (response.success && response.data) {
 				const projectData: CachedProjectData = {
@@ -377,7 +381,7 @@ export class ProjectDataWorkerManager {
 	 */
 	private async sendBatchRequestToWorker(
 		workerIndex: number,
-		files: any[]
+		files: BatchProjectDataMessage["files"]
 	): Promise<ProjectDataResponse[]> {
 		const worker = this.workers[workerIndex];
 		const requestId = this.generateRequestId();
@@ -388,7 +392,10 @@ export class ProjectDataWorkerManager {
 			files,
 		};
 
-		const response = await this.sendWorkerMessage(worker, message);
+		const response = await this.sendWorkerMessage<ProjectDataResponse[]>(
+			worker,
+			message
+		);
 
 		if (response.success && response.data) {
 			return response.data;
@@ -402,10 +409,10 @@ export class ProjectDataWorkerManager {
 	/**
 	 * Send message to worker and wait for response
 	 */
-	private async sendWorkerMessage(
+	private async sendWorkerMessage<T = unknown>(
 		worker: Worker,
-		message: any
-	): Promise<WorkerResponse> {
+		message: WorkerMessage
+	): Promise<WorkerResponse<T>> {
 		return new Promise((resolve, reject) => {
 			const timeout = setTimeout(() => {
 				this.pendingRequests.delete(message.requestId);
@@ -415,7 +422,7 @@ export class ProjectDataWorkerManager {
 			this.pendingRequests.set(message.requestId, {
 				resolve: (response) => {
 					clearTimeout(timeout);
-					resolve(response);
+					resolve(response as WorkerResponse<T>);
 				},
 				reject: (error) => {
 					clearTimeout(timeout);
@@ -672,8 +679,8 @@ export class ProjectDataWorkerManager {
 		workersEnabled: boolean;
 	} {
 		return {
-			fileCacheSize: (this.cache as any).fileCache?.size || 0,
-			directoryCacheSize: (this.cache as any).directoryCache?.size || 0,
+			fileCacheSize: this.cache["fileCache"]?.size || 0,
+			directoryCacheSize: this.cache["directoryCache"]?.size || 0,
 			pendingRequests: this.pendingRequests.size,
 			activeWorkers: this.workers.length,
 			workersEnabled: this.enableWorkers,

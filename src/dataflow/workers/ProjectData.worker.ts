@@ -5,7 +5,8 @@
  * This worker processes project mappings, path patterns, and metadata transformations.
  */
 
-import { WorkerMessage, ProjectDataMessage, ProjectDataResponse } from './task-index-message';
+import { WorkerMessage, ProjectDataMessage, ProjectDataResponse, UpdateConfigMessage, BatchProjectDataMessage } from './task-index-message';
+import type { TgProject } from '../../types/task';
 
 // Interfaces for project data processing
 interface ProjectMapping {
@@ -36,8 +37,8 @@ interface ProjectWorkerConfig {
 
 interface FileProjectData {
 	filePath: string;
-	fileMetadata: Record<string, any>;
-	configData: Record<string, any>;
+	fileMetadata: Record<string, unknown>;
+	configData: Record<string, unknown>;
 	directoryConfigPath?: string;
 }
 
@@ -112,9 +113,9 @@ function computeBatchProjectData(files: FileProjectData[]): ProjectDataResponse[
  */
 function determineTgProject(
 	filePath: string,
-	fileMetadata: Record<string, any>,
-	configData: Record<string, any>
-): any {
+	fileMetadata: Record<string, unknown>,
+	configData: Record<string, unknown>
+): TgProject | undefined {
 	if (!workerConfig) {
 		return undefined;
 	}
@@ -189,7 +190,7 @@ function matchesPathPattern(filePath: string, pattern: string): boolean {
 /**
  * Apply metadata mappings to transform source metadata keys to target keys
  */
-function applyMetadataMappings(metadata: Record<string, any>): Record<string, any> {
+function applyMetadataMappings(metadata: Record<string, unknown>): Record<string, unknown> {
 	if (!workerConfig) {
 		return metadata;
 	}
@@ -214,7 +215,7 @@ function applyMetadataMappings(metadata: Record<string, any>): Record<string, an
 /**
  * Convert metadata value based on target key type
  */
-function convertMetadataValue(targetKey: string, value: any): any {
+function convertMetadataValue(targetKey: string, value: unknown): unknown {
 	// Date field detection patterns
 	const dateFieldPatterns = [
 		"due", "dueDate", "deadline", "start", "startDate", "started",
@@ -278,7 +279,7 @@ self.onmessage = async (event) => {
 
 		switch (message.type) {
 			case 'updateConfig': {
-				const configMsg = message as any;
+				const configMsg = message as UpdateConfigMessage;
 				workerConfig = configMsg.config;
 				self.postMessage({
 					type: 'configUpdated',
@@ -300,7 +301,7 @@ self.onmessage = async (event) => {
 			}
 
 			case 'computeBatchProjectData': {
-				const batchMsg = message as any;
+				const batchMsg = message as BatchProjectDataMessage;
 				const batchResult = computeBatchProjectData(batchMsg.files);
 				self.postMessage({
 					type: 'batchProjectDataResult',
@@ -312,7 +313,7 @@ self.onmessage = async (event) => {
 			}
 
 			default:
-				throw new Error(`Unknown message type: ${(message as any).type}`);
+				throw new Error(`Unknown message type: ${message.type}`);
 		}
 	} catch (error) {
 		self.postMessage({

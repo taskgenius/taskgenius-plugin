@@ -15,12 +15,15 @@ import {
 	EnhancedProjectData,
 	IndexerResult,
 	ParseTasksCommand,
+	TaskWorkerSettings,
 } from "./task-index-message";
 import { FileMetadataTaskParser } from "../../parsers/file-metadata-parser";
 import {
 	FileParsingConfiguration,
 	FileMetadataInheritanceConfig,
+	ProjectDetectionMethod,
 } from "../../common/setting-definition";
+import type { TaskIndexer } from "../../core/task-indexer";
 
 // Import worker and utilities
 // @ts-ignore Ignore type error for worker import
@@ -63,6 +66,8 @@ export interface WorkerPoolOptions {
 		enableCustomDateFormats?: boolean;
 		customDateFormats?: string[];
 		taskStatuses?: Record<string, string | undefined>;
+		// Enhanced project configuration (merged in via updateSettings)
+		projectConfig?: TaskWorkerSettings["projectConfig"];
 		// Tag prefix configurations (optional)
 		projectTagPrefix?: Record<string, string>;
 		contextTagPrefix?: Record<string, string>;
@@ -118,7 +123,7 @@ interface PoolWorker {
 	/** UNIX time indicating the next time this worker is available for execution */
 	availableAt: number;
 	/** The active task this worker is processing, if any */
-	active?: [TFile, Deferred<any>, number, TaskPriority];
+	active?: [TFile, Deferred<Task[]>, number, TaskPriority];
 	/**
 	 * Per-task timeout handle. Set when a task is dispatched to this worker
 	 * (in schedule()), cleared when finish() runs, fires onTaskTimeout() if
@@ -150,7 +155,7 @@ interface TaskMetadata {
  */
 interface QueueItem {
 	file: TFile;
-	promise: Deferred<any>;
+	promise: Deferred<Task[]>;
 	priority: TaskPriority;
 }
 
@@ -167,7 +172,7 @@ export class TaskWorkerManager extends Component {
 		new Queue<QueueItem>(), // 低优先级队列
 	];
 	/** Map of outstanding tasks by file path */
-	private outstanding: Map<string, Promise<any>> = new Map();
+	private outstanding: Map<string, Promise<Task[]>> = new Map();
 	/** Whether the pool is currently active */
 	private active = true;
 	/** Worker pool options */
@@ -190,7 +195,7 @@ export class TaskWorkerManager extends Component {
 	/** Whether workers have been initialized to prevent multiple initialization */
 	private initialized = false;
 	/** Reference to task indexer for cache checking */
-	private taskIndexer?: any;
+	private taskIndexer?: Pick<TaskIndexer, "hasValidCache" | "getCache">;
 	/** Effective per-task timeout in ms (resolved from options + debug override) */
 	private workerTimeoutMs: number;
 	/** Count of timed-out tasks. Exposed via getStats() and the orchestrator metrics. */
@@ -220,7 +225,8 @@ export class TaskWorkerManager extends Component {
 		//   2. debug override on globalThis (for tests)
 		//   3. DEFAULT_TASK_WORKER_TIMEOUT_MS
 		const debugOverride =
-			(globalThis as any).__taskGeniusDebug?.workerTimeoutMs;
+			(globalThis as { __taskGeniusDebug?: { workerTimeoutMs?: unknown } })
+				.__taskGeniusDebug?.workerTimeoutMs;
 		this.workerTimeoutMs =
 			this.options.workerTimeoutMs ??
 			(typeof debugOverride === "number" ? debugOverride : undefined) ??
@@ -250,7 +256,7 @@ export class TaskWorkerManager extends Component {
 	 */
 	public setFileParsingConfig(
 		config: FileParsingConfiguration,
-		projectDetectionMethods?: any[]
+		projectDetectionMethods?: ProjectDetectionMethod[]
 	): void {
 		if (
 			config.enableFileMetadataParsing ||
@@ -387,7 +393,9 @@ export class TaskWorkerManager extends Component {
 	/**
 	 * Set the task indexer reference for cache checking
 	 */
-	public setTaskIndexer(taskIndexer: any): void {
+	public setTaskIndexer(
+		taskIndexer: Pick<TaskIndexer, "hasValidCache" | "getCache">
+	): void {
 		this.taskIndexer = taskIndexer;
 	}
 
@@ -652,15 +660,17 @@ export class TaskWorkerManager extends Component {
 	 * Safely serialize CachedMetadata for worker transfer
 	 * Removes non-serializable objects like functions and circular references
 	 */
-	private serializeCachedMetadata(fileCache: CachedMetadata | null): any {
+	private serializeCachedMetadata(
+		fileCache: CachedMetadata | null
+	): CachedMetadata | undefined {
 		if (!fileCache) return undefined;
 
 		try {
 			// Create a safe copy with only serializable properties
-			const safeCopy: any = {};
+			const safeCopy: CachedMetadata = {};
 
 			// Copy basic properties that are typically safe to serialize
-			const safeProperties = [
+			const safeProperties: (keyof CachedMetadata)[] = [
 				"frontmatter",
 				"tags",
 				"headings",
@@ -672,10 +682,10 @@ export class TaskWorkerManager extends Component {
 			];
 
 			for (const prop of safeProperties) {
-				if ((fileCache as any)[prop] !== undefined) {
+				if (fileCache[prop] !== undefined) {
 					// Deep clone to avoid any potential circular references
 					safeCopy[prop] = JSON.parse(
-						JSON.stringify((fileCache as any)[prop])
+						JSON.stringify(fileCache[prop])
 					);
 				}
 			}
@@ -905,7 +915,7 @@ export class TaskWorkerManager extends Component {
 			this.outstanding.delete(file.path);
 		} else {
 			promise.reject(
-				new Error(`Unexpected result type: ${(data as any).type}`)
+				new Error(`Unexpected result type: ${(data as IndexerResult).type}`)
 			);
 			this.outstanding.delete(file.path);
 		}
@@ -1150,13 +1160,13 @@ export class TaskWorkerManager extends Component {
 			preferMetadataFormat: "dataview" | "tasks";
 			customDateFormats?: string[];
 			taskStatuses?: Record<string, string | undefined>;
-			fileMetadataInheritance?: any;
-			projectConfig?: any;
+			fileMetadataInheritance?: FileMetadataInheritanceConfig;
+			projectConfig?: TaskWorkerSettings["projectConfig"];
 			ignoreHeading?: string;
 			focusHeading?: string;
-			projectTagPrefix?: any;
-			contextTagPrefix?: any;
-			areaTagPrefix?: any;
+			projectTagPrefix?: Record<string, string>;
+			contextTagPrefix?: Record<string, string>;
+			areaTagPrefix?: Record<string, string>;
 		}>
 	): void {
 		// Update the settings

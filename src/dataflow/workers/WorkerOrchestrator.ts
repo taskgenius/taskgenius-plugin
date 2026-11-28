@@ -389,16 +389,15 @@ export class WorkerOrchestrator {
 
 		if (extension === "md") {
 			// Get necessary data
-			const vault = (this.taskWorkerManager as any).vault;
-			const metadataCache = (this.taskWorkerManager as any).metadataCache;
+			const vault = this.taskWorkerManager["vault"];
+			const metadataCache = this.taskWorkerManager["metadataCache"];
 			const content = await vault.cachedRead(file);
 			const fileCache = metadataCache.getFileCache(file);
 			const fileMetadata = fileCache?.frontmatter || {};
 
 			// Create parser with complete settings including metadataParseMode
 			// Also inject projectConfig so fallback path can determine tgProject from metadataKey/frontmatter
-			const workerSettings: any = (this.taskWorkerManager as any).options
-				?.settings;
+			const workerSettings = this.taskWorkerManager["options"]?.settings;
 			const parser = new ConfigurableTaskParser({
 				parseMetadata: true,
 				parseTags: true,
@@ -517,7 +516,7 @@ export class WorkerOrchestrator {
 	/**
 	 * Get performance metrics
 	 */
-	getMetrics(): any {
+	getMetrics() {
 		const totalTasks =
 			this.metrics.taskParsingSuccess + this.metrics.taskParsingFailures;
 		const totalProjects =
