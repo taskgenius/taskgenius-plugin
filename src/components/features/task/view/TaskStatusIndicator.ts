@@ -2,6 +2,7 @@ import { Component, Menu } from "obsidian";
 import TaskProgressBarPlugin from "@/index";
 import { Task } from "@/types/task";
 import { isCompletedStatusMark } from "@/modules/view-tasks/completedStatusPredicate";
+import { getTaskStatusConfig } from "@/utils/status-cycle-resolver";
 
 interface TaskStatusConfig {
 	cycle: string[];
@@ -284,24 +285,26 @@ export class TaskStatusIndicator extends Component {
 	}
 
 	private getStatusConfig(): TaskStatusConfig {
-		const settings = this.plugin.settings;
-		const hasCustomCycle =
-			Array.isArray(settings.taskStatusCycle) &&
-			settings.taskStatusCycle.length > 0;
+		// The status cycle of the task's mark, as the editor and Reading view
+		// resolve it; the legacy single cycle only when no cycle is enabled.
+		const config = getTaskStatusConfig(
+			this.plugin.settings,
+			this.task.status,
+		);
 
 		const marks =
-			settings.taskStatusMarks &&
-			Object.keys(settings.taskStatusMarks).length > 0
-				? settings.taskStatusMarks
+			Object.keys(config.marks).length > 0
+				? config.marks
 				: FALLBACK_STATUS_MARKS;
 
 		return {
-			cycle: hasCustomCycle
-				? [...settings.taskStatusCycle]
-				: Object.keys(marks),
+			cycle:
+				config.cycle.length > 0
+					? [...config.cycle]
+					: Object.keys(marks),
 			marks: { ...marks },
-			excludeMarksFromCycle: Array.isArray(settings.excludeMarksFromCycle)
-				? [...settings.excludeMarksFromCycle]
+			excludeMarksFromCycle: Array.isArray(config.excludeMarksFromCycle)
+				? [...config.excludeMarksFromCycle]
 				: [],
 		};
 	}
