@@ -1125,6 +1125,12 @@ export class FluentTaskView extends ItemView {
 			this.registerEvent(
 				onSidebarSelectionChanged(this.app, (payload) => {
 					if (payload.workspaceId === this.workspaceId) {
+						// Bring this tab to the front when a view or project is
+						// picked in the side leaf (the details leaf reveals itself
+						// the same way when a task is selected here)
+						if (payload.source === "left") {
+							void this.app.workspace.revealLeaf(this.leaf);
+						}
 						if (
 							payload.selectionType === "view" &&
 							payload.selectionId
