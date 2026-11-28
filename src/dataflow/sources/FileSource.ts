@@ -1329,7 +1329,7 @@ export class FileSource {
 
 		if (newConfig.enabled && !this.isInitialized) {
 			// FileSource is being enabled
-			this.initialize();
+			void this.initialize();
 			return;
 		}
 

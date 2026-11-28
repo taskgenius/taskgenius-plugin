@@ -66,7 +66,7 @@ export class TopNavigation extends Component {
 		this.render();
 
 		// Then update notification count asynchronously
-		this.updateNotificationCount();
+		void this.updateNotificationCount();
 
 		// Listen for dataflow events to refresh notification count
 		this.setupEventListeners();
@@ -76,14 +76,14 @@ export class TopNavigation extends Component {
 		// Listen for cache ready event (when dataflow initializes)
 		this.registerEvent(
 			on(this.plugin.app, Events.CACHE_READY, () => {
-				this.updateNotificationCount();
+				void this.updateNotificationCount();
 			}),
 		);
 
 		// Listen for task cache updates
 		this.registerEvent(
 			on(this.plugin.app, Events.TASK_CACHE_UPDATED, () => {
-				this.updateNotificationCount();
+				void this.updateNotificationCount();
 			}),
 		);
 	}
@@ -356,7 +356,7 @@ export class TopNavigation extends Component {
 	}
 
 	public refresh() {
-		this.updateNotificationCount();
+		void this.updateNotificationCount();
 	}
 
 	public getSearchQuery(): string {

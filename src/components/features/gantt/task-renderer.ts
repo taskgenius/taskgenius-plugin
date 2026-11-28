@@ -184,7 +184,7 @@ export class TaskRendererComponent extends Component {
 						task.filePath
 					);
 					this.addChild(markdownRenderer);
-					markdownRenderer.render(task.content);
+					void markdownRenderer.render(task.content);
 				} else {
 					// Use regular SVG text if markdown rendering is disabled
 					const textLabel = group.createSvg("text", {

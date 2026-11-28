@@ -367,7 +367,7 @@ function createQuickCapturePanel(view: EditorView): Panel {
 			onEnter: (editor, mod, shift) => {
 				if (mod) {
 					// Submit on Cmd/Ctrl+Enter
-					handleSubmit(
+					void handleSubmit(
 						view,
 						app,
 						markdownEditor,
@@ -387,7 +387,7 @@ function createQuickCapturePanel(view: EditorView): Panel {
 			},
 
 			onSubmit: (editor) => {
-				handleSubmit(
+				void handleSubmit(
 					view,
 					app,
 					markdownEditor,
@@ -440,7 +440,7 @@ function createQuickCapturePanel(view: EditorView): Panel {
 				handleCancel(view, app);
 				return true;
 			} else {
-				handleSubmit(
+				void handleSubmit(
 					view,
 					app,
 					markdownEditor,
@@ -490,7 +490,7 @@ function createQuickCapturePanel(view: EditorView): Panel {
 		text: t("Capture"),
 	});
 	submitButton.addEventListener("click", () => {
-		handleSubmit(view, app, markdownEditor, options, selectedTargetPath);
+		void handleSubmit(view, app, markdownEditor, options, selectedTargetPath);
 	});
 
 	const cancelButton = buttonContainer.createEl("button", {

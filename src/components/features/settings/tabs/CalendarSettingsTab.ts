@@ -1876,7 +1876,7 @@ class CalendarSourceModal extends Modal {
 				oauthSource.accountEmail = event.email;
 
 				// Load calendars after successful auth
-				this.loadCalendarsForOAuth(provider).then(() => {
+				void this.loadCalendarsForOAuth(provider).then(() => {
 					this.render();
 				});
 			}

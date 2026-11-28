@@ -74,17 +74,17 @@ export class FileFilterRuleEditorModal extends Modal {
 					.setButtonText(t("Add File Rule"))
 					.setCta()
 					.onClick(() => {
-						this.addRule("file");
+						void this.addRule("file");
 					}),
 			)
 			.addButton((button) =>
 				button.setButtonText(t("Add Folder Rule")).onClick(() => {
-					this.addRule("folder");
+					void this.addRule("folder");
 				}),
 			)
 			.addButton((button) =>
 				button.setButtonText(t("Add Pattern Rule")).onClick(() => {
-					this.addRule("pattern");
+					void this.addRule("pattern");
 				}),
 			);
 
@@ -107,7 +107,7 @@ export class FileFilterRuleEditorModal extends Modal {
 		this.updateStats();
 
 		if (this.options.autoAddRuleType) {
-			this.addRule(this.options.autoAddRuleType).then((rule) => {
+			void this.addRule(this.options.autoAddRuleType).then((rule) => {
 				this.pendingRule = rule;
 			});
 		}
@@ -120,7 +120,7 @@ export class FileFilterRuleEditorModal extends Modal {
 			);
 			if (index !== -1) {
 				this.plugin.settings.fileFilter.rules.splice(index, 1);
-				this.plugin.saveSettings();
+				void this.plugin.saveSettings();
 			}
 		}
 
@@ -222,7 +222,7 @@ export class FileFilterRuleEditorModal extends Modal {
 				new FileSuggest(pathInput, this.plugin, (file) => {
 					rule.path = file.path;
 					pathInput.value = file.path;
-					this.plugin.saveSettings();
+					void this.plugin.saveSettings();
 				});
 			}
 

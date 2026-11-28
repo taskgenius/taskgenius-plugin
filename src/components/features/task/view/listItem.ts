@@ -1130,7 +1130,7 @@ export class TaskListItemComponent extends Component {
 		this.addChild(this.markdownRenderer);
 
 		// Render the markdown content
-		this.markdownRenderer.render(this.task.originalMarkdown || "\u200b");
+		void this.markdownRenderer.render(this.task.originalMarkdown || "\u200b");
 
 		// Re-register the click event for editing after rendering
 		this.registerContentClickHandler();

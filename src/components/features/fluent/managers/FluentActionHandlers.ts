@@ -270,7 +270,7 @@ export class FluentActionHandlers extends Component {
 			item.setTitle(t("Complete"));
 			item.setIcon("check-square");
 			item.onClick(() => {
-				this.toggleTaskCompletion(task);
+				void this.toggleTaskCompletion(task);
 			});
 		});
 
@@ -410,14 +410,14 @@ export class FluentActionHandlers extends Component {
 			item.setTitle(t("Set Project"));
 			item.setIcon("folder");
 			item.onClick(() => {
-				this.setProject(task);
+				void this.setProject(task);
 			});
 		});
 		menu.addItem((item) => {
 			item.setTitle(t("Add Tags"));
 			item.setIcon("tag");
 			item.onClick(() => {
-				this.addTags(task);
+				void this.addTags(task);
 			});
 		});
 
@@ -426,7 +426,7 @@ export class FluentActionHandlers extends Component {
 			item.setTitle(t("Duplicate Task"));
 			item.setIcon("copy");
 			item.onClick(() => {
-				this.duplicateTask(task);
+				void this.duplicateTask(task);
 			});
 		});
 
@@ -442,7 +442,7 @@ export class FluentActionHandlers extends Component {
 			item.setTitle(t("Edit in File"));
 			item.setIcon("pencil");
 			item.onClick(() => {
-				this.editTask(task);
+				void this.editTask(task);
 			});
 		});
 
@@ -482,7 +482,7 @@ export class FluentActionHandlers extends Component {
 						.setIcon(icon)
 						.setChecked(task.metadata.priority === level)
 						.onClick(() => {
-							this.setPriority(task, level);
+							void this.setPriority(task, level);
 						});
 				});
 			});
@@ -547,7 +547,7 @@ export class FluentActionHandlers extends Component {
 			quickOptions.forEach(({ days, label }) => {
 				subMenu.addItem((subItem) => {
 					subItem.setTitle(t(label)).onClick(() => {
-						this.postponeDate(task, dateType, days);
+						void this.postponeDate(task, dateType, days);
 					});
 				});
 			});
@@ -995,14 +995,14 @@ export class FluentActionHandlers extends Component {
 				item.setTitle(t("Delete task only"));
 				item.setIcon("trash");
 				item.onClick(() => {
-					this.deleteTask(task, false);
+					void this.deleteTask(task, false);
 				});
 			});
 			menu.addItem((item) => {
 				item.setTitle(t("Delete task and all subtasks"));
 				item.setIcon("trash-2");
 				item.onClick(() => {
-					this.deleteTask(task, true);
+					void this.deleteTask(task, true);
 				});
 			});
 			menu.addSeparator();
@@ -1018,7 +1018,7 @@ export class FluentActionHandlers extends Component {
 				cancelText: t("Cancel"),
 				onConfirm: (confirmed) => {
 					if (confirmed) {
-						this.deleteTask(task, false);
+						void this.deleteTask(task, false);
 					}
 				},
 			});

@@ -436,7 +436,7 @@ export class ProjectDataCache {
 		}
 
 		this.batchUpdateTimer = window.setTimeout(() => {
-			this.processBatchUpdates();
+			void this.processBatchUpdates();
 		}, this.BATCH_DELAY);
 	}
 

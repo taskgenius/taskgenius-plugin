@@ -24,7 +24,7 @@ export class RewardManager extends Component {
 			this.app.workspace.on(
 				"task-genius:task-completed",
 				(task: Task) => {
-					this.triggerReward(task);
+					void this.triggerReward(task);
 				}
 			)
 		);
@@ -184,14 +184,14 @@ export class RewardManager extends Component {
 			// Show a notice that automatically accepts the reward
 			new Notice(`🎉 ${reward.name}!`, 0);
 			// Automatically accept the reward (decrease inventory)
-			this.acceptReward(reward);
+			void this.acceptReward(reward);
 			return;
 		}
 
 		// Original modal behavior
 		new RewardModal(this.app, reward, (accepted) => {
 			if (accepted) {
-				this.acceptReward(reward);
+				void this.acceptReward(reward);
 				new Notice(`🎉 ${reward.name}!`); // Simple confirmation
 			} else {
 				// User skipped

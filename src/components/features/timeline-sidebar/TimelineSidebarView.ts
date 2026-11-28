@@ -174,7 +174,7 @@ export class TimelineSidebarView extends ItemView {
 		setIcon(refreshBtn, "refresh-cw");
 		refreshBtn.setAttribute("aria-label", t("Refresh"));
 		this.registerDomEvent(refreshBtn, "click", () => {
-			this.loadEvents();
+			void this.loadEvents();
 			this.renderTimeline();
 		});
 
@@ -244,7 +244,7 @@ export class TimelineSidebarView extends ItemView {
 					onEnter: (editor, mod, shift) => {
 						if (mod) {
 							// Submit on Cmd/Ctrl+Enter
-							this.handleQuickCapture();
+							void this.handleQuickCapture();
 							return true;
 						}
 						return false;
@@ -277,7 +277,7 @@ export class TimelineSidebarView extends ItemView {
 			text: t("Capture"),
 		});
 		this.registerDomEvent(captureBtn, "click", () => {
-			this.handleQuickCapture();
+			void this.handleQuickCapture();
 		});
 
 		const fullModalBtn = actionsEl.createEl("button", {
@@ -968,7 +968,7 @@ export class TimelineSidebarView extends ItemView {
 				setIcon(gotoBtn, "external-link");
 				gotoBtn.setAttribute("aria-label", t("Go to task"));
 				this.registerDomEvent(gotoBtn, "click", () => {
-					this.goToTask(event.task!);
+					void this.goToTask(event.task!);
 				});
 			}
 
@@ -985,7 +985,7 @@ export class TimelineSidebarView extends ItemView {
 				}
 
 				if (event.task) {
-					this.goToTask(event.task);
+					void this.goToTask(event.task);
 				}
 			});
 		});
@@ -1097,7 +1097,7 @@ export class TimelineSidebarView extends ItemView {
 			setIcon(gotoBtn, "external-link");
 			gotoBtn.setAttribute("aria-label", t("Go to task"));
 			this.registerDomEvent(gotoBtn, "click", () => {
-				this.goToTask(event.task!);
+				void this.goToTask(event.task!);
 			});
 		}
 
@@ -1114,7 +1114,7 @@ export class TimelineSidebarView extends ItemView {
 			}
 
 			if (event.task) {
-				this.goToTask(event.task);
+				void this.goToTask(event.task);
 			}
 		});
 	}
@@ -1217,7 +1217,7 @@ export class TimelineSidebarView extends ItemView {
 		// Load more events when near bottom
 		if (scrollTop + clientHeight >= scrollHeight - 100) {
 			// Load more historical events
-			this.loadMoreEvents();
+			void this.loadMoreEvents();
 		}
 	}
 
@@ -1388,7 +1388,7 @@ export class TimelineSidebarView extends ItemView {
 
 		// Save state to settings
 		this.plugin.settings.timelineSidebar.quickInputCollapsed = this.isInputCollapsed;
-		this.plugin.saveSettings();
+		void this.plugin.saveSettings();
 
 		if (this.isInputCollapsed) {
 			this.handleCollapseEditor();

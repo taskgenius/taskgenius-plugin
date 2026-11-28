@@ -298,7 +298,7 @@ export class FileFilterStep {
 				new FileSuggest(pathInput, plugin, (file) => {
 					rule.path = file.path;
 					pathInput.value = file.path;
-					plugin.saveSettings();
+					void plugin.saveSettings();
 				});
 			}
 

@@ -322,12 +322,12 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 					onEnter: (editor, mod, shift) => {
 						// Cmd/Ctrl+Enter always submits
 						if (mod) {
-							this.handleSubmit();
+							void this.handleSubmit();
 							return true;
 						}
 						// In checkbox mode, plain Enter also submits for quick capture
 						if (this.currentMode === "checkbox" && !shift) {
-							this.handleSubmit();
+							void this.handleSubmit();
 							return true;
 						}
 						// In file mode or shift+enter, create new line
@@ -564,7 +564,7 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 				item.onClick(() => {
 					this.taskMetadata.location = "file";
 					// Switch to file mode for custom file creation
-					this.switchMode("file");
+					void this.switchMode("file");
 					// If called from suggest, replace the 📁 with custom file text
 					if (cursor && this.markdownEditor) {
 						this.replaceAtCursor(cursor, t("Custom file"));

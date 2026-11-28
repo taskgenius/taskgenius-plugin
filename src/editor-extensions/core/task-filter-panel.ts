@@ -670,7 +670,7 @@ function filterPanelDisplay(
 					plugin.settings.taskFilter.presetTaskFilters.push(
 						newPreset,
 					);
-					plugin.saveSettings();
+					void plugin.saveSettings();
 
 					new Notice(t("Preset saved"));
 				} else {

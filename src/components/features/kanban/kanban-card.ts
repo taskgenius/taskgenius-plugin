@@ -147,7 +147,7 @@ export class KanbanCardComponent extends Component {
 
 		// Render the markdown content (use originalMarkdown or just description)
 		// Using originalMarkdown might be too much, maybe just the description part?
-		this.markdownRenderer.render(
+		void this.markdownRenderer.render(
 			this.task.metadata.source === "file-source"
 				? this.task.originalMarkdown
 				: this.task.content || this.task.originalMarkdown,

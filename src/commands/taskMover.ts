@@ -74,7 +74,7 @@ export class FileSelectionModal extends FuzzySuggestModal<TFile | string> {
 	onChooseItem(item: TFile | string, evt: MouseEvent | KeyboardEvent): void {
 		if (typeof item === "string") {
 			// Create a new file
-			this.createNewFileWithTasks(item);
+			void this.createNewFileWithTasks(item);
 		} else {
 			// Show modal to select insertion point in existing file
 			new BlockSelectionModal(
@@ -145,7 +145,7 @@ export class FileSelectionModal extends FuzzySuggestModal<TFile | string> {
 			this.removeTaskFromCurrentFile();
 
 			// Open the new file
-			this.app.workspace.getLeaf(true).openFile(newFile);
+			void this.app.workspace.getLeaf(true).openFile(newFile);
 
 			new Notice(`${t("Task moved to")} ${fileName}`);
 		} catch (error) {
@@ -349,7 +349,7 @@ export class BlockSelectionModal extends SuggestModal<{
 		block: { id: string; text: string; level: number; line: number },
 		evt: MouseEvent | KeyboardEvent
 	) {
-		this.moveTaskToTargetFile(block);
+		void this.moveTaskToTargetFile(block);
 	}
 
 	private async moveTaskToTargetFile(block: {

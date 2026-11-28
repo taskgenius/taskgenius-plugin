@@ -188,7 +188,7 @@ export class CalendarComponent extends Component {
 
 	override onload() {
 		super.onload();
-		this.processTasks();
+		void this.processTasks();
 		this.render();
 		this.registerExternalTextDropHandlers();
 
@@ -248,7 +248,7 @@ export class CalendarComponent extends Component {
 	public updateTasks(newTasks: Task[]) {
 		this.tasks = newTasks;
 		this.badgeEventsCache.clear();
-		this.processTasks();
+		void this.processTasks();
 		this.renderCurrentView();
 	}
 
@@ -1062,7 +1062,7 @@ export class CalendarComponent extends Component {
 
 					// Refresh calendar
 					window.setTimeout(() => {
-						this.processTasks();
+						void this.processTasks();
 						this.renderCurrentView();
 					}, 100);
 				}
@@ -1128,7 +1128,7 @@ export class CalendarComponent extends Component {
 			);
 			// Refresh to reset the visual position
 			window.setTimeout(() => {
-				this.processTasks();
+				void this.processTasks();
 				this.renderCurrentView();
 			}, 100);
 			return;
@@ -1323,14 +1323,14 @@ export class CalendarComponent extends Component {
 				);
 				new Notice(t("Failed to update task"));
 				// Rollback optimistic update on failure
-				this.processTasks();
+				void this.processTasks();
 				this.renderCurrentView();
 			}
 		} catch (error) {
 			console.error("Calendar: Error updating task after drag:", error);
 			new Notice(t("Failed to update task"));
 			// Rollback optimistic update on error
-			this.processTasks();
+			void this.processTasks();
 			this.renderCurrentView();
 		}
 	}
@@ -1362,7 +1362,7 @@ export class CalendarComponent extends Component {
 				),
 			);
 			window.setTimeout(() => {
-				this.processTasks();
+				void this.processTasks();
 				this.renderCurrentView();
 			}, 100);
 			return;
@@ -1453,7 +1453,7 @@ export class CalendarComponent extends Component {
 			console.error("Calendar: Failed to resize task:", result.error);
 			new Notice(t("Failed to update task"));
 			// Rollback optimistic update on failure
-			this.processTasks();
+			void this.processTasks();
 			this.renderCurrentView();
 		}
 	}
@@ -1580,7 +1580,7 @@ export class CalendarComponent extends Component {
 
 							// Refresh calendar
 							window.setTimeout(() => {
-								this.processTasks();
+								void this.processTasks();
 								this.renderCurrentView();
 							}, 100);
 						}

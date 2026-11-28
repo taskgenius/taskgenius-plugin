@@ -265,7 +265,7 @@ export class TaskSpecificView extends ItemView {
 		await this.loadTasksFast(false);
 
 		// 6. 后台同步最新数据（非阻塞）
-		this.loadTasksWithSyncInBackground();
+		void this.loadTasksWithSyncInBackground();
 
 		this.toggleDetailsVisibility(false);
 
@@ -330,7 +330,9 @@ export class TaskSpecificView extends ItemView {
 					this.handleTaskSelection(task);
 				},
 				onTaskCompleted: (task: Task) => {
-					this.toggleTaskCompletion(task);
+					this.toggleTaskCompletion(task).catch((error) => {
+						console.error("Failed to toggle task completion:", error);
+					});
 				},
 				onTaskUpdate: async (originalTask: Task, updatedTask: Task) => {
 					await this.handleTaskUpdate(originalTask, updatedTask);
@@ -353,7 +355,9 @@ export class TaskSpecificView extends ItemView {
 					this.handleTaskSelection(task);
 				},
 				onTaskCompleted: (task: Task) => {
-					this.toggleTaskCompletion(task);
+					this.toggleTaskCompletion(task).catch((error) => {
+						console.error("Failed to toggle task completion:", error);
+					});
 				},
 				onTaskUpdate: async (originalTask: Task, updatedTask: Task) => {
 					await this.handleTaskUpdate(originalTask, updatedTask);
@@ -376,7 +380,9 @@ export class TaskSpecificView extends ItemView {
 					this.handleTaskSelection(task);
 				},
 				onTaskCompleted: (task: Task) => {
-					this.toggleTaskCompletion(task);
+					this.toggleTaskCompletion(task).catch((error) => {
+						console.error("Failed to toggle task completion:", error);
+					});
 				},
 				onTaskContextMenu: (event: MouseEvent, task: Task) => {
 					this.handleTaskContextMenu(event, task);
@@ -396,7 +402,9 @@ export class TaskSpecificView extends ItemView {
 					this.handleTaskSelection(task);
 				},
 				onTaskCompleted: (task: Task) => {
-					this.toggleTaskCompletion(task);
+					this.toggleTaskCompletion(task).catch((error) => {
+						console.error("Failed to toggle task completion:", error);
+					});
 				},
 				onTaskContextMenu: (event: MouseEvent, task: Task) => {
 					this.handleTaskContextMenu(event, task);
@@ -416,7 +424,9 @@ export class TaskSpecificView extends ItemView {
 					this.handleTaskSelection(task);
 				},
 				onTaskCompleted: (task: Task) => {
-					this.toggleTaskCompletion(task);
+					this.toggleTaskCompletion(task).catch((error) => {
+						console.error("Failed to toggle task completion:", error);
+					});
 				},
 				onTaskContextMenu: (event: MouseEvent, task: Task) => {
 					this.handleTaskContextMenu(event, task);
@@ -437,7 +447,9 @@ export class TaskSpecificView extends ItemView {
 					this.handleTaskSelection(task);
 				},
 				onTaskCompleted: (task: Task) => {
-					this.toggleTaskCompletion(task);
+					this.toggleTaskCompletion(task).catch((error) => {
+						console.error("Failed to toggle task completion:", error);
+					});
 				},
 				onEventContextMenu: (ev: MouseEvent, event: CalendarEvent) => {
 					// Extract original task from metadata to ensure all fields (like filePath) are present
@@ -731,7 +743,9 @@ export class TaskSpecificView extends ItemView {
 					this.handleTaskSelection(task);
 				};
 				twoColumnComponent.onTaskCompleted = (task) => {
-					this.toggleTaskCompletion(task);
+					this.toggleTaskCompletion(task).catch((error) => {
+						console.error("Failed to toggle task completion:", error);
+					});
 				};
 				twoColumnComponent.onTaskContextMenu = (event, task) => {
 					this.handleTaskContextMenu(event, task);
@@ -962,7 +976,9 @@ export class TaskSpecificView extends ItemView {
 			item.setTitle(t("Complete"));
 			item.setIcon("check-square");
 			item.onClick(() => {
-				this.toggleTaskCompletion(task);
+				this.toggleTaskCompletion(task).catch((error) => {
+					console.error("Failed to toggle task completion:", error);
+				});
 			});
 		})
 			.addItem((item) => {
@@ -1113,7 +1129,7 @@ export class TaskSpecificView extends ItemView {
 				item.setTitle(t("Edit in File"));
 				item.setIcon("file-edit"); // Changed icon slightly
 				item.onClick(() => {
-					this.editTask(task);
+					void this.editTask(task);
 				});
 			});
 
@@ -1261,7 +1277,7 @@ export class TaskSpecificView extends ItemView {
 			this.currentFilterState ? "有过滤器" : "无过滤器",
 		);
 		// 通过 loadTasks 重新加载任务
-		this.loadTasks();
+		void this.loadTasks();
 	}
 
 	public async triggerViewUpdate() {
@@ -1541,7 +1557,7 @@ export class TaskSpecificView extends ItemView {
 		console.log("TaskSpecificView received settings update notification.");
 		// No sidebar to update
 		// Re-trigger view update to reflect potential setting changes (e.g., filters, status marks)
-		this.triggerViewUpdate();
+		void this.triggerViewUpdate();
 		this.updateHeaderDisplay(); // Update icon/title if changed
 	}
 

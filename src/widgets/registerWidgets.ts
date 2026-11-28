@@ -93,7 +93,7 @@ export function registerWidgetCommands(plugin: TaskProgressBarPlugin): void {
 					workspace.getLeaf("tab");
 
 				await leaf.setViewState({ type: widget.viewType });
-				workspace.revealLeaf(leaf);
+				void workspace.revealLeaf(leaf);
 			},
 		});
 	}

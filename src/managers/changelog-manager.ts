@@ -30,7 +30,7 @@ export class ChangelogManager {
 			const view = await this.getOrCreateView();
 
 			if (this.currentVersionDisplayed === version) {
-				this.plugin.app.workspace.revealLeaf(view.leaf);
+				void this.plugin.app.workspace.revealLeaf(view.leaf);
 				return;
 			}
 
@@ -175,13 +175,13 @@ export class ChangelogManager {
 		)[0];
 
 		if (existingLeaf) {
-			workspace.revealLeaf(existingLeaf);
+			void workspace.revealLeaf(existingLeaf);
 			return existingLeaf.view as unknown as ChangelogView;
 		}
 
 		const leaf = workspace.getLeaf("tab");
 		await leaf.setViewState({ type: CHANGELOG_VIEW_TYPE });
-		workspace.revealLeaf(leaf);
+		void workspace.revealLeaf(leaf);
 		return leaf.view as unknown as ChangelogView;
 	}
 

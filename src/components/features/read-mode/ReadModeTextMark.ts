@@ -368,6 +368,8 @@ class TaskTextMark extends Component {
 			}
 
 			return lines.join("\n");
+		}).catch((error) => {
+			console.error("Failed to update task status:", error);
 		});
 	}
 

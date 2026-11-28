@@ -1209,7 +1209,7 @@ export class TaskTreeItemComponent extends Component {
 		this.addChild(this.markdownRenderer);
 
 		// Render the markdown content
-		this.markdownRenderer.render(this.task.originalMarkdown);
+		void this.markdownRenderer.render(this.task.originalMarkdown);
 
 		// Re-register the click event for editing after rendering
 		this.registerContentClickHandler();

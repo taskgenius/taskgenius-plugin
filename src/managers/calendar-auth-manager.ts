@@ -226,7 +226,7 @@ export class CalendarAuthManager extends Component {
 
 		// Register legacy Obsidian protocol handler as fallback
 		plugin.registerObsidianProtocolHandler(PROTOCOL_ACTION, (params) => {
-			this.handleOAuthCallback(params);
+			void this.handleOAuthCallback(params);
 		});
 		console.log(
 			`[CalendarAuthManager] Registered legacy protocol handler: ${LEGACY_REDIRECT_URI}`,
@@ -337,7 +337,7 @@ export class CalendarAuthManager extends Component {
 			new Notice(t("Failed to start authentication"));
 
 			// Clean up server on error
-			this.stopCallbackServer();
+			void this.stopCallbackServer();
 		}
 	}
 
@@ -489,7 +489,7 @@ export class CalendarAuthManager extends Component {
 		`);
 
 		// Process the OAuth callback
-		this.handleOAuthCallback(params);
+		void this.handleOAuthCallback(params);
 
 		// Stop the server after a short delay
 		window.setTimeout(() => this.stopCallbackServer(), 1000);
@@ -1022,7 +1022,7 @@ export class CalendarAuthManager extends Component {
 
 	override onunload(): void {
 		// Stop callback server if running
-		this.stopCallbackServer();
+		void this.stopCallbackServer();
 
 		this.pendingRequests.clear();
 		this.eventListeners = [];

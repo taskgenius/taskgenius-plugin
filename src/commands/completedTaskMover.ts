@@ -1101,7 +1101,7 @@ export class CompletedTaskFileSelectionModal extends FuzzySuggestModal<
 	onChooseItem(item: TFile | string, evt: MouseEvent | KeyboardEvent): void {
 		if (typeof item === "string") {
 			// Create a new file
-			this.createNewFileWithTasks(item);
+			void this.createNewFileWithTasks(item);
 		} else {
 			// Show modal to select insertion point in existing file
 			new CompletedTaskBlockSelectionModal(
@@ -1183,7 +1183,7 @@ export class CompletedTaskFileSelectionModal extends FuzzySuggestModal<
 			TaskUtils.removeTasksFromFile(this.editor, linesToRemove);
 
 			// Open the new file
-			this.app.workspace.getLeaf(true).openFile(newFile);
+			void this.app.workspace.getLeaf(true).openFile(newFile);
 
 			new Notice(`${t("Completed tasks moved to")} ${fileName}`);
 		} catch (error) {
@@ -1316,7 +1316,7 @@ export class CompletedTaskBlockSelectionModal extends SuggestModal<{
 		block: { id: string; text: string; level: number },
 		evt: MouseEvent | KeyboardEvent
 	) {
-		this.moveCompletedTasksToTargetFile(block);
+		void this.moveCompletedTasksToTargetFile(block);
 	}
 
 	private async moveCompletedTasksToTargetFile(block: {
@@ -1758,7 +1758,7 @@ export function autoMoveCompletedTasksCommand(
 	const selectedLines = Array.from(selectedLinesSet);
 
 	// Try auto-move first, fall back to manual selection if it fails
-	autoMoveCompletedTasks(
+	void autoMoveCompletedTasks(
 		editor,
 		currentFile,
 		plugin,

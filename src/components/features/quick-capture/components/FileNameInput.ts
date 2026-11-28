@@ -197,7 +197,7 @@ export class FileNameInput {
 		if (updated) {
 			this.plugin.settings.quickCapture.fileNameTemplates = templates;
 			if (typeof this.plugin.saveSettings === "function") {
-				this.plugin.saveSettings();
+				void this.plugin.saveSettings();
 			}
 		}
 

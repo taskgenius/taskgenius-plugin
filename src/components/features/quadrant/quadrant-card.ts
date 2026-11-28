@@ -135,7 +135,7 @@ export class QuadrantCardComponent extends Component {
 		this.addChild(contentRenderer);
 
 		// Render the task content
-		contentRenderer.render(this.task.content, true);
+		void contentRenderer.render(this.task.content, true);
 
 		// Priority indicator (use the logic from listItem.ts for numeric priority)
 		// See @file_context_0 for reference
@@ -269,7 +269,7 @@ export class QuadrantCardComponent extends Component {
 		// Double-click to open file
 		this.registerDomEvent(this.containerEl, "dblclick", (e) => {
 			e.stopPropagation();
-			this.openTaskInFile();
+			void this.openTaskInFile();
 		});
 	}
 
@@ -280,7 +280,7 @@ export class QuadrantCardComponent extends Component {
 			item.setTitle(t("Open in file"))
 				.setIcon("external-link")
 				.onClick(() => {
-					this.openTaskInFile();
+					void this.openTaskInFile();
 				});
 		});
 
@@ -288,7 +288,7 @@ export class QuadrantCardComponent extends Component {
 			item.setTitle(t("Copy task"))
 				.setIcon("copy")
 				.onClick(() => {
-					navigator.clipboard.writeText(this.task.originalMarkdown);
+					void navigator.clipboard.writeText(this.task.originalMarkdown);
 				});
 		});
 
@@ -307,7 +307,7 @@ export class QuadrantCardComponent extends Component {
 				item.setTitle(t("Mark as urgent"))
 					.setIcon("zap")
 					.onClick(() => {
-						this.addTagToTask("#urgent");
+						void this.addTagToTask("#urgent");
 					});
 			});
 		} else {
@@ -315,7 +315,7 @@ export class QuadrantCardComponent extends Component {
 				item.setTitle(t("Remove urgent tag"))
 					.setIcon("zap-off")
 					.onClick(() => {
-						this.removeTagFromTask("#urgent");
+						void this.removeTagFromTask("#urgent");
 					});
 			});
 		}
@@ -325,7 +325,7 @@ export class QuadrantCardComponent extends Component {
 				item.setTitle(t("Mark as important"))
 					.setIcon("star")
 					.onClick(() => {
-						this.addTagToTask("#important");
+						void this.addTagToTask("#important");
 					});
 			});
 		} else {
@@ -333,7 +333,7 @@ export class QuadrantCardComponent extends Component {
 				item.setTitle(t("Remove important tag"))
 					.setIcon("star-off")
 					.onClick(() => {
-						this.removeTagFromTask("#important");
+						void this.removeTagFromTask("#important");
 					});
 			});
 		}

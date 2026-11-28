@@ -324,6 +324,6 @@ export class HabitCard extends Component {
 		// Update the completion for today
 		habitToUpdate.completions[today] = newCompletionValue;
 
-		this.plugin.habitManager?.updateHabitInObsidian(habitToUpdate, today);
+		void this.plugin.habitManager?.updateHabitInObsidian(habitToUpdate, today);
 	}
 }

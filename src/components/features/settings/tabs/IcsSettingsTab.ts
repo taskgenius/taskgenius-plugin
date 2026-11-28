@@ -365,7 +365,7 @@ export class IcsSettingsComponent {
 
 	private saveSettings(): void {
 		this.plugin.settings.icsIntegration = { ...this.config };
-		this.plugin.saveSettings();
+		void this.plugin.saveSettings();
 
 		// Update ICS manager configuration
 		const icsManager = this.plugin.getIcsManager();

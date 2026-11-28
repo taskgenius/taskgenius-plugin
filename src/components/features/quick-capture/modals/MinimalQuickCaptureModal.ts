@@ -301,11 +301,11 @@ export class MinimalQuickCaptureModal extends Modal {
 					onEnter: (editor, mod, shift) => {
 						if (mod) {
 							// Submit on Cmd/Ctrl+Enter
-							this.handleSubmit();
+							void this.handleSubmit();
 							return true;
 						}
 						// In minimal mode, Enter should also submit
-						this.handleSubmit();
+						void this.handleSubmit();
 						return true;
 					},
 

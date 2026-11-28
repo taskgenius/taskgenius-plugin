@@ -399,12 +399,12 @@ export class TaskView extends ItemView {
 						);
 					if (existingLeaves.length > 0) {
 						// Focus the existing view
-						this.plugin.app.workspace.revealLeaf(existingLeaves[0]);
+						void this.plugin.app.workspace.revealLeaf(existingLeaves[0]);
 						const currentView = existingLeaves[0].view as TaskView;
 						currentView.switchView(view.id);
 					} else {
 						// If no view is active, activate one and then switch
-						this.plugin.activateTaskView().then(() => {
+						void this.plugin.activateTaskView().then(() => {
 							const newView =
 								this.plugin.app.workspace.getActiveViewOfType(
 									TaskView,
@@ -458,7 +458,7 @@ export class TaskView extends ItemView {
 					this.handleTaskSelection(task);
 				},
 				onTaskCompleted: (task: Task) => {
-					this.toggleTaskCompletion(task);
+					void this.toggleTaskCompletion(task);
 				},
 				selectionManager: this.selectionManager,
 				onTaskUpdate: async (originalTask: Task, updatedTask: Task) => {
@@ -486,7 +486,7 @@ export class TaskView extends ItemView {
 					this.handleTaskSelection(task);
 				},
 				onTaskCompleted: (task: Task) => {
-					this.toggleTaskCompletion(task);
+					void this.toggleTaskCompletion(task);
 				},
 				onTaskUpdate: async (originalTask: Task, updatedTask: Task) => {
 					console.log(
@@ -514,7 +514,7 @@ export class TaskView extends ItemView {
 					this.handleTaskSelection(task);
 				},
 				onTaskCompleted: (task: Task) => {
-					this.toggleTaskCompletion(task);
+					void this.toggleTaskCompletion(task);
 				},
 				onTaskUpdate: async (originalTask: Task, updatedTask: Task) => {
 					await this.handleTaskUpdate(originalTask, updatedTask);
@@ -537,7 +537,7 @@ export class TaskView extends ItemView {
 					this.handleTaskSelection(task);
 				},
 				onTaskCompleted: (task: Task) => {
-					this.toggleTaskCompletion(task);
+					void this.toggleTaskCompletion(task);
 				},
 				onTaskUpdate: async (originalTask: Task, updatedTask: Task) => {
 					await this.handleTaskUpdate(originalTask, updatedTask);
@@ -560,7 +560,7 @@ export class TaskView extends ItemView {
 					this.handleTaskSelection(task);
 				},
 				onTaskCompleted: (task: Task) => {
-					this.toggleTaskCompletion(task);
+					void this.toggleTaskCompletion(task);
 				},
 				onTaskUpdate: async (originalTask: Task, updatedTask: Task) => {
 					await this.handleTaskUpdate(originalTask, updatedTask);
@@ -584,7 +584,7 @@ export class TaskView extends ItemView {
 					this.handleTaskSelection(task);
 				},
 				onTaskCompleted: (task: Task) => {
-					this.toggleTaskCompletion(task);
+					void this.toggleTaskCompletion(task);
 				},
 				onEventContextMenu: (ev: MouseEvent, event: CalendarEvent) => {
 					// Extract original task from metadata to ensure all fields (like filePath) are present
@@ -818,7 +818,7 @@ export class TaskView extends ItemView {
 			this.currentFilterState ? "有过滤器" : "无过滤器",
 		);
 		// 通过triggerViewUpdate重新加载任务
-		this.triggerViewUpdate();
+		void this.triggerViewUpdate();
 	}
 
 	onPaneMenu(menu: Menu) {
@@ -1053,7 +1053,7 @@ export class TaskView extends ItemView {
 					this.handleTaskSelection(task);
 				};
 				twoColumnComponent.onTaskCompleted = (task) => {
-					this.toggleTaskCompletion(task);
+					void this.toggleTaskCompletion(task);
 				};
 				twoColumnComponent.onTaskContextMenu = (event, task) => {
 					this.handleTaskContextMenu(event, task);
@@ -1262,7 +1262,7 @@ export class TaskView extends ItemView {
 			item.setTitle(t("Complete"));
 			item.setIcon("check-square");
 			item.onClick(() => {
-				this.toggleTaskCompletion(task);
+				void this.toggleTaskCompletion(task);
 			});
 		})
 			.addItem((item) => {
@@ -1413,7 +1413,7 @@ export class TaskView extends ItemView {
 				item.setTitle(t("Edit in File"));
 				item.setIcon("pencil");
 				item.onClick(() => {
-					this.editTask(task);
+					void this.editTask(task);
 				});
 			})
 			.addSeparator()
@@ -1421,7 +1421,7 @@ export class TaskView extends ItemView {
 				item.setTitle(t("Delete Task"));
 				item.setIcon("trash");
 				item.onClick(() => {
-					this.confirmAndDeleteTask(event, task);
+					void this.confirmAndDeleteTask(event, task);
 				});
 			});
 
@@ -1804,14 +1804,14 @@ export class TaskView extends ItemView {
 				item.setTitle(t("Delete task only"));
 				item.setIcon("trash");
 				item.onClick(() => {
-					this.deleteTask(task, false);
+					void this.deleteTask(task, false);
 				});
 			});
 			menu.addItem((item) => {
 				item.setTitle(t("Delete task and all subtasks"));
 				item.setIcon("trash-2");
 				item.onClick(() => {
-					this.deleteTask(task, true);
+					void this.deleteTask(task, true);
 				});
 			});
 			menu.addSeparator();
@@ -1833,7 +1833,7 @@ export class TaskView extends ItemView {
 				cancelText: t("Cancel"),
 				onConfirm: (confirmed) => {
 					if (confirmed) {
-						this.deleteTask(task, false);
+						void this.deleteTask(task, false);
 					}
 				},
 			});

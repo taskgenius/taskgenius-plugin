@@ -514,7 +514,7 @@ export class QuickCaptureModal extends Modal {
 
 	updatePreview() {
 		if (this.previewContainerEl) {
-			this.markdownRenderer?.render(
+			void this.markdownRenderer?.render(
 				this.processContentWithMetadata(this.capturedContent),
 			);
 		}
@@ -532,7 +532,7 @@ export class QuickCaptureModal extends Modal {
 					onEnter: (editor, mod, shift) => {
 						if (mod) {
 							// Submit on Cmd/Ctrl+Enter
-							this.handleSubmit();
+							void this.handleSubmit();
 							return true;
 						}
 						// Allow normal Enter key behavior
@@ -545,7 +545,7 @@ export class QuickCaptureModal extends Modal {
 					},
 
 					onSubmit: (editor) => {
-						this.handleSubmit();
+						void this.handleSubmit();
 					},
 
 					onChange: (update) => {
@@ -580,7 +580,7 @@ export class QuickCaptureModal extends Modal {
 						this.close();
 						return true;
 					} else {
-						this.handleSubmit();
+						void this.handleSubmit();
 					}
 					return true;
 				},

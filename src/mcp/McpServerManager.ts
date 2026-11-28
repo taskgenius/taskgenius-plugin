@@ -243,7 +243,7 @@ export class McpServerManager {
 			this.server.updateConfig({ authToken: newToken });
 		}
 
-		this.saveConfig();
+		void this.saveConfig();
 		return newToken;
 	}
 

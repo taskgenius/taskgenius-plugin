@@ -687,7 +687,7 @@ export class InlineEditor extends Component {
 		this.registerDomEvent(configButton, "click", (e) => {
 			e.preventDefault();
 			e.stopPropagation();
-			this.openOnCompletionModal(container, currentValue);
+			void this.openOnCompletionModal(container, currentValue);
 		});
 
 		// Set up keyboard handling
@@ -701,7 +701,7 @@ export class InlineEditor extends Component {
 				}
 			} else if (e.key === "Enter" && !e.shiftKey) {
 				e.preventDefault();
-				this.openOnCompletionModal(container, currentValue);
+				void this.openOnCompletionModal(container, currentValue);
 			}
 		});
 

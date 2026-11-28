@@ -83,7 +83,7 @@ export class RightDetailView extends ItemView {
 				}
 
 				// Reveal this leaf on selection
-				if (payload.taskId) this.app.workspace.revealLeaf(this.leaf);
+				if (payload.taskId) void this.app.workspace.revealLeaf(this.leaf);
 
 				if (!payload.taskId) {
 					this.details.showTaskDetails(null as never);

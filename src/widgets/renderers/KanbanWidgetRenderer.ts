@@ -205,7 +205,7 @@ export class KanbanWidgetRenderer extends BaseWidgetRenderer<KanbanWidgetState> 
 				chosenClass: "tg-kanban-card-chosen",
 				dragClass: "tg-kanban-card-drag",
 				onEnd: (evt) => {
-					this.handleDragEnd(evt);
+					void this.handleDragEnd(evt);
 				},
 			});
 
