@@ -1342,7 +1342,7 @@ export class TimeParsingService {
 				);
 			case "今年":
 				return today;
-			default:
+			default: {
 				// Handle patterns like "3天后", "2周后", "1月后"
 				const relativeMatch = expression.match(/(\d+)([天周月])[后内]/);
 				if (relativeMatch) {
@@ -1367,6 +1367,7 @@ export class TimeParsingService {
 					}
 				}
 				return null;
+			}
 		}
 	}
 }

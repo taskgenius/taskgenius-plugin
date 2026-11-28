@@ -180,7 +180,7 @@ export class HolidayDetector {
 						showInForecast =
 							holidayGroup.events[0].uid === event.uid;
 						break;
-					case "range":
+					case "range": {
 						// Show first and last events only
 						const isFirst =
 							holidayGroup.events[0].uid === event.uid;
@@ -189,6 +189,7 @@ export class HolidayDetector {
 								.uid === event.uid;
 						showInForecast = isFirst || isLast;
 						break;
+					}
 					default:
 						showInForecast = true;
 				}

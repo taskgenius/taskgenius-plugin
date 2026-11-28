@@ -1023,7 +1023,7 @@ export class McpServer {
 				});
 				break;
 
-			case "weekly_planning":
+			case "weekly_planning": {
 				const weekOffset = args?.weekOffset || 0;
 				messages.push({
 					role: "user",
@@ -1041,6 +1041,7 @@ export class McpServer {
 					},
 				});
 				break;
+			}
 
 			case "project_overview":
 				messages.push({
@@ -1057,7 +1058,7 @@ export class McpServer {
 				});
 				break;
 
-			case "overdue_tasks":
+			case "overdue_tasks": {
 				const daysOverdue = args?.daysOverdue || 0;
 				messages.push({
 					role: "user",
@@ -1075,8 +1076,9 @@ export class McpServer {
 					},
 				});
 				break;
+			}
 
-			case "task_search":
+			case "task_search": {
 				const query = args?.query || "";
 				const project = args?.project;
 				const priority = args?.priority;
@@ -1097,6 +1099,7 @@ export class McpServer {
 					},
 				});
 				break;
+			}
 
 			default:
 				messages.push({
@@ -1373,7 +1376,7 @@ export class McpServer {
 
 			// Handle different MCP methods
 			switch (method) {
-				case "initialize":
+				case "initialize": {
 					// Always create new session for initialize
 					const newSessionId = this.generateSessionId();
 					this.sessions.set(newSessionId, {
@@ -1399,6 +1402,7 @@ export class McpServer {
 						},
 						_sessionId: newSessionId, // Internal field for header processing
 					};
+				}
 
 				case "tools/list":
 					return {
@@ -1418,7 +1422,7 @@ export class McpServer {
 						},
 					};
 
-				case "prompts/get":
+				case "prompts/get": {
 					const promptName = params?.name;
 					const prompts = this.getPrompts();
 					const prompt = prompts.find((p) => p.name === promptName);
@@ -1444,6 +1448,7 @@ export class McpServer {
 							),
 						},
 					};
+				}
 
 				case "resources/list":
 					return {
@@ -1465,7 +1470,7 @@ export class McpServer {
 						},
 					};
 
-				case "tools/call":
+				case "tools/call": {
 					const toolName = params?.name;
 					const toolArgs = params?.arguments || {};
 					try {
@@ -1495,6 +1500,7 @@ export class McpServer {
 						}
 						throw error;
 					}
+				}
 
 				default:
 					return {

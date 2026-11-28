@@ -316,7 +316,7 @@ self.onmessage = async (event) => {
 		const message = event.data as WorkerMessage;
 
 		switch (message.type) {
-			case 'updateConfig':
+			case 'updateConfig': {
 				const configMsg = message as any;
 				workerConfig = configMsg.config;
 				self.postMessage({
@@ -325,8 +325,9 @@ self.onmessage = async (event) => {
 					success: true
 				});
 				break;
+			}
 
-			case 'computeProjectData':
+			case 'computeProjectData': {
 				const result = computeProjectData(message as ProjectDataMessage);
 				self.postMessage({
 					type: 'projectDataResult',
@@ -335,8 +336,9 @@ self.onmessage = async (event) => {
 					data: result
 				});
 				break;
+			}
 
-			case 'computeBatchProjectData':
+			case 'computeBatchProjectData': {
 				const batchMsg = message as any;
 				const batchResult = computeBatchProjectData(batchMsg.files);
 				self.postMessage({
@@ -346,6 +348,7 @@ self.onmessage = async (event) => {
 					data: batchResult
 				});
 				break;
+			}
 
 			default:
 				throw new Error(`Unknown message type: ${(message as any).type}`);

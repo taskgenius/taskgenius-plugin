@@ -1161,7 +1161,7 @@ export class TaskBasesView extends BasesView {
 			// Create new component based on viewId
 			switch (viewId) {
 				case "inbox":
-				case "flagged":
+				case "flagged": {
 					const contentComp = new ContentComponent(
 						this.rootContainerEl,
 						this.plugin.app,
@@ -1182,8 +1182,9 @@ export class TaskBasesView extends BasesView {
 					contentComp.load();
 					targetComponent = contentComp;
 					break;
+				}
 
-				case "forecast":
+				case "forecast": {
 					const forecastComp = new ForecastComponent(
 						this.rootContainerEl,
 						this.plugin.app,
@@ -1211,8 +1212,9 @@ export class TaskBasesView extends BasesView {
 					forecastComp.load();
 					targetComponent = forecastComp;
 					break;
+				}
 
-				case "tags":
+				case "tags": {
 					const tagsComp = new TagsComponent(
 						this.rootContainerEl,
 						this.plugin.app,
@@ -1232,8 +1234,9 @@ export class TaskBasesView extends BasesView {
 					tagsComp.load();
 					targetComponent = tagsComp;
 					break;
+				}
 
-				case "projects":
+				case "projects": {
 					const projectsComp = new ProjectsComponent(
 						this.rootContainerEl,
 						this.plugin.app,
@@ -1253,8 +1256,9 @@ export class TaskBasesView extends BasesView {
 					projectsComp.load();
 					targetComponent = projectsComp;
 					break;
+				}
 
-				case "review":
+				case "review": {
 					const reviewComp = new ReviewComponent(
 						this.rootContainerEl,
 						this.plugin.app,
@@ -1274,8 +1278,9 @@ export class TaskBasesView extends BasesView {
 					reviewComp.load();
 					targetComponent = reviewComp;
 					break;
+				}
 
-				case "calendar":
+				case "calendar": {
 					const calendarComp = new CalendarComponent(
 						this.plugin.app,
 						this.plugin,
@@ -1308,8 +1313,9 @@ export class TaskBasesView extends BasesView {
 					calendarComp.load();
 					targetComponent = calendarComp;
 					break;
+				}
 
-				case "kanban":
+				case "kanban": {
 					const kanbanComp = new KanbanComponent(
 						this.app,
 						this.plugin,
@@ -1330,8 +1336,9 @@ export class TaskBasesView extends BasesView {
 					kanbanComp.load();
 					targetComponent = kanbanComp;
 					break;
+				}
 
-				case "gantt":
+				case "gantt": {
 					const ganttComp = new GanttComponent(
 						this.plugin,
 						this.rootContainerEl,
@@ -1346,8 +1353,9 @@ export class TaskBasesView extends BasesView {
 					this.addChild(ganttComp);
 					targetComponent = ganttComp;
 					break;
+				}
 
-				case "quadrant":
+				case "quadrant": {
 					const quadrantComp = new QuadrantComponent(
 						this.app,
 						this.plugin,
@@ -1370,8 +1378,9 @@ export class TaskBasesView extends BasesView {
 					quadrantComp.load();
 					targetComponent = quadrantComp;
 					break;
+				}
 
-				case "habit":
+				case "habit": {
 					const habitsComp = new HabitsComponent(
 						this.plugin,
 						this.rootContainerEl,
@@ -1379,6 +1388,7 @@ export class TaskBasesView extends BasesView {
 					this.addChild(habitsComp);
 					targetComponent = habitsComp;
 					break;
+				}
 
 				default:
 					targetComponent = null;

@@ -361,7 +361,7 @@ export class TableEditor extends Component {
 		const textContent = cellEl.textContent || "";
 
 		switch (columnId) {
-			case "status":
+			case "status": {
 				// Extract status symbol from the cell
 				const statusMap: Record<string, string> = {
 					[t("Not Started")]: " ",
@@ -371,14 +371,16 @@ export class TableEditor extends Component {
 					[t("Planned")]: "?",
 				};
 				return statusMap[textContent] || " ";
-			case "priority":
+			}
+			case "priority": {
 				const priorityMap: Record<string, number> = {
 					[t("High")]: 1,
 					[t("Medium")]: 2,
 					[t("Low")]: 3,
 				};
 				return priorityMap[textContent] || undefined;
-			case "tags":
+			}
+			case "tags": {
 				// Extract tags from tag chips
 				const tagChips = cellEl.querySelectorAll(
 					".task-table-tag-chip"
@@ -386,6 +388,7 @@ export class TableEditor extends Component {
 				return Array.from(tagChips).map(
 					(chip) => chip.textContent || ""
 				);
+			}
 			default:
 				return textContent;
 		}

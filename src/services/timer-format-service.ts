@@ -102,12 +102,13 @@ export class TaskTimerFormatter {
 			case 'compact':
 				return this.formatDurationSmart(duration);
 
-			case 'detailed':
+			case 'detailed': {
 				const parts: string[] = [];
 				if (components.hours > 0) parts.push(`${components.hours}h`);
 				if (components.minutes > 0) parts.push(`${components.minutes}m`);
 				if (components.seconds > 0) parts.push(`${components.seconds}s`);
 				return parts.join(' ') || '0s';
+			}
 
 			case 'precise':
 				if (components.hours > 0) {

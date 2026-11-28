@@ -444,11 +444,12 @@ export class KanbanComponent extends Component {
 							return task.metadata.project === filter.value;
 						case "context":
 							return task.metadata.context === filter.value;
-						case "priority":
+						case "priority": {
 							const expectedPriority =
 								PRIORITY_MAP[filter.value] ||
 								parseInt(filter.value);
 							return task.metadata.priority === expectedPriority;
+						}
 						case "completed":
 							return (
 								(filter.value === "Yes" && task.completed) ||
@@ -874,7 +875,7 @@ export class KanbanComponent extends Component {
 					{ title: "⏬ Lowest", value: 1, id: "priority-1" },
 					{ title: "No Priority", value: null, id: "priority-none" },
 				];
-			case "tags":
+			case "tags": {
 				// Get unique tags from all tasks
 				const allTags = new Set<string>();
 				this.tasks.forEach((task) => {
@@ -899,7 +900,8 @@ export class KanbanComponent extends Component {
 					id: "tag-none",
 				});
 				return tagColumns;
-			case "project":
+			}
+			case "project": {
 				// Get unique projects from all tasks (including tgProject)
 				const allProjects = new Set<string>();
 				this.tasks.forEach((task) => {
@@ -921,7 +923,8 @@ export class KanbanComponent extends Component {
 					id: "project-none",
 				});
 				return projectColumns;
-			case "context":
+			}
+			case "context": {
 				// Get unique contexts from all tasks
 				const allContexts = new Set<string>();
 				this.tasks.forEach((task) => {
@@ -943,6 +946,7 @@ export class KanbanComponent extends Component {
 					id: "context-none",
 				});
 				return contextColumns;
+			}
 			case "dueDate":
 			case "scheduledDate":
 			case "startDate":
@@ -971,7 +975,7 @@ export class KanbanComponent extends Component {
 					{ title: "Later", value: "later", id: `${groupBy}-later` },
 					{ title: "No Date", value: null, id: `${groupBy}-none` },
 				];
-			case "filePath":
+			case "filePath": {
 				// Get unique file paths from all tasks
 				const allPaths = new Set<string>();
 				this.tasks.forEach((task) => {
@@ -984,6 +988,7 @@ export class KanbanComponent extends Component {
 					value: path,
 					id: `path-${path.replace(/[^a-zA-Z0-9]/g, "-")}`,
 				}));
+			}
 			default:
 				return [{ title: "All Tasks", value: null, id: "all" }];
 		}
@@ -1047,35 +1052,40 @@ export class KanbanComponent extends Component {
 		const metadataB = b.metadata || {};
 
 		switch (field) {
-			case "priority":
+			case "priority": {
 				const priorityA = metadataA.priority ?? 0;
 				const priorityB = metadataB.priority ?? 0;
 				comparison = priorityA - priorityB;
 				break;
-			case "dueDate":
+			}
+			case "dueDate": {
 				const dueDateA = metadataA.dueDate ?? Number.MAX_SAFE_INTEGER;
 				const dueDateB = metadataB.dueDate ?? Number.MAX_SAFE_INTEGER;
 				comparison = dueDateA - dueDateB;
 				break;
-			case "scheduledDate":
+			}
+			case "scheduledDate": {
 				const scheduledA =
 					metadataA.scheduledDate ?? Number.MAX_SAFE_INTEGER;
 				const scheduledB =
 					metadataB.scheduledDate ?? Number.MAX_SAFE_INTEGER;
 				comparison = scheduledA - scheduledB;
 				break;
-			case "startDate":
+			}
+			case "startDate": {
 				const startA = metadataA.startDate ?? Number.MAX_SAFE_INTEGER;
 				const startB = metadataB.startDate ?? Number.MAX_SAFE_INTEGER;
 				comparison = startA - startB;
 				break;
-			case "createdDate":
+			}
+			case "createdDate": {
 				const createdA =
 					metadataA.createdDate ?? Number.MAX_SAFE_INTEGER;
 				const createdB =
 					metadataB.createdDate ?? Number.MAX_SAFE_INTEGER;
 				comparison = createdA - createdB;
 				break;
+			}
 		}
 
 		// Apply order (asc/desc)
@@ -1483,7 +1493,7 @@ export class KanbanComponent extends Component {
 				break;
 			case "dueDate":
 			case "scheduledDate":
-			case "startDate":
+			case "startDate": {
 				// For date fields, we need to convert the category back to an actual date
 				const dateValue = this.convertDateCategoryToTimestamp(newValue);
 				if (groupBy === "dueDate") {
@@ -1494,6 +1504,7 @@ export class KanbanComponent extends Component {
 					updatedTask.metadata.startDate = dateValue;
 				}
 				break;
+			}
 			default:
 				console.warn(
 					`Unsupported property type for update: ${groupBy}`,
@@ -1720,23 +1731,26 @@ export class KanbanComponent extends Component {
 				return new Date(
 					today.getTime() + 24 * 60 * 60 * 1000,
 				).getTime();
-			case "thisWeek":
+			case "thisWeek": {
 				// Set to end of this week (Sunday)
 				const daysUntilSunday = 7 - today.getDay();
 				return new Date(
 					today.getTime() + daysUntilSunday * 24 * 60 * 60 * 1000,
 				).getTime();
-			case "nextWeek":
+			}
+			case "nextWeek": {
 				// Set to end of next week
 				const daysUntilNextSunday = 14 - today.getDay();
 				return new Date(
 					today.getTime() + daysUntilNextSunday * 24 * 60 * 60 * 1000,
 				).getTime();
-			case "later":
+			}
+			case "later": {
 				// Set to one month from now
 				const oneMonthLater = new Date(today);
 				oneMonthLater.setMonth(oneMonthLater.getMonth() + 1);
 				return oneMonthLater.getTime();
+			}
 			default:
 				return undefined;
 		}
@@ -1746,7 +1760,7 @@ export class KanbanComponent extends Component {
 		// Determine which column the task currently belongs to based on its properties
 		const metadata = task.metadata || {};
 		switch (groupBy) {
-			case "tags":
+			case "tags": {
 				// For tags, find which tag column this task would be in
 				// We need to check against the current column configuration
 				const kanbanConfig =
@@ -1791,6 +1805,7 @@ export class KanbanComponent extends Component {
 					return firstStringTag || "";
 				}
 				return "";
+			}
 			case "project":
 				return getEffectiveProject(task) || "";
 			case "context":

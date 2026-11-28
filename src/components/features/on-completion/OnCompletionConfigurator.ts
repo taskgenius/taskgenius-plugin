@@ -570,13 +570,14 @@ export class OnCompletionConfigurator extends Component {
 				return "delete";
 			case OnCompletionActionType.KEEP:
 				return "keep";
-			case OnCompletionActionType.ARCHIVE:
+			case OnCompletionActionType.ARCHIVE: {
 				const archiveConfig = config as any;
 				if (archiveConfig.archiveFile) {
 					return `archive:${archiveConfig.archiveFile}`;
 				}
 				return "archive";
-			case OnCompletionActionType.COMPLETE:
+			}
+			case OnCompletionActionType.COMPLETE: {
 				const completeConfig = config as any;
 				if (
 					completeConfig.taskIds &&
@@ -585,13 +586,15 @@ export class OnCompletionConfigurator extends Component {
 					return `complete:${completeConfig.taskIds.join(",")}`;
 				}
 				return "complete:"; // Return partial config instead of empty string
-			case OnCompletionActionType.MOVE:
+			}
+			case OnCompletionActionType.MOVE: {
 				const moveConfig = config as any;
 				if (moveConfig.targetFile) {
 					return `move:${moveConfig.targetFile}`;
 				}
 				return "move:"; // Return partial config instead of empty string
-			case OnCompletionActionType.DUPLICATE:
+			}
+			case OnCompletionActionType.DUPLICATE: {
 				const duplicateConfig = config as any;
 				// Use JSON format for complex duplicate configurations
 				if (
@@ -602,6 +605,7 @@ export class OnCompletionConfigurator extends Component {
 					return JSON.stringify(config);
 				}
 				return "duplicate";
+			}
 			default:
 				return JSON.stringify(config);
 		}

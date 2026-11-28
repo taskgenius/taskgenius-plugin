@@ -604,7 +604,7 @@ export class SettingsModal extends Modal {
 			case "calendar-views":
 				renderCalendarViewSettingsTab(this as any, container);
 				break;
-			case "ics-integration":
+			case "ics-integration": {
 				// Use new CalendarSettingsComponent with Google/Outlook OAuth support
 				const calendarComponent = new CalendarSettingsComponent(
 					this.plugin,
@@ -613,6 +613,7 @@ export class SettingsModal extends Modal {
 				);
 				calendarComponent.display();
 				break;
+			}
 			case "desktop-integration":
 				renderDesktopIntegrationSettingsTab(this as any, container);
 				break;

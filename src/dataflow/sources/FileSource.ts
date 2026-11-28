@@ -801,9 +801,10 @@ export class FileSource {
 					fileNameWithoutExt
 				);
 
-			case "h1":
+			case "h1": {
 				const h1 = fileCache?.headings?.find((h) => h.level === 1);
 				return (h1?.heading as string) || fileNameWithoutExt;
+			}
 
 			case "custom":
 				if (config.customContentField && fileCache?.frontmatter) {
