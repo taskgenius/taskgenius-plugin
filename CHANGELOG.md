@@ -3,6 +3,36 @@
 All notable changes to this project will be documented in this file.
 
 
+## [10.0.1](https://github.com/Quorafind/Obsidian-Task-Genius/compare/10.0.0...10.0.1) (2026-11-28)
+
+### Features
+
+* **changelog:** show only user-facing changes in the plugin ([98e1bac](https://github.com/Quorafind/Obsidian-Task-Genius/commit/98e1bac))
+  - CHANGELOG.md lists every conventional commit, so a release section in
+* **settings:** put About first and show the changelog in it ([b45424e](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b45424e))
+  - The Information group (About) is now the first group in the Task
+
+### Bug Fixes
+
+* **onboarding:** restore the setup guide ([aaf635c](https://github.com/Quorafind/Obsidian-Task-Genius/commit/aaf635c))
+  - The v10 entry refactor (f28ea8e9) also dropped onboarding: the
+* **changelog:** load the changelog view styles again ([e10efc7](https://github.com/Quorafind/Obsidian-Task-Genius/commit/e10efc7))
+  - The v10 entry refactor also dropped the import of styles/changelog.scss
+* **changelog:** restore the changelog view, command and update notice ([a9d84d4](https://github.com/Quorafind/Obsidian-Task-Genius/commit/a9d84d4))
+  - The v10 entry refactor (f28ea8e9) dropped the ChangelogManager and the
+* **settings:** pad and scroll the settings sidebar again ([12bfb3a](https://github.com/Quorafind/Obsidian-Task-Genius/commit/12bfb3a))
+  - Since Obsidian 1.15, .modal.mod-settings .vertical-tab-header has no
+
+### Documentation
+
+* **changelog:** drop development-only entries from 10.0.0 ([8e319a6](https://github.com/Quorafind/Obsidian-Task-Genius/commit/8e319a6))
+  - The in-app changelog reads CHANGELOG.md from master. Seven 10.0.0
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+
 ## [10.0.0](https://github.com/Quorafind/Obsidian-Task-Genius/compare/9.13.1...10.0.0) (2026-11-28)
 
 ### Features
