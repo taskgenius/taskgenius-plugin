@@ -52,7 +52,10 @@ export class FluentLayoutManager extends Component {
 
 	// Callbacks
 	private onSidebarNavigate?: (viewId: string) => void;
-	private onProjectSelect?: (projectId: string) => void;
+	private onProjectSelect?: (
+		projectId: string,
+		includeSubprojects?: boolean,
+	) => void;
 	private onTaskToggleComplete?: (task: Task) => void;
 	private onTaskEdit?: (task: Task) => void;
 	private onTaskUpdate?: (
@@ -87,7 +90,9 @@ export class FluentLayoutManager extends Component {
 	/**
 	 * Set project select callback
 	 */
-	setOnProjectSelect(callback: (projectId: string) => void): void {
+	setOnProjectSelect(
+		callback: (projectId: string, includeSubprojects?: boolean) => void,
+	): void {
 		this.onProjectSelect = callback;
 	}
 
@@ -149,8 +154,8 @@ export class FluentLayoutManager extends Component {
 					this.closeMobileDrawer();
 				}
 			},
-			(projectId) => {
-				this.onProjectSelect?.(projectId);
+			(projectId, includeSubprojects) => {
+				this.onProjectSelect?.(projectId, includeSubprojects);
 				// Auto-close drawer on mobile after selection
 				if (Platform.isPhone) {
 					this.closeMobileDrawer();

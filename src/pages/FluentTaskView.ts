@@ -39,7 +39,7 @@ import { FluentActionHandlers } from "@/components/features/fluent/managers/Flue
 import { TaskSelectionManager } from "@/components/features/task/selection/TaskSelectionManager";
 import {
 	clearProjectSelectionFilter,
-	PROJECT_SELECTION_GROUP_PREFIX,
+	createProjectSelectionGroup,
 } from "@/modules/view-tasks/projectSelectionFilter";
 
 export const FLUENT_TASK_VIEW = "fluent-task-genius-view";
@@ -658,7 +658,7 @@ export class FluentTaskView extends ItemView {
 				this.filteredTasks = this.dataManager.applyFilters(this.tasks);
 				this.updateView();
 			},
-			onProjectSelected: (projectId) => {
+			onProjectSelected: (projectId, includeSubprojects) => {
 				console.log(`[Task Genius] Project selected: ${projectId}`);
 				this.viewState.selectedProject = projectId;
 
@@ -700,18 +700,14 @@ export class FluentTaskView extends ItemView {
 					// Only add project filter if projectId is not empty
 					if (projectId && projectId.trim() !== "") {
 						// Append a dedicated group for project filter to enforce AND semantics
-						nextState.filterGroups.push({
-							id: `${PROJECT_SELECTION_GROUP_PREFIX}${timestamp}`,
-							groupCondition: "all",
-							filters: [
-								{
-									id: `fluent-proj-filter-${timestamp}`,
-									property: "project",
-									condition: "is",
-									value: projectId,
-								},
-							],
-						});
+						nextState.filterGroups.push(
+							createProjectSelectionGroup(
+								projectId,
+								timestamp,
+								includeSubprojects,
+								this.plugin.settings.projectPathSeparator || "/"
+							)
+						);
 					}
 
 					this.liveFilterState = nextState;
@@ -854,8 +850,11 @@ export class FluentTaskView extends ItemView {
 		this.layoutManager.setOnSidebarNavigate((viewId) => {
 			this.actionHandlers.handleNavigate(viewId);
 		});
-		this.layoutManager.setOnProjectSelect((projectId) => {
-			this.actionHandlers.handleProjectSelect(projectId);
+		this.layoutManager.setOnProjectSelect((projectId, includeSubprojects) => {
+			this.actionHandlers.handleProjectSelect(
+				projectId,
+				includeSubprojects
+			);
 		});
 		this.layoutManager.setTaskCallbacks({
 			onTaskToggleComplete: (task) => {
@@ -1151,7 +1150,8 @@ export class FluentTaskView extends ItemView {
 						) {
 							// Use the full project selection logic via actionHandlers
 							this.actionHandlers.handleProjectSelect(
-								payload.selectionId || ""
+								payload.selectionId || "",
+								payload.selectionData === "include-subprojects"
 							);
 						}
 					}

@@ -48,7 +48,10 @@ export class ProjectList extends Component {
 	private plugin: TaskProgressBarPlugin;
 	private projects: Project[] = [];
 	private activeProjectId: string | null = null;
-	private onProjectSelect: (projectId: string) => void;
+	private onProjectSelect: (
+		projectId: string,
+		includeSubprojects?: boolean,
+	) => void;
 	private currentPopover: ProjectPopover | null = null;
 	private currentSort: SortOption = "name-asc";
 	private readonly STORAGE_KEY = "task-genius-project-sort";
@@ -61,7 +64,10 @@ export class ProjectList extends Component {
 	constructor(
 		containerEl: HTMLElement,
 		plugin: TaskProgressBarPlugin,
-		onProjectSelect: (projectId: string) => void,
+		onProjectSelect: (
+			projectId: string,
+			includeSubprojects?: boolean,
+		) => void,
 		isTreeView = false,
 	) {
 		super();
@@ -657,13 +663,13 @@ export class ProjectList extends Component {
 		this.registerDomEvent(projectItem, "click", (e: MouseEvent) => {
 			// Don't trigger if clicking on chevron
 			if (!(e.target as HTMLElement).closest(".fluent-project-chevron")) {
-				// Virtual nodes select all their children
-				if (project.isVirtual && treeNode) {
-					this.selectVirtualNode(treeNode);
-				} else {
-					this.setActiveProject(project.filterKey);
-					this.onProjectSelect(project.filterKey);
-				}
+				// A tree node's count includes its subprojects, so selecting
+				// the node (also one without tasks of its own) shows theirs too
+				this.setActiveProject(project.filterKey);
+				this.onProjectSelect(
+					project.filterKey,
+					this.isTreeView && hasChildren,
+				);
 			}
 		});
 
@@ -677,24 +683,6 @@ export class ProjectList extends Component {
 					this.showProjectContextMenu(e, project);
 				},
 			);
-		}
-	}
-
-	private selectVirtualNode(node: ProjectTreeNode) {
-		// Collect all non-virtual descendant project IDs
-		const projectIds: string[] = [];
-		const collectProjects = (n: ProjectTreeNode) => {
-			if (!n.project.isVirtual) {
-				projectIds.push(n.project.filterKey);
-			}
-			n.children.forEach((child) => collectProjects(child));
-		};
-		collectProjects(node);
-
-		// Select the first real project if any
-		if (projectIds.length > 0) {
-			this.setActiveProject(projectIds[0]);
-			this.onProjectSelect(projectIds[0]);
 		}
 	}
 

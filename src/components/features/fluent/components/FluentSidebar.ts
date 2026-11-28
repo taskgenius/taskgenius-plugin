@@ -47,7 +47,10 @@ export class FluentSidebar extends Component {
 		containerEl: HTMLElement,
 		plugin: TaskProgressBarPlugin,
 		private onNavigate: (viewId: string) => void,
-		private onProjectSelect: (projectId: string) => void,
+		private onProjectSelect: (
+			projectId: string,
+			includeSubprojects?: boolean,
+		) => void,
 		collapsed = false,
 	) {
 		super();

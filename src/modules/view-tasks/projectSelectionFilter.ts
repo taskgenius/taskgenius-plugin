@@ -1,4 +1,8 @@
-import type { RootFilterState } from "@/components/features/task/filter/ViewTaskFilter";
+import type {
+	Filter,
+	FilterGroup,
+	RootFilterState,
+} from "@/components/features/task/filter/ViewTaskFilter";
 
 /**
  * Selecting a project in the Fluent sidebar adds a dedicated filter group with
@@ -6,6 +10,40 @@ import type { RootFilterState } from "@/components/features/task/filter/ViewTask
  * selection only, so it is removed when the user navigates to another view.
  */
 export const PROJECT_SELECTION_GROUP_PREFIX = "fluent-proj-group-";
+
+/**
+ * Build the filter group for a project picked in the sidebar. With
+ * `includeSubprojects` (a parent node of the project tree) it also matches the
+ * project's subprojects: "Work" matches "Work" and "Work/...".
+ */
+export function createProjectSelectionGroup(
+	projectId: string,
+	timestamp: number,
+	includeSubprojects = false,
+	separator = "/",
+): FilterGroup {
+	const filters: Filter[] = [
+		{
+			id: `fluent-proj-filter-${timestamp}`,
+			property: "project",
+			condition: "is",
+			value: projectId,
+		},
+	];
+	if (includeSubprojects) {
+		filters.push({
+			id: `fluent-proj-filter-${timestamp}-sub`,
+			property: "project",
+			condition: "startsWith",
+			value: `${projectId}${separator}`,
+		});
+	}
+	return {
+		id: `${PROJECT_SELECTION_GROUP_PREFIX}${timestamp}`,
+		groupCondition: includeSubprojects ? "any" : "all",
+		filters,
+	};
+}
 
 /**
  * Remove the filter group added by a sidebar project selection.
