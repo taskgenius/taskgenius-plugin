@@ -4,6 +4,7 @@ import { App, getFrontMatterInfo, normalizePath, parseYaml, TFile } from "obsidi
 import type TaskProgressBarPlugin from "@/index";
 import { calculateDailyHabitPoints, localPointDate, pointDate, pointListItems, pointNumber, roundPoints } from "./daily-points";
 import { t } from "@/translations/helper";
+import { parseRewardCatalog, RewardCatalogRow, rewardCatalogRows } from "./reward-catalog";
 
 export interface ManualPointRecord {
 	id: string; date: string; text: string; points: number; source: string; createdAt: string;
@@ -93,6 +94,30 @@ export class PointsService {
 	saveList(key: "examplePropertyLeft" | "examplePropertyRight", values: string[]) {
 		return this.enqueue(() => this.update(data => { data[key] = values.filter(value => value.trim()); }));
 	}
+ saveRewardCatalog(value: string, original: RewardCatalogRow[]) {
+  return this.enqueue(async () => {
+   const { wishes, rewards } = parseRewardCatalog(value, original);
+   const snapshot = await this.snapshot();
+   const current = this.plugin.settings.rewards.rewardItems;
+   if (JSON.stringify(rewardCatalogRows(snapshot.wishes.map(item => item.text), current)) !== JSON.stringify(original)) throw new Error(t("Rewards changed while editing. Reopen the editor and try again."));
+   const next = [...current.filter(item => item.pointCost === undefined), ...rewards];
+   this.plugin.settings.rewards.rewardItems = next;
+   try { await this.plugin.saveSettings(); }
+   catch (error) { this.plugin.settings.rewards.rewardItems = current; throw error; }
+   try {
+    await this.update(data => {
+     // A sync write may have landed after the snapshot was read.
+     if (JSON.stringify(data.examplePropertyRight || []) !== JSON.stringify(snapshot.wishes.map(item => item.text))) throw new Error(t("Rewards changed while editing. Reopen the editor and try again."));
+     data.examplePropertyRight = wishes;
+    });
+   } catch (error) {
+    this.plugin.settings.rewards.rewardItems = current;
+    await this.plugin.saveSettings();
+    throw error;
+   }
+  });
+ }
+
 	saveDefaultRate(rate: number, enabled: boolean) {
 		return this.enqueue(() => this.update(data => { data.defaultPointRule = { ...data.defaultPointRule, baseRate: rate, enabled }; }));
 	}

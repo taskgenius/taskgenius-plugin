@@ -34,7 +34,7 @@ const owned=[
   'mcp/auth/AuthMiddleware.ts', 'services/view-settings-signature.ts', 'integrations/habits/ui/modal-close.ts', 'dataflow/events/Events.ts', 'utils/ui/view-mode-utils.ts',
   'utils/ui/tree-view-utils.ts',
 	'components/features/gantt/drag-pan.ts', 'components/features/gantt/task-renderer.ts', 'utils/task/priority-utils.ts', 'services/markdown-status-sync.ts', 'utils/task/filter-compatibility.ts', 'utils/task/saved-task-filters.ts', 'utils/task/project-calendar.ts', 'components/features/quadrant/quadrant-column.ts', 'components/features/table/TableRenderer.ts', 'components/features/fluent/components/SavedTaskFilterModal.ts',
-	'components/features/rewards/PointsDashboard.ts', 'managers/points-service.ts', 'managers/daily-points.ts', 'managers/daily-task-points.ts', 'managers/points-utils.ts',
+	'components/features/rewards/PointsDashboard.ts', 'managers/points-service.ts', 'managers/daily-points.ts', 'managers/daily-task-points.ts', 'managers/points-utils.ts', 'managers/reward-catalog.ts', 'utils/adapters/TaskCalendarAdapter.ts', 'utils/date/date-utils.ts',
  'utils/date/calendar-week.ts', 'components/features/fluent/components/ProjectFolders.ts', 'utils/date/date-time-picker.ts', 'managers/project-file-manager.ts', 'managers/period-notes.ts', 'icon.ts',
  'components/features/kanban/kanban.ts', 'components/features/quadrant/quadrant.ts', 'components/features/table/TableView.ts',
 ].map(file=>path.resolve('src',file));
@@ -814,7 +814,7 @@ test('the current calendar event render entry uses the workflow writer and seria
   return new Promise(resolve => save = resolve);
  }};
  const event = document.body.createDiv();
- calendar.handleTGRenderEvent({event:original,el:event,defaultRender(){}});
+ calendar.handleTGRenderEvent({event:{id:original.id,metadata:{originalTask:original}},el:event,defaultRender(){}});
  const checkbox = event.querySelector('input[type=checkbox]');
  assert.ok(checkbox);
  checkbox.click();
@@ -866,4 +866,55 @@ test('forecast renders every future date expanded, including dates beyond the cu
  component.calculateDateSections();
  assert.equal(component.dateSections.length,2);
  assert.ok(component.dateSections.every(section => section.isExpanded));
+});
+
+
+test('bonus and reward catalog editors share a wide multiline field and save the full shop', async () => {
+ const e=environment();e.plugin.settings.rewards={rewardItems:[{id:'stock',name:'Tea',pointCost:20,inventory:3,occurrence:'rare',imageUrl:'keep.png',condition:'#milestone'}],pointsLedger:[]};e.plugin.saveSettings=async()=>{};
+ const pointsFile=await e.app.vault.create('99_System/01_Data/积分系统数据.md','---\n'+JSON.stringify({manualPointRecords:[],examplePropertyLeft:['Read +10'],examplePropertyRight:['Trip -100']})+'\n---\n');
+ e.app.fileManager.processFrontMatter=async(file,change)=>{const data=JSON.parse((await e.app.vault.read(file)).split('---')[1]);change(data);await e.app.vault.modify(file,'---\n'+JSON.stringify(data)+'\n---\n');};
+ const root=document.body.createDiv(),page=new PointsDashboard(e.app,e.plugin,root,true);page.onload();await new Promise(resolve=>setImmediate(resolve));
+ for (const [label,expected] of [['Edit bonus actions','Read +10'],['Edit reward shop','Trip -100\nTea -20 | 3']]) {
+  [...root.querySelectorAll('button')].find(button=>button.textContent===label).click();
+  const modal=document.querySelector('.tg-points-list-modal'),input=modal.querySelector('textarea');
+  if(process.env.TG_LAYOUT_DIR) { fs.mkdirSync(process.env.TG_LAYOUT_DIR,{recursive:true});fs.writeFileSync(path.join(process.env.TG_LAYOUT_DIR,label==='Edit bonus actions'?'bonus-editor.html':'shop-editor.html'),'<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#181a1b;color:#ddd;font:14px system-ui}.modal{box-sizing:border-box;margin:4vh auto;background:#252728;border-radius:12px;padding:24px}.setting-item{display:flex;align-items:center;border-top:1px solid #444;padding:16px 0;gap:16px}.setting-item-info{flex:1}.setting-item-control{display:flex;justify-content:flex-end}.setting-item-description{font-size:12px;color:#aaa;margin-top:8px}textarea{background:#1d2022;color:#ddd;border:1px solid #777;border-radius:6px;padding:12px;font:14px system-ui}button{padding:8px 16px}</style><style>'+fs.readFileSync('src/styles/points-dashboard.css','utf8')+'</style>'+modal.outerHTML);}
+  assert.ok(modal);assert.equal(input.value,expected);assert.equal(input.wrap,'off');assert.equal(modal.querySelectorAll('input').length,0);
+  if(label==='Edit reward shop') {
+   input.value='Trip -120\nTea -25 | 2\nWalk -10';input.dispatchEvent(new window.Event('change',{bubbles:true}));
+   [...modal.querySelectorAll('button')].find(button=>button.textContent==='Save').click();await new Promise(resolve=>setImmediate(resolve));
+   assert.equal(document.querySelector('.tg-points-list-modal'),null);
+   assert.deepEqual(e.plugin.settings.rewards.rewardItems,[{id:'stock',name:'Tea',pointCost:25,inventory:2,occurrence:'rare',imageUrl:'keep.png',condition:'#milestone'}]);
+   assert.deepEqual(JSON.parse((await e.app.vault.read(pointsFile)).split('---')[1]).examplePropertyRight,['Trip -120','Walk -10']);
+  } else document.querySelector('.modal-container').remove();
+ }
+ page.unload();e.close();
+});
+
+test('calendar task titles and checkboxes open the shared menu exactly once with the current task', () => {
+ const e=environment(),original=task('calendar-task'),calls=[];
+ const page=new CalendarComponent(e.app,e.plugin,document.body.createDiv(),[original],{onEventContextMenu:(event,task)=>calls.push({event,task})});
+ const el=page.containerEl.createDiv({cls:'tg-event-bar'}),adapter={id:original.id,metadata:{originalTask:original}};
+ const title=el.createSpan({text:original.content});
+ let bubbled=0;page.containerEl.addEventListener('contextmenu',()=>bubbled++);
+ page.handleTGRenderEvent({event:adapter,el,defaultRender(){}});page.handleTGRenderEvent({event:adapter,el,defaultRender(){}});
+ const current={...original,status:'?',filePath:'Projects/Current.md',line:42};page.tasks=[current];
+ for(const target of [title,el.querySelector('input')]) {
+  const event=new window.MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:123,clientY:234});target.dispatchEvent(event);
+  assert.equal(event.defaultPrevented,true);assert.equal(calls.at(-1).task,current);assert.equal(calls.at(-1).event,event);
+ }
+ assert.equal(calls.length,2);assert.equal(bubbled,0);assert.equal(calls[0].event.clientX,123);
+ page.unload();e.close();
+});
+
+test('real month, week and day calendar engines route task right-clicks to the menu', () => {
+ const e=environment(),current={...task('dated-task'),line:3,metadata:{scheduledDate:new Date(2026,10,28,9).getTime()}};
+ const calls=[],page=new CalendarComponent(e.app,e.plugin,document.body.createDiv(),[current],{onEventContextMenu:(event,task)=>calls.push(task)});
+ page.currentDate=moment('2026-11-28');
+ for(const mode of ['month','week','day']) {
+  page.currentViewMode=mode;page.render();
+  const event=page.containerEl.querySelector('.tg-event-bar,.tg-event-block');assert.ok(event,mode);
+  const before=calls.length;event.dispatchEvent(new window.MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
+  assert.equal(calls.length,before+1,mode);assert.equal(calls.at(-1).filePath,'Tasks.md');assert.equal(calls.at(-1).line,3);
+ }
+ page.unload();e.close();
 });

@@ -967,14 +967,15 @@ export class CalendarComponent extends Component {
 
 		const { event, el } = ctx;
 
-		// Skip if checkbox already added
-		if (el.querySelector(".task-list-item-checkbox")) {
-			return;
-		}
-
-		// Find the corresponding task
 		const task = getTaskFromEvent(event as any);
 		if (!task) return;
+
+  // Bind to the rendered task, including its title, badges and checkbox. The
+  // engine's delegated hit testing does not cover every custom event surface.
+  // Assignment replaces the previous handler when the same element is reused.
+  el.oncontextmenu = ev => this.onEventContextMenu(ev, task as CalendarEvent);
+
+		if (el.querySelector(".task-list-item-checkbox")) return;
 
 		// Create checkbox using the shared utility function
 		// This ensures consistent styling with other calendar views
@@ -1595,7 +1596,11 @@ export class CalendarComponent extends Component {
 	private onMonthHover = (ev: MouseEvent, month: number) => {};
 
 	private onEventContextMenu = (ev: MouseEvent, event: CalendarEvent) => {
-		this.params?.onEventContextMenu?.(ev, event);
+  if (!this.params?.onEventContextMenu) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  const current = this.tasks.find(task => task.id === event.id) || getTaskFromEvent(event as any) || event;
+  this.params.onEventContextMenu(ev, current as CalendarEvent);
 	};
 
 	private onEventComplete = (ev: MouseEvent, event: CalendarEvent) => {

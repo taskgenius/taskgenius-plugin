@@ -81,3 +81,35 @@ test("task index refresh adds daily task points without changing habit records o
  const first=await service.snapshot();expect(first.balance).toBe(11.5);expect(first.automaticTasks.days[0].supplement).toBe(1);
  expect((await service.snapshot()).balance).toBe(11.5);expect(JSON.stringify([...entries.values()].map(entry=>entry.data))).toBe(before);
 });
+
+
+test("bulk reward text edits preserve metadata, unrelated rewards and the original ledger", async () => {
+ const {service,plugin,entries,pointsPath}=harness();
+ const old={id:"tea",name:"Tea",pointCost:20,inventory:3,occurrence:"rare",imageUrl:"keep.png",condition:"#milestone"};
+ const random={id:"random",name:"Random",inventory:-1,occurrence:"common"};plugin.settings.rewards.rewardItems=[random,old];
+ const {rewardCatalogRows}=await import('../reward-catalog');
+ await service.saveRewardCatalog('Tea -25 | 2\nTrip -5000\nNew -10',rewardCatalogRows(['Trip - 5000'],plugin.settings.rewards.rewardItems));
+ expect(plugin.settings.rewards.rewardItems).toEqual([random,{...old,pointCost:25,inventory:2}]);
+ expect(entries.get(pointsPath)!.data).toMatchObject({custom:"keep",examplePropertyLeft:["Book + 50"],examplePropertyRight:["Trip -5000","New -10"],manualPointRecords:[{id:"old",points:10}]});
+});
+
+test("failed catalog writes restore reward inventory and do not change point history", async () => {
+ const {service,plugin,app,entries,pointsPath}=harness();
+ const old={id:"tea",name:"Tea",pointCost:20,inventory:3,occurrence:"rare"};plugin.settings.rewards.rewardItems=[old];
+ const {rewardCatalogRows}=await import('../reward-catalog');
+ const original=rewardCatalogRows(['Trip - 5000'],plugin.settings.rewards.rewardItems);
+ app.fileManager.processFrontMatter.mockRejectedValueOnce(new Error('write failed'));
+ await expect(service.saveRewardCatalog('Trip -100\nTea -30 | 1',original)).rejects.toThrow('write failed');
+ expect(plugin.settings.rewards.rewardItems).toEqual([old]);expect(entries.get(pointsPath)!.data.examplePropertyRight).toEqual(['Trip - 5000']);
+ plugin.saveSettings.mockRejectedValueOnce(new Error('settings failed'));
+ await expect(service.saveRewardCatalog('Trip -100\nTea -30 | 1',original)).rejects.toThrow('settings failed');
+ expect(plugin.settings.rewards.rewardItems).toEqual([old]);expect((await service.snapshot()).manual).toHaveLength(1);
+});
+
+test("a redemption while the catalog is open cannot be overwritten by stale inventory", async () => {
+ const {service,plugin}=harness();plugin.settings.rewards.rewardItems=[{id:'tea',name:'Tea',pointCost:2,inventory:3,occurrence:'common'}];
+ const {rewardCatalogRows}=await import('../reward-catalog');const original=rewardCatalogRows(['Trip - 5000'],plugin.settings.rewards.rewardItems);
+ await service.redeem('Tea',2,'tea');
+ await expect(service.saveRewardCatalog('Trip -100\nTea -2 | 3',original)).rejects.toThrow('Rewards changed');
+ expect(plugin.settings.rewards.rewardItems[0].inventory).toBe(2);expect((await service.snapshot()).manual).toHaveLength(2);
+});

@@ -3208,6 +3208,10 @@ const translations = {
 	"View filter": "视图筛选",
 	"Clear time": "清除时间",
 	"More properties": "更多属性",
+	"Edit reward shop": "编辑奖励商店",
+	"One reward per line: name -100. Optional stock: name -100 | 3. Use -1 for unlimited stock. Remove a line to delete the item.": "每行一个奖励：名称 -100。可选库存：名称 -100 | 3；-1 表示不限库存。删除整行即可移除条目。",
+	"Rewards changed while editing. Reopen the editor and try again.": "编辑期间奖励已变化，请重新打开编辑器后再试。",
+	"One bonus per line: name +10. Remove a line to delete the item.": "每行一个加分项：名称 +10。删除整行即可移除条目。",
 };
 
 export default translations;

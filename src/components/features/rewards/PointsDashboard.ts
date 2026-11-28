@@ -1,7 +1,7 @@
 import { pointLedgerDate } from "@/managers/points-utils";
 import { App, Component, Modal, Notice, SearchComponent, Setting } from "obsidian";
 import type TaskProgressBarPlugin from "@/index";
-import type { RewardItem } from "@/common/setting-definition";
+import { rewardCatalogRows } from "@/managers/reward-catalog";
 import { HabitsBlock } from "@/integrations/habits/ui/habits-block";
 import { localPointDate, roundPoints } from "@/managers/daily-points";
 import { pointsService, PointsSnapshot } from "@/managers/points-service";
@@ -140,7 +140,7 @@ export class PointsDashboard extends Component {
 			this.button(row, t("Record points"), () => this.editRecord(item.text, item.amount ?? 1));
 		}
 		const shop = this.panel(t("Reward shop"));
-		this.button(shop, t("Edit reward wishes"), () => this.editList("examplePropertyRight"));
+		this.button(shop, t("Edit reward shop"), () => this.editRewardShop());
 		for (const item of snapshot.wishes.filter(item => this.matches(item.text))) {
 			const row = shop.createDiv({ cls: "tg-reward-card" }); row.createDiv({ text: item.text });
 			const cost = Math.abs(item.amount ?? 0);
@@ -153,10 +153,7 @@ export class PointsDashboard extends Component {
 			const cost = reward.pointCost || 0;
 			const redeem = this.button(actions, `${t("Redeem")} · ${numberText(cost)}`, () => this.confirmRedemption(reward.name, cost, reward.id));
 			redeem.disabled = cost <= 0 || snapshot.balance < cost || reward.inventory === 0;
-			this.button(actions, t("Edit"), () => this.editReward(reward));
-			this.button(actions, t("Delete"), () => this.confirm(t("Delete this reward?"), async () => { this.plugin.settings.rewards.rewardItems = this.plugin.settings.rewards.rewardItems.filter(item => item.id !== reward.id); await this.plugin.saveSettings(); }));
 		}
-		this.button(shop, t("Add reward"), () => this.editReward());
 	}
 	private historyDateMatches(date: string): boolean {
 		const today = localPointDate();
@@ -221,17 +218,17 @@ export class PointsDashboard extends Component {
 	}
 	private editRecord(label = "", amount = 1) { new PointAmountModal(this.app, t("Record points"), label, amount, (text, points, date) => pointsService(this.plugin).addRecord(text, points, date)).open(); }
 	private editList(key: "examplePropertyLeft" | "examplePropertyRight") {
-		new PointTextModal(this.app, key === "examplePropertyLeft" ? t("Bonus actions") : t("Reward wishes"), (this.snapshot!.data[key] || []).join("\n"), value => pointsService(this.plugin).saveList(key, value.split(/\r?\n/)), true).open();
+		new PointTextModal(this.app, key === "examplePropertyLeft" ? t("Bonus actions") : t("Reward wishes"), (this.snapshot!.data[key] || []).join("\n"), value => pointsService(this.plugin).saveList(key, value.split(/\r?\n/)), true, t("One bonus per line: name +10. Remove a line to delete the item.")).open();
 	}
 	private confirmRedemption(label: string, cost: number, id?: string) { this.confirm(`${t("Redeem")}: ${label} · ${numberText(cost)}`, () => pointsService(this.plugin).redeem(label, cost, id)); }
 	private confirm(label: string, save: () => Promise<unknown>) { new PointConfirmModal(this.app, label, async () => { await save(); await this.refresh(); }).open(); }
-	private editReward(reward?: RewardItem) {
-		new PointRewardModal(this.app, reward, async (label, amount, inventory) => {
-			if (reward) { reward.name = label; reward.pointCost = amount; reward.inventory = inventory; }
-			else this.plugin.settings.rewards.rewardItems.push({ id: `reward-${Date.now()}`, name: label, pointCost: amount, inventory, occurrence: "common" });
-			await this.plugin.saveSettings(); await this.refresh();
-		}).open();
-	}
+ private editRewardShop() {
+  const rows = rewardCatalogRows(this.snapshot!.wishes.map(item => item.text), this.plugin.settings.rewards.rewardItems);
+  new PointTextModal(this.app, t("Reward shop"), rows.map(row => row.text).join("\n"),
+   async value => { await pointsService(this.plugin).saveRewardCatalog(value, rows); await this.refresh(); }, true,
+   t("One reward per line: name -100. Optional stock: name -100 | 3. Use -1 for unlimited stock. Remove a line to delete the item.")).open();
+ }
+
 	private button(parent: HTMLElement, text: string, action: () => void, primary = false) {
 		const button = parent.createEl("button", { text, cls: primary ? "mod-cta" : "" }); button.addEventListener("click", action); return button;
 	}
@@ -254,11 +251,22 @@ class PointAmountModal extends Modal {
 	}
 }
 class PointTextModal extends Modal {
-	constructor(app: App, private title: string, private value: string, private save: (value: string) => Promise<unknown>, private multiline = false) { super(app); }
+	constructor(app: App, private title: string, private value: string, private save: (value: string) => Promise<unknown>, private multiline = false, private description = "") { super(app); }
 	onOpen() {
 		this.setTitle(this.title); let value = this.value;
 		const setting = new Setting(this.contentEl).setName(this.multiline ? t("One item per line") : t("File path"));
-		if (this.multiline) setting.addTextArea(text => { text.setValue(value).onChange(next => value = next); text.inputEl.rows = 10; });
+		if (this.multiline) {
+   this.modalEl.addClass("tg-points-list-modal");
+   setting.settingEl.addClass("tg-points-list-field");
+   if (this.description) setting.setDesc(this.description);
+   setting.addTextArea(text => {
+    text.setValue(value).onChange(next => value = next);
+    text.inputEl.rows = 14;
+    text.inputEl.wrap = "off";
+    text.inputEl.setAttribute("aria-label", this.title);
+    text.inputEl.spellcheck = false;
+   });
+  }
 		else setting.addText(text => text.setValue(value).onChange(next => value = next));
 		new Setting(this.contentEl).addButton(button => button.setButtonText(t("Save")).setCta().onClick(async () => {
 			button.setDisabled(true); try { await this.save(value); this.close(); } catch (error) { new Notice(String(error)); button.setDisabled(false); }
@@ -273,21 +281,5 @@ class PointConfirmModal extends Modal {
 			.addButton(button => button.setButtonText(t("Confirm")).setCta().onClick(async () => {
 				button.setDisabled(true); try { await this.save(); this.close(); } catch (error) { new Notice(String(error)); button.setDisabled(false); }
 			}));
-	}
-}
-
-class PointRewardModal extends Modal {
-	constructor(app: App, private reward: RewardItem | undefined, private save: (label: string, amount: number, inventory: number) => Promise<unknown>) { super(app); }
-	onOpen() {
-		this.setTitle(t("Reward"));
-		let label = this.reward?.name || "", amount = this.reward?.pointCost || 1, inventory = this.reward?.inventory ?? -1;
-		new Setting(this.contentEl).setName(t("Name")).addText(text => text.setValue(label).onChange(value => label = value));
-		new Setting(this.contentEl).setName(t("Point cost")).addText(text => text.setValue(String(amount)).onChange(value => amount = Number(value)));
-		new Setting(this.contentEl).setName(t("Inventory (-1 for ∞)")).addText(text => text.setValue(String(inventory)).onChange(value => inventory = Number(value)));
-		new Setting(this.contentEl).addButton(button => button.setButtonText(t("Save")).setCta().onClick(async () => {
-			if (!label.trim() || !Number.isFinite(amount) || amount <= 0 || !Number.isInteger(inventory) || inventory < -1) { new Notice(t("Check the reward details")); return; }
-			button.setDisabled(true);
-			try { await this.save(label.trim(), amount, inventory); this.close(); } catch (error) { new Notice(String(error)); button.setDisabled(false); }
-		}));
 	}
 }

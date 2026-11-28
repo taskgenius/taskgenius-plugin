@@ -3391,6 +3391,10 @@ const translations = {
 	"View filter": "View filter",
 	"Clear time": "Clear time",
 	"More properties": "More properties",
+	"Edit reward shop": "Edit reward shop",
+	"One reward per line: name -100. Optional stock: name -100 | 3. Use -1 for unlimited stock. Remove a line to delete the item.": "One reward per line: name -100. Optional stock: name -100 | 3. Use -1 for unlimited stock. Remove a line to delete the item.",
+	"Rewards changed while editing. Reopen the editor and try again.": "Rewards changed while editing. Reopen the editor and try again.",
+	"One bonus per line: name +10. Remove a line to delete the item.": "One bonus per line: name +10. Remove a line to delete the item.",
 };
 
 export default translations;

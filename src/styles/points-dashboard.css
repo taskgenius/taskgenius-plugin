@@ -58,3 +58,10 @@
 .tg-points-page .tg-points-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
 .tg-points-page .tg-points-entry > :last-child { text-align: right; min-width: 6.5em; font-variant-numeric: tabular-nums; justify-self: end; }
 @media(max-width:850px) { .tg-points-body.is-history { grid-template-columns: minmax(0, 1fr); } }
+
+/* Both catalog editors use the same full-width, horizontally scrollable field. */
+.modal.tg-points-list-modal { width: min(1120px, 94vw); max-width: 94vw; }
+.tg-points-list-modal .tg-points-list-field { flex-direction: column; align-items: stretch; gap: 12px; }
+.tg-points-list-field .setting-item-info { margin: 0; }
+.tg-points-list-field .setting-item-control { width: 100%; min-width: 0; }
+.tg-points-list-field textarea { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; min-height: 300px; resize: vertical; white-space: pre; overflow: auto; line-height: 1.7; }
