@@ -75,9 +75,6 @@ importers:
       '@typescript-eslint/parser':
         specifier: ^5.2.0
         version: 5.62.0(eslint@8.57.1)(typescript@4.7.3)
-      builtin-modules:
-        specifier: ^3.2.0
-        version: 3.3.0
       codemirror:
         specifier: ^6.0.0
         version: 6.0.2
@@ -87,9 +84,6 @@ importers:
       cross-env:
         specifier: ^7.0.3
         version: 7.0.3
-      dotenv:
-        specifier: ^17.2.1
-        version: 17.2.3
       esbuild:
         specifier: 0.25.9
         version: 0.25.9
@@ -102,9 +96,6 @@ importers:
       eslint:
         specifier: 8.57.1
         version: 8.57.1
-      globby:
-        specifier: ^14.1.0
-        version: 14.1.0
       husky:
         specifier: ^9.1.7
         version: 9.1.7
@@ -193,9 +184,6 @@ importers:
       esbuild:
         specifier: '>=0.14.0'
         version: 0.25.9
-      find-cache-dir:
-        specifier: ^3.3.1
-        version: 3.3.2
     devDependencies:
       '@types/node':
         specifier: ^24.2.0

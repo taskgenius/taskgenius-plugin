@@ -1,4 +1,4 @@
-require('dotenv').config();
+if (require('fs').existsSync('.env')) process.loadEnvFile('.env');
 
 const { execSync } = require('child_process');
 const semver = require('semver');

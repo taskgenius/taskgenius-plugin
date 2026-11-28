@@ -1,7 +1,4 @@
 import { type BuildOptions, type PluginBuild, build } from "esbuild";
-import findCacheDir from "find-cache-dir";
-import fs from "fs";
-import path from "path";
 
 export type InlineWorkerPluginConfig = {
 	buildOptions?: BuildOptions;
@@ -63,41 +60,27 @@ export default function inlineWorker(scriptText) {
 	};
 }
 
-const cacheDir = findCacheDir({
-	name: "esbuild-plugin-inline-worker",
-	create: true,
-});
-
 async function buildWorker(
 	workerPath: string,
 	pluginConfig: InlineWorkerPluginConfig
 ) {
-	const scriptNameParts = path.basename(workerPath).split(".");
-	scriptNameParts.pop();
-	scriptNameParts.push("js");
-	const scriptName = scriptNameParts.join(".");
-	if (!cacheDir) {
-		throw new Error(
-			"Cache directory not found. Please ensure 'find-cache-dir' is installed."
-		);
-	}
-	const bundlePath = path.resolve(cacheDir, scriptName);
-
 	if (pluginConfig.buildOptions) {
 		delete pluginConfig.buildOptions.entryPoints;
 		delete pluginConfig.buildOptions.outfile;
 		delete pluginConfig.buildOptions.outdir;
 	}
 
-	await build({
+	// Bundle in memory: only the code is needed, so nothing is written to a
+	// cache directory and read back.
+	const result = await build({
 		entryPoints: [workerPath],
 		bundle: true,
 		minify: true,
-		outfile: bundlePath,
 		target: "es2017",
 		format: "esm",
 		...pluginConfig.buildOptions,
+		write: false,
 	});
 
-	return fs.promises.readFile(bundlePath, { encoding: "utf-8" });
+	return result.outputFiles[0].text;
 }
