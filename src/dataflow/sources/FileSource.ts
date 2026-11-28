@@ -5,7 +5,7 @@
  * It follows the same patterns as ObsidianSource and IcsSource.
  */
 
-import type { App, TFile, EventRef, CachedMetadata } from "obsidian";
+import type { App, EventRef, CachedMetadata } from "obsidian";
 import type TaskProgressBarPlugin from "@/index";
 import type { Task } from "@/types/task";
 import type {
@@ -245,7 +245,7 @@ export class FileSource {
 		// Fast reject non-relevant files before any IO
 		if (!this.isRelevantFile(filePath)) return false;
 
-		const file = this.app.vault.getAbstractFileByPath(filePath) as TFile;
+		const file = this.app.vault.getFileByPath(filePath);
 		if (!file) return false;
 
 		try {
@@ -536,7 +536,7 @@ export class FileSource {
 	async createFileTask(
 		filePath: string
 	): Promise<Task<FileSourceTaskMetadata> | null> {
-		const file = this.app.vault.getAbstractFileByPath(filePath) as TFile;
+		const file = this.app.vault.getFileByPath(filePath);
 		if (!file) return null;
 
 		try {
@@ -618,7 +618,7 @@ export class FileSource {
 		fileCache: CachedMetadata | null
 	): Promise<Task<FileSourceTaskMetadata> | null> {
 		const config = this.config.getConfig();
-		const file = this.app.vault.getAbstractFileByPath(filePath) as TFile;
+		const file = this.app.vault.getFileByPath(filePath);
 		if (!file) return null;
 
 		// Determine which strategy matched
@@ -1148,7 +1148,7 @@ export class FileSource {
 	 * Generate hash for frontmatter for change detection
 	 */
 	private generateFrontmatterHash(filePath: string): string {
-		const file = this.app.vault.getAbstractFileByPath(filePath) as TFile;
+		const file = this.app.vault.getFileByPath(filePath);
 		if (!file) return "";
 
 		const fileCache = this.app.metadataCache.getFileCache(file);

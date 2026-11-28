@@ -672,10 +672,9 @@ export class ProjectConfigManager {
 		while (currentFolder) {
 			// Look for config file in current folder
 			const configFile = currentFolder.children.find(
-				(child: any) =>
-					child &&
-					child.name === this.configFileName &&
-					"stat" in child, // Check if it's a file-like object
+				(child) =>
+					child instanceof TFile &&
+					child.name === this.configFileName,
 			) as TFile | undefined;
 
 			if (configFile) {
@@ -712,10 +711,9 @@ export class ProjectConfigManager {
 
 		while (currentFolder) {
 			const configFile = currentFolder.children.find(
-				(child: any) =>
-					child &&
-					child.name === this.configFileName &&
-					"stat" in child, // Check if it's a file-like object
+				(child) =>
+					child instanceof TFile &&
+					child.name === this.configFileName,
 			) as TFile | undefined;
 
 			if (configFile) {

@@ -89,7 +89,7 @@ export class TaskStatusIndicator extends Component {
 		});
 
 		this.registerDomEvent(this.element, "keydown", (event) => {
-			if (!(event instanceof KeyboardEvent)) {
+			if (!event.instanceOf(KeyboardEvent)) {
 				return;
 			}
 

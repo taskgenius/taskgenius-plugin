@@ -16,6 +16,7 @@ function createHarness(options: {
 	(app as any).workspace = { trigger: jest.fn(), on: jest.fn() };
 	const vault: any = {
 		getAbstractFileByPath: (path: string) => ({ path }),
+		getFileByPath: (path: string) => ({ path }),
 		read: async () => fileContent,
 		modify: async (_file: any, next: string) => {
 			fileContent = next;

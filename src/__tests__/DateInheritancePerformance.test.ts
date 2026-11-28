@@ -26,6 +26,9 @@ describe("DateInheritanceAugmentor Performance", () => {
 		mockApp = {};
 		mockVault = {
 			getAbstractFileByPath: jest.fn(),
+			getFileByPath: jest.fn((path: string) =>
+				mockVault.getAbstractFileByPath(path)
+			),
 			adapter: {
 				stat: jest.fn(),
 			},

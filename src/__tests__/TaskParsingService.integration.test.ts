@@ -13,6 +13,7 @@ import {
 	TaskParsingService,
 	TaskParsingServiceOptions,
 } from "../services/task-parsing-service";
+import { TFile } from "obsidian";
 import { TaskParserConfig, MetadataParseMode } from "../types/TaskParserConfig";
 import { Task, TgProject } from "../types/task";
 
@@ -27,6 +28,8 @@ class MockTFile {
 	}
 	stat: { mtime: number };
 }
+// The code under test checks `instanceof TFile`
+Object.setPrototypeOf(MockTFile.prototype, TFile.prototype);
 
 class MockTFolder {
 	constructor(

@@ -281,9 +281,7 @@ export class WriteAPI {
 				});
 			}
 
-			const file = this.vault.getAbstractFileByPath(
-				task.filePath,
-			) as TFile;
+			const file = this.vault.getFileByPath(task.filePath);
 			if (!file) {
 				return { success: false, error: "File not found" };
 			}
@@ -414,9 +412,7 @@ export class WriteAPI {
 				return this.updateIcsTask(originalTask, args.updates);
 			}
 
-			const file = this.vault.getAbstractFileByPath(
-				originalTask.filePath,
-			) as TFile;
+			const file = this.vault.getFileByPath(originalTask.filePath);
 			if (!file) {
 				return { success: false, error: "File not found" };
 			}
@@ -894,9 +890,7 @@ export class WriteAPI {
 		updates: Partial<Task>,
 		taskId: string,
 	): Promise<{ success: boolean; task?: Task; error?: string }> {
-		const file = this.vault.getAbstractFileByPath(
-			originalTask.filePath,
-		) as TFile;
+		const file = this.vault.getFileByPath(originalTask.filePath);
 		if (!file) {
 			return { success: false, error: "File not found" };
 		}
@@ -1344,7 +1338,7 @@ export class WriteAPI {
 				}
 			}
 
-			const file = this.vault.getAbstractFileByPath(filePath) as TFile;
+			const file = this.vault.getFileByPath(filePath);
 			if (!file) {
 				return { success: false, error: "File not found" };
 			}
@@ -1420,9 +1414,7 @@ export class WriteAPI {
 				return this.deleteCanvasTask(args);
 			}
 
-			const file = this.vault.getAbstractFileByPath(
-				task.filePath,
-			) as TFile;
+			const file = this.vault.getFileByPath(task.filePath);
 			if (!file) {
 				return { success: false, error: "File not found" };
 			}
@@ -1518,9 +1510,7 @@ export class WriteAPI {
 
 			// Apply updates to files
 			for (const [filePath, lineUpdates] of fileUpdates) {
-				const file = this.vault.getAbstractFileByPath(
-					filePath,
-				) as TFile;
+				const file = this.vault.getFileByPath(filePath);
 				if (!file) continue;
 
 				const content = await this.vault.read(file);
@@ -1637,9 +1627,7 @@ export class WriteAPI {
 				};
 			}
 
-			const file = this.vault.getAbstractFileByPath(
-				parentTask.filePath,
-			) as TFile;
+			const file = this.vault.getFileByPath(parentTask.filePath);
 			if (!file) {
 				return {
 					success: false,
@@ -1904,9 +1892,7 @@ export class WriteAPI {
 				}
 
 				// Create file if not exists
-				let file = this.vault.getAbstractFileByPath(
-					path,
-				) as TFile | null;
+				let file = this.vault.getFileByPath(path);
 				if (!file) {
 					file = await this.vault.create(path, "");
 				}

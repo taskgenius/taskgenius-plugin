@@ -72,10 +72,7 @@ export class HabitManager extends Component {
 							for (const p of changed) {
 								// Skip non-file markers like 'ics:events'
 								if (!p || p.includes(":")) continue;
-								const f =
-									this.plugin.app.vault.getAbstractFileByPath(
-										p
-									) as TFile;
+								const f = this.plugin.app.vault.getFileByPath(p);
 								if (!f) continue;
 								if (!this.isDailyNote(f)) continue;
 								const c =

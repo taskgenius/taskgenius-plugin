@@ -25,6 +25,9 @@ describe("Parent Task Date Inheritance", () => {
 		mockApp = {};
 		mockVault = {
 			getAbstractFileByPath: jest.fn(),
+			getFileByPath: jest.fn((path: string) =>
+				mockVault.getAbstractFileByPath(path)
+			),
 			adapter: {
 				stat: jest.fn(),
 			},

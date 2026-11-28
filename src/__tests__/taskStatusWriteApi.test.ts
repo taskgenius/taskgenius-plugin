@@ -17,6 +17,7 @@ function createHarness(options: {
 	};
 	const fakeVault: any = {
 		getAbstractFileByPath: (path: string) => ({ path }),
+		getFileByPath: (path: string) => ({ path }),
 		read: async () => fileContent,
 		modify: async (_file: any, next: string) => {
 			fileContent = next;
