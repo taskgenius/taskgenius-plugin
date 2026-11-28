@@ -348,6 +348,27 @@ describe('FileSource', () => {
       expect(task!.completed).toBe(false);
     });
 
+    it('should read date-only frontmatter dates as local midnight', async () => {
+      // Quick Capture writes `dueDate: "2024-01-01"` when "Include time" is off.
+      // Date.parse would read it as UTC midnight (08:00 in UTC+8), which the
+      // timeline then shows as a time.
+      mockApp.metadataCache.getFileCache.mockReturnValue({
+        frontmatter: {
+          dueDate: '2024-01-01',
+          startDate: '2024-01-02',
+          scheduledDate: '2024-01-03 14:30'
+        }
+      });
+
+      const task = await fileSource.createFileTask('test.md');
+
+      expect(task!.metadata.dueDate).toBe(new Date(2024, 0, 1).getTime());
+      expect(task!.metadata.startDate).toBe(new Date(2024, 0, 2).getTime());
+      expect(task!.metadata.scheduledDate).toBe(
+        new Date(2024, 0, 3, 14, 30).getTime()
+      );
+    });
+
     it('should handle missing file gracefully', async () => {
       mockApp.vault.getAbstractFileByPath.mockReturnValue(null);
 

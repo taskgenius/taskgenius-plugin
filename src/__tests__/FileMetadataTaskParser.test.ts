@@ -350,6 +350,20 @@ describe("FileMetadataTaskParser", () => {
 			expect(task.metadata.dueDate).toBeDefined();
 			expect(typeof task.metadata.dueDate).toBe("number");
 		});
+
+		it("should read a date-only value as local midnight, not UTC", () => {
+			const result = parser.parseFileForTasks("test.md", "# Test File", {
+				frontmatter: {
+					title: "Test Task",
+					dueDate: "2024-01-15",
+				},
+				tags: [],
+			});
+
+			expect(result.tasks[0].metadata.dueDate).toBe(
+				new Date(2024, 0, 15).getTime(),
+			);
+		});
 	});
 
 	describe("priority parsing", () => {

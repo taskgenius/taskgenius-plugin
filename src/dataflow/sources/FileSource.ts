@@ -31,6 +31,10 @@ import { FileSourceConfig } from "./FileSourceConfig";
 
 import { FileFilterManager } from "@/managers/file-filter-manager";
 import { isCompletedStatusMark } from "@/modules/view-tasks/completedStatusPredicate";
+import { parseLocalDate } from "@/utils/date/date-formatter";
+
+/** A frontmatter date without a time, e.g. "2025-10-20" */
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Payloads of the file events FileSource subscribes to */
 type FileUpdatedPayload = { path?: string; reason: string };
@@ -1127,6 +1131,11 @@ export class FileSource {
 		}
 
 		if (typeof dateValue === "string") {
+			// Date.parse reads a date-only "YYYY-MM-DD" as UTC midnight, which
+			// shows up as a time (or the previous day) outside UTC.
+			if (DATE_ONLY_PATTERN.test(dateValue.trim())) {
+				return parseLocalDate(dateValue);
+			}
 			const parsed = Date.parse(dateValue);
 			return isNaN(parsed) ? undefined : parsed;
 		}
