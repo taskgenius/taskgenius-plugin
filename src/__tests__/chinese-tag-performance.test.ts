@@ -8,6 +8,8 @@ import { MarkdownTaskParser } from "../dataflow/core/ConfigurableTaskParser";
 import { getConfig } from "../common/task-parser-config";
 import { createMockPlugin } from "./mockUtils";
 
+// Wall-clock limits are about 5x the local timings: shared CI runners are slower and
+// pause for GC, and a tight limit failed master CI at 117ms. They still catch a real slowdown.
 describe("Chinese Tag Parsing Performance", () => {
 	let parser: MarkdownTaskParser;
 
@@ -70,7 +72,7 @@ describe("Chinese Tag Parsing Performance", () => {
 		console.log(
 			`Parsed 1000 Chinese nested tags in ${parseTime.toFixed(2)}ms`
 		);
-		expect(parseTime).toBeLessThan(100);
+		expect(parseTime).toBeLessThan(500);
 	});
 
 	test("should efficiently parse mixed Chinese and English tags", () => {
@@ -97,7 +99,7 @@ describe("Chinese Tag Parsing Performance", () => {
 		console.log(
 			`Parsed 500 mixed Chinese/English tags in ${parseTime.toFixed(2)}ms`
 		);
-		expect(parseTime).toBeLessThan(100);
+		expect(parseTime).toBeLessThan(500);
 	});
 
 	test("should handle deeply nested Chinese tags efficiently", () => {
@@ -123,7 +125,7 @@ describe("Chinese Tag Parsing Performance", () => {
 		console.log(
 			`Parsed 100 deeply nested Chinese tags in ${parseTime.toFixed(2)}ms`
 		);
-		expect(parseTime).toBeLessThan(20);
+		expect(parseTime).toBeLessThan(100);
 	});
 
 	test("should handle Chinese tags with special characters", () => {
@@ -160,7 +162,7 @@ describe("Chinese Tag Parsing Performance", () => {
 				2
 			)}ms`
 		);
-		expect(parseTime).toBeLessThan(10);
+		expect(parseTime).toBeLessThan(50);
 	});
 
 	test("should not treat [[Note#Title|Title]] as tags", () => {
