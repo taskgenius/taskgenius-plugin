@@ -21,6 +21,7 @@ export type {
 import { MigrationRegistry } from "./MigrationRegistry";
 import { legacyBundleStep } from "./steps/legacy-bundle-0";
 import { sentinelTombstoneStep } from "./steps/tombstone-0.0.2-sentinel";
+import { timelineSidebarUpgradeStep } from "./steps/timeline-sidebar-10.0.0";
 
 /**
  * Build the canonical registry used by the plugin at load time. Centralized
@@ -31,5 +32,6 @@ export function createMigrationRegistry(): MigrationRegistry {
 	const registry = new MigrationRegistry();
 	registry.register(legacyBundleStep);
 	registry.register(sentinelTombstoneStep);
+	registry.register(timelineSidebarUpgradeStep);
 	return registry;
 }
