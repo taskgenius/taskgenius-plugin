@@ -247,7 +247,7 @@ export class ContentComponent extends Component {
 	 * Initialize Group By from saved state
 	 */
 	private initializeGroupBy() {
-		this.groupByDimension = getGroupByConfig(this.currentViewId);
+		this.groupByDimension = getGroupByConfig(this.app, this.currentViewId);
 	}
 
 	/**
@@ -280,7 +280,11 @@ export class ContentComponent extends Component {
 					.onClick(() => {
 						if (option.value !== this.groupByDimension) {
 							this.groupByDimension = option.value;
-							setGroupByConfig(this.currentViewId, option.value);
+							setGroupByConfig(
+								this.app,
+								this.currentViewId,
+								option.value,
+							);
 							this.applyFilters(); // Re-apply filters and grouping
 							this.debounceRefreshTaskList();
 						}
@@ -366,7 +370,11 @@ export class ContentComponent extends Component {
 		sectionEl.setAttribute("data-level", level.toString());
 
 		// Restore expanded state from localStorage
-		group.isExpanded = getGroupExpandedState(this.currentViewId, group.key);
+		group.isExpanded = getGroupExpandedState(
+			this.app,
+			this.currentViewId,
+			group.key,
+		);
 
 		// Section header
 		const headerEl = sectionEl.createDiv({
@@ -409,6 +417,7 @@ export class ContentComponent extends Component {
 
 			// Persist state to localStorage
 			setGroupExpandedState(
+				this.app,
 				this.currentViewId,
 				group.key,
 				group.isExpanded,

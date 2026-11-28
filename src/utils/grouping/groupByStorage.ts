@@ -2,7 +2,9 @@
  * localStorage utilities for Group By configuration
  */
 
+import type { App } from "obsidian";
 import { GroupByDimension } from "@/types/groupBy";
+import { loadLocalStorageWithLegacy } from "@/utils/local-storage-migration";
 
 const STORAGE_KEY_PREFIX = "task-genius-groupby";
 const STORAGE_KEY_EXPANDED_PREFIX = "task-genius-group-expanded";
@@ -10,9 +12,9 @@ const STORAGE_KEY_EXPANDED_PREFIX = "task-genius-group-expanded";
 /**
  * Get the Group By dimension for a specific view
  */
-export function getGroupByConfig(viewId: string): GroupByDimension {
+export function getGroupByConfig(app: App, viewId: string): GroupByDimension {
 	const key = `${STORAGE_KEY_PREFIX}-${viewId}`;
-	const stored = localStorage.getItem(key);
+	const stored = loadLocalStorageWithLegacy(app, key);
 
 	if (!stored) {
 		return "none";
@@ -40,37 +42,20 @@ export function getGroupByConfig(viewId: string): GroupByDimension {
  * Set the Group By dimension for a specific view
  */
 export function setGroupByConfig(
+	app: App,
 	viewId: string,
 	dimension: GroupByDimension
 ): void {
 	const key = `${STORAGE_KEY_PREFIX}-${viewId}`;
-	localStorage.setItem(key, dimension);
+	app.saveLocalStorage(key, dimension);
 }
 
 /**
  * Clear the Group By configuration for a specific view
  */
-export function clearGroupByConfig(viewId: string): void {
+export function clearGroupByConfig(app: App, viewId: string): void {
 	const key = `${STORAGE_KEY_PREFIX}-${viewId}`;
-	localStorage.removeItem(key);
-}
-
-/**
- * Get all stored Group By configurations
- */
-export function getAllGroupByConfigs(): Record<string, GroupByDimension> {
-	const configs: Record<string, GroupByDimension> = {};
-
-	for (let i = 0; i < localStorage.length; i++) {
-		const key = localStorage.key(i);
-		if (key && key.startsWith(STORAGE_KEY_PREFIX)) {
-			const viewId = key.substring(STORAGE_KEY_PREFIX.length + 1);
-			const dimension = getGroupByConfig(viewId);
-			configs[viewId] = dimension;
-		}
-	}
-
-	return configs;
+	app.saveLocalStorage(key, null);
 }
 
 /**
@@ -80,11 +65,12 @@ export function getAllGroupByConfigs(): Record<string, GroupByDimension> {
  * @returns true if expanded, false if collapsed (default: false)
  */
 export function getGroupExpandedState(
+	app: App,
 	viewId: string,
 	groupKey: string
 ): boolean {
 	const key = `${STORAGE_KEY_EXPANDED_PREFIX}-${viewId}-${groupKey}`;
-	const stored = localStorage.getItem(key);
+	const stored = loadLocalStorageWithLegacy(app, key);
 
 	if (stored === null) {
 		return false; // Default: collapsed
@@ -100,31 +86,11 @@ export function getGroupExpandedState(
  * @param isExpanded - Whether the group is expanded
  */
 export function setGroupExpandedState(
+	app: App,
 	viewId: string,
 	groupKey: string,
 	isExpanded: boolean
 ): void {
 	const key = `${STORAGE_KEY_EXPANDED_PREFIX}-${viewId}-${groupKey}`;
-	localStorage.setItem(key, isExpanded ? "true" : "false");
-}
-
-/**
- * Clear all expanded states for a specific view
- * Useful when resetting view state or changing group dimensions
- * @param viewId - View identifier
- */
-export function clearGroupExpandedStates(viewId: string): void {
-	const prefix = `${STORAGE_KEY_EXPANDED_PREFIX}-${viewId}-`;
-	const keysToRemove: string[] = [];
-
-	// Find all keys for this view
-	for (let i = 0; i < localStorage.length; i++) {
-		const key = localStorage.key(i);
-		if (key && key.startsWith(prefix)) {
-			keysToRemove.push(key);
-		}
-	}
-
-	// Remove them
-	keysToRemove.forEach((key) => localStorage.removeItem(key));
+	app.saveLocalStorage(key, isExpanded ? "true" : "false");
 }

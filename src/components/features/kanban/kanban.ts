@@ -27,6 +27,7 @@ import {
 	isProjectReadonly,
 } from "@/utils/task/task-operations";
 import { getTaskStatusConfig } from "@/utils/status-cycle-resolver";
+import { loadLocalStorageWithLegacy } from "@/utils/local-storage-migration";
 
 export interface KanbanSortOption {
 	field:
@@ -1254,7 +1255,7 @@ export class KanbanComponent extends Component {
 
 	private loadCycleSelection(): void {
 		const key = this.getCycleStorageKey();
-		const saved = localStorage.getItem(key);
+		const saved = loadLocalStorageWithLegacy(this.app, key);
 		if (saved) {
 			// Verify that the cycle still exists and is enabled
 			const cycles = this.plugin.settings.statusCycles || [];
@@ -1264,7 +1265,7 @@ export class KanbanComponent extends Component {
 				console.log(
 					`[Kanban] Saved cycle ${saved} no longer exists or is disabled, resetting to null`,
 				);
-				localStorage.removeItem(key);
+				this.app.saveLocalStorage(key, null);
 			}
 		}
 	}
@@ -1272,9 +1273,9 @@ export class KanbanComponent extends Component {
 	private saveCycleSelection(): void {
 		const key = this.getCycleStorageKey();
 		if (this.selectedCycleId) {
-			localStorage.setItem(key, this.selectedCycleId);
+			this.app.saveLocalStorage(key, this.selectedCycleId);
 		} else {
-			localStorage.removeItem(key);
+			this.app.saveLocalStorage(key, null);
 		}
 	}
 

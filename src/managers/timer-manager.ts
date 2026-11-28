@@ -72,9 +72,6 @@ export class TaskTimerManager {
 		if (appInstance?.loadLocalStorage) {
 			return appInstance.loadLocalStorage(key);
 		}
-		if (typeof localStorage !== "undefined") {
-			return localStorage.getItem(key);
-		}
 		return null;
 	}
 
@@ -82,14 +79,6 @@ export class TaskTimerManager {
 		const appInstance = (window as any).app as App | undefined;
 		if (appInstance?.saveLocalStorage) {
 			appInstance.saveLocalStorage(key, value);
-			return;
-		}
-		if (typeof localStorage !== "undefined") {
-			if (value === null) {
-				localStorage.removeItem(key);
-			} else {
-				localStorage.setItem(key, value);
-			}
 		}
 	}
 
