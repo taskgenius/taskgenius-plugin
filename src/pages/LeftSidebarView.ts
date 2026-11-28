@@ -46,10 +46,13 @@ export class LeftSidebarView extends ItemView {
 				});
 			},
 			// Emit project-based filtering
-			(projectId: string) => {
+			(projectId: string, includeSubprojects?: boolean) => {
 				emitSidebarSelectionChanged(this.app, {
 					selectionType: "project",
 					selectionId: projectId,
+					selectionData: includeSubprojects
+						? "include-subprojects"
+						: undefined,
 					source: "left",
 					workspaceId: this.plugin.workspaceManager?.getActiveWorkspace().id,
 				});

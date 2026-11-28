@@ -50,7 +50,10 @@ export class FluentActionHandlers extends Component {
 	private onTaskDeleted?: (taskId: string, deleteChildren: boolean) => void;
 	private onNavigateToView?: (viewId: string) => void;
 	private onSearchQueryChanged?: (query: string) => void;
-	private onProjectSelected?: (projectId: string) => void;
+	private onProjectSelected?: (
+		projectId: string,
+		includeSubprojects?: boolean,
+	) => void;
 	private onViewModeChanged?: (mode: ViewMode) => void;
 	private showDetailsPanel?: (task: Task) => void;
 	private toggleDetailsVisibility?: (visible: boolean) => void;
@@ -74,7 +77,10 @@ export class FluentActionHandlers extends Component {
 		onTaskDeleted?: (taskId: string, deleteChildren: boolean) => void;
 		onNavigateToView?: (viewId: string) => void;
 		onSearchQueryChanged?: (query: string) => void;
-		onProjectSelected?: (projectId: string) => void;
+		onProjectSelected?: (
+			projectId: string,
+			includeSubprojects?: boolean,
+		) => void;
 		onViewModeChanged?: (mode: ViewMode) => void;
 		showDetailsPanel?: (task: Task) => void;
 		toggleDetailsVisibility?: (visible: boolean) => void;
@@ -1092,9 +1098,9 @@ export class FluentActionHandlers extends Component {
 	/**
 	 * Handle project selection
 	 */
-	handleProjectSelect(projectId: string): void {
+	handleProjectSelect(projectId: string, includeSubprojects = false): void {
 		console.log(`[FluentAction] Project selected: ${projectId}`);
-		this.onProjectSelected?.(projectId);
+		this.onProjectSelected?.(projectId, includeSubprojects);
 	}
 
 	/**

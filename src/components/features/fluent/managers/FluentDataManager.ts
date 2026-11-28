@@ -264,9 +264,15 @@ export class FluentDataManager extends Component {
 			});
 		}
 
-		// Project filter - Skip for Inbox view
+		// Project filter - Skip for Inbox view. Subprojects pass too; whether
+		// they are shown is decided by the project selection's filter group.
 		if (filters.project && viewId !== "inbox") {
 			const targetProject = normalizeProjectId(filters.project);
+			const subprojectPrefix =
+				targetProject +
+				(this.plugin.settings.projectPathSeparator || "/").toLowerCase();
+			const matches = (project: string) =>
+				project === targetProject || project.startsWith(subprojectPrefix);
 			result = result.filter((task) => {
 				const directProject = normalizeProjectId(
 					task.metadata?.project,
@@ -276,8 +282,7 @@ export class FluentDataManager extends Component {
 				);
 				return (
 					targetProject.length > 0 &&
-					(targetProject === directProject ||
-						targetProject === tgProject)
+					(matches(directProject) || matches(tgProject))
 				);
 			});
 		}
