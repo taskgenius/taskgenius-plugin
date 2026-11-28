@@ -7,6 +7,8 @@ import { EditorState, Text, Line } from "@codemirror/state";
 // @ts-ignore - This import is necessary but TypeScript can't find it
 import { syntaxTree } from "@codemirror/language";
 
+type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>["resolveInner"]>;
+
 /**
  * Whitelist of date emoji markers to prevent false positives
  */
@@ -63,7 +65,7 @@ export function isInsideTaskLine(state: EditorState, pos: number): boolean {
 
 		// Use syntax tree for more precise detection
 		const tree = syntaxTree(state);
-		let node: any = tree.resolveInner(pos, -1);
+		let node: SyntaxNode | null = tree.resolveInner(pos, -1);
 
 		// Traverse up to find list-item node
 		while (node) {
@@ -321,7 +323,7 @@ export function shouldSkipRendering(
 		const node = tree.resolveInner(from, 1);
 
 		// Check node and parent nodes for special contexts
-		let current: any = node;
+		let current: SyntaxNode | null = node;
 		while (current) {
 			const nodeName = current.name.toLowerCase();
 			const nodeType = current.type.name.toLowerCase();

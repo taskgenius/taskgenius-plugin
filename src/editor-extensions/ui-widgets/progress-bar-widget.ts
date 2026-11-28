@@ -1326,7 +1326,7 @@ export function taskProgressBarExtension(
 
 				syntaxTree(state).iterate({
 					to: position, // Only iterate to the current position
-					enter: (nodeRef: any) => {
+					enter: (nodeRef) => {
 						// Check if the node type is a heading (ATXHeading1, ATXHeading2, ...)
 						if (nodeRef.type.name.startsWith("header")) {
 							// Ensure the heading is before the current position and closer than the last found

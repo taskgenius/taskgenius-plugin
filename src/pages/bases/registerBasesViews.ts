@@ -1,4 +1,4 @@
-import { ViewOption } from 'obsidian';
+import { TextOption, ViewOption } from 'obsidian';
 import { TaskBasesView } from './TaskBasesView';
 import TaskProgressBarPlugin from '../../index';
 import { ViewMode } from '@/common/setting-definition';
@@ -124,7 +124,7 @@ function createViewOptions(viewType: TaskGeniusBasesViewType): () => ViewOption[
 				placeholder: `This is a ${viewType.name} view`,
 				default: viewType.name,
 				readonly: true,
-			} as any);
+			} as TextOption);
 		}
 
 		return baseOptions;

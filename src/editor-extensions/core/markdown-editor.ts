@@ -1,12 +1,13 @@
 import {
 	App,
+	MarkdownFileInfo,
 	MarkdownScrollableEditView,
 	Scope,
 	Workspace,
 	WorkspaceLeaf,
 } from "obsidian";
 
-import { EditorSelection, Prec } from "@codemirror/state";
+import { EditorSelection, Extension, Prec } from "@codemirror/state";
 import { EditorView, keymap, placeholder, ViewUpdate } from "@codemirror/view";
 
 import { around } from "monkey-around";
@@ -31,9 +32,37 @@ export function createEmbeddableMarkdownEditor(
 }
 
 /**
+ * Owner passed to the internal markdown editor constructor
+ */
+interface MarkdownEditorOwner {
+	app: App;
+	onMarkdownScroll: () => void;
+	getMode: () => string;
+}
+
+/**
+ * Internal (non-exported) markdown editor class resolved at runtime
+ */
+interface MarkdownEditorConstructor {
+	new (
+		app: App,
+		container: HTMLElement,
+		owner: MarkdownEditorOwner
+	): MarkdownScrollableEditView;
+	prototype: MarkdownScrollableEditView;
+}
+
+/**
+ * Editor owner with the edit mode reference set by the embeddable editor
+ */
+interface EmbeddedEditorOwner extends MarkdownFileInfo {
+	editMode?: EmbeddableMarkdownEditor;
+}
+
+/**
  * Resolves the markdown editor prototype from the app
  */
-function resolveEditorPrototype(app: App): any {
+function resolveEditorPrototype(app: App): MarkdownEditorConstructor {
 	// Create a temporary editor to resolve the prototype of ScrollableMarkdownEditor
 	const widgetEditorView = app.embedRegistry.embedByExtension.md(
 		{ app, containerEl: createDiv() },
@@ -51,8 +80,8 @@ function resolveEditorPrototype(app: App): any {
 	// Unload to remove the temporary editor
 	widgetEditorView.unload();
 
-	// Return the constructor, using 'any' type to bypass the abstract class check
-	return MarkdownEditor.constructor;
+	// Return the constructor, typed via a local interface to bypass the abstract class check
+	return MarkdownEditor.constructor as MarkdownEditorConstructor;
 }
 
 interface MarkdownEditorProps {
@@ -112,7 +141,7 @@ export class EmbeddableMarkdownEditor {
 	get app(): App {
 		return this.editor.app;
 	}
-	get owner(): any {
+	get owner(): EmbeddedEditorOwner {
 		return this.editor.owner;
 	}
 	get _loaded(): boolean {
@@ -128,7 +157,7 @@ export class EmbeddableMarkdownEditor {
 	 */
 	constructor(
 		app: App,
-		EditorClass: any,
+		EditorClass: MarkdownEditorConstructor,
 		container: HTMLElement,
 		options: Partial<MarkdownEditorProps>
 	) {
@@ -146,8 +175,8 @@ export class EmbeddableMarkdownEditor {
 
 		// Use monkey-around to safely patch the method
 		const uninstaller = around(EditorClass.prototype, {
-			buildLocalExtensions: (originalMethod: any) =>
-				function (this: any) {
+			buildLocalExtensions: (originalMethod: () => Extension[]) =>
+				function (this: MarkdownScrollableEditView) {
 					const extensions = originalMethod.call(this);
 
 					// Only add our custom extensions if this is our editor instance
@@ -280,8 +309,13 @@ export class EmbeddableMarkdownEditor {
 		this.register(
 			around<{ setActiveLeaf: Workspace["setActiveLeaf"] }>(app.workspace, {
 				setActiveLeaf:
-					(oldMethod: any) =>
-					(leaf: WorkspaceLeaf, ...args: any[]) => {
+					(
+						oldMethod: (
+							leaf: WorkspaceLeaf,
+							...args: unknown[]
+						) => void
+					) =>
+					(leaf: WorkspaceLeaf, ...args: unknown[]) => {
 						if (!this.activeCM?.hasFocus) {
 							oldMethod.call(app.workspace, leaf, ...args);
 						}
@@ -325,7 +359,7 @@ export class EmbeddableMarkdownEditor {
 	}
 
 	// Register cleanup callback
-	register(cb: any): void {
+	register(cb: () => unknown): void {
 		this.editor.register(cb);
 	}
 

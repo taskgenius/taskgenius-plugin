@@ -303,7 +303,7 @@ function handleMonitorTaskCompletionTransaction(
 										status: "x",
 										metadata: {
 											completedDate: Date.now(),
-										} as any,
+										} as Task["metadata"],
 									},
 								});
 							}

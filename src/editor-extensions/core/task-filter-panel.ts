@@ -8,6 +8,7 @@ import {
 	Notice,
 	Setting,
 	TextComponent,
+	ToggleComponent,
 	debounce,
 	editorEditorField,
 	editorInfoField,
@@ -243,6 +244,13 @@ export interface TaskFilterOptions {
 	filterMode: "INCLUDE" | "EXCLUDE";
 }
 
+// Keys of TaskFilterOptions whose values are booleans (toggle options)
+type BooleanFilterOptionKey = {
+	[K in keyof TaskFilterOptions]: TaskFilterOptions[K] extends boolean
+		? K
+		: never;
+}[keyof TaskFilterOptions];
+
 // Default filter options
 export const DEFAULT_FILTER_OPTIONS: TaskFilterOptions = {
 	includeCompleted: true,
@@ -279,14 +287,19 @@ export const taskFilterOptions = Facet.define<
 });
 
 // Ensure backward compatibility for older preset configurations that might use filterOutTasks
-export function migrateOldFilterOptions(options: any): TaskFilterOptions {
+export function migrateOldFilterOptions(
+	options: Partial<TaskFilterOptions> & { filterOutTasks?: boolean },
+): TaskFilterOptions {
 	// Create a new object with default options
 	const migrated = { ...DEFAULT_FILTER_OPTIONS };
 
 	// Copy all valid properties from the old options
-	Object.keys(DEFAULT_FILTER_OPTIONS).forEach((key) => {
+	(
+		Object.keys(DEFAULT_FILTER_OPTIONS) as (keyof TaskFilterOptions)[]
+	).forEach((key) => {
 		if (key in options && options[key] !== undefined) {
-			(migrated as any)[key] = options[key];
+			(migrated as Record<keyof TaskFilterOptions, unknown>)[key] =
+				options[key];
 		}
 	});
 
@@ -299,10 +312,10 @@ export function migrateOldFilterOptions(options: any): TaskFilterOptions {
 }
 
 // Helper function to get filter option value safely with proper typing
-function getFilterOption(
+function getFilterOption<K extends keyof TaskFilterOptions>(
 	options: TaskFilterOptions,
-	key: keyof TaskFilterOptions,
-): any {
+	key: K,
+): TaskFilterOptions[K] {
 	return options[key];
 }
 
@@ -580,17 +593,17 @@ function filterPanelDisplay(
 	];
 
 	// Store status toggles for updating when preset is selected
-	const statusToggles: Record<string, any> = {};
+	const statusToggles: Record<string, ToggleComponent> = {};
 
 	for (const status of statuses) {
-		const propName = `include${status.id}` as keyof TaskFilterOptions;
+		const propName = `include${status.id}` as BooleanFilterOptionKey;
 
 		new Setting(statusSection).setName(status.label).addToggle((toggle) => {
 			statusToggles[propName] = toggle;
 			toggle
 				.setValue(getFilterOption(options, propName))
 				.onChange((value: boolean) => {
-					(activeFilters as any)[propName] = value;
+					activeFilters[propName] = value;
 					// Update state with new active filters
 					view.dispatch({
 						effects: updateActiveFilters.of({ ...activeFilters }),
@@ -617,10 +630,10 @@ function filterPanelDisplay(
 	];
 
 	// Store related toggles for updating when preset is selected
-	const relatedToggles: Record<string, any> = {};
+	const relatedToggles: Record<string, ToggleComponent> = {};
 
 	for (const option of relatedOptions) {
-		const propName = `include${option.id}` as keyof TaskFilterOptions;
+		const propName = `include${option.id}` as BooleanFilterOptionKey;
 
 		new Setting(relatedSection)
 			.setName(option.label)
@@ -629,7 +642,7 @@ function filterPanelDisplay(
 				toggle
 					.setValue(getFilterOption(options, propName))
 					.onChange((value: boolean) => {
-						(activeFilters as any)[propName] = value;
+						activeFilters[propName] = value;
 						// Update state with new active filters
 						view.dispatch({
 							effects: updateActiveFilters.of({
@@ -725,20 +738,20 @@ function filterPanelDisplay(
 
 		// Update status toggles
 		for (const status of statuses) {
-			const propName = `include${status.id}` as keyof TaskFilterOptions;
+			const propName = `include${status.id}` as BooleanFilterOptionKey;
 			if (statusToggles[propName]) {
 				statusToggles[propName].setValue(
-					(activeFilters as any)[propName],
+					activeFilters[propName],
 				);
 			}
 		}
 
 		// Update related toggles
 		for (const option of relatedOptions) {
-			const propName = `include${option.id}` as keyof TaskFilterOptions;
+			const propName = `include${option.id}` as BooleanFilterOptionKey;
 			if (relatedToggles[propName]) {
 				relatedToggles[propName].setValue(
-					(activeFilters as any)[propName],
+					activeFilters[propName],
 				);
 			}
 		}

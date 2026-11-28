@@ -719,7 +719,7 @@ export function priorityPickerExtension(
 					) => {
 						try {
 							const widget = deco.spec?.widget;
-							if (widget.error) {
+							if ((widget as { error?: unknown }).error) {
 								return false;
 							}
 

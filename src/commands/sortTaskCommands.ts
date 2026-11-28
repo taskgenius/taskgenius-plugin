@@ -283,7 +283,8 @@ function compareTasks<
 		filePath?: string;
 		line?: number;
 		lineNumber?: number;
-		metadata?: Record<string, any>;
+		id?: string;
+		metadata?: Record<string, unknown>;
 	},
 >(
 	taskA: T,
@@ -292,9 +293,9 @@ function compareTasks<
 	statusOrder: { [key: string]: number },
 ): number {
 	// Helper to read field from top-level or metadata fallback
-	const getField = (obj: any, field: string) => {
+	const getField = (obj: T, field: string): unknown => {
 		if (obj == null) return undefined;
-		const top = obj[field];
+		const top = (obj as Record<string, unknown>)[field];
 		if (top !== undefined && top !== null) return top;
 		return obj.metadata ? obj.metadata[field] : undefined;
 	};
@@ -311,10 +312,8 @@ function compareTasks<
 		status: (a: T, b: T, order: "asc" | "desc") => {
 			// Status comparison logic (relies on statusOrder having numbers)
 			// 使用calculatedStatus优先，如果没有则使用status
-			const statusA =
-				(a as any).calculatedStatus || (a as any).status || "";
-			const statusB =
-				(b as any).calculatedStatus || (b as any).status || "";
+			const statusA = a.calculatedStatus || a.status || "";
+			const statusB = b.calculatedStatus || b.status || "";
 
 			const valA = statusOrder[statusA] ?? 1000; // Assign a high number for unknown statuses
 			const valB = statusOrder[statusB] ?? 1000;
@@ -333,8 +332,8 @@ function compareTasks<
 
 		completed: (a: T, b: T, order: "asc" | "desc") => {
 			// Completed status comparison
-			const aCompleted = !!(a as any).completed;
-			const bCompleted = !!(b as any).completed;
+			const aCompleted = !!a.completed;
+			const bCompleted = !!b.completed;
 
 			if (aCompleted === bCompleted) {
 				return 0; // Both have same completion status
@@ -351,9 +350,9 @@ function compareTasks<
 			const valA = getField(a, "priority");
 			const valB = getField(b, "priority");
 			const aHasPriority =
-				valA !== undefined && valA !== null && valA > 0;
+				valA !== undefined && valA !== null && (valA as number) > 0;
 			const bHasPriority =
-				valB !== undefined && valB !== null && valB > 0;
+				valB !== undefined && valB !== null && (valB as number) > 0;
 
 			// Handle null/empty values - empty values should always go to the end
 			if (!aHasPriority && !bHasPriority) {
@@ -396,8 +395,8 @@ function compareTasks<
 		content: (a: T, b: T, order: "asc" | "desc") => {
 			// 使用Collator进行更智能的文本比较，代替简单的localeCompare
 			// 首先检查content是否存在
-			const contentA = (a as any).content?.trim() || null;
-			const contentB = (b as any).content?.trim() || null;
+			const contentA = a.content?.trim() || null;
+			const contentB = b.content?.trim() || null;
 
 			// Handle null/empty values - empty values should always go to the end
 			if (!contentA && !contentB) return 0;
@@ -478,8 +477,8 @@ function compareTasks<
 		},
 
 		filePath: (a: T, b: T, order: "asc" | "desc") => {
-			const filePathA = (a as any).filePath?.trim() || null;
-			const filePathB = (b as any).filePath?.trim() || null;
+			const filePathA = a.filePath?.trim() || null;
+			const filePathB = b.filePath?.trim() || null;
 
 			// Handle null/empty values - empty values should always go to the end
 			if (!filePathA && !filePathB) return 0;
@@ -491,7 +490,7 @@ function compareTasks<
 		},
 
 		lineNumber: (a: T, b: T, order: "asc" | "desc") => {
-			return ((a as any).line || 0) - ((b as any).line || 0);
+			return (a.line || 0) - (b.line || 0);
 		},
 	};
 
@@ -562,30 +561,22 @@ function compareTasks<
 	}
 
 	// Maintain stable order with lowest priority tie-breakers: filePath -> line -> lineNumber -> id
-	const filePathA = (taskA as any).filePath ?? "";
-	const filePathB = (taskB as any).filePath ?? "";
+	const filePathA = taskA.filePath ?? "";
+	const filePathB = taskB.filePath ?? "";
 	if (filePathA !== filePathB) {
 		return filePathA.localeCompare(filePathB);
 	}
-	if (
-		(taskA as any).line !== undefined &&
-		(taskB as any).line !== undefined
-	) {
-		return (
-			((taskA as any).line as number) - ((taskB as any).line as number)
-		);
+	if (taskA.line !== undefined && taskB.line !== undefined) {
+		return taskA.line - taskB.line;
 	} else if (
-		(taskA as any).lineNumber !== undefined &&
-		(taskB as any).lineNumber !== undefined
+		taskA.lineNumber !== undefined &&
+		taskB.lineNumber !== undefined
 	) {
-		return (
-			((taskA as any).lineNumber as number) -
-			((taskB as any).lineNumber as number)
-		);
+		return taskA.lineNumber - taskB.lineNumber;
 	}
 	// Final fallback on id for deterministic order
-	const idA = (taskA as any).id ?? "";
-	const idB = (taskB as any).id ?? "";
+	const idA = taskA.id ?? "";
+	const idB = taskB.id ?? "";
 	if (idA !== idB) return idA.localeCompare(idB);
 	return 0;
 }
@@ -662,7 +653,7 @@ export function sortTasks<
 		recurrence?: string;
 		filePath?: string;
 		line?: number;
-		children?: any[]; // Accept any children type
+		children?: unknown[]; // Accept any children type
 	},
 >(
 	tasks: T[],
@@ -688,7 +679,7 @@ export function sortTasks<
 	// Recursively sort children if they exist
 	for (const task of preparedTasks) {
 		if (task.children && task.children.length > 0) {
-			task.children = sortTasks(task.children, criteria, settings);
+			task.children = sortTasks(task.children as T[], criteria, settings);
 		}
 	}
 

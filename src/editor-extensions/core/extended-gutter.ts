@@ -540,7 +540,7 @@ class GutterElement {
 	}
 
 	destroy() {
-		this.setMarkers(null as any, []); // First argument not used unless creating markers
+		this.setMarkers(null as unknown as EditorView, []); // First argument not used unless creating markers
 	}
 }
 
