@@ -86,7 +86,7 @@ export function convertTaskToWorkflowCommand(
 				});
 		});
 
-		menu.showAtMouseEvent(window.event as MouseEvent);
+		showMenuAtCursor(menu, editor);
 	} else {
 		promptForWorkflowDetails(structure, plugin);
 	}
@@ -136,7 +136,7 @@ export function startWorkflowHereCommand(
 			});
 		});
 
-		menu.showAtMouseEvent(window.event as MouseEvent);
+		showMenuAtCursor(menu, editor);
 	}
 
 	return true;
@@ -198,7 +198,7 @@ export function convertToWorkflowRootCommand(
 			});
 		});
 
-		menu.showAtMouseEvent(window.event as MouseEvent);
+		showMenuAtCursor(menu, editor);
 	}
 
 	return true;
@@ -259,8 +259,23 @@ export function duplicateWorkflowCommand(
 		});
 	});
 
-	menu.showAtMouseEvent(window.event as MouseEvent);
+	showMenuAtCursor(menu, editor);
 	return true;
+}
+
+/**
+ * Show a menu at the editor cursor. These commands run from a hotkey or the
+ * command palette, so there is no mouse event to position the menu with.
+ */
+function showMenuAtCursor(menu: Menu, editor: Editor) {
+	const view = editor.cm;
+	const coords = view.coordsAtPos(view.state.selection.main.head);
+	if (coords) {
+		menu.showAtPosition({ x: coords.left, y: coords.bottom });
+	} else {
+		const rect = view.dom.getBoundingClientRect();
+		menu.showAtPosition({ x: rect.left, y: rect.top });
+	}
 }
 
 /**
@@ -369,6 +384,6 @@ export function showWorkflowQuickActionsCommand(
 		});
 	}
 
-	menu.showAtMouseEvent(window.event as MouseEvent);
+	showMenuAtCursor(menu, editor);
 	return true;
 }

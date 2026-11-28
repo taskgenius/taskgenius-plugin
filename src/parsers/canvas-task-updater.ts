@@ -1123,7 +1123,7 @@ export class CanvasTaskUpdater {
 		// Generate a unique ID for the new node
 		const nodeId = `task-node-${Date.now()}-${Math.random()
 			.toString(36)
-			.substr(2, 9)}`;
+			.slice(2, 11)}`;
 
 		// Find a good position for the new node (avoid overlaps)
 		const existingNodes = canvasData.nodes;

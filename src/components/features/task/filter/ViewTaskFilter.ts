@@ -107,7 +107,7 @@ export class TaskFilterComponent extends Component {
 	}
 
 	private generateId(): string {
-		return `id-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+		return `id-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
 	}
 
 	private render(): void {

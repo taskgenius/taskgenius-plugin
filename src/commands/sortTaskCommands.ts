@@ -1,6 +1,8 @@
 import { EditorView } from "@codemirror/view";
 import { Notice } from "obsidian";
-import { parseTaskLine, MetadataFormat } from "../utils/task/task-operations";
+import { MetadataFormat } from "../utils/task/task-operations";
+import { MarkdownTaskParser } from "../dataflow/core/ConfigurableTaskParser";
+import { getConfig } from "../common/task-parser-config";
 import { Task as IndexerTask } from "../types/task";
 import TaskProgressBarPlugin from "../index";
 import {
@@ -78,19 +80,13 @@ export function parseTasksForSorting(
 	// taskMap uses the absolute line number as key
 	const taskMap: { [lineNumber: number]: SortableTask } = {};
 	const currentParentStack: SortableTask[] = [];
+	const parser = new MarkdownTaskParser(getConfig(format, plugin)); // configurable prefix support
 
 	lines.forEach((line, index) => {
 		const lineNumber = lineOffset + index; // Calculate absolute line number (0-based)
 
-		// Use the robust parser from taskUtil
-		// Note: parseTaskLine expects 1-based line number for ID generation, pass lineNumber + 1
-		const parsedTask = parseTaskLine(
-			filePath,
-			line,
-			lineNumber + 1,
-			format,
-			plugin, // Pass plugin for configurable prefix support
-		); // Pass 1-based line number
+		// Use the configurable task parser
+		const parsedTask = parser.parseLegacy(line, filePath)[0];
 
 		if (parsedTask) {
 			// We have a valid task line, now map it to SortableTask

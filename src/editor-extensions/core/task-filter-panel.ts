@@ -661,7 +661,7 @@ function filterPanelDisplay(
 					const newPreset = {
 						id:
 							Date.now().toString() +
-							Math.random().toString(36).substr(2, 9),
+							Math.random().toString(36).slice(2, 11),
 						name: t("New Preset"),
 						options: { ...currentActiveFilters },
 					};

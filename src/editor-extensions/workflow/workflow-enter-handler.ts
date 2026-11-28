@@ -229,7 +229,8 @@ function showWorkflowMenu(
 	if (coords) {
 		menu.showAtPosition({ x: coords.left, y: coords.bottom });
 	} else {
-		menu.showAtMouseEvent(window.event as MouseEvent);
+		const rect = view.dom.getBoundingClientRect();
+		menu.showAtPosition({ x: rect.left, y: rect.top });
 	}
 
 	return true;

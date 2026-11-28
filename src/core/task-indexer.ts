@@ -284,18 +284,7 @@ export class TaskIndexer extends Component implements TaskIndexerInterface {
 	 * @deprecated Use updateIndexWithTasks with external parsing instead
 	 */
 	public async indexFile(file: TFile): Promise<void> {
-		if (this.parseFileCallback) {
-			try {
-				const tasks = await this.parseFileCallback(file);
-				this.updateIndexWithTasks(file.path, tasks);
-			} catch (error) {
-				console.error(`Error indexing file ${file.path}:`, error);
-			}
-		} else {
-			console.warn(
-				`No parse callback set for indexFile. Use setParseFileCallback() or updateIndexWithTasks() instead.`
-			);
-		}
+		await this.updateIndex(file);
 	}
 
 	/**
@@ -333,10 +322,21 @@ export class TaskIndexer extends Component implements TaskIndexerInterface {
 	}
 
 	/**
-	 * Update index for a modified file - just an alias for deprecated indexFile
+	 * Update index for a modified file using the parse callback
 	 */
 	public async updateIndex(file: TFile): Promise<void> {
-		await this.indexFile(file);
+		if (this.parseFileCallback) {
+			try {
+				const tasks = await this.parseFileCallback(file);
+				this.updateIndexWithTasks(file.path, tasks);
+			} catch (error) {
+				console.error(`Error indexing file ${file.path}:`, error);
+			}
+		} else {
+			console.warn(
+				`No parse callback set for indexFile. Use setParseFileCallback() or updateIndexWithTasks() instead.`
+			);
+		}
 	}
 
 	/**

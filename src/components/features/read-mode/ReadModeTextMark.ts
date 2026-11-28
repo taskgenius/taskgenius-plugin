@@ -6,7 +6,8 @@ import {
 	TFile,
 } from "obsidian";
 import { getTasksAPI } from "@/utils";
-import { parseTaskLine } from "@/utils/task/task-operations";
+import { MarkdownTaskParser } from "@/dataflow/core/ConfigurableTaskParser";
+import { getConfig } from "@/common/task-parser-config";
 import {
 	getTaskStatusConfig,
 	getNextStatusPrimary,
@@ -351,14 +352,14 @@ class TaskTextMark extends Component {
 			}
 
 			if (nextMark === "x" || nextMark === "X") {
-				const task = parseTaskLine(
-					file.path,
-					taskLine,
-					actualLineIndex,
-					this.plugin.settings.preferMetadataFormat,
-					this.plugin, // Pass plugin for configurable prefix support
-				);
+				const task = new MarkdownTaskParser(
+					getConfig(
+						this.plugin.settings.preferMetadataFormat,
+						this.plugin, // Pass plugin for configurable prefix support
+					),
+				).parseLegacy(taskLine, file.path)[0];
 				if (task) {
+					task.line = actualLineIndex;
 					this.plugin.app.workspace.trigger(
 						"task-genius:task-completed",
 						task,

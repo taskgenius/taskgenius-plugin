@@ -1,7 +1,8 @@
 import { App, debounce, editorInfoField } from "obsidian";
 import { EditorState, Transaction } from "@codemirror/state";
 import TaskProgressBarPlugin from "@/index"; // Adjust path if needed
-import { parseTaskLine } from "@/utils/task/task-operations"; // Adjust path if needed
+import { MarkdownTaskParser } from "@/dataflow/core/ConfigurableTaskParser";
+import { getConfig } from "@/common/task-parser-config";
 import { Task } from "@/types/task";
 
 const debounceTrigger = debounce((app: App, task: Task) => {
@@ -275,14 +276,14 @@ function handleMonitorTaskCompletionTransaction(
 					const editorInfo = tr.startState.field(editorInfoField);
 					const filePath = editorInfo?.file?.path || "unknown file";
 
-					// Parse the task details using the utility function
-					const task = parseTaskLine(
-						filePath,
-						newLineText,
-						newLine.number, // line numbers are 1-based
-						plugin.settings.preferMetadataFormat, // Use plugin setting for format preference
-						plugin // Pass plugin for configurable prefix support
-					);
+					// Parse the task details using the configurable task parser
+					const task: Task | undefined = new MarkdownTaskParser(
+						getConfig(
+							plugin.settings.preferMetadataFormat, // Use plugin setting for format preference
+							plugin // Pass plugin for configurable prefix support
+						)
+					).parseLegacy(newLineText, filePath)[0];
+					if (task) task.line = newLine.number; // line numbers are 1-based
 					console.log(task);
 
 					// Trigger a custom event and also ensure WriteAPI handles completion side-effects (completion date + recurrence)

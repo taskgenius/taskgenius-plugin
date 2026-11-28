@@ -1269,7 +1269,7 @@ class IcsSourceModal extends Modal {
 	}
 
 	private generateId(): string {
-		return `ics-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+		return `ics-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
 	}
 }
 
@@ -1554,6 +1554,6 @@ class TextReplacementModal extends Modal {
 	}
 
 	private generateId(): string {
-		return `rule-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+		return `rule-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
 	}
 }

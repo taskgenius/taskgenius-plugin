@@ -234,7 +234,7 @@ export class FilterConfigModal extends Modal {
 		const config: SavedFilterConfig = {
 			id: `filter-config-${Date.now()}-${Math.random()
 				.toString(36)
-				.substr(2, 9)}`,
+				.slice(2, 11)}`,
 			name: name.trim(),
 			description: description.trim() || undefined,
 			filterState: JSON.parse(JSON.stringify(this.currentFilterState)),
