@@ -345,7 +345,7 @@ export class TopNavigation extends Component {
 		const badge = this.containerEl.querySelector(
 			".fluent-notification-badge",
 		);
-		if (badge instanceof HTMLElement) {
+		if (badge?.instanceOf(HTMLElement)) {
 			badge.textContent = String(this.notificationCount);
 			if (this.notificationCount === 0) {
 				badge.hide();

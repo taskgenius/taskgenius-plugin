@@ -9,6 +9,9 @@ import type { FileSourceConfiguration } from "../../types/file-source";
 const mockApp = {
   vault: {
     getAbstractFileByPath: jest.fn(),
+    getFileByPath: jest.fn(function (this: any, path: string) {
+      return this.getAbstractFileByPath(path);
+    }),
     cachedRead: jest.fn(),
     offref: jest.fn(),
     getMarkdownFiles: jest.fn(() => [])

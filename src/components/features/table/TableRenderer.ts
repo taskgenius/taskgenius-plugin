@@ -208,7 +208,7 @@ export class TableRenderer extends Component {
 				mutation.removedNodes.forEach((node) => {
 					if (
 						node === input ||
-						(node instanceof Element && node.contains(input))
+						(node.instanceOf(Element) && node.contains(input))
 					) {
 						cleanup();
 						observer.disconnect();

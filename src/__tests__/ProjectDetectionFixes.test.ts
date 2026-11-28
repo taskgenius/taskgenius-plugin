@@ -12,6 +12,7 @@ import {
 	ProjectConfigManager,
 	ProjectConfigManagerOptions,
 } from "../managers/project-config-manager";
+import { TFile } from "obsidian";
 
 // Mock Obsidian types
 class MockTFile {
@@ -24,6 +25,8 @@ class MockTFile {
 	}
 	stat: { mtime: number };
 }
+// The code under test checks `instanceof TFile`
+Object.setPrototypeOf(MockTFile.prototype, TFile.prototype);
 
 class MockTFolder {
 	constructor(

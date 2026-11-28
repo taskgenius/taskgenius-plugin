@@ -467,9 +467,7 @@ export class DataflowOrchestrator {
 					await this.repository.removeFile(path);
 				} else {
 					// Process file update (create, modify, rename, frontmatter)
-					const file = this.vault.getAbstractFileByPath(
-						path,
-					) as TFile;
+					const file = this.vault.getFileByPath(path);
 					if (file) {
 						await this.processFile(file);
 					}
@@ -504,9 +502,7 @@ export class DataflowOrchestrator {
 
 					// Process each file
 					for (const filePath of changedFiles) {
-						const file = this.vault.getAbstractFileByPath(
-							filePath,
-						) as TFile;
+						const file = this.vault.getFileByPath(filePath);
 						if (file) {
 							await this.processFile(file);
 						}
@@ -530,9 +526,7 @@ export class DataflowOrchestrator {
 					// We'll handle this through TASK_UPDATED event instead
 					if (!taskId) {
 						// No specific task, process the entire file
-						const file = this.vault.getAbstractFileByPath(
-							path,
-						) as TFile;
+						const file = this.vault.getFileByPath(path);
 						if (file) {
 							// Process immediately without debounce for WriteAPI operations
 							// Pass true to force cache invalidation
@@ -575,9 +569,7 @@ export class DataflowOrchestrator {
 				}
 
 				// Process the file to update remaining tasks' line numbers
-				const file = this.vault.getAbstractFileByPath(
-					filePath,
-				) as TFile;
+				const file = this.vault.getFileByPath(filePath);
 				if (file) {
 					await this.processFileImmediate(file, true);
 				}
@@ -1193,9 +1185,7 @@ export class DataflowOrchestrator {
 			const processInlineBatch = async (batch: string[]) => {
 				for (const path of batch) {
 					try {
-						const file = this.vault.getAbstractFileByPath(
-							path,
-						) as TFile | null;
+						const file = this.vault.getFileByPath(path);
 						if (!file) {
 							this.suppressedInline.delete(path);
 							continue;

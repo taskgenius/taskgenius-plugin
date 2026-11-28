@@ -259,7 +259,7 @@ export class DateInheritanceService {
 		}
 
 		// Get file stats
-		const file = this.vault.getAbstractFileByPath(filePath) as TFile;
+		const file = this.vault.getFileByPath(filePath);
 		if (!file) {
 			// Return default info for non-existent files
 			return {

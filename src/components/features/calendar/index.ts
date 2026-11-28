@@ -1661,7 +1661,8 @@ export class CalendarComponent extends Component {
 	private resolveExternalDropTarget(
 		e: DragEvent,
 	): { start: Date; end: Date; allDay: boolean } | null {
-		const targetEl = e.target instanceof HTMLElement ? e.target : null;
+		const targetNode = e.targetNode;
+		const targetEl = targetNode?.instanceOf(HTMLElement) ? targetNode : null;
 		if (!targetEl) return null;
 
 		// Week/Day view: drop into a time column -> snap start time to the slot

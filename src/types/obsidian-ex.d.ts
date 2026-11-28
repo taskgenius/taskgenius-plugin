@@ -323,7 +323,7 @@ declare module "obsidian" {
 
 	interface EmbedRegistry {
 		embedByExtension: {
-			md: (args: any, file: TFile, subpath: string) => WidgetEditorView;
+			md: (args: any, file: TFile | null, subpath: string) => WidgetEditorView;
 		};
 	}
 

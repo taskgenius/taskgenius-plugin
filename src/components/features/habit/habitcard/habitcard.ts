@@ -157,7 +157,7 @@ export class HabitCard extends Component {
 				if (typeof customContent === "string") {
 					cell.addClass("has-text-content");
 					cell.setText(customContent);
-				} else if (customContent instanceof HTMLElement) {
+				} else if (customContent.instanceOf(HTMLElement)) {
 					cell.appendChild(customContent);
 				}
 			} else if (isFilled) {
@@ -229,7 +229,7 @@ export class HabitCard extends Component {
 				if (typeof customContent === "string") {
 					cell.addClass("has-text-content");
 					cell.setText(customContent);
-				} else if (customContent instanceof HTMLElement) {
+				} else if (customContent.instanceOf(HTMLElement)) {
 					cell.appendChild(customContent);
 				}
 			} else if (isFilled) {

@@ -274,7 +274,7 @@ export class ProjectDataCache {
 		const configFileName = this.projectConfigManager.getConfigFileName();
 		const configFile = (file as any).children.find(
 			(child: any) =>
-				child && child.name === configFileName && "stat" in child
+				child instanceof TFile && child.name === configFileName
 		) as TFile | undefined;
 
 		return configFile || null;
@@ -309,12 +309,12 @@ export class ProjectDataCache {
 	 */
 	private isCacheValid(filePath: string, cached: CachedProjectData): boolean {
 		const file = this.vault.getAbstractFileByPath(filePath);
-		if (!file || !("stat" in file)) {
+		if (!(file instanceof TFile)) {
 			return false;
 		}
 
 		// Check if file has been modified since caching
-		const fileTimestamp = (file as TFile).stat.mtime;
+		const fileTimestamp = file.stat.mtime;
 		if (fileTimestamp > cached.timestamp) {
 			return false;
 		}
@@ -324,8 +324,8 @@ export class ProjectDataCache {
 			const configFile = this.vault.getAbstractFileByPath(
 				cached.configSource
 			);
-			if (configFile && "stat" in configFile) {
-				const configTimestamp = (configFile as TFile).stat.mtime;
+			if (configFile instanceof TFile) {
+				const configTimestamp = configFile.stat.mtime;
 				const directory = this.getDirectoryPath(filePath);
 				const dirCache = this.directoryCache.get(directory);
 				if (dirCache && configTimestamp > dirCache.configTimestamp) {

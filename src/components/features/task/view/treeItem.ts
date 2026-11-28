@@ -1500,7 +1500,7 @@ export class TaskTreeItemComponent extends Component {
 	private toggleExpand() {
 		this.isExpanded = !this.isExpanded;
 
-		if (this.toggleEl instanceof HTMLElement) {
+		if (this.toggleEl?.instanceOf(HTMLElement)) {
 			setIcon(
 				this.toggleEl,
 				this.isExpanded ? "chevron-down" : "chevron-right"
@@ -1678,7 +1678,7 @@ export class TaskTreeItemComponent extends Component {
 			this.isExpanded = expanded;
 
 			// Update icon
-			if (this.toggleEl instanceof HTMLElement) {
+			if (this.toggleEl?.instanceOf(HTMLElement)) {
 				setIcon(
 					this.toggleEl,
 					this.isExpanded ? "chevron-down" : "chevron-right"

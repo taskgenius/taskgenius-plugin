@@ -15,6 +15,7 @@ describe("WriteAPI.updateTask preserves links in content when regenerating metad
 
 		const fakeVault: any = {
 			getAbstractFileByPath: (path: string) => ({ path }),
+			getFileByPath: (path: string) => ({ path }),
 			read: async (_file: any) => fileContent,
 			modify: async (_file: any, newContent: string) => {
 				fileContent = newContent;
@@ -103,6 +104,7 @@ describe("WriteAPI.insert start date preserves unknown DV fields in content", ()
 		const filePath = "StartDV.md";
 		const fakeVault: any = {
 			getAbstractFileByPath: (path: string) => ({ path }),
+			getFileByPath: (path: string) => ({ path }),
 			read: async () => fileContent,
 			modify: async (_f: any, s: string) => (fileContent = s),
 		};
@@ -159,6 +161,7 @@ describe("WriteAPI.insert start date preserves unknown DV fields in content", ()
 		const filePath = "StartEmoji.md";
 		const fakeVault: any = {
 			getAbstractFileByPath: (path: string) => ({ path }),
+			getFileByPath: (path: string) => ({ path }),
 			read: async () => fileContent,
 			modify: async (_f: any, s: string) => (fileContent = s),
 		};

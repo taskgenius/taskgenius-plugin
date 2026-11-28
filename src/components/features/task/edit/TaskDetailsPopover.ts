@@ -36,7 +36,7 @@ export class TaskDetailsPopover
 		this.win = app.workspace.containerEl.win || window;
 		// Determine a reasonable scroll parent.
 		const scrollEl = app.workspace.containerEl.closest(".cm-scroller");
-		if (scrollEl instanceof HTMLElement) {
+		if (scrollEl?.instanceOf(HTMLElement)) {
 			this.scrollParent = scrollEl;
 		} else {
 			this.scrollParent = this.win;
@@ -229,11 +229,12 @@ export class TaskDetailsPopover
 
 	private scrollHandler = (e: Event) => {
 		if (this.popoverRef) {
+			const target = e.target as Node | null;
 			if (
-				e.target instanceof Node &&
-				this.popoverRef.contains(e.target)
+				target?.instanceOf(Node) &&
+				this.popoverRef.contains(target)
 			) {
-				const targetElement = e.target as HTMLElement;
+				const targetElement = target as HTMLElement;
 				if (
 					targetElement.scrollHeight > targetElement.clientHeight ||
 					targetElement.scrollWidth > targetElement.clientWidth
