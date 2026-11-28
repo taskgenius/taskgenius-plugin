@@ -4,15 +4,6 @@
 
 import './__mocks__/dom-helpers';
 
-// Add Jest types
-declare global {
-	namespace jest {
-		interface Mock<T = unknown, Y extends unknown[] = unknown[]> {
-			(...args: Y): T;
-		}
-	}
-}
-
 // jsdom is already set up by jest-environment-jsdom
 // Just need to ensure our DOM helpers are loaded
 
