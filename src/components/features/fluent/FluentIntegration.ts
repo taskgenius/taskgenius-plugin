@@ -50,6 +50,8 @@ export class FluentIntegration {
 		// When any of the fluent views becomes active, reveal the other side leaves without focusing them
 		this.plugin.registerEvent(
 			this.plugin.app.workspace.on("active-leaf-change", (leaf) => void (async () => {
+				// Registered before the saved layout loads; ignore its restore
+				if (!this.plugin.app.workspace.layoutReady) return;
 				if (this.revealingSideLeaves) return;
 				const useSideLeaves =
 					!!this.plugin.settings.fluentView?.useWorkspaceSideLeaves;

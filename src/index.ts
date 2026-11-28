@@ -249,6 +249,15 @@ export default class TaskProgressBarPlugin extends Plugin {
 			void this.loadViews();
 		}
 
+		// Register these views here rather than on layout ready: Obsidian
+		// creates the tabs of the saved layout (or a homepage tab) before
+		// that, and a tab whose view type is not registered yet shows
+		// "Plugin no longer active" until it is clicked.
+		this.registerCoreViews();
+		if (this.settings.enableIndexer) {
+			await this.ensureFluentIntegration();
+		}
+
 		this.settingTab = new TaskProgressBarSettingTab(this.app, this);
 		this.addSettingTab(this.settingTab);
 
@@ -459,8 +468,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 
 		console.time("[Task Genius] initializeIndexer");
 
-		await this.ensureFluentIntegration();
-
 		this.registerTaskViews();
 		this.installWorkspaceGuards();
 		this.registerViewCommands();
@@ -504,6 +511,18 @@ export default class TaskProgressBarPlugin extends Plugin {
 		this.fluentIntegration.register();
 	}
 
+	/** Views that do not need the task index: setup guide and changelog. */
+	private registerCoreViews(): void {
+		this.registerView(
+			ONBOARDING_VIEW_TYPE,
+			(leaf) => new OnboardingView(leaf, this, () => leaf.detach()),
+		);
+		this.registerView(
+			CHANGELOG_VIEW_TYPE,
+			(leaf) => new ChangelogView(leaf, this),
+		);
+	}
+
 	private registerTaskViews(): void {
 		if (this.viewsRegistered) {
 			return;
@@ -522,16 +541,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 			(leaf) => new TimelineSidebarView(leaf, this),
 		);
 
-		this.registerView(
-			ONBOARDING_VIEW_TYPE,
-			(leaf) => new OnboardingView(leaf, this, () => leaf.detach()),
-		);
-
 		this.changelogManager = new ChangelogManager(this);
-		this.registerView(
-			CHANGELOG_VIEW_TYPE,
-			(leaf) => new ChangelogView(leaf, this),
-		);
 
 		try {
 			registerTaskGeniusBasesViews(this);
