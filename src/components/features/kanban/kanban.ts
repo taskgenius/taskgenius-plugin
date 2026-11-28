@@ -616,8 +616,7 @@ export class KanbanComponent extends Component {
 			(v) => v.id === this.currentViewId,
 		);
 		if (viewConfig && viewConfig.specificConfig?.viewType === "kanban") {
-			const kanbanConfig =
-				viewConfig.specificConfig as KanbanSpecificConfig;
+			const kanbanConfig = viewConfig.specificConfig;
 			if (!kanbanConfig.hiddenColumns) {
 				kanbanConfig.hiddenColumns = [];
 			}
@@ -1341,7 +1340,7 @@ export class KanbanComponent extends Component {
 		// Try case-insensitive match
 		for (const [name, mark] of Object.entries(marks)) {
 			if (name.toLowerCase() === trimmed.toLowerCase()) {
-				return mark as string;
+				return mark;
 			}
 		}
 		return undefined;

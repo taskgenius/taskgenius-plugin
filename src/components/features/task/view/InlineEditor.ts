@@ -888,7 +888,7 @@ export class InlineEditor extends Component {
 
 		if (target === this.contentInput) {
 			// Auto-resize textarea
-			this.autoResizeTextarea(target as HTMLTextAreaElement);
+			this.autoResizeTextarea(target);
 			// Update task content immediately but don't save
 			this.task.content = target.value;
 		} else if (target === this.activeInput) {
@@ -1147,12 +1147,10 @@ export class InlineEditor extends Component {
 		];
 
 		for (const prop of metadataProps) {
-			const originalValue = (
-				originalTask.metadata as StandardTaskMetadata
-			)[prop as keyof StandardTaskMetadata];
-			const updatedValue = (updatedTask.metadata as StandardTaskMetadata)[
-				prop as keyof StandardTaskMetadata
-			];
+			const originalValue =
+				originalTask.metadata[prop as keyof StandardTaskMetadata];
+			const updatedValue =
+				updatedTask.metadata[prop as keyof StandardTaskMetadata];
 
 			// Handle array comparison for tags
 			if (prop === "tags") {
@@ -1368,9 +1366,7 @@ export class InlineEditor extends Component {
 			case "scheduledDate":
 			case "cancelledDate":
 			case "completedDate": {
-				const dateValue = (this.task.metadata as StandardTaskMetadata)[
-					fieldType
-				] as number;
+				const dateValue = this.task.metadata[fieldType] as number;
 				if (dateValue) {
 					const date = new Date(dateValue);
 					targetEl.textContent = date.toLocaleDateString("en-US", {

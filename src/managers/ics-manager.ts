@@ -92,11 +92,10 @@ export class IcsManager extends Component {
 		| LegacyIcsSource
 		| UrlIcsSourceConfig
 	)[] {
-		return this.config.sources.filter((s) => this.isUrlBasedSource(s)) as (
-			| IcsSource
-			| LegacyIcsSource
-			| UrlIcsSourceConfig
-		)[];
+		return this.config.sources.filter(
+			(s): s is IcsSource | LegacyIcsSource | UrlIcsSourceConfig =>
+				this.isUrlBasedSource(s),
+		);
 	}
 
 	/**
@@ -455,7 +454,7 @@ export class IcsManager extends Component {
 				location: processedEvent.location,
 			},
 			// OAuth providers (Google, Outlook, Apple) support two-way sync; URL ICS is read-only
-			readonly: !this.isOAuthSource(event.source as AnyCalendarSource),
+			readonly: !this.isOAuthSource(event.source),
 			badge: event.source.showType === "badge",
 			source: {
 				type: "ics",
@@ -529,7 +528,7 @@ export class IcsManager extends Component {
 
 				// Enhanced time components
 				...enhancedMetadata,
-			} as any, // Use any to allow additional holiday fields
+			},
 			icsEvent: {
 				...event,
 				summary: processedEvent.summary,
@@ -537,7 +536,7 @@ export class IcsManager extends Component {
 				location: processedEvent.location,
 			},
 			// OAuth providers (Google, Outlook, Apple) support two-way sync; URL ICS is read-only
-			readonly: !this.isOAuthSource(event.source as AnyCalendarSource),
+			readonly: !this.isOAuthSource(event.source),
 			badge: event.source.showType === "badge",
 			source: {
 				type: "ics",

@@ -182,8 +182,8 @@ export class IcsSettingsComponent {
 		sourcesContainer.createEl("h3", { text: t("Calendar Sources") });
 
 		// Filter to only show URL-based ICS sources (legacy tab)
-		const urlSources = this.config.sources.filter((s) =>
-			this.isUrlBasedSource(s),
+		const urlSources = this.config.sources.filter(
+			(s): s is IcsSource | LegacyIcsSource => this.isUrlBasedSource(s),
 		);
 
 		if (urlSources.length === 0) {
@@ -203,8 +203,7 @@ export class IcsSettingsComponent {
 			);
 			if (index === -1) return;
 
-			// Type assertion since we filtered for URL sources
-			const urlSource = source as IcsSource;
+			const urlSource = source;
 
 			const sourceContainer =
 				sourcesContainer.createDiv("ics-source-item");
@@ -1168,8 +1167,8 @@ class IcsSourceModal extends Modal {
 		});
 
 		// Initialize property rules if not exists
-		if (!this.source.statusMapping!.propertyRules) {
-			this.source.statusMapping!.propertyRules = {};
+		if (!this.source.statusMapping.propertyRules) {
+			this.source.statusMapping.propertyRules = {};
 		}
 
 		// Holiday mapping

@@ -691,7 +691,7 @@ export class OutlookCalendarProvider extends CalendarProviderBase<OutlookCalenda
 
 				if (await this.connect()) {
 					// Retry with new token
-					headers.Authorization = `Bearer ${this.config.auth!.accessToken}`;
+					headers.Authorization = `Bearer ${this.config.auth.accessToken}`;
 					const retryResponse = await requestUrl({
 						url,
 						method,
@@ -775,7 +775,7 @@ export class OutlookCalendarProvider extends CalendarProviderBase<OutlookCalenda
 			// Handle 401 - try token refresh once
 			if (response.status === 401) {
 				if (await this.connect()) {
-					headers.Authorization = `Bearer ${this.config.auth!.accessToken}`;
+					headers.Authorization = `Bearer ${this.config.auth.accessToken}`;
 					const retryResponse = await requestUrl({
 						url,
 						method,

@@ -279,9 +279,7 @@ export class SettingsModal extends Modal {
 		contentEl.addClass("vertical-tabs-container");
 
 		// Store title element reference for mobile
-		this.mobileTitleEl = modalEl.querySelector(
-			".modal-title",
-		) as HTMLElement;
+		this.mobileTitleEl = modalEl.querySelector(".modal-title");
 
 		// On mobile, start with navigation view (no tab selected)
 		// On desktop, default to first tab

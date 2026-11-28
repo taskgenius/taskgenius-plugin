@@ -1404,7 +1404,7 @@ export const DEFAULT_SETTINGS: TaskProgressBarSettings = {
 				viewType: "forecast",
 				firstDayOfWeek: undefined, // Use locale default initially
 				hideWeekends: false, // Show weekends by default
-			} as ForecastSpecificConfig,
+			},
 		},
 		{
 			id: "projects",
@@ -1463,7 +1463,7 @@ export const DEFAULT_SETTINGS: TaskProgressBarSettings = {
 				showWorkingHoursOnly: false, // Show all hours by default
 				workingHoursStart: 9, // Default: 9 AM
 				workingHoursEnd: 18, // Default: 6 PM
-			} as CalendarSpecificConfig,
+			},
 		},
 		{
 			id: "kanban",
@@ -1482,7 +1482,7 @@ export const DEFAULT_SETTINGS: TaskProgressBarSettings = {
 				defaultSortField: "priority",
 				defaultSortOrder: "desc",
 				groupBy: "status", // Default to status-based columns
-			} as KanbanSpecificConfig,
+			},
 		},
 		{
 			id: "gantt",
@@ -1498,7 +1498,7 @@ export const DEFAULT_SETTINGS: TaskProgressBarSettings = {
 				viewType: "gantt",
 				showTaskLabels: true,
 				useMarkdownRenderer: true,
-			} as GanttSpecificConfig,
+			},
 		},
 		{
 			id: "habit",
@@ -1562,7 +1562,7 @@ export const DEFAULT_SETTINGS: TaskProgressBarSettings = {
 				enableMultiSelect: true,
 				defaultSortField: "",
 				defaultSortOrder: "asc",
-			} as TableSpecificConfig,
+			},
 		},
 		{
 			id: "quadrant",
@@ -1594,7 +1594,7 @@ export const DEFAULT_SETTINGS: TaskProgressBarSettings = {
 					urgentNotImportant: "#ffc107",
 					notUrgentNotImportant: "#6c757d",
 				},
-			} as QuadrantSpecificConfig,
+			},
 		},
 	],
 

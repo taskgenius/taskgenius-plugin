@@ -331,7 +331,7 @@ export class TaskTimerExporter {
 						filePath: timerData.filePath,
 						blockId: timerData.blockId,
 						segments: segments,
-						status: timerData.status as "running" | "paused",
+						status: timerData.status,
 						createdAt: timerData.createdAt || Date.now(),
 						legacyStartTime: timerData.startTime,
 						legacyPausedTime: timerData.endTime,

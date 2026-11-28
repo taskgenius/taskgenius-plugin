@@ -418,9 +418,9 @@ export function extractTags(
 		);
 		if (!overlaps) {
 			exclusions.push({
-				text: match![0],
-				start: match!.index,
-				end: match!.index + match![0].length,
+				text: match[0],
+				start: match.index,
+				end: match.index + match[0].length,
 			});
 		}
 	}
@@ -435,9 +435,9 @@ export function extractTags(
 		);
 		if (!overlaps) {
 			exclusions.push({
-				text: match![0],
-				start: match!.index,
-				end: match!.index + match![0].length,
+				text: match[0],
+				start: match.index,
+				end: match.index + match[0].length,
 			});
 		}
 	}
@@ -453,9 +453,9 @@ export function extractTags(
 		);
 		if (!overlaps) {
 			exclusions.push({
-				text: match![0], // Store the full match `code`
-				start: match!.index,
-				end: match!.index + match![0].length,
+				text: match[0], // Store the full match `code`
+				start: match.index,
+				end: match.index + match[0].length,
 			});
 		}
 	}

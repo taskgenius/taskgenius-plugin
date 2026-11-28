@@ -8,7 +8,7 @@ import {
 } from "@codemirror/view";
 import { SearchCursor } from "@codemirror/search";
 import { RegExpCursor } from "@/editor-extensions/core/regex-cursor";
-import { App, Vault } from "obsidian";
+import { App } from "obsidian";
 import { EditorState, Range, Text } from "@codemirror/state";
 // @ts-ignore - This import is necessary but TypeScript can't find it
 import { foldable, syntaxTree, tokenClassNodeProp } from "@codemirror/language";
@@ -1285,7 +1285,7 @@ export function taskProgressBarExtension(
 			 */
 			private getTabSize(): number {
 				try {
-					const vaultConfig = app.vault as Vault;
+					const vaultConfig = app.vault;
 					const useTab =
 						vaultConfig.getConfig?.("useTab") === undefined ||
 						vaultConfig.getConfig?.("useTab") === true;

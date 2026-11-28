@@ -301,7 +301,7 @@ export class KanbanWidgetRenderer extends BaseWidgetRenderer<KanbanWidgetState> 
 
 	private async handleDragEnd(evt: Sortable.SortableEvent): Promise<void> {
 		const taskId = evt.item.dataset.taskId;
-		const targetColumnId = (evt.to as HTMLElement).dataset.columnId;
+		const targetColumnId = evt.to.dataset.columnId;
 
 		if (!taskId || !targetColumnId) return;
 

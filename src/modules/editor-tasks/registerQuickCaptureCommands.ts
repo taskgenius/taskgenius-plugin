@@ -1,4 +1,3 @@
-import { EditorView } from "@codemirror/view";
 import { MarkdownView, Notice } from "obsidian";
 import type TaskProgressBarPlugin from "../../index";
 import {
@@ -24,7 +23,7 @@ export function registerQuickCaptureCommands(
 		id: "toggle-quick-capture",
 		name: t("Toggle quick capture panel in editor"),
 		editorCallback: (editor) => {
-			const editorView = editor.cm as EditorView;
+			const editorView = editor.cm;
 
 			try {
 				// Check if the state field exists
@@ -52,7 +51,7 @@ export function registerQuickCaptureCommands(
 
 			if (activeLeaf && activeLeaf.editor) {
 				// If we're in a markdown editor, use the editor command
-				const editorView = activeLeaf.editor.cm as EditorView;
+				const editorView = activeLeaf.editor.cm;
 
 				// Import necessary functions dynamically to avoid circular dependencies
 

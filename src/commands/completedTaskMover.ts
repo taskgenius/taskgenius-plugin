@@ -1133,7 +1133,7 @@ export class CompletedTaskFileSelectionModal extends FuzzySuggestModal<
 				suggestions.push({
 					item: query,
 					match: { score: 1, matches: [] },
-				} as FuzzyMatch<string>);
+				});
 			}
 		}
 

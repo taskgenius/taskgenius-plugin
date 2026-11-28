@@ -119,7 +119,7 @@ export class TGYearView<T = unknown> extends BaseView<T> {
 		this.cleanupEventListeners();
 
 		const currentDate = this.context.adapter.create(
-			this.context.currentDate as unknown as Date,
+			this.context.currentDate,
 		);
 		const year = moment(currentDate as unknown as Date).year();
 
@@ -548,7 +548,7 @@ export class TGYearView<T = unknown> extends BaseView<T> {
 	 */
 	override getHeaderTitle(): string {
 		const currentDate = this.context.adapter.create(
-			this.context.currentDate as unknown as Date,
+			this.context.currentDate,
 		);
 		return moment(currentDate as unknown as Date).format("YYYY");
 	}

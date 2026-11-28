@@ -205,9 +205,9 @@ export class FluentLayoutManager extends Component {
 	 */
 	createSidebarToggle(): void {
 		const headerBtns = !Platform.isPhone
-			? (this.headerEl?.querySelector(
+			? this.headerEl?.querySelector<HTMLElement>(
 					".view-header-nav-buttons",
-				) as HTMLElement | null)
+				)
 			: (this.headerEl?.querySelector(
 					".view-header-left",
 				) as HTMLElement);

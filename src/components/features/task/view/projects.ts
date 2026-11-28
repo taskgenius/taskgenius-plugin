@@ -1205,7 +1205,7 @@ export class ProjectsComponent extends Component {
 					p === selectedProject ||
 					(p && p.startsWith(selectedProject + separator));
 				if (!match) return false;
-				const tg = (task.metadata as any)?.tgProject as any;
+				const tg = (task.metadata as any)?.tgProject;
 				if (!tg || typeof tg !== "object") return false;
 				const mp = task.metadata?.project;
 				return (
@@ -1318,7 +1318,7 @@ export class ProjectsComponent extends Component {
 					);
 				});
 				const candidates = tasksInProject.filter((t) => {
-					const tg = (t.metadata as any)?.tgProject as any;
+					const tg = (t.metadata as any)?.tgProject;
 					if (!tg || typeof tg !== "object") return false;
 					const mp = t.metadata?.project;
 					return (
@@ -1330,7 +1330,7 @@ export class ProjectsComponent extends Component {
 				});
 				const taskPrefMatch = candidates.find((t) => {
 					const mp = t.metadata?.project;
-					const tg = (t.metadata as any)?.tgProject as any;
+					const tg = (t.metadata as any)?.tgProject;
 					return mp && tg && mp === tg.name;
 				});
 				const taskForResolve: Task | undefined =
@@ -1377,8 +1377,7 @@ export class ProjectsComponent extends Component {
 
 				// Choose tg strictly from the selected candidate (must exist by button rule)
 				const tg =
-					((taskForResolve?.metadata as any)?.tgProject as any) ||
-					undefined;
+					(taskForResolve?.metadata as any)?.tgProject || undefined;
 				if (!tg) {
 					this.teardownProjectPropsUI();
 					return;
@@ -1387,14 +1386,13 @@ export class ProjectsComponent extends Component {
 				let fmKeys: Set<string> = new Set();
 				const projectName =
 					taskForResolve?.metadata?.project ??
-					(tg as any).name ??
+					tg.name ??
 					currentSelected;
 				entries.push(["project", projectName]);
-				entries.push(["type", (tg as any).type]);
-				if ((tg as any).source)
-					entries.push(["source", (tg as any).source]);
-				if ((tg as any).readonly !== undefined)
-					entries.push(["readonly", (tg as any).readonly]);
+				entries.push(["type", tg.type]);
+				if (tg.source) entries.push(["source", tg.source]);
+				if (tg.readonly !== undefined)
+					entries.push(["readonly", tg.readonly]);
 
 				// If tgProject exists (incl. type=config), load its source file frontmatter and display
 				if (tg) {
@@ -1402,7 +1400,7 @@ export class ProjectsComponent extends Component {
 						entries.push(["configSource", configSourcePath]);
 					}
 					const metaPath =
-						tg && (tg as any).type === "config" && configSourcePath
+						tg && tg.type === "config" && configSourcePath
 							? configSourcePath
 							: taskForResolve.filePath;
 					try {

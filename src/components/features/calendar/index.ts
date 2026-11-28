@@ -32,7 +32,6 @@ import {
 } from "@taskgenius/calendar";
 import type {
 	CalendarConfig,
-	ViewClass,
 	ExtendedCalendarConfig,
 	EventRenderContext,
 } from "@taskgenius/calendar";
@@ -180,10 +179,10 @@ export class CalendarComponent extends Component {
 	 */
 	private initializeViewRegistry(): void {
 		// Register TGAgendaView
-		this.viewRegistry.register(TGAgendaView as unknown as ViewClass);
+		this.viewRegistry.register(TGAgendaView);
 
 		// Register TGYearView
-		this.viewRegistry.register(TGYearView as unknown as ViewClass);
+		this.viewRegistry.register(TGYearView);
 	}
 
 	override onload() {
@@ -524,9 +523,7 @@ export class CalendarComponent extends Component {
 				}
 
 				dropdown
-					.onChange((value) =>
-						this.setView(value as CalendarViewMode),
-					)
+					.onChange((value) => this.setView(value))
 					.setValue(this.currentViewMode);
 			},
 		);
@@ -974,7 +971,7 @@ export class CalendarComponent extends Component {
 	// ============================================
 
 	private handleTGEventClick(event: AdapterCalendarEvent) {
-		let task = getTaskFromEvent(event as any);
+		let task = getTaskFromEvent(event);
 
 		// Fallback: try to find task by ID if metadata is missing
 		// This fixes issues where the event object is reconstructed/cloned by the library
@@ -1021,7 +1018,7 @@ export class CalendarComponent extends Component {
 		}
 
 		// Find the corresponding task
-		const task = getTaskFromEvent(event as any);
+		const task = getTaskFromEvent(event);
 		if (!task) return;
 
 		// Create checkbox using the shared utility function
@@ -1080,7 +1077,7 @@ export class CalendarComponent extends Component {
 		y: number,
 	) {
 		// Extract original Task from event metadata to ensure filePath and line are available
-		const task = getTaskFromEvent(event as any);
+		const task = getTaskFromEvent(event);
 		if (!task) {
 			console.warn(
 				"Context menu: Could not find original task from event",
@@ -1110,7 +1107,7 @@ export class CalendarComponent extends Component {
 			return;
 		}
 
-		const task = getTaskFromEvent(event as any);
+		const task = getTaskFromEvent(event);
 		if (!task) {
 			new Notice(t("Failed to update task: Task not found"));
 			return;
@@ -1345,7 +1342,7 @@ export class CalendarComponent extends Component {
 			return;
 		}
 
-		const task = getTaskFromEvent(event as any);
+		const task = getTaskFromEvent(event);
 		if (!task) {
 			new Notice(t("Failed to update task: Task not found"));
 			return;

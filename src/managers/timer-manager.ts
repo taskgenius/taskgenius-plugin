@@ -378,7 +378,7 @@ export class TaskTimerManager {
 				return null;
 			}
 
-			return parsed as TimerState;
+			return parsed;
 		} catch (error) {
 			console.error(
 				`[TaskTimerManager] Error retrieving timer state for ${taskId}:`,

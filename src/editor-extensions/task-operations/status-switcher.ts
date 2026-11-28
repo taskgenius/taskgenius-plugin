@@ -645,7 +645,7 @@ export function taskStatusSwitcherExtension(
 					deco: Decoration,
 				) => {
 					const widget = deco.spec?.widget;
-					if ((widget as any).error) {
+					if (widget.error) {
 						return false;
 					}
 

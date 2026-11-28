@@ -613,8 +613,8 @@ export class FluentTaskView extends ItemView {
 										g.filters && g.filters.length > 0
 								);
 
-							this.liveFilterState = nextState as any;
-							this.currentFilterState = nextState as any;
+							this.liveFilterState = nextState;
+							this.currentFilterState = nextState;
 							this.app.saveLocalStorage(
 								"task-genius-view-filter",
 								nextState
@@ -709,8 +709,8 @@ export class FluentTaskView extends ItemView {
 						});
 					}
 
-					this.liveFilterState = nextState as any;
-					this.currentFilterState = nextState as any;
+					this.liveFilterState = nextState;
+					this.currentFilterState = nextState;
 					this.app.saveLocalStorage(
 						"task-genius-view-filter",
 						nextState

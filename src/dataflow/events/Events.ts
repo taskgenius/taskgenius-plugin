@@ -52,7 +52,7 @@ export function on(
 	handler: (...args: any[]) => void,
 ): EventRef {
 	// Consumers should use component.registerEvent(on(...)) to auto-unsub
-	return app.workspace.on(name as any, handler) as EventRef;
+	return app.workspace.on(name as any, handler);
 }
 
 // Convenience

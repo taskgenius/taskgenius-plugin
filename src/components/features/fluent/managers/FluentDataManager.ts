@@ -169,7 +169,7 @@ export class FluentDataManager extends Component {
 		// Use the existing filterTasks utility which handles all view-specific logic
 		let filteredTasks = filterTasks(
 			tasks,
-			viewId as any,
+			viewId,
 			this.plugin,
 			filterOptions,
 		);

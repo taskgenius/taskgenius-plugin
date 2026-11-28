@@ -494,7 +494,7 @@ export class WorkspaceManager {
 				// Handle fluentFilterState specially for default workspace
 				if (effective.fluentFilterState !== undefined) {
 					const ws = config.byId[workspaceId];
-					ws.settings = (ws.settings || {}) as any;
+					ws.settings = ws.settings || {};
 					(ws.settings as any).fluentFilterState = structuredClone(
 						effective.fluentFilterState,
 					);
@@ -503,7 +503,7 @@ export class WorkspaceManager {
 				}
 				if (effective.fluentActiveViewId !== undefined) {
 					const ws = config.byId[workspaceId];
-					ws.settings = (ws.settings || {}) as any;
+					ws.settings = ws.settings || {};
 					(ws.settings as any).fluentActiveViewId = structuredClone(
 						effective.fluentActiveViewId,
 					);
@@ -575,7 +575,7 @@ export class WorkspaceManager {
 			// Handle fluentFilterState specially for default workspace (store under workspace.settings)
 			if (effective.fluentFilterState !== undefined) {
 				const ws = config.byId[workspaceId];
-				ws.settings = (ws.settings || {}) as any;
+				ws.settings = ws.settings || {};
 				(ws.settings as any).fluentFilterState = structuredClone(
 					effective.fluentFilterState,
 				);
@@ -583,7 +583,7 @@ export class WorkspaceManager {
 			}
 			if (effective.fluentActiveViewId !== undefined) {
 				const ws = config.byId[workspaceId];
-				ws.settings = (ws.settings || {}) as any;
+				ws.settings = ws.settings || {};
 				(ws.settings as any).fluentActiveViewId = structuredClone(
 					effective.fluentActiveViewId,
 				);

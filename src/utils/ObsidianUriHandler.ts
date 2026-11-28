@@ -3,7 +3,7 @@
  * Handles custom URI scheme: obsidian://task-genius/...
  */
 
-import { App, Notice } from "obsidian";
+import { Notice } from "obsidian";
 import TaskProgressBarPlugin from "../index";
 import { t } from "../translations/helper";
 
@@ -169,7 +169,7 @@ export class ObsidianUriHandler {
 	 * Scroll to a specific section within the settings
 	 */
 	private scrollToSection(sectionId: string): void {
-		const modal = (this.plugin.app as App).setting.activeTab;
+		const modal = this.plugin.app.setting.activeTab;
 		if (!modal) return;
 
 		// Look for section headers
@@ -189,7 +189,7 @@ export class ObsidianUriHandler {
 	 * Perform a search in the settings
 	 */
 	private performSettingsSearch(searchTerm: string): void {
-		const modal = (this.plugin.app as App).setting?.activeTab;
+		const modal = this.plugin.app.setting?.activeTab;
 		if (!modal) return;
 
 		// Find the search input

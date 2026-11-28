@@ -13,10 +13,8 @@ import {
 import { Task } from "../../types/task";
 import {
 	EnhancedProjectData,
-	ErrorResult,
 	IndexerResult,
 	ParseTasksCommand,
-	TaskParseResult,
 } from "./task-index-message";
 import { FileMetadataTaskParser } from "../../parsers/file-metadata-parser";
 import {
@@ -842,7 +840,7 @@ export class TaskWorkerManager extends Component {
 		// Resolve or reject the promise based on result
 		if (data.type === "error") {
 			// 错误处理 - 如果没有超过重试次数，重试
-			const errorResult = data as ErrorResult;
+			const errorResult = data;
 
 			if (retries < this.maxRetries) {
 				this.log(
@@ -859,7 +857,7 @@ export class TaskWorkerManager extends Component {
 				this.outstanding.delete(file.path);
 			}
 		} else if (data.type === "parseResult") {
-			const parseResult = data as TaskParseResult;
+			const parseResult = data;
 
 			// Combine worker tasks with file metadata tasks
 			const allTasks = [...parseResult.tasks];

@@ -182,7 +182,7 @@ export class CanvasParser {
 			(task.metadata as CanvasTaskMetadata).sourceType = "canvas";
 		}
 
-		return task as Task<CanvasTaskMetadata>;
+		return task;
 	}
 
 	/**

@@ -5,7 +5,6 @@ import {
 } from "../../types/onCompletion";
 import { Task, CanvasTaskMetadata } from "../../types/task";
 import { CanvasTaskUpdater } from "../../parsers/canvas-task-updater";
-import TaskProgressBarPlugin from "@/index";
 
 /**
  * Abstract base class for all onCompletion action executors
@@ -112,7 +111,7 @@ export abstract class BaseActionExecutor {
 	protected getCanvasTaskUpdater(
 		context: OnCompletionExecutionContext,
 	): CanvasTaskUpdater {
-		const plugin = context.plugin as TaskProgressBarPlugin;
+		const plugin = context.plugin;
 		const canvasTaskUpdater = plugin?.writeAPI?.canvasTaskUpdater;
 
 		if (!canvasTaskUpdater) {

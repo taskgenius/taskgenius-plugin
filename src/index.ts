@@ -1,10 +1,4 @@
-import {
-	addIcon,
-	Menu,
-	Notice,
-	Platform,
-	Plugin,
-} from "obsidian";
+import { addIcon, Notice, Platform, Plugin } from "obsidian";
 import { updateProgressBarInElement } from "./components/features/read-mode/ReadModeProgressBarWidget";
 import { applyTaskTextMarks } from "./components/features/read-mode/ReadModeTextMark";
 import {
@@ -12,7 +6,6 @@ import {
 	TaskProgressBarSettings,
 } from "./common/setting-definition";
 import { TaskProgressBarSettingTab } from "./setting";
-import { EditorView } from "@codemirror/view";
 import { autoCompleteParentExtension } from "./editor-extensions/autocomplete/parent-task-updater";
 import { updateWorkflowContextMenu } from "./editor-extensions/workflow/workflow-handler";
 import {
@@ -220,7 +213,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 						item.setTitle(t("Set priority"));
 						item.setIcon("list-ordered");
 						// @ts-ignore
-						const submenu = item.setSubmenu() as Menu;
+						const submenu = item.setSubmenu();
 						// Emoji priority commands
 						Object.entries(TASK_PRIORITIES).forEach(
 							([key, priority]) => {
@@ -752,7 +745,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 			id: "toggle-task-filter",
 			name: t("Toggle task filter panel"),
 			editorCallback: (editor) => {
-				const view = editor.cm as EditorView;
+				const view = editor.cm;
 				if (!view) {
 					return;
 				}
@@ -876,10 +869,8 @@ export default class TaskProgressBarPlugin extends Plugin {
 							await this.dataflowOrchestrator.rebuild();
 
 							// Refresh ICS events after rebuild
-							const icsSource = (
-								this
-									.dataflowOrchestrator as DataflowOrchestrator
-							).icsSource;
+							const icsSource =
+								this.dataflowOrchestrator.icsSource;
 							if (icsSource) {
 								await icsSource.refresh();
 							}

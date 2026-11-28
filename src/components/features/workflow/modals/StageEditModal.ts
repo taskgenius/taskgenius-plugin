@@ -286,8 +286,7 @@ export class StageEditModal extends Modal {
 									// Ensure lastSubStage has a next property
 									if (!("next" in lastSubStage)) {
 										// Add next property if it doesn't exist
-										(lastSubStage as any).next =
-											newSubStage.id;
+										lastSubStage.next = newSubStage.id;
 									} else {
 										lastSubStage.next = newSubStage.id;
 									}

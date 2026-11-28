@@ -194,7 +194,7 @@ export class ProjectConfigManager {
 				return null;
 			}
 
-			const currentTimestamp = (file as TFile).stat.mtime;
+			const currentTimestamp = file.stat.mtime;
 			const cachedTimestamp =
 				this.fileMetadataTimestampCache.get(filePath);
 
@@ -207,7 +207,7 @@ export class ProjectConfigManager {
 			}
 
 			// Cache miss or file modified - get fresh metadata
-			const metadata = this.metadataCache.getFileCache(file as TFile);
+			const metadata = this.metadataCache.getFileCache(file);
 			const frontmatter = metadata?.frontmatter || {};
 
 			// Update cache with fresh data
@@ -580,7 +580,7 @@ export class ProjectConfigManager {
 				return {};
 			}
 
-			const fileTimestamp = (file as TFile).stat.mtime;
+			const fileTimestamp = file.stat.mtime;
 
 			// Get config file timestamp for cache key
 			const configFile = await this.findProjectConfigFile(filePath);
@@ -1114,11 +1114,7 @@ export class ProjectConfigManager {
 			timestamp,
 		] of this.fileMetadataTimestampCache.entries()) {
 			const file = this.vault.getFileByPath(filePath);
-			if (
-				!file ||
-				!("stat" in file) ||
-				(file as TFile).stat.mtime !== timestamp
-			) {
+			if (!file || !("stat" in file) || file.stat.mtime !== timestamp) {
 				this.fileMetadataCache.delete(filePath);
 				this.fileMetadataTimestampCache.delete(filePath);
 				this.enhancedMetadataCache.delete(filePath);

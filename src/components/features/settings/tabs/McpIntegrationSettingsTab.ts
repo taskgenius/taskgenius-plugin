@@ -63,9 +63,7 @@ export function renderMcpIntegrationSettingsTab(
 		return;
 	}
 
-	const mcpManager = (plugin as TaskProgressBarPlugin).mcpServerManager as
-		| McpServerManager
-		| undefined;
+	const mcpManager = plugin.mcpServerManager;
 
 	// Server Status Section
 	containerEl.createEl("h3", { text: t("MCP Server Status") });
@@ -977,7 +975,7 @@ export function renderMcpIntegrationSettingsTab(
 					cls: "mcp-copy-btn",
 				});
 				copyBtn.onclick = async () => {
-					await navigator.clipboard.writeText(client.commandLine!);
+					await navigator.clipboard.writeText(client.commandLine);
 					copyBtn.setText(t("Copied!"));
 					copyBtn.addClass("copied");
 					window.setTimeout(() => {

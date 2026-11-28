@@ -345,7 +345,7 @@ export class QuadrantCardComponent extends Component {
 		const file = this.app.vault.getFileByPath(this.task.filePath);
 		if (file) {
 			const leaf = this.app.workspace.getLeaf(false);
-			await leaf.openFile(file as any);
+			await leaf.openFile(file);
 
 			// Navigate to the specific line
 			const view = leaf.view;

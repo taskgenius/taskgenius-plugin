@@ -352,13 +352,13 @@ export class TaskMetadataEditor extends Component {
 			const isDateString =
 				typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 			if (isDateString) {
-				dateInput.value = value as string;
+				dateInput.value = value;
 			} else {
 				try {
 					const asNum =
 						typeof value === "number" ? value : Number(value);
 					dateInput.value = timestampToLocalDateString(
-						Number.isFinite(asNum) ? (asNum as number) : undefined
+						Number.isFinite(asNum) ? asNum : undefined
 					);
 				} catch (e) {
 					console.error(`Cannot parse date: ${value}`, e);

@@ -230,11 +230,9 @@ export class DesktopIntegrationManager extends Component {
 				return false;
 			}
 			// Prefer creating tray in main process via remote when available
-			const Tray =
-				(electron as any).remote?.Tray || (electron as any).Tray;
+			const Tray = electron.remote?.Tray || electron.Tray;
 			const nativeImage =
-				(electron as any).remote?.nativeImage ||
-				(electron as any).nativeImage;
+				electron.remote?.nativeImage || electron.nativeImage;
 			if (!Tray || !nativeImage) {
 				console.log("[TrayDebug] Tray or nativeImage not available");
 				return false;
@@ -343,9 +341,7 @@ export class DesktopIntegrationManager extends Component {
 		try {
 			const electron = this.getElectron();
 			return (
-				(electron as any)?.nativeTheme ||
-				(electron as any)?.remote?.nativeTheme ||
-				null
+				electron?.nativeTheme || electron?.remote?.nativeTheme || null
 			);
 		} catch {
 			return null;
@@ -389,15 +385,12 @@ export class DesktopIntegrationManager extends Component {
 			// Remove only our previous handler to avoid interfering with others
 			if (this.nativeThemeHandler) {
 				try {
-					(nt as any).off?.("updated", this.nativeThemeHandler);
+					nt.off?.("updated", this.nativeThemeHandler);
 				} catch {
 					// Best-effort: nativeTheme may not support off()
 				}
 				try {
-					(nt as any).removeListener?.(
-						"updated",
-						this.nativeThemeHandler
-					);
+					nt.removeListener?.("updated", this.nativeThemeHandler);
 				} catch {
 					// Best-effort: nativeTheme may not support removeListener()
 				}
@@ -407,19 +400,19 @@ export class DesktopIntegrationManager extends Component {
 				this.applyThemeToTray(nativeImage).catch(() => {});
 			};
 			this.nativeThemeHandler = handler;
-			(nt as any).on?.("updated", handler);
+			nt.on?.("updated", handler);
 			// Ensure cleanup on unload
 			try {
 				// @ts-ignore Component.register exists to register disposers
 				this.register(() => {
 					const ntt = this.getNativeTheme();
 					try {
-						(ntt as any)?.off?.("updated", handler);
+						ntt?.off?.("updated", handler);
 					} catch {
 						// Best-effort: nativeTheme may not support off()
 					}
 					try {
-						(ntt as any)?.removeListener?.("updated", handler);
+						ntt?.removeListener?.("updated", handler);
 					} catch {
 						// Best-effort: nativeTheme may not support removeListener()
 					}
@@ -670,9 +663,7 @@ export class DesktopIntegrationManager extends Component {
 				openVault: () => this.openVault(),
 				openTaskView: () => {
 					try {
-						void (
-							this.plugin as TaskProgressBarPlugin
-						).activateTaskView?.();
+						void this.plugin.activateTaskView?.();
 					} catch {
 						// Opening the task view from the tray is best-effort
 					}
@@ -699,7 +690,7 @@ export class DesktopIntegrationManager extends Component {
 			!!this.plugin.settings.notifications?.enabled && !!cfg?.enabled;
 		if (!enabled) return;
 
-		const time = cfg!.time || "09:00";
+		const time = cfg.time || "09:00";
 		const [hh, mm] = time.split(":").map((n) => parseInt(n, 10));
 		const now = new Date();
 		const target = new Date();
@@ -904,7 +895,7 @@ export class DesktopIntegrationManager extends Component {
 						})
 				);
 
-				menu.showAtMouseEvent(ev as any);
+				menu.showAtMouseEvent(ev);
 			};
 			btn.title =
 				pending.length > 0
@@ -1014,7 +1005,7 @@ export class DesktopIntegrationManager extends Component {
 					metadata: {
 						...(task.metadata || { tags: [] as string[] }),
 						priority: level,
-					} as any,
+					},
 				},
 			});
 		} catch (error) {
@@ -1028,7 +1019,7 @@ export class DesktopIntegrationManager extends Component {
 				"@/components/ui/date-picker/DatePickerModal"
 			);
 			const modal = new DatePickerModal(
-				this.plugin.app as any,
+				this.plugin.app,
 				this.plugin,
 				undefined,
 				"📅"
@@ -1046,7 +1037,7 @@ export class DesktopIntegrationManager extends Component {
 						metadata: {
 							...(task.metadata || { tags: [] as string[] }),
 							dueDate: ts,
-						} as any,
+						},
 					},
 				});
 			})();
@@ -1067,7 +1058,7 @@ export class DesktopIntegrationManager extends Component {
 					metadata: {
 						...(task.metadata || { tags: [] as string[] }),
 						dueDate: newDue,
-					} as any,
+					},
 				},
 			});
 		} catch (error) {
@@ -1099,7 +1090,7 @@ export class DesktopIntegrationManager extends Component {
 		try {
 			// Try Electron native notification first (desktop main-bridged in some builds)
 			const en = this.tryElectronNotification(title, body);
-			if (en) return en as any;
+			if (en) return en;
 
 			// Fallback to Web Notifications in renderer (Electron implements this API)
 			if ("Notification" in window) {
@@ -1123,9 +1114,7 @@ export class DesktopIntegrationManager extends Component {
 		// First, bring the window to front
 		this.focusObsidianWindow();
 
-		const file = this.plugin.app.vault.getFileByPath(
-			task.filePath
-		) as TFile | null;
+		const file = this.plugin.app.vault.getFileByPath(task.filePath);
 		if (!file) return;
 
 		// Open file in current tab (false) or new tab based on preference

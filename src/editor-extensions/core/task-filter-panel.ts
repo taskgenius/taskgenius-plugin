@@ -362,7 +362,7 @@ function mapTaskForFiltering(task: Task): TaskIndexTask {
 			dueDate: dueDateTimestamp,
 			children: [],
 		},
-	} as TaskIndexTask;
+	};
 }
 
 function checkFilterChanges(view: EditorView, plugin: TaskProgressBarPlugin) {
@@ -830,7 +830,7 @@ function applyTaskFilters(view: EditorView, plugin: TaskProgressBarPlugin) {
 				);
 				const result = evaluateFilterNode(
 					parseResult,
-					mapTaskForFiltering(task) as unknown as TaskIndexTask,
+					mapTaskForFiltering(task),
 				);
 				// Use the direct result, filter mode will be handled later
 				matchesQuery = result;

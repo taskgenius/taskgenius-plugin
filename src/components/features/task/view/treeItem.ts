@@ -1,17 +1,9 @@
-import {
-	App,
-	Component,
-	setIcon,
-	Menu,
-	Keymap,
-	Platform,
-	Workspace,
-} from "obsidian";
+import { App, Component, setIcon, Menu, Keymap, Platform } from "obsidian";
 import { Task } from "@/types/task";
 
 import { MarkdownRendererComponent } from "@/components/ui/renderers/MarkdownRenderer";
 import { createTaskCheckbox } from "./details";
-import { getViewSettingOrDefault, ViewMode } from "@/common/setting-definition";
+import { getViewSettingOrDefault } from "@/common/setting-definition";
 import { getRelativeTimeString } from "@/utils/date/date-formatter";
 import { t } from "@/translations/helper";
 import TaskProgressBarPlugin from "@/index";
@@ -185,12 +177,9 @@ export class TaskTreeItemComponent extends Component {
 		// Register selection change listener
 		if (this.selectionManager) {
 			this.registerEvent(
-				(this.app.workspace as Workspace).on(
-					"task-genius:selection-changed",
-					() => {
-						this.updateSelectionVisualState();
-					}
-				)
+				this.app.workspace.on("task-genius:selection-changed", () => {
+					this.updateSelectionVisualState();
+				})
 			);
 
 			// Setup long press detection for mobile
@@ -1336,10 +1325,7 @@ export class TaskTreeItemComponent extends Component {
 		}
 
 		// Get view configuration to check if we should hide completed and abandoned tasks
-		const viewConfig = getViewSettingOrDefault(
-			this.plugin,
-			this.viewMode as ViewMode
-		);
+		const viewConfig = getViewSettingOrDefault(this.plugin, this.viewMode);
 		const abandonedStatus =
 			this.plugin.settings.taskStatuses.abandoned.split("|");
 		const completedStatus =

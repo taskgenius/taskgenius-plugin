@@ -143,7 +143,7 @@ export class LocalStorageCache {
 				version: this.currentVersion,
 				time: Date.now(),
 				data,
-			} as Cached<T>);
+			});
 		} catch (error) {
 			console.error(`Error storing cache for ${path}:`, error);
 		}
@@ -297,7 +297,7 @@ export class LocalStorageCache {
 				version: this.currentVersion,
 				time: Date.now(),
 				data,
-			} as Cached<T>);
+			});
 		} catch (error) {
 			console.error(
 				`Error storing consolidated cache for ${key}:`,

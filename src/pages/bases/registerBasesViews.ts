@@ -149,7 +149,7 @@ export function registerTaskGeniusBasesViews(plugin: TaskProgressBarPlugin) {
 						plugin,
 						viewType.defaultViewMode
 					);
-					view.setForcedViewMode(viewType.defaultViewMode as ViewMode);
+					view.setForcedViewMode(viewType.defaultViewMode);
 
 					return view;
 				},

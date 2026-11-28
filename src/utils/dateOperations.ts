@@ -28,7 +28,7 @@ export function smartPostponeRelatedDates(
 	offsetDays: number,
 ): StandardTaskMetadata {
 	const metadata: StandardTaskMetadata = {
-		...(task.metadata as StandardTaskMetadata),
+		...task.metadata,
 		[dateType]: newTimestamp,
 	};
 
@@ -62,5 +62,5 @@ export function getExistingDateTypes(task: Task): TaskDateType[] {
 	const metadata = task.metadata ?? {};
 	const dateTypes: TaskDateType[] = ["dueDate", "startDate", "scheduledDate"];
 
-	return dateTypes.filter((type) => typeof (metadata as StandardTaskMetadata)[type] === "number");
+	return dateTypes.filter((type) => typeof metadata[type] === "number");
 }

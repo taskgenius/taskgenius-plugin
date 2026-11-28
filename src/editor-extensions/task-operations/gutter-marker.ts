@@ -16,7 +16,6 @@ import { MarkdownTaskParser } from "@/dataflow/core/ConfigurableTaskParser";
 import { syntaxTree, tokenClassNodeProp } from "@codemirror/language";
 import "@/styles/task-gutter.scss";
 import { getConfig } from "@/common/task-parser-config";
-import { TaskParserConfig } from "@/types/TaskParserConfig";
 
 const taskRegex = /^(([\s>]*)?(-|\d+\.|\*|\+)\s\[([^[\]]{1})\])\s+(.*)$/m;
 
@@ -167,10 +166,7 @@ const getTaskFromLine = (
 		// Fallback to direct parser
 		if (!taskParser) {
 			taskParser = new MarkdownTaskParser(
-				getConfig(
-					plugin.settings.preferMetadataFormat,
-					plugin
-				) as TaskParserConfig
+				getConfig(plugin.settings.preferMetadataFormat, plugin)
 			);
 		}
 

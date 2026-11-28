@@ -60,7 +60,7 @@ export class ListConfigModal extends Modal {
 				this.renderList();
 				// Focus the new input
 				const inputs = this.listContainer.querySelectorAll("input");
-				const lastInput = inputs[inputs.length - 1] as HTMLInputElement;
+				const lastInput = inputs[inputs.length - 1];
 				if (lastInput) {
 					lastInput.focus();
 				}

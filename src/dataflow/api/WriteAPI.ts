@@ -330,7 +330,7 @@ export class WriteAPI {
 									...task.metadata,
 									completedDate: Date.now(),
 								},
-							} as Task,
+							},
 							indentation,
 						);
 						lines.splice(task.line + 1, 0, newTaskLine);
@@ -779,7 +779,7 @@ export class WriteAPI {
 									...originalTask.metadata,
 									...(args.updates.metadata || {}),
 								},
-							} as Task,
+							},
 							indentation,
 						);
 
@@ -954,7 +954,7 @@ export class WriteAPI {
 
 						// Use custom field name if mapped
 						const statusKey = getFrontmatterKey("status");
-						(fm as any)[statusKey] = statusValue;
+						fm[statusKey] = statusValue;
 						console.log(
 							`[WriteAPI][FileSource] Updated ${statusKey}: ${originalTask.status} -> ${statusValue} (symbol: ${updates.status})`,
 						);
@@ -971,9 +971,9 @@ export class WriteAPI {
 								metadata.priority === null ||
 								metadata.priority === 0
 							) {
-								delete (fm as any)[priorityKey];
+								delete fm[priorityKey];
 							} else {
-								(fm as any)[priorityKey] = metadata.priority;
+								fm[priorityKey] = metadata.priority;
 							}
 						}
 
@@ -985,10 +985,10 @@ export class WriteAPI {
 									metadata.dueDate,
 								);
 								if (formatted) {
-									(fm as any)[dueDateKey] = formatted;
+									fm[dueDateKey] = formatted;
 								}
 							} else {
-								delete (fm as any)[dueDateKey];
+								delete fm[dueDateKey];
 							}
 						}
 
@@ -999,10 +999,10 @@ export class WriteAPI {
 									metadata.startDate,
 								);
 								if (formatted) {
-									(fm as any)[startDateKey] = formatted;
+									fm[startDateKey] = formatted;
 								}
 							} else {
-								delete (fm as any)[startDateKey];
+								delete fm[startDateKey];
 							}
 						}
 
@@ -1014,10 +1014,10 @@ export class WriteAPI {
 									metadata.scheduledDate,
 								);
 								if (formatted) {
-									(fm as any)[scheduledDateKey] = formatted;
+									fm[scheduledDateKey] = formatted;
 								}
 							} else {
-								delete (fm as any)[scheduledDateKey];
+								delete fm[scheduledDateKey];
 							}
 						}
 
@@ -1029,10 +1029,10 @@ export class WriteAPI {
 									metadata.completedDate,
 								);
 								if (formatted) {
-									(fm as any)[completedDateKey] = formatted;
+									fm[completedDateKey] = formatted;
 								}
 							} else {
-								delete (fm as any)[completedDateKey];
+								delete fm[completedDateKey];
 							}
 						}
 
@@ -1040,18 +1040,18 @@ export class WriteAPI {
 						if (metadata.project !== undefined) {
 							const projectKey = getFrontmatterKey("project");
 							if (metadata.project) {
-								(fm as any)[projectKey] = metadata.project;
+								fm[projectKey] = metadata.project;
 							} else {
-								delete (fm as any)[projectKey];
+								delete fm[projectKey];
 							}
 						}
 
 						if (metadata.context !== undefined) {
 							const contextKey = getFrontmatterKey("context");
 							if (metadata.context) {
-								(fm as any)[contextKey] = metadata.context;
+								fm[contextKey] = metadata.context;
 							} else {
-								delete (fm as any)[contextKey];
+								delete fm[contextKey];
 							}
 						}
 
@@ -1062,9 +1062,9 @@ export class WriteAPI {
 								Array.isArray(metadata.tags) &&
 								metadata.tags.length > 0
 							) {
-								(fm as any)[tagsKey] = metadata.tags;
+								fm[tagsKey] = metadata.tags;
 							} else {
-								delete (fm as any)[tagsKey];
+								delete fm[tagsKey];
 							}
 						}
 
@@ -1072,9 +1072,9 @@ export class WriteAPI {
 						if (metadata.area !== undefined) {
 							const areaKey = getFrontmatterKey("area");
 							if (metadata.area) {
-								(fm as any)[areaKey] = metadata.area;
+								fm[areaKey] = metadata.area;
 							} else {
-								delete (fm as any)[areaKey];
+								delete fm[areaKey];
 							}
 						}
 
@@ -1083,10 +1083,9 @@ export class WriteAPI {
 							const recurrenceKey =
 								getFrontmatterKey("recurrence");
 							if (metadata.recurrence) {
-								(fm as any)[recurrenceKey] =
-									metadata.recurrence;
+								fm[recurrenceKey] = metadata.recurrence;
 							} else {
-								delete (fm as any)[recurrenceKey];
+								delete fm[recurrenceKey];
 							}
 						}
 					}
@@ -1122,7 +1121,7 @@ export class WriteAPI {
 						await this.app.fileManager.processFrontMatter(
 							file,
 							(fm) => {
-								(fm as any).title = updates.content;
+								fm.title = updates.content;
 							},
 						);
 						console.log(
@@ -1138,7 +1137,7 @@ export class WriteAPI {
 						break;
 					}
 					case "h1": {
-						await this.updateH1Heading(file, updates.content!);
+						await this.updateH1Heading(file, updates.content);
 						break;
 					}
 					case "custom": {
@@ -1146,8 +1145,7 @@ export class WriteAPI {
 							await this.app.fileManager.processFrontMatter(
 								file,
 								(fm) => {
-									(fm as any)[customContentField] =
-										updates.content;
+									fm[customContentField] = updates.content;
 								},
 							);
 							console.log(
@@ -1172,7 +1170,7 @@ export class WriteAPI {
 							await this.app.fileManager.processFrontMatter(
 								file,
 								(fm) => {
-									(fm as any).title = updates.content;
+									fm.title = updates.content;
 								},
 							);
 							console.log(
@@ -1188,7 +1186,7 @@ export class WriteAPI {
 						} else {
 							newFilePath = await this.renameFile(
 								file,
-								updates.content!,
+								updates.content,
 							);
 							console.log(
 								"[WriteAPI][FileSource] renamed file (branch: custom fallback)",
@@ -1203,7 +1201,7 @@ export class WriteAPI {
 							await this.app.fileManager.processFrontMatter(
 								file,
 								(fm) => {
-									(fm as any).title = updates.content;
+									fm.title = updates.content;
 								},
 							);
 							console.log(
@@ -1219,7 +1217,7 @@ export class WriteAPI {
 						} else {
 							newFilePath = await this.renameFile(
 								file,
-								updates.content!,
+								updates.content,
 							);
 							console.log(
 								"[WriteAPI][FileSource] renamed file (branch: filename/default)",
@@ -2422,7 +2420,7 @@ export class WriteAPI {
 
 			// Use CanvasTaskUpdater to update the task
 			const result = await this.canvasTaskUpdater.updateCanvasTask(
-				originalTask as Task<CanvasTaskMetadata>,
+				originalTask,
 				updatedTask,
 			);
 
@@ -2481,7 +2479,7 @@ export class WriteAPI {
 
 			// Use CanvasTaskUpdater to delete the task(s)
 			const result = await this.canvasTaskUpdater.deleteCanvasTask(
-				task as Task<CanvasTaskMetadata>,
+				task,
 				args.deleteChildren,
 			);
 
@@ -2524,7 +2522,7 @@ export class WriteAPI {
 
 			// Use CanvasTaskUpdater to move the task
 			const result = await this.canvasTaskUpdater.moveCanvasTask(
-				task as Task<CanvasTaskMetadata>,
+				task,
 				args.targetFilePath,
 				args.targetNodeId,
 				args.targetSection,
@@ -2560,7 +2558,7 @@ export class WriteAPI {
 
 			// Use CanvasTaskUpdater to duplicate the task
 			const result = await this.canvasTaskUpdater.duplicateCanvasTask(
-				task as Task<CanvasTaskMetadata>,
+				task,
 				args.targetFilePath,
 				args.targetNodeId,
 				args.targetSection,
@@ -2592,7 +2590,7 @@ export class WriteAPI {
 
 			// Add metadata if provided
 			if (args.metadata) {
-				const metadataStr = this.generateMetadata(args.metadata as any);
+				const metadataStr = this.generateMetadata(args.metadata);
 				if (metadataStr) {
 					taskContent += ` ${metadataStr}`;
 				}

@@ -696,10 +696,7 @@ export class MinimalQuickCaptureModal extends Modal {
 					...this.plugin.settings.quickCapture,
 					targetFile:
 						this.taskMetadata.targetFile || this.getTargetFile(),
-					targetType: (this.taskMetadata.location || "fixed") as
-						| "fixed"
-						| "daily-note"
-						| "custom-file",
+					targetType: this.taskMetadata.location || "fixed",
 				};
 				await saveCapture(this.app, processedContent, captureOptions);
 				new Notice(t("Captured successfully"));

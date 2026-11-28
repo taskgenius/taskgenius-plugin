@@ -67,7 +67,7 @@ export class StatusMapper {
 	): string | null {
 		// Holiday mapping (highest priority)
 		if (rules.holidayMapping && "isHoliday" in event) {
-			const holidayEvent = event as IcsEventWithHoliday;
+			const holidayEvent = event;
 			if (holidayEvent.isHoliday) {
 				return this.convertTaskStatusToString(
 					rules.holidayMapping.holidayStatus,

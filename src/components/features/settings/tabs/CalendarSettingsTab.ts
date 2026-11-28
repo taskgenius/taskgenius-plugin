@@ -385,7 +385,7 @@ export class CalendarSettingsComponent {
 							const authManager = this.plugin.getAuthManager?.();
 							if (authManager) {
 								await authManager.revokeTokens(
-									source.type as "google" | "outlook",
+									source.type,
 									source.auth,
 								);
 							}
@@ -1402,8 +1402,8 @@ class CalendarSourceModal extends Modal {
 		});
 
 		// Initialize property rules if not exists
-		if (!this.source.statusMapping!.propertyRules) {
-			this.source.statusMapping!.propertyRules = {};
+		if (!this.source.statusMapping.propertyRules) {
+			this.source.statusMapping.propertyRules = {};
 		}
 
 		// Holiday mapping
@@ -2008,7 +2008,7 @@ class CalendarSourceModal extends Modal {
 		}
 
 		if (this.source.type === "url-ics") {
-			const icsSource = this.source as Partial<UrlIcsSourceConfig>;
+			const icsSource = this.source;
 			if (!icsSource.url?.trim()) {
 				new Notice(t("Please enter a calendar URL"));
 				return;
@@ -2016,9 +2016,7 @@ class CalendarSourceModal extends Modal {
 		}
 
 		if (this.source.type === "google" || this.source.type === "outlook") {
-			const oauthSource = this.source as
-				| Partial<GoogleCalendarSourceConfig>
-				| Partial<OutlookCalendarSourceConfig>;
+			const oauthSource = this.source;
 			if (!oauthSource.auth?.accessToken) {
 				new Notice(t("Please connect your account first"));
 				return;
@@ -2026,7 +2024,7 @@ class CalendarSourceModal extends Modal {
 		}
 
 		if (this.source.type === "apple-caldav") {
-			const appleSource = this.source as Partial<AppleCaldavSourceConfig>;
+			const appleSource = this.source;
 			if (!appleSource.username || !appleSource.appSpecificPassword) {
 				new Notice(t("Please enter your Apple ID credentials"));
 				return;

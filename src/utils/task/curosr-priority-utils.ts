@@ -1,5 +1,4 @@
 import { Editor } from "obsidian";
-import { EditorView } from "@codemirror/view";
 import { priorityChangeAnnotation } from "../../editor-extensions/ui-widgets/priority-picker";
 
 function setPriorityAtCursor(editor: Editor, priority: string) {
@@ -19,7 +18,7 @@ function setPriorityAtCursor(editor: Editor, priority: string) {
 
 		// Replace any existing priority or add the new priority
 		// @ts-ignore
-		const cm = editor.cm as EditorView;
+		const cm = editor.cm;
 		if (priorityMatch) {
 			// Replace existing priority
 			cm.dispatch({
@@ -61,7 +60,7 @@ function removePriorityAtCursor(editor: Editor) {
 	if (match) {
 		// Remove the priority
 		// @ts-ignore
-		const cm = editor.cm as EditorView;
+		const cm = editor.cm;
 		cm.dispatch({
 			changes: {
 				from: lineStart + (match.index || 0),
