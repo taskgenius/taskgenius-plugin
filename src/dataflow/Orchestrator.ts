@@ -595,6 +595,7 @@ export class DataflowOrchestrator {
 					);
 
 					if (task) {
+						await this.applyFileTaskProject(task);
 						await this.repository.updateFileTask(task);
 					}
 				}),
@@ -611,6 +612,29 @@ export class DataflowOrchestrator {
 						await this.repository.removeFileTask(filePath);
 					}
 				}),
+			);
+		}
+	}
+
+	/**
+	 * Give a File Source task the project detected for its file (path mapping,
+	 * metadata / config-file detection), resolved exactly as for the file's
+	 * inline tasks. Only tgProject is set, so an explicit frontmatter project
+	 * still wins and the detected project is never written back to the file.
+	 */
+	private async applyFileTaskProject(task: Task): Promise<void> {
+		if (!task.filePath || !task.metadata) return;
+		try {
+			const { tgProject } = await this.projectResolver.get(task.filePath);
+			if (tgProject) {
+				task.metadata.tgProject = tgProject;
+			} else {
+				delete task.metadata.tgProject;
+			}
+		} catch (error) {
+			console.warn(
+				`[DataflowOrchestrator] Failed to resolve project for file task ${task.filePath}:`,
+				error,
 			);
 		}
 	}
