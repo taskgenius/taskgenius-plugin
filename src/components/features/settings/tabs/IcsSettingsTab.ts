@@ -14,6 +14,9 @@ import {
 	IcsSource,
 	IcsManagerConfig,
 	IcsTextReplacement,
+	IcsHolidayConfig,
+	IcsAuthConfig,
+	TaskStatus,
 } from "@/types/ics";
 import {
 	LegacyIcsSource,
@@ -593,7 +596,7 @@ class IcsSourceModal extends Modal {
 							this.source.auth = undefined;
 						} else {
 							this.source.auth = {
-								type: value as any,
+								type: value as IcsAuthConfig["type"],
 								...this.source.auth,
 							};
 						}
@@ -937,7 +940,7 @@ class IcsSourceModal extends Modal {
 					.setValue(this.source.holidayConfig!.groupingStrategy)
 					.onChange((value) => {
 						this.source.holidayConfig!.groupingStrategy =
-							value as any;
+							value as IcsHolidayConfig["groupingStrategy"];
 					});
 			});
 
@@ -1112,7 +1115,7 @@ class IcsSourceModal extends Modal {
 					.setValue(this.source.statusMapping!.timingRules.pastEvents)
 					.onChange((value) => {
 						this.source.statusMapping!.timingRules.pastEvents =
-							value as any;
+							value as TaskStatus;
 					});
 			});
 
@@ -1132,7 +1135,7 @@ class IcsSourceModal extends Modal {
 					)
 					.onChange((value) => {
 						this.source.statusMapping!.timingRules.currentEvents =
-							value as any;
+							value as TaskStatus;
 					});
 			});
 
@@ -1152,7 +1155,7 @@ class IcsSourceModal extends Modal {
 					)
 					.onChange((value) => {
 						this.source.statusMapping!.timingRules.futureEvents =
-							value as any;
+							value as TaskStatus;
 					});
 			});
 
@@ -1199,7 +1202,7 @@ class IcsSourceModal extends Modal {
 						}
 						if (value) {
 							this.source.statusMapping!.propertyRules!.holidayMapping.holidayStatus =
-								value as any;
+								value as TaskStatus;
 						} else {
 							delete this.source.statusMapping!.propertyRules!
 								.holidayMapping;
@@ -1224,7 +1227,7 @@ class IcsSourceModal extends Modal {
 					.join("\n");
 
 				text.setValue(mappingText).onChange((value) => {
-					const mapping: Record<string, any> = {};
+					const mapping: Record<string, TaskStatus> = {};
 					const lines = value
 						.split("\n")
 						.filter((line) => line.trim());
@@ -1234,7 +1237,7 @@ class IcsSourceModal extends Modal {
 							.split(":")
 							.map((s) => s.trim());
 						if (category && status) {
-							mapping[category] = status;
+							mapping[category] = status as TaskStatus;
 						}
 					}
 

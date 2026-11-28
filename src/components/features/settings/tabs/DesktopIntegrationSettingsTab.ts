@@ -1,6 +1,10 @@
 import { Setting, Platform } from "obsidian";
 import { t } from "@/translations/helper";
 import { TaskProgressBarSettingTab } from "@/setting";
+import {
+	DesktopIntegrationSettings,
+	NotificationSettings,
+} from "@/common/setting-definition";
 
 export function renderDesktopIntegrationSettingsTab(
 	settingTab: TaskProgressBarSettingTab,
@@ -78,7 +82,7 @@ export function renderDesktopIntegrationSettingsTab(
 							time:
 								s.notifications?.dailySummary?.time ?? "09:00",
 						},
-					} as any;
+					} as NotificationSettings;
 					settingTab.applyNotificationsUpdateLight();
 				});
 			})
@@ -98,7 +102,7 @@ export function renderDesktopIntegrationSettingsTab(
 									true,
 								time: val || "09:00",
 							},
-						} as any;
+						} as NotificationSettings;
 						settingTab.applyNotificationsUpdateLight();
 					});
 				// Change input type to time picker
@@ -127,7 +131,7 @@ export function renderDesktopIntegrationSettingsTab(
 							leadMinutes:
 								s.notifications?.perTask?.leadMinutes ?? 10,
 						},
-					} as any;
+					} as NotificationSettings;
 					settingTab.applyNotificationsUpdateLight();
 				});
 			})
@@ -151,7 +155,7 @@ export function renderDesktopIntegrationSettingsTab(
 									s.notifications?.perTask?.enabled ?? false,
 								leadMinutes: minutes,
 							},
-						} as any;
+						} as NotificationSettings;
 						settingTab.applyNotificationsUpdateLight();
 					});
 				// Change input type to number with constraints
@@ -189,7 +193,7 @@ export function renderDesktopIntegrationSettingsTab(
 				.onChange((v) => {
 					s.desktopIntegration = {
 						...s.desktopIntegration,
-						trayMode: v as any,
+						trayMode: v as DesktopIntegrationSettings["trayMode"],
 						enableTray: v !== "status",
 					};
 					settingTab.applyNotificationsUpdateLight();

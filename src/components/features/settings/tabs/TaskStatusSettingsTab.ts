@@ -197,9 +197,7 @@ export function renderTaskStatusSettingsTab(
 
 							// Add new statuses to cycle and marks
 							for (const [symbol, name] of statuses) {
-								const realName = name
-									.split("/")[0]
-									.trim();
+								const realName = name.split("/")[0].trim();
 								// Add to cycle if not already included
 								if (!cycle.includes(realName)) {
 									cycle.push(realName);
@@ -224,9 +222,7 @@ export function renderTaskStatusSettingsTab(
 							};
 							for (const [symbol, _, type] of statuses) {
 								if (type in statusMap) {
-									statusMap[
-										type
-									].push(symbol);
+									statusMap[type].push(symbol);
 								}
 							}
 							// Corrected loop and assignment for TaskStatusConfig here too
@@ -771,9 +767,7 @@ export function renderTaskStatusSettingsTab(
 
 								// Add new statuses to cycle and marks
 								for (const [symbol, name] of statuses) {
-									const realName = name
-										.split("/")[0]
-										.trim();
+									const realName = name.split("/")[0].trim();
 									// Add to cycle if not already included
 									if (!newCycle.includes(realName)) {
 										newCycle.push(realName);
@@ -811,9 +805,7 @@ export function renderTaskStatusSettingsTab(
 								};
 								for (const [symbol, _, type] of statuses) {
 									if (type in statusMap) {
-										statusMap[
-											type
-										].push(symbol);
+										statusMap[type].push(symbol);
 									}
 								}
 								// Corrected loop and assignment for TaskStatusConfig here too

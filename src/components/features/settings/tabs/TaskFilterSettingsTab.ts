@@ -3,9 +3,20 @@ import { t } from "@/translations/helper";
 import { TaskProgressBarSettingTab } from "@/setting";
 import { migrateOldFilterOptions } from "@/editor-extensions/core/task-filter-panel";
 import { generateUniqueId } from "@/utils/id-generator";
+import type { PresetTaskFilter } from "@/common/setting-definition";
+
+/** Boolean toggles of a preset filter (everything except the query and mode). */
+type PresetToggleKey = Exclude<
+	keyof PresetTaskFilter["options"],
+	"advancedFilterQuery" | "filterMode"
+>;
 
 class PresetFilterModal extends Modal {
-	constructor(app: App, private preset: any, private onSave: () => void) {
+	constructor(
+		app: App,
+		private preset: PresetTaskFilter,
+		private onSave: () => void
+	) {
 		super(app);
 		// Migrate old preset options if needed
 		if (this.preset && this.preset.options) {
@@ -32,7 +43,7 @@ class PresetFilterModal extends Modal {
 			.setName(t("Checkbox Status"))
 			.setDesc(t("Include or exclude tasks based on their status"));
 
-		const statusOptions = [
+		const statusOptions: { id: PresetToggleKey; name: string }[] = [
 			{ id: "includeCompleted", name: t("Include Completed Tasks") },
 			{ id: "includeInProgress", name: t("Include In Progress Tasks") },
 			{ id: "includeAbandoned", name: t("Include Abandoned Tasks") },
@@ -57,7 +68,7 @@ class PresetFilterModal extends Modal {
 				t("Include parent, child, and sibling tasks in the filter")
 			);
 
-		const relatedOptions = [
+		const relatedOptions: { id: PresetToggleKey; name: string }[] = [
 			{ id: "includeParentTasks", name: t("Include Parent Tasks") },
 			{ id: "includeChildTasks", name: t("Include Child Tasks") },
 			{ id: "includeSiblingTasks", name: t("Include Sibling Tasks") },

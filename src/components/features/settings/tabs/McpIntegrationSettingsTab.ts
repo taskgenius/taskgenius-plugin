@@ -11,10 +11,11 @@ import { ConfirmModal } from "@/components/ui/modals/ConfirmModal";
 import { McpLogModal } from "@/components/ui/modals/McpLogModal";
 import "@/styles/mcp-integration.scss";
 import { TaskProgressBarSettingTab } from "@/setting";
+import type { McpServerConfig } from "@/common/setting-definition";
 
 function createConfigBlock(
 	container: HTMLElement,
-	config: any,
+	config: unknown,
 	label: string
 ): void {
 	const blockContainer = container.createDiv("mcp-config-block");
@@ -317,9 +318,10 @@ export function renderMcpIntegrationSettingsTab(
 				.addOption("info", t("Info"))
 				.addOption("debug", t("Debug"))
 				.setValue(plugin.settings.mcpIntegration?.logLevel || "info")
-				.onChange(async (value: any) => {
+				.onChange(async (value: string) => {
 					if (!plugin.settings.mcpIntegration) return;
-					plugin.settings.mcpIntegration.logLevel = value;
+					plugin.settings.mcpIntegration.logLevel =
+						value as McpServerConfig["logLevel"];
 					applySettingsUpdate();
 				});
 		});
@@ -448,9 +450,11 @@ export function renderMcpIntegrationSettingsTab(
 						t("Connection test successful! MCP server is working.")
 					);
 					console.log("[MCP Test] All tests passed!");
-				} catch (error: any) {
+				} catch (error) {
 					console.error("[MCP Test] Test failed:", error);
-					new Notice(t("Connection test failed: ") + error.message);
+					new Notice(
+						t("Connection test failed: ") + (error as Error).message
+					);
 				} finally {
 					button.setDisabled(false);
 					button.setButtonText(t("Test"));
@@ -473,9 +477,10 @@ export function renderMcpIntegrationSettingsTab(
 						await mcpManager.restart();
 						new Notice(t("MCP server restarted"));
 						updateServerStatus(statusContainer, mcpManager);
-					} catch (error: any) {
+					} catch (error) {
 						new Notice(
-							t("Failed to restart server: ") + error.message
+							t("Failed to restart server: ") +
+								(error as Error).message
 						);
 					} finally {
 						button.setDisabled(false);
@@ -1099,7 +1104,7 @@ export function renderMcpIntegrationSettingsTab(
 				return;
 			}
 
-			tools.forEach((tool: any) => {
+			tools.forEach((tool: { name: string; description?: string }) => {
 				const toolCard = toolsGrid.createDiv("mcp-tool-card");
 				const toolHeader = toolCard.createDiv("mcp-tool-header");
 				const iconEl = toolHeader.createDiv("mcp-tool-icon");
@@ -1111,7 +1116,7 @@ export function renderMcpIntegrationSettingsTab(
 				const toolDesc = toolCard.createDiv("mcp-tool-desc");
 				toolDesc.setText(tool.description || "");
 			});
-		} catch (e: any) {
+		} catch (e) {
 			console.error("[MCP Tools] Failed to load tools:", e);
 			toolsInfo.setText(
 				t("Failed to load tools. Is the MCP server running?") as string

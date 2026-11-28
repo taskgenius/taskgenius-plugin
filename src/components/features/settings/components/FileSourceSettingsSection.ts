@@ -775,8 +775,7 @@ function createStatusMappingSection(
 					.setCta()
 					.onClick(async () => {
 						try {
-							const orchestrator = (plugin as any)
-								.dataflowOrchestrator;
+							const orchestrator = plugin.dataflowOrchestrator;
 							if (orchestrator?.updateSettings) {
 								// Delegate to orchestrator so in-memory FileSource mapping syncs immediately
 								orchestrator.updateSettings(plugin.settings);

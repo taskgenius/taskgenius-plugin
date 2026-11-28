@@ -268,9 +268,9 @@ export class FileFilterStep {
 				.addOption("both", t("Both"))
 				.addOption("inline", t("Inline"))
 				.addOption("file", t("File"))
-				.setValue((rule as any).scope || "both")
+				.setValue(rule.scope || "both")
 				.onChange(async (value: "both" | "inline" | "file") => {
-					(rule as any).scope = value;
+					rule.scope = value;
 					await plugin.saveSettings();
 				});
 

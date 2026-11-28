@@ -36,6 +36,7 @@ import { renderTaskTimerSettingTab } from "./tabs/TaskTimerSettingsTab";
 import { renderBasesSettingsTab } from "./tabs/BasesSettingsTab";
 import { renderWorkspaceSettingsTab } from "./tabs/WorkspaceSettingTab";
 import { IframeModal } from "@/components/ui/modals/IframeModal";
+import type { TaskProgressBarSettingTab } from "@/setting";
 
 interface SearchResultItem {
 	id: string;
@@ -546,54 +547,57 @@ export class SettingsModal extends Modal {
 	}
 
 	private renderTabContent(tabId: string, container: HTMLElement) {
+		// The tab renderers are typed against TaskProgressBarSettingTab; this modal
+		// provides the members they use (app, plugin, applySettingsUpdate, ...).
+		const settingTab = this as unknown as TaskProgressBarSettingTab;
 		switch (tabId) {
 			case "progress-bar":
-				renderProgressSettingsTab(this as any, container);
+				renderProgressSettingsTab(settingTab, container);
 				break;
 			case "task-status":
-				renderTaskStatusSettingsTab(this as any, container);
+				renderTaskStatusSettingsTab(settingTab, container);
 				break;
 			case "date-priority":
-				renderDatePrioritySettingsTab(this as any, container);
+				renderDatePrioritySettingsTab(settingTab, container);
 				break;
 			case "task-filter":
-				renderTaskFilterSettingsTab(this as any, container);
+				renderTaskFilterSettingsTab(settingTab, container);
 				break;
 			case "file-filter":
-				renderFileFilterSettingsTab(this as any, container);
+				renderFileFilterSettingsTab(settingTab, container);
 				break;
 			case "workflow":
-				renderWorkflowSettingsTab(this as any, container);
+				renderWorkflowSettingsTab(settingTab, container);
 				break;
 			case "quick-capture":
-				renderQuickCaptureSettingsTab(this as any, container);
+				renderQuickCaptureSettingsTab(settingTab, container);
 				break;
 			case "task-timer":
-				renderTaskTimerSettingTab(this as any, container);
+				renderTaskTimerSettingTab(settingTab, container);
 				break;
 			case "time-parsing":
-				renderTimeParsingSettingsTab(this as any, container);
+				renderTimeParsingSettingsTab(settingTab, container);
 				break;
 			case "timeline-sidebar":
-				renderTimelineSidebarSettingsTab(this as any, container);
+				renderTimelineSidebarSettingsTab(settingTab, container);
 				break;
 			case "task-handler":
-				renderTaskHandlerSettingsTab(this as any, container);
+				renderTaskHandlerSettingsTab(settingTab, container);
 				break;
 			case "view-settings":
-				renderViewSettingsTab(this as any, container);
+				renderViewSettingsTab(settingTab, container);
 				break;
 			case "interface":
-				renderInterfaceSettingsTab(this as any, container);
+				renderInterfaceSettingsTab(settingTab, container);
 				break;
 			case "index":
-				renderIndexSettingsTab(this as any, container);
+				renderIndexSettingsTab(settingTab, container);
 				break;
 			case "project":
-				renderProjectSettingsTab(this as any, container);
+				renderProjectSettingsTab(settingTab, container);
 				break;
 			case "calendar-views":
-				renderCalendarViewSettingsTab(this as any, container);
+				renderCalendarViewSettingsTab(settingTab, container);
 				break;
 			case "ics-integration": {
 				// Use new CalendarSettingsComponent with Google/Outlook OAuth support
@@ -606,27 +610,27 @@ export class SettingsModal extends Modal {
 				break;
 			}
 			case "desktop-integration":
-				renderDesktopIntegrationSettingsTab(this as any, container);
+				renderDesktopIntegrationSettingsTab(settingTab, container);
 				break;
 			case "bases-support":
 				if (requireApiVersion("1.9.10")) {
-					renderBasesSettingsTab(this as any, container);
+					renderBasesSettingsTab(settingTab, container);
 				}
 				break;
 			case "workspaces":
-				renderWorkspaceSettingsTab(this as any, container);
+				renderWorkspaceSettingsTab(settingTab, container);
 				break;
 			case "reward":
-				renderRewardSettingsTab(this as any, container);
+				renderRewardSettingsTab(settingTab, container);
 				break;
 			case "habit":
-				renderHabitSettingsTab(this as any, container);
+				renderHabitSettingsTab(settingTab, container);
 				break;
 			case "beta-test":
-				renderBetaTestSettingsTab(this as any, container);
+				renderBetaTestSettingsTab(settingTab, container);
 				break;
 			case "about":
-				renderAboutSettingsTab(this as any, container);
+				renderAboutSettingsTab(settingTab, container);
 				break;
 			default:
 				container.createDiv({

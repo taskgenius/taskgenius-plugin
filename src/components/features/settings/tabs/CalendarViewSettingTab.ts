@@ -3,6 +3,7 @@ import {
 	Notice,
 	setIcon,
 	ExtraButtonComponent,
+	Events,
 } from "obsidian";
 import { TaskProgressBarSettingTab } from "@/setting";
 import { CustomCalendarViewConfig } from "@/common/setting-definition";
@@ -219,7 +220,7 @@ function renderCustomViewsList(
 			await settingTab.plugin.saveSettings();
 
 			// Notify calendar component
-			(settingTab.app.workspace as any).trigger(
+			(settingTab.app.workspace as Events).trigger(
 				"task-genius:calendar-views-changed",
 				{ reason: "order-changed" },
 			);
@@ -289,7 +290,7 @@ function createCustomViewItem(
 		view.updatedAt = Date.now();
 		await settingTab.plugin.saveSettings();
 		onUpdate();
-		(settingTab.app.workspace as any).trigger(
+		(settingTab.app.workspace as Events).trigger(
 			"task-genius:calendar-views-changed",
 			{ reason: "visibility-changed", viewId: view.id },
 		);
@@ -328,7 +329,7 @@ function createCustomViewItem(
 		new Notice(t("View duplicated: ") + newView.name);
 		onUpdate();
 
-		(settingTab.app.workspace as any).trigger(
+		(settingTab.app.workspace as Events).trigger(
 			"task-genius:calendar-views-changed",
 			{ reason: "view-added", viewId: newView.id },
 		);
@@ -355,7 +356,7 @@ function createCustomViewItem(
 			new Notice(t("View deleted: ") + view.name);
 			onUpdate();
 
-			(settingTab.app.workspace as any).trigger(
+			(settingTab.app.workspace as Events).trigger(
 				"task-genius:calendar-views-changed",
 				{ reason: "view-deleted", viewId: view.id },
 			);
@@ -440,7 +441,7 @@ function openCreateViewModal(
 			new Notice(t("Calendar view created: ") + savedView.name);
 			onSave();
 
-			(settingTab.app.workspace as any).trigger(
+			(settingTab.app.workspace as Events).trigger(
 				"task-genius:calendar-views-changed",
 				{ reason: "view-added", viewId: savedView.id },
 			);
@@ -472,7 +473,7 @@ function openEditViewModal(
 				new Notice(t("Calendar view updated: ") + savedView.name);
 				onSave();
 
-				(settingTab.app.workspace as any).trigger(
+				(settingTab.app.workspace as Events).trigger(
 					"task-genius:calendar-views-changed",
 					{ reason: "view-updated", viewId: savedView.id },
 				);
