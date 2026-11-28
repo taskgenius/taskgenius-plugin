@@ -243,7 +243,9 @@ describe("DateInheritanceAugmentor Performance", () => {
 			expect(result2).toHaveLength(taskCount);
 
 			// Second run should be faster or equal due to caching (allowing for timing variations in tests)
-			expect(secondRunTime).toBeLessThanOrEqual(firstRunTime + 5); // Allow 5ms tolerance for test timing variations
+			// Wall-clock timing on shared CI runners varies by tens of ms (GC pauses), so
+			// only catch a clear slowdown here; the cache itself is checked below
+			expect(secondRunTime).toBeLessThanOrEqual(firstRunTime * 2 + 50);
 			console.log(`First run: ${firstRunTime}ms, Second run: ${secondRunTime}ms (${((1 - secondRunTime / firstRunTime) * 100).toFixed(1)}% faster)`);
 
 			// Verify cache statistics
