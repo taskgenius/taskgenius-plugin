@@ -68,7 +68,7 @@ export class TaskTimerManager {
 	}
 
 	private loadFromStorage(key: string): string | null {
-		const appInstance = (window as any).app as App | undefined;
+		const appInstance = (window as { app?: App }).app;
 		if (appInstance?.loadLocalStorage) {
 			return appInstance.loadLocalStorage(key);
 		}
@@ -76,7 +76,7 @@ export class TaskTimerManager {
 	}
 
 	private saveToStorage(key: string, value: string | null): void {
-		const appInstance = (window as any).app as App | undefined;
+		const appInstance = (window as { app?: App }).app;
 		if (appInstance?.saveLocalStorage) {
 			appInstance.saveLocalStorage(key, value);
 		}
@@ -402,12 +402,13 @@ export class TaskTimerManager {
 	 * @param state State to check
 	 * @returns true if legacy format
 	 */
-	private isLegacyFormat(state: any): boolean {
+	private isLegacyFormat(state: unknown): boolean {
+		if (!state || typeof state !== "object") return false;
+		const s = state as Record<string, unknown>;
 		return (
-			state &&
-			typeof state.startTime === "number" &&
-			!state.segments &&
-			typeof state.totalPausedDuration === "number"
+			typeof s.startTime === "number" &&
+			!s.segments &&
+			typeof s.totalPausedDuration === "number"
 		);
 	}
 
@@ -456,15 +457,16 @@ export class TaskTimerManager {
 	 * @param state Parsed timer state to validate
 	 * @returns true if valid, false otherwise
 	 */
-	private validateTimerState(state: any): state is TimerState {
+	private validateTimerState(state: unknown): state is TimerState {
+		if (!state || typeof state !== "object") return false;
+		const s = state as Record<string, unknown>;
 		return (
-			state &&
-			typeof state.taskId === "string" &&
-			typeof state.filePath === "string" &&
-			typeof state.blockId === "string" &&
-			Array.isArray(state.segments) &&
-			typeof state.createdAt === "number" &&
-			["idle", "running", "paused"].includes(state.status)
+			typeof s.taskId === "string" &&
+			typeof s.filePath === "string" &&
+			typeof s.blockId === "string" &&
+			Array.isArray(s.segments) &&
+			typeof s.createdAt === "number" &&
+			["idle", "running", "paused"].includes(s.status as string)
 		);
 	}
 

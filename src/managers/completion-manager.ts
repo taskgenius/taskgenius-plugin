@@ -213,10 +213,10 @@ export class OnCompletionManager extends Component {
 				return true;
 			case OnCompletionActionType.COMPLETE:
 				// Allow partial config - taskIds can be empty array
-				return Array.isArray((config as any).taskIds);
+				return Array.isArray(config.taskIds);
 			case OnCompletionActionType.MOVE:
 				// Allow partial config - targetFile can be empty string
-				return typeof (config as any).targetFile === "string";
+				return typeof config.targetFile === "string";
 			case OnCompletionActionType.ARCHIVE:
 			case OnCompletionActionType.DUPLICATE:
 				return true; // These can work with default values

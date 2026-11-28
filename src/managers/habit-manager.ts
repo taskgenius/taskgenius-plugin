@@ -19,7 +19,7 @@ import { Events, on, emit } from "../dataflow/events/Events";
 import { DateInheritanceService } from "../services/date-inheritance-service";
 
 // Helpers for habit processing
-const hasValue = (v: any): boolean => v !== undefined && v !== null && v !== "";
+const hasValue = (v: unknown): boolean => v !== undefined && v !== null && v !== "";
 const slugify = (s: string): string =>
 	(s ?? "")
 		.toString()
@@ -32,6 +32,7 @@ export class HabitManager extends Component {
 	private plugin: TaskProgressBarPlugin;
 	habits: HabitProps[] = [];
 	private dateInheritanceService: DateInheritanceService;
+	private _isUpdatingFromToggle?: boolean;
 
 	constructor(plugin: TaskProgressBarPlugin) {
 		super();
@@ -50,14 +51,14 @@ export class HabitManager extends Component {
 	private async onloadAsync() {
 		await this.initializeHabits();
 
-		const useDataflow = (this.plugin as any).settings?.enableIndexer;
+		const useDataflow = this.plugin.settings?.enableIndexer;
 		if (useDataflow) {
 			// Use dataflow's unified TASK_CACHE_UPDATED event (post-index) to track changes
 			this.registerEvent(
 				on(
 					this.plugin.app,
 					Events.TASK_CACHE_UPDATED,
-					(payload: any) => {
+					(payload: { changedFiles?: string[] } | undefined) => {
 						try {
 							const changed =
 								(payload?.changedFiles as string[]) || [];
@@ -272,7 +273,7 @@ export class HabitManager extends Component {
 										// Store the raw value or format it as needed
 										scheduledHabit.completions[date][
 											eventName
-										] = value;
+										] = value as string;
 									}
 								}
 							}
@@ -435,8 +436,8 @@ export class HabitManager extends Component {
 		let habitsChanged = false;
 
 		// 添加一个标记，防止在同一个事件循环中重复更新
-		if ((this as any)._isUpdatingFromToggle) {
-			(this as any)._isUpdatingFromToggle = false;
+		if (this._isUpdatingFromToggle) {
+			this._isUpdatingFromToggle = false;
 			return;
 		}
 
@@ -469,7 +470,7 @@ export class HabitManager extends Component {
 								] !== newValue
 							) {
 								scheduledHabit.completions[dateStr][eventName] =
-									newValue;
+									newValue as string;
 								eventChanged = true;
 							} else if (
 								!hasValue(newValue) &&
@@ -648,7 +649,7 @@ export class HabitManager extends Component {
 		if (habitIndex !== -1) {
 			this.habits[habitIndex] = JSON.parse(JSON.stringify(updatedHabit));
 			// 设置标记，防止 metadata change 事件重复更新
-			(this as any)._isUpdatingFromToggle = true;
+			this._isUpdatingFromToggle = true;
 
 			// 立刻触发一次刷新，确保 UI 即时更新
 			this.plugin.app.workspace.trigger(

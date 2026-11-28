@@ -1,10 +1,32 @@
-import { Component, Notice, Platform, TFile, Menu } from "obsidian";
+import { App, Component, Notice, Platform, TFile, Menu } from "obsidian";
 import TaskProgressBarPlugin from "../index";
 import type { Task } from "../types/task";
 import { TrayMenuBuilder } from "./tray-menu";
 import { getTaskGeniusIcon } from "../icon";
 import { t } from "@/translations/helper";
 import { ElectronQuickCapture } from "./electron-quick-capture";
+import type { IcsTask } from "@/types/ics";
+import type {
+	ElectronHost,
+	ElectronModule,
+	ElectronNativeImage,
+	ElectronNativeImageStatic,
+	ElectronNativeTheme,
+	ElectronNotification,
+	ElectronTray,
+} from "./electron-types";
+
+/** Tray singleton shared across plugin reloads, stored on the window */
+interface TraySingleton {
+	tray: ElectronTray;
+	owner: symbol;
+	clickHandler?: () => unknown;
+}
+
+type TraySingletonHost = Record<string, TraySingleton>;
+
+/** Minimal moment factory exposed globally by Obsidian */
+type MomentFactory = (input: string) => { valueOf(): number } | undefined;
 
 /** Desktop integration manager for system tray, notifications, and desktop features */
 export class DesktopIntegrationManager extends Component {
@@ -12,7 +34,7 @@ export class DesktopIntegrationManager extends Component {
 	private midnightTimeout: number | null = null;
 	private notifiedKeys: Set<string> = new Set();
 	private statusBarItem: HTMLElement | null = null;
-	private electronTray: any = null;
+	private electronTray: ElectronTray | null = null;
 	private trayOwnerToken?: symbol;
 	private nativeThemeHandler?: () => void;
 	private beforeUnloadHandler?: () => void;
@@ -39,7 +61,7 @@ export class DesktopIntegrationManager extends Component {
 			this.beforeUnloadHandler = () => {
 				try {
 					this.electronTray?.removeAllListeners?.();
-					const g: any = window as any;
+					const g = window as unknown as TraySingletonHost;
 					const globalKey =
 						"__tg_tray_singleton__" + this.plugin.app.appId;
 					// Only destroy the tray if we own it
@@ -127,7 +149,7 @@ export class DesktopIntegrationManager extends Component {
 
 		// Clean up tray properly
 		const globalKey = "__tg_tray_singleton__" + this.plugin.app.appId;
-		const g: any = window as any;
+		const g = window as unknown as TraySingletonHost;
 
 		if (this.electronTray) {
 			console.log("[TrayDebug] Cleaning up electron tray");
@@ -202,20 +224,20 @@ export class DesktopIntegrationManager extends Component {
 	}
 
 	private getQueryAPI() {
-		const df = this.plugin.dataflowOrchestrator as any;
+		const df = this.plugin.dataflowOrchestrator;
 		if (!df) return null;
 		return df.getQueryAPI?.();
 	}
 
-	private getElectron(): any {
+	private getElectron(): ElectronModule | null {
 		try {
 			// Prefer window.electron injected by preload (per your change)
 			const injected =
-				(window as any).electron;
+				(window as ElectronHost).electron;
 			if (injected) return injected;
 			// Fallback to require when available
-			const req = (window as any).require;
-			return req ? req("electron") : null;
+			const req = (window as ElectronHost).require;
+			return req ? (req("electron") as ElectronModule | null) : null;
 		} catch {
 			return null;
 		}
@@ -240,7 +262,7 @@ export class DesktopIntegrationManager extends Component {
 
 			// Reuse existing tray if global singleton exists
 			const globalKey = "__tg_tray_singleton__" + this.plugin.app.appId;
-			const g: any = window as any;
+			const g = window as unknown as TraySingletonHost;
 			if (g[globalKey]?.tray && g[globalKey]?.owner) {
 				console.log("[TrayDebug] Checking existing tray...");
 				// Check if the tray is still valid (not destroyed)
@@ -265,7 +287,7 @@ export class DesktopIntegrationManager extends Component {
 							const clickHandler = async () => {
 								await this.sendDailySummary();
 								try {
-									(this.plugin as any).activateTaskView?.();
+									void this.plugin.activateTaskView?.();
 								} catch {
 									// Opening the task view from the tray is best-effort
 								}
@@ -305,7 +327,7 @@ export class DesktopIntegrationManager extends Component {
 			this.trayClickHandler = () => void (async () => {
 				await this.sendDailySummary();
 				try {
-					(this.plugin as any).activateTaskView?.();
+					void this.plugin.activateTaskView?.();
 				} catch {
 					// Opening the task view from the tray is best-effort
 				}
@@ -337,11 +359,13 @@ export class DesktopIntegrationManager extends Component {
 		}
 	}
 
-	private getNativeTheme(): any {
+	private getNativeTheme(): ElectronNativeTheme | null {
 		try {
 			const electron = this.getElectron();
 			return (
-				electron?.nativeTheme || electron?.remote?.nativeTheme || null
+				electron?.nativeTheme ||
+				electron?.remote?.nativeTheme ||
+				null
 			);
 		} catch {
 			return null;
@@ -360,7 +384,9 @@ export class DesktopIntegrationManager extends Component {
 		}
 	}
 
-	private async applyThemeToTray(nativeImage: any): Promise<void> {
+	private async applyThemeToTray(
+		nativeImage: ElectronNativeImageStatic
+	): Promise<void> {
 		console.log(this.electronTray, "tray");
 		if (!this.electronTray) return;
 
@@ -378,7 +404,9 @@ export class DesktopIntegrationManager extends Component {
 		}
 	}
 
-	private subscribeNativeTheme(nativeImage: any): void {
+	private subscribeNativeTheme(
+		nativeImage: ElectronNativeImageStatic
+	): void {
 		const nt = this.getNativeTheme();
 		try {
 			if (!nt) return;
@@ -426,9 +454,9 @@ export class DesktopIntegrationManager extends Component {
 	}
 
 	private async buildTrayNativeImage(
-		nativeImage: any,
+		nativeImage: ElectronNativeImageStatic,
 		useTemplateImage = false
-	): Promise<any> {
+	): Promise<ElectronNativeImage> {
 		try {
 			const size = Platform.isMacOS ? 14 : 24;
 			const canvas = document.createElement("canvas");
@@ -505,12 +533,12 @@ export class DesktopIntegrationManager extends Component {
 	private isIcsBadge(task: Task): boolean {
 		try {
 			const srcType =
-				(task as any)?.metadata?.source?.type ??
-				(task as any)?.source?.type;
+				(task as IcsTask)?.metadata?.source?.type ??
+				(task as IcsTask)?.source?.type;
 			const isIcs = srcType === "ics";
 			const isBadge =
-				(task as any)?.badge === true ||
-				(task as any)?.icsEvent?.source?.showType === "badge";
+				(task as IcsTask)?.badge === true ||
+				(task as IcsTask)?.icsEvent?.source?.showType === "badge";
 			return !!(isIcs && isBadge);
 		} catch {
 			return false;
@@ -526,8 +554,8 @@ export class DesktopIntegrationManager extends Component {
 			)
 				return true;
 			const srcType =
-				(task as any)?.metadata?.source?.type ??
-				(task as any)?.source?.type;
+				(task as IcsTask)?.metadata?.source?.type ??
+				(task as IcsTask)?.source?.type;
 			return srcType === "ics";
 		} catch {
 			return false;
@@ -589,9 +617,8 @@ export class DesktopIntegrationManager extends Component {
 
 		// Prefer sync cache for speed; fall back to async if empty
 		const all = queryAPI.getAllTasksSync?.() as Task[] | undefined;
-		const tasks = (
-			all && all.length ? all : await queryAPI.getAllTasks()
-		) as Task[];
+		const tasks =
+			all && all.length ? all : await queryAPI.getAllTasks();
 
 		const leadMs = Math.max(0, (cfg.leadMinutes ?? 0) * 60_000);
 		const now = Date.now();
@@ -623,7 +650,7 @@ export class DesktopIntegrationManager extends Component {
 			if (!queryAPI) return;
 
 			// Count overdue + due today (exclude ICS badges)
-			const allTasks = (await queryAPI.getAllTasks()) as Task[];
+			const allTasks = await queryAPI.getAllTasks();
 			const todayEnd = new Date();
 			todayEnd.setHours(23, 59, 59, 999);
 			const pending = allTasks
@@ -714,7 +741,7 @@ export class DesktopIntegrationManager extends Component {
 		if (!queryAPI) return;
 
 		// Count overdue + due today, exclude ICS badges
-		const allTasks = (await queryAPI.getAllTasks()) as Task[];
+		const allTasks = await queryAPI.getAllTasks();
 		const todayEnd = new Date();
 		todayEnd.setHours(23, 59, 59, 999);
 		const pending = allTasks
@@ -741,19 +768,19 @@ export class DesktopIntegrationManager extends Component {
 			btn.onclick = async (ev) => {
 				// Build an Obsidian menu that mirrors system tray quick actions using internal submenu API
 				const menu = new Menu();
-				menu.addItem((i: any) => {
+				menu.addItem((i) => {
 					i.setTitle("Open Task Genius")
 						.setIcon("task-genius")
 						.onClick(() => {
 							try {
-								(this.plugin as any).activateTaskView?.();
+								void this.plugin.activateTaskView?.();
 							} catch {
 								// Opening the task view from the menu is best-effort
 							}
 						});
 				});
 				menu.addSeparator();
-				menu.addItem((i: any) => {
+				menu.addItem((i) => {
 					i.setTitle("Quick Capture...")
 						.setIcon("plus-circle")
 						.onClick(() => {
@@ -775,24 +802,24 @@ export class DesktopIntegrationManager extends Component {
 						t.content.length > 50
 							? t.content.slice(0, 50) + "…"
 							: t.content;
-					menu.addItem((i: any) => {
+					menu.addItem((i) => {
 						i.setTitle(label).setIcon("circle-dot");
 						const submenu = i.setSubmenu?.();
 						if (submenu) {
-							submenu.addItem((ii: any) =>
+							submenu.addItem((ii) =>
 								ii
 									.setTitle("Edit in file")
 									.setIcon("file-pen")
 									.onClick(() => this.openTask(t))
 							);
-							submenu.addItem((ii: any) =>
+							submenu.addItem((ii) =>
 								ii
 									.setTitle("Complete")
 									.setIcon("check")
 									.onClick(() => this.completeTask(t.id))
 							);
 							submenu.addSeparator();
-							submenu.addItem((ii: any) =>
+							submenu.addItem((ii) =>
 								ii
 									.setTitle("Snooze 1d")
 									.setIcon("calendar")
@@ -803,7 +830,7 @@ export class DesktopIntegrationManager extends Component {
 										)
 									)
 							);
-							submenu.addItem((ii: any) =>
+							submenu.addItem((ii) =>
 								ii
 									.setTitle("Snooze 2d")
 									.setIcon("calendar")
@@ -814,7 +841,7 @@ export class DesktopIntegrationManager extends Component {
 										)
 									)
 							);
-							submenu.addItem((ii: any) =>
+							submenu.addItem((ii) =>
 								ii
 									.setTitle("Snooze 3d")
 									.setIcon("calendar")
@@ -825,7 +852,7 @@ export class DesktopIntegrationManager extends Component {
 										)
 									)
 							);
-							submenu.addItem((ii: any) =>
+							submenu.addItem((ii) =>
 								ii
 									.setTitle("Snooze 1w")
 									.setIcon("calendar")
@@ -836,7 +863,7 @@ export class DesktopIntegrationManager extends Component {
 										)
 									)
 							);
-							submenu.addItem((ii: any) =>
+							submenu.addItem((ii) =>
 								ii
 									.setTitle("Custom date…")
 									.setIcon("calendar-plus")
@@ -845,30 +872,30 @@ export class DesktopIntegrationManager extends Component {
 									)
 							);
 							submenu.addSeparator();
-							submenu.addItem((ii: any) => {
+							submenu.addItem((ii) => {
 								ii.setTitle("Priority").setIcon("flag");
 								const p = ii.setSubmenu?.();
-								p?.addItem((pp: any) =>
+								p?.addItem((pp) =>
 									pp
 										.setTitle("🔺 Highest")
 										.onClick(() => this.setPriority(t, 5))
 								);
-								p?.addItem((pp: any) =>
+								p?.addItem((pp) =>
 									pp
 										.setTitle("⏫ High")
 										.onClick(() => this.setPriority(t, 4))
 								);
-								p?.addItem((pp: any) =>
+								p?.addItem((pp) =>
 									pp
 										.setTitle("🔼 Medium")
 										.onClick(() => this.setPriority(t, 3))
 								);
-								p?.addItem((pp: any) =>
+								p?.addItem((pp) =>
 									pp
 										.setTitle("🔽 Low")
 										.onClick(() => this.setPriority(t, 2))
 								);
-								p?.addItem((pp: any) =>
+								p?.addItem((pp) =>
 									pp
 										.setTitle("⏬️ Lowest")
 										.onClick(() => this.setPriority(t, 1))
@@ -879,13 +906,13 @@ export class DesktopIntegrationManager extends Component {
 				}
 
 				if (topTasks.length === 0) {
-					menu.addItem((i: any) =>
+					menu.addItem((i) =>
 						i.setTitle("No due or upcoming").setDisabled(true)
 					);
 				}
 
 				menu.addSeparator();
-				menu.addItem((i: any) =>
+				menu.addItem((i) =>
 					i
 						.setTitle("Refresh")
 						.setIcon("refresh-ccw")
@@ -908,7 +935,7 @@ export class DesktopIntegrationManager extends Component {
 		if (!this.statusBarItem) {
 			try {
 				// @ts-ignore addStatusBarItem exists on Plugin
-				this.statusBarItem = (this.plugin as any).addStatusBarItem();
+				this.statusBarItem = this.plugin.addStatusBarItem();
 			} catch (e) {
 				console.warn("Failed to create status bar item for tray:", e);
 			}
@@ -919,7 +946,7 @@ export class DesktopIntegrationManager extends Component {
 		const queryAPI = this.getQueryAPI();
 		if (!queryAPI) return;
 		try {
-			const all = (await queryAPI.getAllTasks()) as Task[];
+			const all = await queryAPI.getAllTasks();
 			const { from, to } = this.getDueTodayRange();
 			// include overdue + due today, exclude ICS
 			const pending = all.filter((t) => {
@@ -1027,8 +1054,12 @@ export class DesktopIntegrationManager extends Component {
 			modal.onDateSelected = (dateStr) => void (async () => {
 				if (!dateStr) return;
 				const m =
-					(window as any).moment?.(dateStr) ||
-					(this.plugin.app as any).moment?.(dateStr);
+					(window as Window & { moment?: MomentFactory }).moment?.(
+						dateStr
+					) ||
+					(this.plugin.app as App & { moment?: MomentFactory }).moment?.(
+						dateStr
+					);
 				const ts = m?.valueOf?.();
 				if (!ts) return;
 				await this.plugin.writeAPI?.updateTask({
@@ -1066,10 +1097,15 @@ export class DesktopIntegrationManager extends Component {
 		}
 	}
 
-	private tryElectronNotification(title: string, body: string): any {
+	private tryElectronNotification(
+		title: string,
+		body: string
+	): ElectronNotification | null {
 		try {
-			const req = (window as any).require;
-			const electron = req ? req("electron") : null;
+			const req = (window as ElectronHost).require;
+			const electron = req
+				? (req("electron") as ElectronModule | null)
+				: null;
 			const ElectronNotification = electron?.Notification;
 			if (ElectronNotification) {
 				const n = new ElectronNotification({ title, body });
@@ -1086,7 +1122,7 @@ export class DesktopIntegrationManager extends Component {
 	private async showNotification(
 		title: string,
 		body: string
-	): Promise<Notification | null> {
+	): Promise<Notification | ElectronNotification | null> {
 		try {
 			// Try Electron native notification first (desktop main-bridged in some builds)
 			const en = this.tryElectronNotification(title, body);
