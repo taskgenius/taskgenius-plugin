@@ -213,7 +213,7 @@ export class TaskIndexer extends Component implements TaskIndexerInterface {
 		}
 
 		// Process next file after a small delay
-		setTimeout(() => this.processIndexQueue(), 50);
+		window.setTimeout(() => this.processIndexQueue(), 50);
 	}
 
 	/**

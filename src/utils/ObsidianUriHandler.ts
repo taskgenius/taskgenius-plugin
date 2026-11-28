@@ -86,7 +86,7 @@ export class ObsidianUriHandler {
 		settings.openTabById(this.plugin.manifest.id);
 
 		// Wait for settings to be ready
-		await new Promise((resolve) => setTimeout(resolve, 100));
+		await new Promise((resolve) => window.setTimeout(resolve, 100));
 
 		// Navigate to specific tab if provided
 		if (tab) {
@@ -150,14 +150,14 @@ export class ObsidianUriHandler {
 
 				// If there's a section, try to scroll to it
 				if (section) {
-					setTimeout(() => {
+					window.setTimeout(() => {
 						this.scrollToSection(section);
 					}, 200);
 				}
 
 				// If there's a search term, try to focus the search
 				if (search) {
-					setTimeout(() => {
+					window.setTimeout(() => {
 						this.performSettingsSearch(search);
 					}, 300);
 				}

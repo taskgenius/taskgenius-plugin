@@ -1107,7 +1107,7 @@ export class TaskDetailsComponent extends Component {
 			this.containerEl.removeClass("visible");
 
 			// Optionally hide with animation, then truly hide
-			setTimeout(() => {
+			window.setTimeout(() => {
 				if (!this.isVisible) {
 					this.containerEl.hide();
 				}

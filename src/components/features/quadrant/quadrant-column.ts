@@ -71,7 +71,7 @@ export class QuadrantColumnComponent extends Component {
 		this.render();
 
 		// Setup observers after render so scroll container exists
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.setupLazyLoading();
 			this.setupScrollLoading();
 			this.setupManualScrollListener();
@@ -81,7 +81,7 @@ export class QuadrantColumnComponent extends Component {
 		}, 50);
 
 		// Additional fallback - force load after a longer delay if still not loaded
-		setTimeout(() => {
+		window.setTimeout(() => {
 			if (!this.isContentLoaded && this.tasks.length > 0) {
 				console.log(
 					`Fallback loading for ${this.quadrant.id} - forcing content load`
@@ -91,7 +91,7 @@ export class QuadrantColumnComponent extends Component {
 		}, 500);
 
 		// Extra aggressive fallback for small task counts
-		setTimeout(() => {
+		window.setTimeout(() => {
 			if (
 				!this.isContentLoaded &&
 				this.tasks.length > 0 &&
@@ -442,13 +442,13 @@ export class QuadrantColumnComponent extends Component {
 						`Small task count (${tasks.length}), loading immediately for ${this.quadrant.id}`
 					);
 					// Force immediate loading for small task counts
-					setTimeout(() => {
+					window.setTimeout(() => {
 						this.loadContent();
 					}, 50);
 				} else {
 					// More aggressive loading strategy - load content for all columns
 					// since the quadrant view is typically small enough to show all columns
-					setTimeout(() => {
+					window.setTimeout(() => {
 						if (!this.isContentLoaded) {
 							console.log(
 								`Force loading content for ${this.quadrant.id} after setTasks (aggressive)`
@@ -785,14 +785,14 @@ export class QuadrantColumnComponent extends Component {
 
 			// Small delay between sub-batches
 			if (i + subBatchSize < tasks.length) {
-				await new Promise((resolve) => setTimeout(resolve, 5));
+				await new Promise((resolve) => window.setTimeout(resolve, 5));
 			}
 		}
 
 		this.contentEl.appendChild(fragment);
 
 		// Force a scroll check after rendering
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.checkScrollPosition();
 		}, 100);
 	}
@@ -874,7 +874,7 @@ export class QuadrantColumnComponent extends Component {
 		this.containerEl.removeClass("tg-quadrant-column--highlighted");
 
 		// Force cleanup of any lingering styles with a small delay
-		setTimeout(() => {
+		window.setTimeout(() => {
 			// Double-check and clean up any remaining drag classes
 			this.contentEl.removeClass(
 				"tg-quadrant-column-content--drop-active"
@@ -911,7 +911,7 @@ export class QuadrantColumnComponent extends Component {
 
 			// Small delay between batches to keep UI responsive
 			if (i + batchSize < remainingTasks.length) {
-				await new Promise((resolve) => setTimeout(resolve, 10));
+				await new Promise((resolve) => window.setTimeout(resolve, 10));
 			}
 		}
 

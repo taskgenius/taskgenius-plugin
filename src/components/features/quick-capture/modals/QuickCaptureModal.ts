@@ -185,7 +185,7 @@ export class QuickCaptureModal extends Modal {
 		}
 
 		// Enable universal suggest after editor is created
-		setTimeout(() => {
+		window.setTimeout(() => {
 			if (this.markdownEditor?.editor?.editor) {
 				this.universalSuggest =
 					this.suggestManager.enableForQuickCaptureModal(
@@ -525,7 +525,7 @@ export class QuickCaptureModal extends Modal {
 
 	setupMarkdownEditor(container: HTMLElement, targetFileEl?: HTMLElement) {
 		// Create the markdown editor with our EmbeddableMarkdownEditor
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.markdownEditor = createEmbeddableMarkdownEditor(
 				this.app,
 				container,
@@ -557,7 +557,7 @@ export class QuickCaptureModal extends Modal {
 
 						// Clear previous debounce timer
 						if (this.parseDebounceTimer) {
-							clearTimeout(this.parseDebounceTimer);
+							window.clearTimeout(this.parseDebounceTimer);
 						}
 
 						// Debounce time parsing to avoid excessive parsing on rapid typing
@@ -1224,7 +1224,7 @@ export class QuickCaptureModal extends Modal {
 
 		// Clear debounce timer
 		if (this.parseDebounceTimer) {
-			clearTimeout(this.parseDebounceTimer);
+			window.clearTimeout(this.parseDebounceTimer);
 			this.parseDebounceTimer = undefined;
 		}
 

@@ -27,7 +27,7 @@ export function renderRewardSettingsTab(
 				.onChange(async (value) => {
 					settingTab.plugin.settings.rewards.enableRewards = value;
 					settingTab.applySettingsUpdate();
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 200);
 				})
@@ -126,7 +126,7 @@ export function renderRewardSettingsTab(
 							);
 							settingTab.applySettingsUpdate();
 
-							setTimeout(() => {
+							window.setTimeout(() => {
 								settingTab.display();
 							}, 200);
 						})
@@ -147,7 +147,7 @@ export function renderRewardSettingsTab(
 					newLevel
 				);
 				settingTab.applySettingsUpdate();
-				setTimeout(() => {
+				window.setTimeout(() => {
 					settingTab.display();
 				}, 200);
 			})
@@ -251,7 +251,7 @@ export function renderRewardSettingsTab(
 							1
 						);
 						settingTab.applySettingsUpdate();
-						setTimeout(() => {
+						window.setTimeout(() => {
 							settingTab.display();
 						}, 200);
 					})
@@ -286,7 +286,7 @@ export function renderRewardSettingsTab(
 				};
 				settingTab.plugin.settings.rewards.rewardItems.push(newItem);
 				settingTab.applySettingsUpdate();
-				setTimeout(() => {
+				window.setTimeout(() => {
 					settingTab.display();
 				}, 200);
 			})

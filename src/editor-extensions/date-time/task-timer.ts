@@ -920,7 +920,7 @@ class TaskTimerWidget extends WidgetType {
 	 */
 	private startRealtimeUpdates(): void {
 		if (this.updateInterval) {
-			clearInterval(this.updateInterval);
+			window.clearInterval(this.updateInterval);
 		}
 
 		this.updateInterval = window.setInterval(() => {
@@ -933,7 +933,7 @@ class TaskTimerWidget extends WidgetType {
 	 */
 	private stopRealtimeUpdates(): void {
 		if (this.updateInterval) {
-			clearInterval(this.updateInterval);
+			window.clearInterval(this.updateInterval);
 			this.updateInterval = null;
 		}
 	}

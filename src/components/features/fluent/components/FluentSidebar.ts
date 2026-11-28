@@ -833,7 +833,7 @@ export class FluentSidebar extends Component {
 						(this.plugin.app as App).setting.openTabById(
 							this.plugin.manifest.id,
 						);
-						setTimeout(() => {
+						window.setTimeout(() => {
 							if (this.plugin.settingTab) {
 								this.plugin.settingTab.openTab("habit");
 							}

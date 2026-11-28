@@ -316,7 +316,7 @@ export class SettingsModal extends Modal {
 		}
 
 		// Build search index in background
-		setTimeout(() => this.buildSearchIndex(), 500);
+		window.setTimeout(() => this.buildSearchIndex(), 500);
 	}
 
 	onClose() {
@@ -1078,7 +1078,7 @@ export class SettingsModal extends Modal {
 		this.openTab(tabId);
 
 		// Wait for DOM update then find and highlight element
-		setTimeout(() => {
+		window.setTimeout(() => {
 			const settingItems =
 				this.modalContentEl.querySelectorAll(".setting-item");
 			for (let i = 0; i < settingItems.length; i++) {
@@ -1091,7 +1091,7 @@ export class SettingsModal extends Modal {
 					});
 					item.addClass("tg-settings-search-highlight");
 					// Remove highlight after animation
-					setTimeout(
+					window.setTimeout(
 						() => item.removeClass("tg-settings-search-highlight"),
 						2000,
 					);

@@ -360,7 +360,7 @@ export class GanttComponent extends Component {
 		this.applyFiltersAndRender(currentFilters); // This will call prepareTasksForRender again and update filters
 
 		// Scroll to today after the initial render is scheduled
-		requestAnimationFrame(() => {
+		window.requestAnimationFrame(() => {
 			// Check if component is still loaded before scrolling
 			if (this.scrollContainerEl) {
 				this.scrollToDate(new Date());
@@ -1050,7 +1050,7 @@ export class GanttComponent extends Component {
 		this.debouncedRender(); // This will update all children
 
 		// Apply the calculated scroll position *after* the render updates the layout
-		requestAnimationFrame(() => {
+		window.requestAnimationFrame(() => {
 			// Check if component might have been unloaded during async operation
 			if (!this.scrollContainerEl) return;
 

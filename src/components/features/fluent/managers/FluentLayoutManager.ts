@@ -421,7 +421,7 @@ export class FluentLayoutManager extends Component {
 		// On mobile, add click handler to overlay to close details
 		if (Platform.isPhone && visible) {
 			// Use setTimeout to avoid immediate close on open
-			setTimeout(() => {
+			window.setTimeout(() => {
 				const overlayClickHandler = (e: MouseEvent) => {
 					// Check if click is on the overlay (pseudo-element area)
 					const detailsEl =
@@ -576,7 +576,7 @@ export class FluentLayoutManager extends Component {
 				};
 
 				// Load current filter state after popover is shown
-				setTimeout(() => {
+				window.setTimeout(() => {
 					const liveFilterState = this.getLiveFilterState?.();
 					if (liveFilterState && popover.taskFilterComponent) {
 						popover.taskFilterComponent.loadFilterState(
@@ -596,7 +596,7 @@ export class FluentLayoutManager extends Component {
 				modal.open();
 
 				// Load current filter state after modal is opened
-				setTimeout(() => {
+				window.setTimeout(() => {
 					const liveFilterState = this.getLiveFilterState?.();
 					if (liveFilterState && modal.taskFilterComponent) {
 						modal.taskFilterComponent.loadFilterState(

@@ -199,7 +199,7 @@ export function renderProgressSettingsTab(
 							value;
 						settingTab.applySettingsUpdate();
 
-						setTimeout(() => {
+						window.setTimeout(() => {
 							settingTab.display();
 						}, 200);
 					})

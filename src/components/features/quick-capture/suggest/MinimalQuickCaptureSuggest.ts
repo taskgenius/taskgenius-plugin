@@ -252,7 +252,7 @@ export class MinimalQuickCaptureSuggest extends EditorSuggest<SuggestOption> {
 		// Update modal state if available
 		if (modal && typeof modal.parseContentAndUpdateButtons === "function") {
 			// Delay to ensure content is updated
-			setTimeout(() => {
+			window.setTimeout(() => {
 				modal.parseContentAndUpdateButtons();
 			}, 50);
 		}

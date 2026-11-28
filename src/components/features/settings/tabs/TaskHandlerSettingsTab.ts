@@ -49,7 +49,7 @@ export function renderTaskHandlerSettingsTab(
 						value;
 					settingTab.applySettingsUpdate();
 
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 200);
 				})

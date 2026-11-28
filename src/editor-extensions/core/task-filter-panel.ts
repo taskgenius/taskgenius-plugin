@@ -84,7 +84,7 @@ export const actionButtonState = StateField.define<boolean>({
 	update(value, tr) {
 		// Check if this is the first time we're loading
 		if (!value) {
-			setTimeout(() => {
+			window.setTimeout(() => {
 				// Get the editor view from the transaction state
 				const view = tr.state.field(
 					editorInfoField,

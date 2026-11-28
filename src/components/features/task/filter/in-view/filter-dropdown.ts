@@ -51,13 +51,13 @@ export class FilterDropdown extends Component {
 		this.ownerDoc.body.appendChild(this.element);
 
 		// Add animation class after a short delay
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.element.classList.add("filter-dropdown-visible");
 			this.positionDropdown();
 		}, 10);
 
 		// Focus search after a short delay
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.searchInput.focus();
 		}, 50);
 	}
@@ -68,7 +68,7 @@ export class FilterDropdown extends Component {
 
 		// Remove element after animation completes
 		// Use a timer matching the animation duration
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.element.remove();
 		}, 150); // Match CSS animation duration
 	}

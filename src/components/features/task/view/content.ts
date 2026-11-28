@@ -168,7 +168,7 @@ export class ContentComponent extends Component {
 		// Event listeners
 		let filterTimeout: number;
 		this.registerDomEvent(this.filterInput, "input", () => {
-			clearTimeout(filterTimeout);
+			window.clearTimeout(filterTimeout);
 			filterTimeout = window.setTimeout(() => {
 				this.filterTasks(this.filterInput.value);
 			}, 300); // 增加 300ms 防抖延迟
@@ -949,7 +949,7 @@ export class ContentComponent extends Component {
 					}
 					if (this.visibilityRetryCount < 30) {
 						this.visibilityRetryCount++;
-						setTimeout(tryAgain, 100);
+						window.setTimeout(tryAgain, 100);
 					} else {
 						this.pendingVisibilityRetry = false;
 						this.visibilityRetryCount = 0;
@@ -1086,7 +1086,7 @@ export class ContentComponent extends Component {
 			this.restoreScrollState(prevScrollState);
 		} finally {
 			// Reset rendering flag after completion
-			setTimeout(() => {
+			window.setTimeout(() => {
 				this.isRendering = false;
 				// If a refresh was queued during rendering, process it now
 				if (this.pendingForceRefresh) {

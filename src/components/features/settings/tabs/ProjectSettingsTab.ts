@@ -151,7 +151,7 @@ export function renderProjectSettingsTab(
 					projectConfig.enableEnhancedProject = value;
 					await settingTab.plugin.saveSettings();
 					// Refresh page to show/hide detailed settings
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 200);
 				});
@@ -283,7 +283,7 @@ export function renderProjectSettingsTab(
 						enabled: true,
 					});
 					await settingTab.plugin.saveSettings();
-					setTimeout(() => {
+					window.setTimeout(() => {
 						refreshPathMappings();
 					}, 100);
 				});
@@ -736,7 +736,7 @@ export function renderProjectSettingsTab(
 						enabled: true,
 					});
 					await settingTab.plugin.saveSettings();
-					setTimeout(() => {
+					window.setTimeout(() => {
 						refreshMetadataMappings();
 					}, 100);
 				});
@@ -798,7 +798,7 @@ export function renderProjectSettingsTab(
 					if (projectConfig.defaultProjectNaming) {
 						projectConfig.defaultProjectNaming.enabled = value;
 						await settingTab.plugin.saveSettings();
-						setTimeout(() => {
+						window.setTimeout(() => {
 							settingTab.display();
 						}, 200);
 					}
@@ -824,7 +824,7 @@ export function renderProjectSettingsTab(
 							| "foldername"
 							| "metadata";
 						await settingTab.plugin.saveSettings();
-						setTimeout(() => {
+						window.setTimeout(() => {
 							settingTab.display();
 						}, 200);
 					}

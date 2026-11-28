@@ -23,7 +23,7 @@ export function renderQuickCaptureSettingsTab(
 						value;
 					settingTab.applySettingsUpdate();
 
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 200);
 				}),
@@ -45,7 +45,7 @@ export function renderQuickCaptureSettingsTab(
 						value as "fixed" | "daily-note";
 					settingTab.applySettingsUpdate();
 					// Refresh the settings display to show/hide relevant options
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 100);
 				}),
@@ -105,7 +105,7 @@ export function renderQuickCaptureSettingsTab(
 							await settingTab.plugin.saveSettings();
 
 							// Refresh the settings display
-							setTimeout(() => {
+							window.setTimeout(() => {
 								settingTab.display();
 							}, 200);
 
@@ -239,7 +239,7 @@ export function renderQuickCaptureSettingsTab(
 						value;
 					settingTab.applySettingsUpdate();
 					// Refresh to show/hide the prefix format field
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 100);
 				}),
@@ -372,7 +372,7 @@ export function renderQuickCaptureSettingsTab(
 					createFileMode.useTemplate = value;
 					settingTab.applySettingsUpdate();
 					// Refresh to show/hide template field
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 100);
 				}),
@@ -423,7 +423,7 @@ export function renderQuickCaptureSettingsTab(
 							createFileMode.templateFile = "";
 						}
 						settingTab.applySettingsUpdate();
-						setTimeout(() => {
+						window.setTimeout(() => {
 							settingTab.display();
 						}, 100);
 					});
@@ -664,7 +664,7 @@ export function renderQuickCaptureSettingsTab(
 						value;
 					settingTab.applySettingsUpdate();
 					// Refresh the settings display to show/hide minimal mode options
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 100);
 				}),

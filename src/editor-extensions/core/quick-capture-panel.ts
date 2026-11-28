@@ -117,7 +117,7 @@ const handleCancel = (view: EditorView, app: App) => {
 	});
 
 	// Focus back to the original active editor
-	setTimeout(() => {
+	window.setTimeout(() => {
 		const activeLeaf = app.workspace.activeLeaf as WorkspaceLeaf;
 		if (
 			activeLeaf &&
@@ -367,7 +367,7 @@ function createQuickCapturePanel(view: EditorView): Panel {
 	let markdownEditor: EmbeddableMarkdownEditor | null = null;
 
 	// Create an instance of the embedded markdown editor
-	setTimeout(() => {
+	window.setTimeout(() => {
 		markdownEditor = createEmbeddableMarkdownEditor(app, editorDiv, {
 			placeholder: options.placeholder,
 

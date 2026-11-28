@@ -64,14 +64,14 @@ export class ObsidianSource extends Component {
 			on(this.app, Events.WRITE_OPERATION_START, ({ path }) => {
 				this.skipNextModify.add(path);
 				// Auto cleanup after 5 seconds to prevent memory leaks
-				setTimeout(() => this.skipNextModify.delete(path), 5000);
+				window.setTimeout(() => this.skipNextModify.delete(path), 5000);
 			})
 		);
 
 		this.registerEvent(
 			on(this.app, Events.WRITE_OPERATION_COMPLETE, ({ path }) => {
 				// Delay cleanup slightly to ensure metadata changes are also skipped
-				setTimeout(() => {
+				window.setTimeout(() => {
 					this.skipNextModify.delete(path);
 				}, 100);
 			})

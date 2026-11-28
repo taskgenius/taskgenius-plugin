@@ -129,7 +129,7 @@ export class OnboardingView extends ItemView {
 		this.layout.clearContent();
 
 		// Force DOM update by using requestAnimationFrame
-		requestAnimationFrame(() => {
+		window.requestAnimationFrame(() => {
 			// Get header and content elements
 			const headerEl = this.layout.getHeaderElement();
 			const contentEl = this.layout.getContentElement();

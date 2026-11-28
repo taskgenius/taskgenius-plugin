@@ -120,7 +120,7 @@ export class TimelineSidebarView extends ItemView {
 		this.renderTimeline();
 
 		// Auto-scroll to today on open
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.scrollToToday();
 		}, 100);
 
@@ -238,7 +238,7 @@ export class TimelineSidebarView extends ItemView {
 			this.quickInputContainerEl.createDiv("quick-input-editor");
 
 		// Initialize markdown editor
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.markdownEditor = createEmbeddableMarkdownEditor(
 				this.app,
 				editorContainer,
@@ -1195,7 +1195,7 @@ export class TimelineSidebarView extends ItemView {
 		if (todayEl) {
 			this.isAutoScrolling = true;
 			todayEl.scrollIntoView({behavior: "smooth", block: "start"});
-			setTimeout(() => {
+			window.setTimeout(() => {
 				this.isAutoScrolling = false;
 			}, 1000);
 		}
@@ -1366,7 +1366,7 @@ export class TimelineSidebarView extends ItemView {
 				// Expand and focus editor
 				if (this.isInputCollapsed) {
 					this.toggleInputCollapse();
-					setTimeout(() => {
+					window.setTimeout(() => {
 						this.markdownEditor?.editor?.focus();
 					}, 350); // Wait for animation
 				}
@@ -1400,7 +1400,7 @@ export class TimelineSidebarView extends ItemView {
 		}
 
 		// Reset animation flag after animation completes
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.isAnimating = false;
 		}, this.plugin.settings.timelineSidebar.quickInputAnimationDuration);
 	}
@@ -1417,7 +1417,7 @@ export class TimelineSidebarView extends ItemView {
 		this.quickInputContainerEl.addClass("is-collapsed");
 
 		// Show collapsed header after a slight delay
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.collapsedHeaderEl?.show();
 			this.quickInputContainerEl.removeClass("is-collapsing");
 		}, 50);
@@ -1446,7 +1446,7 @@ export class TimelineSidebarView extends ItemView {
 		}
 
 		// Focus editor after animation
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.quickInputContainerEl.removeClass("is-expanding");
 			this.markdownEditor?.editor?.focus();
 		}, 50);

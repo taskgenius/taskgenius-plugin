@@ -94,7 +94,7 @@ export class RebuildProgressManager {
 		this.notice.setMessage(message);
 
 		// Auto-hide the completion notice after 3 seconds
-		setTimeout(() => {
+		window.setTimeout(() => {
 			if (this.notice) {
 				this.notice.hide();
 				this.notice = null;
@@ -112,7 +112,7 @@ export class RebuildProgressManager {
 		this.notice.setMessage(message);
 
 		// Auto-hide the error notice after 5 seconds
-		setTimeout(() => {
+		window.setTimeout(() => {
 			if (this.notice) {
 				this.notice.hide();
 				this.notice = null;

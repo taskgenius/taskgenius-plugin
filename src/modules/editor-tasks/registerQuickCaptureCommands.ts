@@ -69,7 +69,7 @@ export function registerQuickCaptureCommands(
 					]);
 
 					// Try again after registering the extension
-					setTimeout(() => {
+					window.setTimeout(() => {
 						try {
 							editorView.dispatch({
 								effects: toggleQuickCapture.of(true),

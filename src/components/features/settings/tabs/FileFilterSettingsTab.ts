@@ -257,7 +257,7 @@ export function renderFileFilterSettingsTab(
 				button.setButtonText(t("Refreshing..."));
 
 				// Add visual feedback
-				setTimeout(() => {
+				window.setTimeout(() => {
 					updateStats();
 					button.setDisabled(false);
 					button.setButtonText(t("Refresh"));
@@ -357,7 +357,7 @@ export function renderFileFilterSettingsTab(
 	updateStats();
 
 	// Update stats periodically
-	const statsInterval = setInterval(updateStats, 5000);
+	const statsInterval = window.setInterval(updateStats, 5000);
 
 	// Clean up interval when container is removed
 	const observer = new MutationObserver((mutations) => {
@@ -367,7 +367,7 @@ export function renderFileFilterSettingsTab(
 					node === containerEl ||
 					(node as Element)?.contains?.(containerEl)
 				) {
-					clearInterval(statsInterval);
+					window.clearInterval(statsInterval);
 					observer.disconnect();
 				}
 			});

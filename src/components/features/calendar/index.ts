@@ -1071,7 +1071,7 @@ export class CalendarComponent extends Component {
 					}
 
 					// Refresh calendar
-					setTimeout(() => {
+					window.setTimeout(() => {
 						this.processTasks();
 						this.renderCurrentView();
 					}, 100);
@@ -1137,7 +1137,7 @@ export class CalendarComponent extends Component {
 				),
 			);
 			// Refresh to reset the visual position
-			setTimeout(() => {
+			window.setTimeout(() => {
 				this.processTasks();
 				this.renderCurrentView();
 			}, 100);
@@ -1371,7 +1371,7 @@ export class CalendarComponent extends Component {
 					"Cannot resize external calendar events. Please update them in the original calendar.",
 				),
 			);
-			setTimeout(() => {
+			window.setTimeout(() => {
 				this.processTasks();
 				this.renderCurrentView();
 			}, 100);
@@ -1529,7 +1529,7 @@ export class CalendarComponent extends Component {
 		// Add checkboxes to TGCalendar events
 		// TGCalendar library doesn't support custom event rendering,
 		// so we need to add checkboxes after the events are rendered
-		setTimeout(() => {
+		window.setTimeout(() => {
 			const eventElements = cellEl.querySelectorAll(".tg-event");
 			eventElements.forEach((eventEl: HTMLElement) => {
 				// Skip if checkbox already added
@@ -1589,7 +1589,7 @@ export class CalendarComponent extends Component {
 							}
 
 							// Refresh calendar
-							setTimeout(() => {
+							window.setTimeout(() => {
 								this.processTasks();
 								this.renderCurrentView();
 							}, 100);

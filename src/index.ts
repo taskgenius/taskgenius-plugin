@@ -389,7 +389,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 				this.closeTimelineSidebarView();
 			} else if (this.settings.timelineSidebar.autoOpenOnStartup) {
 				// Delay opening to ensure workspace is ready
-				setTimeout(() => {
+				window.setTimeout(() => {
 					this.activateTimelineSidebarView().catch((error) => {
 						console.error(
 							"Failed to auto-open timeline sidebar:",
@@ -572,7 +572,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 		if (typeof idle === "function") {
 			idle(registerIcons);
 		} else {
-			setTimeout(registerIcons, 0);
+			window.setTimeout(registerIcons, 0);
 		}
 	}
 
@@ -692,7 +692,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 		}
 		this.extendedCommandsScheduled = true;
 
-		setTimeout(() => {
+		window.setTimeout(() => {
 			try {
 				this.registerCommands();
 				this.ensureEditorExtensionsRegistered();

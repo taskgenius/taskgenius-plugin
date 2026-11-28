@@ -388,7 +388,7 @@ export class SettingsSearchComponent extends Component {
 		const timeoutId = window.setTimeout(() => {
 			this.scrollToSetting(settingId);
 		}, 100);
-		this.register(() => clearTimeout(timeoutId));
+		this.register(() => window.clearTimeout(timeoutId));
 	}
 
 	/**
@@ -412,7 +412,7 @@ export class SettingsSearchComponent extends Component {
 			const timeoutId = window.setTimeout(() => {
 				settingElement.removeClass("tg-settings-search-highlight");
 			}, 2000);
-			this.register(() => clearTimeout(timeoutId));
+			this.register(() => window.clearTimeout(timeoutId));
 		}
 	}
 
@@ -479,7 +479,7 @@ export class SettingsSearchComponent extends Component {
 	 */
 	onunload(): void {
 		// 清理定时器
-		clearTimeout(this.blurTimeoutId);
+		window.clearTimeout(this.blurTimeoutId);
 
 		// 清空容器
 		this.containerEl.empty();

@@ -1180,7 +1180,7 @@ export class IcsManager extends Component {
 			// Create timeout promise
 			const timeoutMs = this.config.networkTimeout * 1000;
 			const timeoutPromise = new Promise<never>((_, reject) => {
-				setTimeout(() => {
+				window.setTimeout(() => {
 					reject(
 						new Error(
 							`Request timeout after ${this.config.networkTimeout} seconds`,
@@ -1557,7 +1557,7 @@ export class IcsManager extends Component {
 			if (source.enabled) {
 				const interval =
 					source.refreshInterval || this.config.globalRefreshInterval;
-				const intervalId = setInterval(
+				const intervalId = window.setInterval(
 					() => {
 						this.syncSource(source.id).catch((error) => {
 							console.error(
@@ -1569,7 +1569,7 @@ export class IcsManager extends Component {
 					interval * 60 * 1000,
 				); // Convert minutes to milliseconds
 
-				this.refreshIntervals.set(source.id, intervalId as any);
+				this.refreshIntervals.set(source.id, intervalId);
 			}
 		}
 	}
@@ -1579,7 +1579,7 @@ export class IcsManager extends Component {
 	 */
 	private stopBackgroundRefresh(): void {
 		for (const [sourceId, intervalId] of this.refreshIntervals) {
-			clearInterval(intervalId);
+			window.clearInterval(intervalId);
 		}
 		this.refreshIntervals.clear();
 	}
@@ -1590,7 +1590,7 @@ export class IcsManager extends Component {
 	private clearRefreshInterval(sourceId: string): void {
 		const intervalId = this.refreshIntervals.get(sourceId);
 		if (intervalId) {
-			clearInterval(intervalId);
+			window.clearInterval(intervalId);
 			this.refreshIntervals.delete(sourceId);
 		}
 	}

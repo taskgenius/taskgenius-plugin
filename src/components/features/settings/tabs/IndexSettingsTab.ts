@@ -157,7 +157,7 @@ export function renderIndexSettingsTab(
 							value as "dataview" | "tasks";
 						settingTab.applySettingsUpdate();
 						// Re-render the settings to update prefix configuration UI
-						setTimeout(() => {
+						window.setTimeout(() => {
 							settingTab.display();
 						}, 200);
 					});
@@ -463,7 +463,7 @@ export function renderIndexSettingsTab(
 					settingTab.plugin.settings.useDailyNotePathAsDate = value;
 					settingTab.applySettingsUpdate();
 
-					setTimeout(() => {
+					window.setTimeout(() => {
 						settingTab.display();
 					}, 200);
 				});
@@ -590,7 +590,7 @@ export function renderIndexSettingsTab(
 							},
 						}).open();
 
-						setTimeout(() => {
+						window.setTimeout(() => {
 							settingTab.display();
 						}, 200);
 					}),

@@ -52,7 +52,7 @@ export function renderDesktopIntegrationSettingsTab(
 				};
 				settingTab.applyNotificationsUpdateLight();
 
-				setTimeout(() => {
+				window.setTimeout(() => {
 					settingTab.display();
 				}, 200);
 			});

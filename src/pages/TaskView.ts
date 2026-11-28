@@ -768,7 +768,7 @@ export class TaskView extends ItemView {
 
 				// 当打开时，设置初始过滤器状态
 				this.app.workspace.onLayoutReady(() => {
-					setTimeout(() => {
+					window.setTimeout(() => {
 						if (
 							this.liveFilterState &&
 							popover.taskFilterComponent
@@ -801,7 +801,7 @@ export class TaskView extends ItemView {
 
 				// 设置初始过滤器状态
 				if (this.liveFilterState && modal.taskFilterComponent) {
-					setTimeout(() => {
+					window.setTimeout(() => {
 						// 使用类型断言解决非空问题
 						const filterState = this
 							.liveFilterState as RootFilterState;

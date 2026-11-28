@@ -69,7 +69,7 @@ export class DesktopIntegrationManager extends Component {
 		// System tray (if allowed) — defer to avoid blocking plugin load
 		if (trayMode === "system" || trayMode === "both") {
 			if (this.plugin.settings.desktopIntegration?.enableTray) {
-				setTimeout(async () => {
+				window.setTimeout(async () => {
 					const trayOk = await this.createOrAdoptElectronTray();
 					if (!trayOk && trayMode === "system") {
 						// Fallback to status bar if system tray not available
@@ -169,7 +169,7 @@ export class DesktopIntegrationManager extends Component {
 		console.log("[TrayDebug] reloadSettings called");
 		this.onunload();
 		// Add a small delay to ensure cleanup completes
-		await new Promise((resolve) => setTimeout(resolve, 100));
+		await new Promise((resolve) => window.setTimeout(resolve, 100));
 		await this.onload();
 		console.log("[TrayDebug] reloadSettings completed");
 	}
@@ -1133,7 +1133,7 @@ export class DesktopIntegrationManager extends Component {
 				// On Windows, sometimes need extra steps to bring to front
 				if (Platform.isWin) {
 					win.setAlwaysOnTop?.(true);
-					setTimeout(() => {
+					window.setTimeout(() => {
 						win.setAlwaysOnTop?.(false);
 					}, 100);
 				}

@@ -47,7 +47,7 @@ export class ProjectDataCache {
 
 	// Batch processing optimization
 	private pendingUpdates = new Set<string>();
-	private batchUpdateTimer?: NodeJS.Timeout;
+	private batchUpdateTimer?: number;
 	private readonly BATCH_DELAY = 100; // ms
 
 	// Performance tracking
@@ -432,10 +432,10 @@ export class ProjectDataCache {
 		}
 
 		if (this.batchUpdateTimer) {
-			clearTimeout(this.batchUpdateTimer);
+			window.clearTimeout(this.batchUpdateTimer);
 		}
 
-		this.batchUpdateTimer = setTimeout(() => {
+		this.batchUpdateTimer = window.setTimeout(() => {
 			this.processBatchUpdates();
 		}, this.BATCH_DELAY);
 	}

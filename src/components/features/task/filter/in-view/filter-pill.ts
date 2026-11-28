@@ -60,7 +60,7 @@ export class FilterPill extends Component {
 		this.element.classList.add("filter-pill-removing");
 
 		// Use Obsidian's Component lifecycle to handle removal after animation
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.onRemove(this.filter.id); // Notify parent
 			// Parent component should handle removing this child component
 		}, 150);

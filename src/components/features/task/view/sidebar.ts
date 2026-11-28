@@ -138,7 +138,7 @@ export class SidebarComponent extends Component {
 							(this.app as any).setting.open();
 							(this.app as any).setting.openTabById(this.plugin.manifest.id);
 							// Wait a bit for the settings to open
-							setTimeout(() => {
+							window.setTimeout(() => {
 								if (this.plugin.settingTab) {
 									this.plugin.settingTab.openTab("habit");
 								}

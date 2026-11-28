@@ -86,7 +86,7 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 			}
 
 			// Enable universal suggest for minimal modal after editor is created
-			setTimeout(() => {
+			window.setTimeout(() => {
 				if (this.markdownEditor?.editor?.editor) {
 					this.universalSuggest =
 						this.suggestManager.enableForMinimalModal(
@@ -312,7 +312,7 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 	 * Setup markdown editor
 	 */
 	private setupMarkdownEditor(container: HTMLElement): void {
-		setTimeout(() => {
+		window.setTimeout(() => {
 			this.markdownEditor = createEmbeddableMarkdownEditor(
 				this.app,
 				container,
