@@ -3,6 +3,77 @@
 All notable changes to this project will be documented in this file.
 
 
+## [10.1.0](https://github.com/Quorafind/Obsidian-Task-Genius/compare/10.0.1...10.1.0) (2026-11-28)
+
+### Features
+
+* **file-source:** list status mappings in settings with remove buttons ([228f289](https://github.com/Quorafind/Obsidian-Task-Genius/commit/228f289))
+  - Custom "metadata value -> task symbol" mappings were saved but never
+* **quick-capture:** add default tags to captured tasks ([59f079e](https://github.com/Quorafind/Obsidian-Task-Genius/commit/59f079e))
+  - Quick capture had no way to tag every new task, which users of the
+* **progress:** option to count abandoned tasks as completed ([cc04462](https://github.com/Quorafind/Obsidian-Task-Genius/commit/cc04462))
+  - Progress bars only counted completed marks as done, so abandoned tasks
+* **status:** auto-abandon parent task when all subtasks are abandoned ([d5c9a1b](https://github.com/Quorafind/Obsidian-Task-Genius/commit/d5c9a1b))
+  - Parent automation could only complete the parent (all children [x]) or
+* **forecast:** show completed tasks on their completion date ([5aa8045](https://github.com/Quorafind/Obsidian-Task-Genius/commit/5aa8045))
+  - Forecast placed tasks only by scheduled or due date (getRelevantDate),
+* **sort:** sort by completed date, created date and file path ([e12d107](https://github.com/Quorafind/Obsidian-Task-Genius/commit/e12d107))
+  - The task comparator already handled completedDate, createdDate and
+
+### Bug Fixes
+
+* **views:** show only the matching branch of context parents in tree mode ([3597dba](https://github.com/Quorafind/Obsidian-Task-Genius/commit/3597dba))
+  - In tree mode a section's task whose parent is outside the section is shown
+* **filter:** accept relative dates like "today" in date filters ([edd67fa](https://github.com/Quorafind/Obsidian-Task-Genius/commit/edd67fa))
+  - The date conditions of view filters used a native date picker and parsed
+* **views:** make Gantt and calendar task text readable on its colours ([ab59426](https://github.com/Quorafind/Obsidian-Task-Genius/commit/ab59426))
+  - Gantt labels drawn beside narrow bars had no fill, so the SVG text was
+* **gutter:** keep the task gutter off indented task checkboxes ([aa967ac](https://github.com/Quorafind/Obsidian-Task-Genius/commit/aa967ac))
+  - The task gutter column, placed after the text, carried CodeMirror's
+* **fluent:** include subprojects when selecting a parent in project tree ([58a0f03](https://github.com/Quorafind/Obsidian-Task-Genius/commit/58a0f03))
+  - In the sidebar's project tree a parent's count includes its subprojects,
+* **status:** show configured status names in task views ([c6dce94](https://github.com/Quorafind/Obsidian-Task-Genius/commit/c6dce94))
+  - The task views' status indicator and the Bases view's "Switch status"
+* **views:** fix "Plugin no longer active" on restored Task Genius tabs ([b391467](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b391467))
+  - The main Task Genius view (and its side leaves), the setup guide and the
+* **icons:** fill the completed icon in themes that restyle checkmarks ([b267fec](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b267fec))
+  - The completed icon's ::after only set its mask and colour and borrowed the
+* **icons:** leave checkboxes in community plugin READMEs unstyled ([b9ac2e1](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b9ac2e1))
+  - The icon manager gave data-tg-status to every task checkbox in the window,
+* **commands:** add the commands that open each view at startup ([d7063e6](https://github.com/Quorafind/Obsidian-Task-Genius/commit/d7063e6))
+  - The per-view commands (Inbox, Forecast, custom views, ...) were only
+* **fluent:** match sidebar project counts to the tasks a project shows ([96c0849](https://github.com/Quorafind/Obsidian-Task-Genius/commit/96c0849))
+  - The sidebar project list counted every indexed task, including tasks the
+* **fluent:** show the Task Genius tab when picking a view in side leaves ([4354e2a](https://github.com/Quorafind/Obsidian-Task-Genius/commit/4354e2a))
+  - With "Use workspace side leaves" on, choosing a view or project in the
+* **task-view:** apply view sort rules to top-level tasks in tree mode ([69841d6](https://github.com/Quorafind/Obsidian-Task-Genius/commit/69841d6))
+  - The shared task list renderer (Projects, Tags, Forecast, Review and
+* **parent-task:** reset parent when children are back to not started ([c17e563](https://github.com/Quorafind/Obsidian-Task-Genius/commit/c17e563))
+  - "Mark parent as 'In Progress'" only moved parents forward, so a parent
+* **sort:** keep nested list items with their task when sorting ([0272c9f](https://github.com/Quorafind/Obsidian-Task-Genius/commit/0272c9f))
+  - The in-editor sort only moved task lines, so plain list items nested under
+* **calendar:** capture tasks to the clicked day's daily note ([95fe761](https://github.com/Quorafind/Obsidian-Task-Genius/commit/95fe761))
+  - Quick capture always resolved the daily note path with moment(), so a
+* **editor:** don't toggle task status on paste, drop or line rewrites ([09da471](https://github.com/Quorafind/Obsidian-Task-Genius/commit/09da471))
+  - The status cycler took any change starting with a task prefix or holding
+* **index:** drop tasks of deleted files from the restored cache ([29fea50](https://github.com/Quorafind/Obsidian-Task-Genius/commit/29fea50))
+  - On startup the index is restored from its saved snapshot without a vault
+* **file-tasks:** stop showing a time on date-only file task dates ([40e898f](https://github.com/Quorafind/Obsidian-Task-Genius/commit/40e898f))
+  - FileSource and the file metadata parser read frontmatter dates with
+* **habit:** show habits added in settings without restarting ([b999333](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b999333))
+  - The habit manager was only created at startup when habits were enabled, so
+* **table:** show dates as YYYY-MM-DD instead of the locale format ([73791dd](https://github.com/Quorafind/Obsidian-Task-Genius/commit/73791dd))
+  - The table and its tree mode formatted dates with toLocaleDateString(),
+* **workflow:** create the next stage task when moving past a stage ([63c1b2b](https://github.com/Quorafind/Obsidian-Task-Genius/commit/63c1b2b))
+  - createWorkflowStageTransition receives a 0-based line number but passed it
+
+### Tests
+
+* **tags:** stop the Chinese tag performance test failing on CI timing noise ([11e9969](https://github.com/Quorafind/Obsidian-Task-Genius/commit/11e9969))
+  - Its wall-clock limits (100/100/20/10ms) left no headroom on shared CI runners and failed master CI at 117ms. Raise them about 5x; they still catch a real slowdown.
+* **date-inheritance:** stop the cache test failing on CI timing noise ([44de887](https://github.com/Quorafind/Obsidian-Task-Genius/commit/44de887))
+  - The cache test required the second run to be within 5ms of the first, which GC pauses on shared CI runners break (it failed #686 and #694 at 16-20ms). Keep a loose timing bound and rely on the cache statistics check.
+
 ## [10.0.1](https://github.com/Quorafind/Obsidian-Task-Genius/compare/10.0.0...10.0.1) (2026-11-28)
 
 ### Features
