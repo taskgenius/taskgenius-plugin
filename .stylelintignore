@@ -1,0 +1,4 @@
+# The calendar workspace package is a git submodule. The Obsidian directory
+# scanner never sees submodule contents, so keep it out of the scanner
+# Stylelint run in CI (.github/workflows/obsidian-review.yml).
+packages/calendar/
