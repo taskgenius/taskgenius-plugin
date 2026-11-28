@@ -115,6 +115,13 @@ export function clearAllMarks(markdown: string): string {
 		cleanedMarkdown = cleanedMarkdown.replace(regex, "");
 	});
 
+	// Legacy start date marker written by older auto date manager versions.
+	// Only a rocket followed by a date is metadata; a decorative 🚀 stays text.
+	cleanedMarkdown = cleanedMarkdown.replace(
+		/🚀️? *\d{4}-\d{2}-\d{2}/gu,
+		"",
+	);
+
 	// Remove priority markers (Emoji and Taskpaper style)
 	// First remove priority emojis anywhere in the text (with optional variation selector)
 	cleanedMarkdown = cleanedMarkdown.replace(
