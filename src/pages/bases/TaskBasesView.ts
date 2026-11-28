@@ -49,6 +49,7 @@ import TaskProgressBarPlugin from "../../index";
 import { RootFilterState } from "@/components/features/task/filter/ViewTaskFilter";
 import { DEFAULT_FILE_TASK_MAPPING } from "@/managers/file-task-manager";
 import { isCompletedStatusMark } from "@/modules/view-tasks/completedStatusPredicate";
+import { getAllStatusMarks } from "@/utils/status-cycle-resolver";
 import { TaskSelectionManager } from "@/components/features/task/selection/TaskSelectionManager";
 
 export const TaskBasesViewType = "task-genius";
@@ -1601,19 +1602,11 @@ export class TaskBasesView extends BasesView {
 				item.setTitle(t("Switch status"));
 				const submenu = item.setSubmenu();
 
-				// Get unique statuses from taskStatusMarks
-				const statusMarks = this.plugin.settings.taskStatusMarks;
-				const uniqueStatuses = new Map<string, string>();
+				// One entry per mark of the configured status cycles, named
+				// as in the cycles (the legacy single cycle if none is enabled)
+				const uniqueStatuses = getAllStatusMarks(this.plugin.settings);
 
-				for (const status of Object.keys(statusMarks)) {
-					const mark =
-						statusMarks[status as keyof typeof statusMarks];
-					if (!Array.from(uniqueStatuses.values()).includes(mark)) {
-						uniqueStatuses.set(status, mark);
-					}
-				}
-
-				for (const [status, mark] of uniqueStatuses) {
+				for (const [mark, status] of uniqueStatuses) {
 					submenu.addItem((item) => {
 						item.titleEl.createSpan(
 							{
