@@ -2,7 +2,7 @@
  * Optimized task indexing system focused on task-related data only
  */
 
-import { Component, EventRef, TFile } from "obsidian";
+import { Component, TFile } from "obsidian";
 
 /** Base task interface with only core required fields */
 export interface BaseTask {

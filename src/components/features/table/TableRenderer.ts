@@ -290,9 +290,6 @@ export class TableRenderer extends Component {
 
 		// Track which row IDs are currently needed
 		const neededRowIds = new Set(rows.map((row) => row.id));
-		const currentRowElements = Array.from(
-			this.bodyEl.querySelectorAll("tr[data-row-id]"),
-		);
 
 		// Step 1: Remove rows that are no longer needed
 		const rowsToRemove: string[] = [];
@@ -840,8 +837,6 @@ export class TableRenderer extends Component {
 				});
 				item.onClick(() => {
 					if (this.onCellChange) {
-						// Also update completed status if needed
-						const isCompleted = mark.toLowerCase() === "x";
 						this.onCellChange(rowId, cell.columnId, mark);
 						// Note: completion status should be handled by the parent component
 					}

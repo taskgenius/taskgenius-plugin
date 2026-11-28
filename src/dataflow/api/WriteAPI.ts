@@ -18,7 +18,6 @@ import {
 } from "obsidian-daily-notes-interface";
 import {
 	saveCapture,
-	processDateTemplates,
 } from "@/utils/file/file-operations";
 import { Events, emit } from "../events/Events";
 import { CanvasTaskUpdater } from "@/parsers/canvas-task-updater";
@@ -429,7 +428,6 @@ export class WriteAPI {
 				return { success: false, error: "Invalid line number" };
 			}
 
-				const updatedTask = { ...originalTask, ...args.updates };
 			let taskLine = lines[originalTask.line];
 
 			const decision = this.getStatusTransitionDecision(originalTask, {
@@ -718,7 +716,7 @@ export class WriteAPI {
 								taskContent = taskContent
 									.replace(/\s{2,}/g, " ")
 									.trim();
-							} catch (e) {
+							} catch {
 								// Best-effort cleanup; ignore regex issues
 							}
 
@@ -2906,7 +2904,7 @@ export class WriteAPI {
 						return new Date(year, month, day).getTime();
 					}
 				}
-			} catch (e) {
+			} catch {
 				// rrulestr failed, fall back to simple parsing
 				console.log(
 					`Failed to parse recurrence '${task.metadata.recurrence}' with rrule. Falling back to simple logic.`,

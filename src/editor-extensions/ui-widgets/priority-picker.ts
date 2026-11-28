@@ -9,7 +9,7 @@ import {
 	PluginValue,
 	PluginSpec,
 } from "@codemirror/view";
-import { App, editorLivePreviewField, Keymap, Menu } from "obsidian";
+import { App, editorLivePreviewField, Menu } from "obsidian";
 import TaskProgressBarPlugin from "../../index";
 import { Annotation } from "@codemirror/state";
 // @ts-ignore - This import is necessary but TypeScript can't find it
@@ -131,43 +131,6 @@ function detectPriorityMode(
 	}
 
 	return "none";
-}
-
-// Helper to get priority display text based on mode and value
-function getPriorityDisplayText(priority: string, mode: PriorityMode): string {
-	switch (mode) {
-		case "dataview": {
-			// Extract the priority value from dataview format
-			const match = priority.match(/\[priority::\s*(\w+|\d+)\]/i);
-			if (match) {
-				const value = match[1].toLowerCase();
-				const taskPriority = Object.values(TASK_PRIORITIES).find(
-					(p) => p.dataviewValue === value
-				);
-				return taskPriority
-					? `${taskPriority.emoji} ${taskPriority.text}`
-					: priority;
-			}
-			return priority;
-		}
-		case "tasks": {
-			const taskPriority = Object.values(TASK_PRIORITIES).find(
-				(p) => p.emoji === priority
-			);
-			return taskPriority
-				? `${taskPriority.emoji} ${taskPriority.text}`
-				: priority;
-		}
-		case "letter": {
-			const letter = priority.match(/\[#([ABC])\]/)?.[1];
-			const letterPriority = letter
-				? LETTER_PRIORITIES[letter as keyof typeof LETTER_PRIORITIES]
-				: null;
-			return letterPriority ? letterPriority.text : priority;
-		}
-		default:
-			return priority;
-	}
 }
 
 class PriorityWidget extends WidgetType {

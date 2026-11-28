@@ -178,7 +178,7 @@ export class McpServer {
 				.replace(/[^a-z0-9]+/g, "-")
 				.replace(/^-+|-+$/g, "");
 			return `${slug}-tasks`;
-		} catch (e) {
+		} catch {
 			return "obsidian-tasks";
 		}
 	}
@@ -1699,7 +1699,7 @@ export class McpServer {
 						let request;
 						try {
 							request = JSON.parse(body);
-						} catch (parseError: any) {
+						} catch {
 							res.statusCode = 400;
 							res.setHeader("Content-Type", "application/json");
 							res.end(

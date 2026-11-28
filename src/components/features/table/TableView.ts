@@ -1,4 +1,4 @@
-import { Component, App, debounce } from "obsidian";
+import { Component, App } from "obsidian";
 import { Task } from "@/types/task";
 import {
 	TableSpecificConfig,
@@ -11,7 +11,7 @@ import { TableRenderer } from "./TableRenderer";
 import { TableEditor } from "./TableEditor";
 import { TreeManager } from "./TreeManager";
 import { VirtualScrollManager } from "./VirtualScrollManager";
-import { TableHeader, TableHeaderCallbacks } from "./TableHeader";
+import { TableHeader } from "./TableHeader";
 import { sortTasks } from "@/commands/sortTaskCommands";
 import { isProjectReadonly } from "@/utils/task/task-operations";
 import { localDateStringToTimestamp } from "@/utils/date/date-display-helper";

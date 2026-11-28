@@ -6,8 +6,6 @@
 import {
 	App,
 	debounce,
-	MarkdownView,
-	TFile,
 	Component,
 	CloseableComponent,
 } from "obsidian";

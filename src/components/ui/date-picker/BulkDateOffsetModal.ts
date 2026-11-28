@@ -4,9 +4,7 @@
  */
 
 import { App, Modal, ButtonComponent } from "obsidian";
-import { addDays, addWeeks } from "date-fns";
 import type TaskProgressBarPlugin from "@/index";
-import { t } from "@/translations/helper";
 
 interface DateOffset {
 	label: string;

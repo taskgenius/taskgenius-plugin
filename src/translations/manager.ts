@@ -26,7 +26,7 @@ class TranslationManager {
 	private constructor() {
 		try {
 			this.currentLocale = this.resolveLocale(moment.locale());
-		} catch (error) {
+		} catch {
 			this.currentLocale = "en";
 		}
 	}

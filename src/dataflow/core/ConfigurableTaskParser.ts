@@ -165,7 +165,7 @@ export class MarkdownTaskParser {
 						if (Array.isArray(inheritedTags)) {
 							finalTags = this.mergeTags(tags, inheritedTags);
 						}
-					} catch (e) {
+					} catch {
 						// If parsing fails, treat as a single tag
 						finalTags = this.mergeTags(tags, [
 							inheritedMetadata.tags,
@@ -1484,7 +1484,7 @@ export class MarkdownTaskParser {
 			try {
 				const parsed = JSON.parse(tagsString);
 				return Array.isArray(parsed) ? parsed : [];
-			} catch (e) {
+			} catch {
 				// If parsing fails, treat as a single tag
 				return [tagsString];
 			}
@@ -1709,7 +1709,7 @@ export class MarkdownTaskParser {
 			try {
 				const parsed = JSON.parse(tagsField);
 				return Array.isArray(parsed) ? parsed : [tagsField];
-			} catch (e) {
+			} catch {
 				return [tagsField];
 			}
 		}

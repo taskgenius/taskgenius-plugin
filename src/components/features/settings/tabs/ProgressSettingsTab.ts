@@ -352,12 +352,12 @@ function displayNumberToProgressbar(
 			cls: "custom-format-preview-container",
 		});
 
-		const previewLabel = previewEl.createDiv({
+		previewEl.createDiv({
 			cls: "custom-format-preview-label",
 			text: t("Preview:"),
 		});
 
-		const previewContent = previewEl.createDiv({
+		previewEl.createDiv({
 			cls: "custom-format-preview-content",
 		});
 
@@ -369,7 +369,7 @@ function displayNumberToProgressbar(
 				"[{{COMPLETED}}/{{TOTAL}}]"
 		);
 
-		const textarea = containerEl.createDiv(
+		containerEl.createDiv(
 			{
 				cls: "custom-format-textarea-container",
 			},
@@ -435,7 +435,7 @@ function displayNumberToProgressbar(
 				text: example.name,
 			});
 
-			const codeEl = exampleItem.createEl("code", {
+			exampleItem.createEl("code", {
 				cls: "expression-example-code",
 				text: example.code,
 			});
@@ -469,7 +469,7 @@ function displayNumberToProgressbar(
 					sampleData
 				);
 				previewEl.setText(`${t("Preview")}: ${renderedText}`);
-			} catch (error) {
+			} catch {
 				previewEl.setText(`${t("Preview")}: Error`);
 				previewEl.addClass("expression-preview-error");
 			}
@@ -728,7 +728,7 @@ function updateFormatPreview(
 		);
 		previewContainer.setText(renderedText);
 		previewContainer.removeClass("custom-format-preview-error");
-	} catch (error) {
+	} catch {
 		previewContainer.setText("Error rendering format");
 		previewContainer.addClass("custom-format-preview-error");
 	}

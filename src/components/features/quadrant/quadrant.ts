@@ -1,4 +1,4 @@
-import { App, Component, setIcon, Platform, DropdownComponent, Notice } from "obsidian";
+import { App, Component, Platform, DropdownComponent, Notice } from "obsidian";
 import TaskProgressBarPlugin from "@/index";
 import { Task } from "@/types/task";
 import { QuadrantColumnComponent } from "./quadrant-column";

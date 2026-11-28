@@ -7,7 +7,7 @@
  *
  * @see {@link ./tg-year-view.ts} for the new implementation
  */
-import { App, Component, debounce, moment } from "obsidian";
+import { App, debounce, moment } from "obsidian";
 import { CalendarEvent } from "@/components/features/calendar/index";
 import {
 	CalendarSpecificConfig,
@@ -105,7 +105,6 @@ export class YearView extends CalendarViewComponent {
 		const totalRenderStartTime = performance.now(); // Start total render time
 
 		for (let month = 0; month < 12; month++) {
-			const monthStartTime = performance.now(); // Start time for this month
 			const monthContainer = yearGrid.createDiv("calendar-mini-month");
 			const monthMoment = moment({ year: year, month: month, day: 1 });
 

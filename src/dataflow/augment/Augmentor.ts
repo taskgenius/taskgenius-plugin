@@ -181,7 +181,6 @@ export class Augmentor {
 		if (enhancedMetadata.priority === null) {
 			enhancedMetadata.priority = undefined;
 		} else if (enhancedMetadata.priority !== undefined) {
-			const originalPriority = enhancedMetadata.priority;
 			enhancedMetadata.priority = this.convertPriorityValue(
 				enhancedMetadata.priority,
 			);

@@ -1,12 +1,11 @@
 /**
  * @deprecated This file is deprecated. Use @taskgenius/calendar's DayView instead.
  */
-import { App, Component, debounce, moment } from "obsidian";
+import { App, debounce, moment } from "obsidian";
 import { CalendarEvent } from "@/components/features/calendar/index";
 import { renderCalendarEvent } from "../rendering/event-renderer"; // Import the new renderer
 import {
 	CalendarSpecificConfig,
-	getViewSettingOrDefault,
 } from "@/common/setting-definition"; // Import helper
 import TaskProgressBarPlugin from "@/index"; // Import plugin type for settings access
 import { CalendarViewComponent, CalendarViewOptions } from "./base-view"; // Import base class and options type

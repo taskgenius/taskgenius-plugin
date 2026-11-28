@@ -3,7 +3,6 @@ import { SelectableCard, SelectableCardConfig } from "../ui/SelectableCard";
 import { OnboardingController } from "../OnboardingController";
 import {
 	OnboardingConfigManager,
-	OnboardingConfig,
 	OnboardingConfigMode,
 } from "@/managers/onboarding-manager";
 
@@ -42,9 +41,6 @@ export class UserLevelStep {
 		// Get configurations
 		const configs = configManager.getOnboardingConfigs();
 
-		// Get current selection
-		const currentConfig = controller.getState().selectedConfig;
-
 		// Create cards configuration
 		const cardConfigs: SelectableCardConfig<OnboardingConfigMode>[] =
 			configs.map((config) => ({
@@ -58,7 +54,7 @@ export class UserLevelStep {
 			}));
 
 		// Render selectable cards
-		const card = new SelectableCard<OnboardingConfigMode>(
+		new SelectableCard<OnboardingConfigMode>(
 			contentEl,
 			cardConfigs,
 			{

@@ -36,16 +36,6 @@ import { IcsParser } from "../parsers/ics-parser";
  */
 const DEFAULT_CALDAV_SERVER = "https://caldav.icloud.com/";
 
-/**
- * CalDAV XML namespaces (kept for reference)
- */
-const NS = {
-	DAV: "DAV:",
-	CALDAV: "urn:ietf:params:xml:ns:caldav",
-	APPLE: "http://apple.com/ns/ical/",
-	CS: "http://calendarserver.org/ns/",
-};
-
 // ============================================================================
 // Apple CalDAV Provider
 // ============================================================================

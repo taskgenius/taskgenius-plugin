@@ -632,7 +632,7 @@ export function taskProgressBarExtension(
 				view: EditorView
 			) {
 				while (!cursor.next().done) {
-					const {from, to} = cursor.value;
+					const {from} = cursor.value;
 					const headingLine = view.state.doc.lineAt(from);
 
 					if (

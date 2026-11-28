@@ -29,11 +29,6 @@ export class PlacementStep {
 			cls: "onboarding-subtitle",
 		});
 
-		// Get current state
-		const currentPlacement: Placement = controller.getState().useSideLeaves
-			? "sideleaves"
-			: "inline";
-
 		// Create cards configuration
 		const cardConfigs: SelectableCardConfig<Placement>[] = [
 			{

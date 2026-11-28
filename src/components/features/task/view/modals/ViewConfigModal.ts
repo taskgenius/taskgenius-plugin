@@ -3,30 +3,21 @@ import {
 	Modal,
 	Setting,
 	TextComponent,
-	ButtonComponent,
 	Notice,
-	moment,
 	setIcon,
 } from "obsidian";
 import { t } from "@/translations/helper";
 import {
 	CalendarSpecificConfig,
 	KanbanSpecificConfig,
-	GanttSpecificConfig,
 	TwoColumnSpecificConfig,
-	SpecificViewConfig,
 	ViewConfig,
 	ViewFilterRule,
-	ViewMode,
 	ForecastSpecificConfig,
 	QuadrantSpecificConfig,
-	DateExistType,
-	PropertyExistType,
-	DEFAULT_SETTINGS,
 	SortCriterion,
 } from "@/common/setting-definition";
 import TaskProgressBarPlugin from "@/index";
-import { FolderSuggest } from "@/components/ui/inputs/AutoComplete";
 import { attachIconMenu } from "@/components/ui/menus/IconMenu";
 import { ConfirmModal } from "@/components/ui/modals/ConfirmModal";
 import {

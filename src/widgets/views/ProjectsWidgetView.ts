@@ -1,4 +1,4 @@
-import { Notice, TFile, debounce } from "obsidian";
+import { debounce } from "obsidian";
 import type { WorkspaceLeaf } from "obsidian";
 import type { Task } from "@/types/task";
 import TaskProgressBarPlugin from "@/index";

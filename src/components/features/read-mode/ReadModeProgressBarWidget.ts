@@ -4,7 +4,6 @@ import {
 	debounce,
 	MarkdownPostProcessorContext,
 	MarkdownSectionInformation,
-	TFile,
 } from "obsidian";
 import { shouldHideProgressBarInPreview } from "@/utils";
 import { formatProgressText } from '@/editor-extensions/ui-widgets/progress-bar-widget';
@@ -164,7 +163,6 @@ export function updateProgressBarInElement({
 
 			// Find the nearest heading above the section start line
 			let nearestHeadingText = null;
-			let nearestHeadingPos = -1;
 
 			// Find the nearest heading above the section start line
 			for (let i = sectionInfo.lineStart; i >= 0; i--) {
@@ -172,7 +170,6 @@ export function updateProgressBarInElement({
 				const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
 				if (headingMatch) {
 					nearestHeadingText = line.trim();
-					nearestHeadingPos = i;
 					break;
 				}
 			}
@@ -520,7 +517,7 @@ class ProgressBar extends Component {
 			return;
 		}
 
-		const { ctx, element, sectionInfo } = this.info;
+		const { ctx, element } = this.info;
 
 		// Get updated section info
 		const updatedSectionInfo = ctx.getSectionInfo(element);

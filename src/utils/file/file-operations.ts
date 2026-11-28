@@ -187,7 +187,7 @@ export async function saveCapture(
 			const dirPath = pathParts.slice(0, -1).join("/");
 			try {
 				await app.vault.createFolder(dirPath);
-			} catch (e) {
+			} catch {
 				// Directory might already exist, ignore error
 			}
 		}

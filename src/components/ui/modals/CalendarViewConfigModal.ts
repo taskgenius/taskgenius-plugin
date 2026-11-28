@@ -3,10 +3,6 @@ import {
 	Modal,
 	Setting,
 	ButtonComponent,
-	DropdownComponent,
-	TextComponent,
-	ToggleComponent,
-	SliderComponent,
 	setIcon,
 } from "obsidian";
 import type TaskProgressBarPlugin from "@/index";

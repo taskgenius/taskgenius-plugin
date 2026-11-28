@@ -259,7 +259,7 @@ export class ComponentPreviewFactory {
 		const searchInputContainer = searchContainer.createDiv({
 			cls: "search-input-container",
 		});
-		const searchInput = searchInputContainer.createEl("input", {
+		searchInputContainer.createEl("input", {
 			type: "text",
 			placeholder: t("Search tasks, projects ..."),
 			cls: "search-input",
@@ -297,7 +297,7 @@ export class ComponentPreviewFactory {
 			cls: "fluent-nav-icon-button",
 		});
 		setIcon(notificationBtn, "bell");
-		const badge = notificationBtn.createDiv({
+		notificationBtn.createDiv({
 			cls: "fluent-notification-badge",
 			text: "3",
 		});
@@ -323,20 +323,20 @@ export class ComponentPreviewFactory {
 		const header = content.createDiv({ cls: "content-header" });
 
 		// View title
-		const titleEl = header.createDiv({
+		header.createDiv({
 			cls: "content-title",
 			text: t("Inbox"),
 		});
 
 		// Task count
-		const countEl = header.createDiv({
+		header.createDiv({
 			cls: "task-count",
 			text: `5 ${t("tasks")}`,
 		});
 
 		// Filter controls
 		const filterEl = header.createDiv({ cls: "content-filter" });
-		const filterInput = filterEl.createEl("input", {
+		filterEl.createEl("input", {
 			cls: "filter-input",
 			attr: {
 				type: "text",

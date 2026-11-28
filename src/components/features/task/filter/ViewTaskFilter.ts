@@ -3,8 +3,6 @@ import {
 	ExtraButtonComponent,
 	setIcon,
 	DropdownComponent,
-	ButtonComponent,
-	CloseableComponent,
 	App,
 	setTooltip,
 } from "obsidian";
@@ -33,22 +31,6 @@ export interface RootFilterState {
 	rootCondition: "all" | "any" | "none"; // How filter groups are combined
 	filterGroups: FilterGroup[];
 }
-
-// Represents a single filter condition UI row from focus.md
-interface FilterConditionItem {
-	property: string; // e.g., 'content', 'dueDate', 'priority', 'tags.myTag'
-	operator: string; // e.g., 'contains', 'is', '>=', 'isEmpty'
-	value?: any; // Value for the condition, type depends on property and operator
-}
-
-// Represents a group of filter conditions in the UI from focus.md
-interface FilterGroupItem {
-	logicalOperator: "AND" | "OR"; // How conditions/groups within this group are combined
-	items: (FilterConditionItem | FilterGroupItem)[]; // Can contain conditions or nested groups
-}
-
-// Top-level filter configuration from the UI from focus.md
-type FilterConfig = FilterGroupItem;
 
 export class TaskFilterComponent extends Component {
 	private hostEl: HTMLElement;

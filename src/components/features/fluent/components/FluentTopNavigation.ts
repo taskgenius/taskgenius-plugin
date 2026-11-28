@@ -3,7 +3,6 @@ import {
 	Menu,
 	Notice,
 	SearchComponent,
-	Platform,
 	Component,
 	TFile,
 	ExtraButtonComponent,
@@ -470,7 +469,7 @@ export class TopNavigation extends Component {
 		});
 
 		// Create button using ExtraButtonComponent
-		const button = new ExtraButtonComponent(buttonContainer)
+		new ExtraButtonComponent(buttonContainer)
 			.setIcon(config.icon)
 			.setTooltip(config.tooltip)
 			.onClick(config.onClick);

@@ -5,9 +5,7 @@ import {
 	Decoration,
 	DecorationSet,
 	WidgetType,
-	MatchDecorator,
 	PluginValue,
-	PluginSpec,
 } from "@codemirror/view";
 import { App, setTooltip } from "obsidian";
 import TaskProgressBarPlugin from "../../index";
@@ -18,9 +16,7 @@ import { t } from "../../translations/helper";
 import {
 	extractWorkflowInfo,
 	resolveWorkflowInfo,
-	determineNextStage,
 } from "../workflow/workflow-handler";
-import { taskStatusChangeAnnotation } from "../task-operations/status-switcher";
 import { Range } from "@codemirror/state";
 import { RegExpCursor } from "@codemirror/search";
 import { setIcon } from "obsidian";

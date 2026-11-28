@@ -1,7 +1,7 @@
 import type { TFile } from "obsidian";
 import type { Task } from "../../types/task";
 import type { CachedProjectData } from "../../cache/project-data-cache";
-import { TaskWorkerManager, DEFAULT_WORKER_OPTIONS } from "./TaskWorkerManager";
+import { TaskWorkerManager } from "./TaskWorkerManager";
 import { ProjectDataWorkerManager } from "./ProjectDataWorkerManager";
 import { MetadataParseMode } from "../../types/TaskParserConfig";
 import { ConfigurableTaskParser } from "@/dataflow/core/ConfigurableTaskParser";

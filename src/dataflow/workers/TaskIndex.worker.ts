@@ -4,7 +4,7 @@
  */
 
 import { FileStats } from "obsidian";
-import { Task, TgProject } from "../../types/task";
+import { Task } from "../../types/task";
 import {
 	IndexerCommand,
 	TaskParseResult,
@@ -441,7 +441,6 @@ function processBatch(
 	const startTime = performance.now();
 	const results: { filePath: string; taskCount: number }[] = [];
 	let totalTasks = 0;
-	let failedFiles = 0;
 
 	for (const file of files) {
 		try {
@@ -463,7 +462,6 @@ function processBatch(
 				`Worker: Error in batch processing for file ${file.path}:`,
 				error,
 			);
-			failedFiles++;
 		}
 	}
 

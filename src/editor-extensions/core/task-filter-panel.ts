@@ -4,12 +4,10 @@ import {
 	ItemView,
 	Keymap,
 	MarkdownFileInfo,
-	MarkdownView,
 	Menu,
 	Notice,
 	Setting,
 	TextComponent,
-	View,
 	debounce,
 	editorEditorField,
 	editorInfoField,
@@ -978,214 +976,6 @@ function applyTaskFilters(view: EditorView, plugin: TaskProgressBarPlugin) {
 	applyHiddenTaskDecorations(view, hiddenTaskRanges);
 }
 
-/**
- * Determines if a task should be hidden based on filter criteria
- * @param task The task to evaluate
- * @param filters The filter options to apply
- * @returns True if the task should be hidden, false otherwise
- */
-function shouldHideTask(task: Task, filters: TaskFilterOptions): boolean {
-	// First check status filters (these are non-negotiable)
-	const passesStatusFilter =
-		(filters.includeCompleted && task.status === "completed") ||
-		(filters.includeInProgress && task.status === "inProgress") ||
-		(filters.includeAbandoned && task.status === "abandoned") ||
-		(filters.includeNotStarted && task.status === "notStarted") ||
-		(filters.includePlanned && task.status === "planned");
-
-	// If it doesn't pass status filter, always hide it
-	if (!passesStatusFilter) {
-		return true;
-	}
-
-	// Then check query filter if present
-	if (filters.advancedFilterQuery.trim() !== "") {
-		try {
-			const parseResult = parseAdvancedFilterQuery(
-				filters.advancedFilterQuery,
-			);
-			const result = evaluateFilterNode(
-				parseResult,
-				mapTaskForFiltering(task),
-			);
-			// Determine visibility based on filter mode
-			const shouldShow =
-				(filters.filterMode === "INCLUDE" && result) ||
-				(filters.filterMode === "EXCLUDE" && !result);
-
-			// If it doesn't meet display criteria, check if it should be shown due to relationships
-			if (!shouldShow) {
-				return !shouldShowDueToRelationships(task, filters);
-			}
-		} catch (error) {
-			console.error("Error evaluating advanced filter:", error);
-		}
-	}
-
-	return false;
-}
-
-/**
- * Determines if a task should be shown due to its relationships
- * despite failing query filter
- */
-function shouldShowDueToRelationships(
-	task: Task,
-	filters: TaskFilterOptions,
-): boolean {
-	// Only consider relationships for tasks that pass status filters
-	// Parent relationship
-	if (filters.includeParentTasks && task.childTasks.length > 0) {
-		if (hasMatchingDescendant(task, filters)) {
-			return true;
-		}
-	}
-
-	// Child relationship
-	if (filters.includeChildTasks && task.parentTask) {
-		// First check if parent passes status filter
-		const parentPassesStatusFilter =
-			(filters.includeCompleted &&
-				task.parentTask.status === "completed") ||
-			(filters.includeInProgress &&
-				task.parentTask.status === "inProgress") ||
-			(filters.includeAbandoned &&
-				task.parentTask.status === "abandoned") ||
-			(filters.includeNotStarted &&
-				task.parentTask.status === "notStarted") ||
-			(filters.includePlanned && task.parentTask.status === "planned");
-
-		if (parentPassesStatusFilter) {
-			// Then check query filter (if present)
-			let parentPassesQueryFilter = true;
-			if (filters.advancedFilterQuery.trim() !== "") {
-				try {
-					const parseResult = parseAdvancedFilterQuery(
-						filters.advancedFilterQuery,
-					);
-					const result = evaluateFilterNode(
-						parseResult,
-						mapTaskForFiltering(task.parentTask),
-					);
-					// Determine visibility based on filter mode
-					parentPassesQueryFilter =
-						(filters.filterMode === "INCLUDE" && result) ||
-						(filters.filterMode === "EXCLUDE" && !result);
-				} catch (error) {
-					console.error("Error evaluating advanced filter:", error);
-				}
-			}
-
-			if (parentPassesQueryFilter) {
-				return true;
-			}
-		}
-	}
-
-	// Sibling relationship
-	if (filters.includeSiblingTasks && task.parentTask) {
-		for (const sibling of task.parentTask.childTasks) {
-			if (sibling === task) continue; // Skip self
-
-			// First check if sibling passes status filter
-			const siblingPassesStatusFilter =
-				(filters.includeCompleted && sibling.status === "completed") ||
-				(filters.includeInProgress &&
-					sibling.status === "inProgress") ||
-				(filters.includeAbandoned && sibling.status === "abandoned") ||
-				(filters.includeNotStarted &&
-					sibling.status === "notStarted") ||
-				(filters.includePlanned && sibling.status === "planned");
-
-			if (siblingPassesStatusFilter) {
-				// Then check query filter (if present)
-				let siblingPassesQueryFilter = true;
-				if (filters.advancedFilterQuery.trim() !== "") {
-					try {
-						const parseResult = parseAdvancedFilterQuery(
-							filters.advancedFilterQuery,
-						);
-						const result = evaluateFilterNode(
-							parseResult,
-							mapTaskForFiltering(sibling),
-						);
-						// Determine visibility based on filter mode
-						siblingPassesQueryFilter =
-							(filters.filterMode === "INCLUDE" && result) ||
-							(filters.filterMode === "EXCLUDE" && !result);
-					} catch (error) {
-						console.error(
-							"Error evaluating advanced filter:",
-							error,
-						);
-					}
-				}
-
-				if (siblingPassesQueryFilter) {
-					return true;
-				}
-			}
-		}
-	}
-
-	return false;
-}
-
-/**
- * Checks if a task has any descendant that matches the filter criteria
- * @param task The parent task to check
- * @param filters The filter options to apply
- * @returns True if any descendant matches the filter
- */
-function hasMatchingDescendant(
-	task: Task,
-	filters: TaskFilterOptions,
-): boolean {
-	// Check each child task
-	for (const child of task.childTasks) {
-		// First check if child passes status filter (mandatory)
-		const childPassesStatusFilter =
-			(filters.includeCompleted && child.status === "completed") ||
-			(filters.includeInProgress && child.status === "inProgress") ||
-			(filters.includeAbandoned && child.status === "abandoned") ||
-			(filters.includeNotStarted && child.status === "notStarted") ||
-			(filters.includePlanned && child.status === "planned");
-
-		if (childPassesStatusFilter) {
-			// Then check query filter if present
-			let childPassesQueryFilter = true;
-			if (filters.advancedFilterQuery.trim() !== "") {
-				try {
-					const parseResult = parseAdvancedFilterQuery(
-						filters.advancedFilterQuery,
-					);
-					const result = evaluateFilterNode(
-						parseResult,
-						mapTaskForFiltering(child),
-					);
-					// Determine visibility based on filter mode
-					childPassesQueryFilter =
-						(filters.filterMode === "INCLUDE" && result) ||
-						(filters.filterMode === "EXCLUDE" && !result);
-				} catch (error) {
-					console.error("Error evaluating advanced filter:", error);
-				}
-			}
-
-			if (childPassesQueryFilter) {
-				return true;
-			}
-		}
-
-		// Recursively check grandchildren
-		if (hasMatchingDescendant(child, filters)) {
-			return true;
-		}
-	}
-
-	return false;
-}
-
 // Apply decorations to hide filtered tasks
 function applyHiddenTaskDecorations(
 	view: EditorView,
@@ -1326,7 +1116,6 @@ function findAllTasks(
 	const completedMarks = taskStatusMarks.completed.split("|");
 	const inProgressMarks = taskStatusMarks.inProgress.split("|");
 	const abandonedMarks = taskStatusMarks.abandoned.split("|");
-	const notStartedMarks = taskStatusMarks.notStarted.split("|");
 	const plannedMarks = taskStatusMarks.planned.split("|");
 
 	// Simple regex to match task lines

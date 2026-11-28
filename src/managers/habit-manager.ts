@@ -2,8 +2,6 @@ import {
 	App,
 	CachedMetadata,
 	Component,
-	debounce,
-	FrontMatterCache,
 	moment,
 	TFile,
 } from "obsidian";
@@ -13,7 +11,6 @@ import {
 	DailyHabitProps,
 	CountHabitProps,
 	MappingHabitProps,
-	BaseHabitProps,
 	BaseHabitData,
 	BaseDailyHabitData,
 	BaseCountHabitData,
@@ -235,7 +232,7 @@ export class HabitManager extends Component {
 		try {
 			// Use 'day' to specifically target daily notes if weekly/monthly are handled differently
 			return getDateFromFile(file, "day") !== null;
-		} catch (e) {
+		} catch {
 			// Handle cases where getDateFromFile might throw error for non-note files
 			// console.warn(`Could not determine if file is a daily note: ${file.path}`, e);
 			return false;
@@ -399,7 +396,7 @@ export class HabitManager extends Component {
 	private isDailyNotePath(path: string): boolean {
 		try {
 			return !!this.dateInheritanceService.extractDailyNoteDate(path);
-		} catch (e) {
+		} catch {
 			return false;
 		}
 	}

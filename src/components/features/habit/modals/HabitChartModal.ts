@@ -44,7 +44,7 @@ export class HabitChartModal extends Modal {
 		let selectedRange = "all"; // all | 7d | 30d | 365d | year
 		let selectedYear = String(currentYear);
 
-		const rangeSetting = new Setting(controls)
+		new Setting(controls)
 			.setName(t("Range"))
 			.addDropdown((dd) => {
 				dd.addOptions({

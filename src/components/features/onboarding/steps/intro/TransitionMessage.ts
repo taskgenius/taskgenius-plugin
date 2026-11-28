@@ -25,7 +25,7 @@ export class TransitionMessage {
 		messageEl.style.transform = "translateY(10px)";
 
 		// Create icon
-		const icon = messageEl.createSpan({
+		messageEl.createSpan({
 			cls: "transition-icon",
 			text: "✨",
 		});

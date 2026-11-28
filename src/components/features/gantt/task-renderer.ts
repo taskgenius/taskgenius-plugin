@@ -1,10 +1,8 @@
 import {
 	App,
 	Component,
-	MarkdownRenderer as ObsidianMarkdownRenderer,
-	TFile,
 } from "obsidian";
-import { GanttTaskItem, PlacedGanttTaskItem, Timescale } from './gantt'; // 添加PlacedGanttTaskItem导入
+import { PlacedGanttTaskItem } from './gantt'; // 添加PlacedGanttTaskItem导入
 import { Task } from "@/types/task";
 import { MarkdownRendererComponent } from "@/components/ui/renderers/MarkdownRenderer";
 import { sanitizePriorityForClass } from "@/utils/task/priority-utils";

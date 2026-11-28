@@ -1,4 +1,4 @@
-import { App, Component, Point, TFile } from "obsidian";
+import { Component } from "obsidian";
 
 export interface DragStartEvent {
 	element: HTMLElement;

@@ -1,4 +1,4 @@
-import { Component, Platform, Modal, App } from "obsidian";
+import { Component, Modal, App } from "obsidian";
 import { createPopper, Instance as PopperInstance } from "@popperjs/core";
 import TaskProgressBarPlugin from "@/index";
 import type { CustomProject } from "@/common/setting-definition";

@@ -386,7 +386,7 @@ export class StatusMapper {
 					// Validate regex pattern
 					try {
 						new RegExp(mapping.pattern);
-					} catch (error) {
+					} catch {
 						errors.push(
 							`Invalid regex pattern: ${mapping.pattern}`
 						);

@@ -104,8 +104,7 @@ export class FluentWorkspaceStateManager extends Component {
 		const workspaceId = this.getWorkspaceId();
 		if (!this.plugin.workspaceManager || !workspaceId) return;
 
-		const settings =
-			this.plugin.workspaceManager.getEffectiveSettings(workspaceId);
+		this.plugin.workspaceManager.getEffectiveSettings(workspaceId);
 
 		// Workspace settings are now restored via restoreFilterStateFromWorkspace
 		// This method is kept for future workspace-specific settings that are not filter-related

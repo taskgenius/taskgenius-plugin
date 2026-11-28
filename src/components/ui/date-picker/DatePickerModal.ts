@@ -1,5 +1,5 @@
 import { App, Modal } from "obsidian";
-import { DatePickerComponent, DatePickerState } from "./DatePickerComponent";
+import { DatePickerComponent } from "./DatePickerComponent";
 import type TaskProgressBarPlugin from "@/index";
 
 export class DatePickerModal extends Modal {

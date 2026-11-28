@@ -3,7 +3,6 @@ import {
 	Component,
 	setIcon,
 	debounce,
-	ExtraButtonComponent,
 	Menu,
 } from "obsidian";
 import { Task } from "@/types/task";

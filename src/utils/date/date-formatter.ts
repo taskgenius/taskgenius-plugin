@@ -114,7 +114,7 @@ export function parseLocalDate(
 				// Preserve the time information
 				return parsedDate.getTime();
 			}
-		} catch (e) {
+		} catch {
 			// Silently continue to next format
 			continue;
 		}
@@ -131,7 +131,7 @@ export function parseLocalDate(
 			}
 			return isoDate.getTime();
 		}
-	} catch (e) {
+	} catch {
 		// Silently continue
 	}
 

@@ -7,7 +7,7 @@
  *
  * @see {@link ./tg-agenda-view.ts} for the new implementation
  */
-import { App, Component, moment } from "obsidian";
+import { App, moment } from "obsidian";
 import { CalendarEvent } from "@/components/features/calendar/index";
 import { renderCalendarEvent } from "../rendering/event-renderer"; // Use new renderer
 import { CalendarViewComponent, CalendarViewOptions } from "./base-view"; // Import base class

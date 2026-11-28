@@ -360,7 +360,7 @@ export class ReviewComponent extends Component {
 			cls: "review-sidebar-header",
 		});
 
-		const headerTitle = headerEl.createDiv({
+		headerEl.createDiv({
 			cls: "review-sidebar-title",
 			text: t("Review Projects"), // Title specific to review
 		});
@@ -697,7 +697,7 @@ export class ReviewComponent extends Component {
 
 				const hiddenTasks =
 					allProjectTasks.length - filteredTasks.length;
-				const filterText = filterInfo.createSpan({
+				filterInfo.createSpan({
 					text: t(
 						`Showing new and in-progress tasks only. ${hiddenTasks} completed tasks from previous reviews are hidden.`
 					),
@@ -727,7 +727,7 @@ export class ReviewComponent extends Component {
 					cls: "review-filter-info",
 				});
 
-				const filterText = filterInfo.createSpan({
+				filterInfo.createSpan({
 					text: t(
 						"Showing all tasks, including completed tasks from previous reviews."
 					),

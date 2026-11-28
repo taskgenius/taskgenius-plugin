@@ -24,7 +24,6 @@ import { t } from "@/translations/helper";
 import { ViewConfigModal } from "@/components/features/task/view/modals/ViewConfigModal";
 import { TASK_SPECIFIC_VIEW_TYPE } from "@/pages/TaskSpecificView";
 import { ViewConfig, ViewFilterRule } from "@/common/setting-definition";
-import { Events, on } from "@/dataflow/events/Events";
 import Sortable from "sortablejs";
 
 export class FluentSidebar extends Component {

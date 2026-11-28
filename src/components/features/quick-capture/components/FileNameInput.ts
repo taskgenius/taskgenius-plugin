@@ -2,8 +2,6 @@ import {
 	App,
 	TFile,
 	AbstractInputSuggest,
-	prepareFuzzySearch,
-	SearchResult,
 	DropdownComponent,
 } from "obsidian";
 import { t } from "@/translations/helper";

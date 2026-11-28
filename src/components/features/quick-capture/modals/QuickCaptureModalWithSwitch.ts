@@ -2,14 +2,10 @@ import {
 	App,
 	Setting,
 	TFile,
-	Notice,
-	Platform,
-	MarkdownRenderer,
 	moment,
 } from "obsidian";
 import {
 	createEmbeddableMarkdownEditor,
-	EmbeddableMarkdownEditor,
 } from "@/editor-extensions/core/markdown-editor";
 import TaskProgressBarPlugin from "@/index";
 import { FileSuggest } from "@/components/ui/inputs/AutoComplete";
@@ -164,7 +160,7 @@ export class QuickCaptureModal extends BaseQuickCaptureModal {
 			cls: "quick-capture-section-title",
 		});
 
-		const editorContainer = editorPanel.createDiv({
+		editorPanel.createDiv({
 			cls: "quick-capture-modal-editor",
 		});
 

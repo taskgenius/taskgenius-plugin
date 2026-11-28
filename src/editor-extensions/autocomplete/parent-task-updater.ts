@@ -1,4 +1,4 @@
-import { App, Editor } from "obsidian";
+import { App } from "obsidian";
 import {
 	EditorState,
 	Text,
@@ -10,7 +10,6 @@ import { taskStatusChangeAnnotation } from "@/editor-extensions/task-operations/
 import TaskProgressBarPlugin from "@/index";
 import {
 	isLastWorkflowStageOrNotWorkflow,
-	workflowChangeAnnotation,
 } from "@/editor-extensions/workflow/workflow-handler";
 
 /**
@@ -270,7 +269,7 @@ function findTaskStatusChange(tr: Transaction): {
 						);
 						taskChangedLine = line.number;
 						return; // We found a new task, no need to continue checking
-					} catch (e) {
+					} catch {
 						// Line calculation might fail, continue with other checks
 					}
 				}
@@ -285,7 +284,7 @@ function findTaskStatusChange(tr: Transaction): {
 						const line = tr.newDoc.lineAt(fromB);
 						taskChangedLine = line.number;
 						return; // We found a new task, no need to continue checking
-					} catch (e) {
+					} catch {
 						// Line calculation might fail, continue with other checks
 					}
 				}
@@ -308,7 +307,7 @@ function findTaskStatusChange(tr: Transaction): {
 					if (oldPos >= 0 && oldPos < tr.startState.doc.length) {
 						oldLine = tr.startState.doc.lineAt(oldPos);
 					}
-				} catch (e) {
+				} catch {
 					// Line might not exist in old document
 				}
 

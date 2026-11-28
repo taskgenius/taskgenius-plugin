@@ -176,7 +176,6 @@ export class KanbanColumnComponent extends Component {
 
 		const startIndex = this.renderedTaskCount;
 		const endIndex = Math.min(startIndex + BATCH_SIZE, this.tasks.length);
-		let cardsAdded = false;
 
 		for (let i = startIndex; i < endIndex; i++) {
 			const task = this.tasks[i];
@@ -196,7 +195,6 @@ export class KanbanColumnComponent extends Component {
 				this.contentEl.insertBefore(card.element, this.sentinelEl);
 			}
 			this.renderedTaskCount++;
-			cardsAdded = true;
 		}
 
 		this.isLoadingMore = false;

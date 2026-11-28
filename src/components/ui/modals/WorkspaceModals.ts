@@ -3,8 +3,6 @@ import {
 	Notice,
 	Setting,
 	ButtonComponent,
-	setIcon,
-	ColorComponent,
 } from "obsidian";
 import type TaskProgressBarPlugin from "@/index";
 import { WorkspaceData } from "@/types/workspace";

@@ -34,7 +34,7 @@ export function registerQuickCaptureCommands(
 				editorView.dispatch({
 					effects: toggleQuickCapture.of(!stateField),
 				});
-			} catch (e) {
+			} catch {
 				// Field doesn't exist, create it with value true (to show panel)
 				editorView.dispatch({
 					effects: toggleQuickCapture.of(true),
@@ -61,7 +61,7 @@ export function registerQuickCaptureCommands(
 					editorView.dispatch({
 						effects: toggleQuickCapture.of(true),
 					});
-				} catch (e) {
+				} catch {
 					// No quick capture state found, try to add the extension first
 					// This is a simplified approach and might not work in all cases
 					plugin.registerEditorExtension([
@@ -74,7 +74,7 @@ export function registerQuickCaptureCommands(
 							editorView.dispatch({
 								effects: toggleQuickCapture.of(true),
 							});
-						} catch (e) {
+						} catch {
 							new Notice(
 								t(
 									"Could not open quick capture panel in the current editor",

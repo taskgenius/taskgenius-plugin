@@ -2,7 +2,7 @@
  * Version Manager for handling plugin version detection and upgrade logic
  */
 
-import { App, Component, Notice, requireApiVersion } from "obsidian";
+import { App, Component } from "obsidian";
 import { LocalStorageCache } from "../cache/local-storage-cache";
 import TaskProgressBarPlugin from "../index";
 

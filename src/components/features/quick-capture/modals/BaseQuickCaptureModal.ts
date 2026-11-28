@@ -417,7 +417,6 @@ export abstract class BaseQuickCaptureModal extends Modal {
 		}
 
 		// Save current state
-		const savedContent = this.capturedContent;
 		const savedMetadata = { ...this.taskMetadata };
 
 		// Update mode

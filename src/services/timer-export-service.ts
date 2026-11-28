@@ -1,5 +1,4 @@
 import { TaskTimerManager, TimerState } from "../managers/timer-manager";
-import { TaskTimerFormatter } from "./timer-format-service";
 
 /**
  * Data structure for timer export/import
@@ -462,14 +461,12 @@ export class TaskTimerExporter {
 		const lines = yamlString.split("\n");
 		const result: any = {};
 		const currentObject = result;
-		const objectStack: any[] = [result];
 		let currentKey = "";
 
 		for (const line of lines) {
 			const trimmedLine = line.trim();
 			if (!trimmedLine || trimmedLine.startsWith("#")) continue;
 
-			const indent = line.length - line.trimLeft().length;
 			const colonIndex = trimmedLine.indexOf(":");
 
 			if (colonIndex > 0) {

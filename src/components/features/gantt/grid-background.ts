@@ -1,5 +1,5 @@
 import { Component, App } from "obsidian";
-import { GanttTaskItem, Timescale, PlacedGanttTaskItem } from './gantt'; // Correctly imports PlacedGanttTaskItem now
+import { Timescale, PlacedGanttTaskItem } from './gantt'; // Correctly imports PlacedGanttTaskItem now
 import { DateHelper } from "@/utils/date/date-helper"; // Corrected import path again
 
 // Interface for parameters needed by the grid component
@@ -65,7 +65,6 @@ export class GridBackgroundComponent extends Component {
 			visibleEndDate,
 			totalWidth, // Still needed for horizontal line width
 			totalHeight,
-			visibleTasks, // Use filtered tasks
 			timescale,
 			rowHeight,
 			dateHelper, // Use passed dateHelper

@@ -1,9 +1,7 @@
 import {
-	Component,
 	DropdownComponent,
 	Notice,
 	setIcon,
-	Setting,
 } from "obsidian";
 import { ScheduledHabitProps } from "@/types/habit-card";
 import { HabitCard } from "./habitcard";

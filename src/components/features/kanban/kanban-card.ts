@@ -1,4 +1,4 @@
-import { App, Component, MarkdownRenderer, Menu, TFile } from "obsidian";
+import { App, Component } from "obsidian";
 import { Task } from "@/types/task"; // Adjust path
 import { MarkdownRendererComponent } from "@/components/ui/renderers/MarkdownRenderer"; // Adjust path
 import TaskProgressBarPlugin from "@/index"; // Adjust path

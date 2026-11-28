@@ -110,8 +110,6 @@ export class FileMetadataTaskUpdater {
 				};
 			}
 
-			// Read current file content
-			const content = await this.vault.read(file);
 			const frontmatterUpdates: Record<string, any> = {};
 
 			// Handle content changes (file renaming)

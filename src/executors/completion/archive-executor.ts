@@ -126,7 +126,7 @@ export class ArchiveActionExecutor extends BaseActionExecutor {
 						archiveFilePath,
 						`# Archive\n\n## ${archiveSection}\n\n`
 					);
-				} catch (error) {
+				} catch {
 					return this.createErrorResult(
 						`Failed to create archive file: ${archiveFilePath}`
 					);
@@ -235,7 +235,7 @@ export class ArchiveActionExecutor extends BaseActionExecutor {
 						archiveFilePath,
 						`# Archive\n\n## ${archiveSection}\n\n`
 					);
-				} catch (error) {
+				} catch {
 					return {
 						success: false,
 						error: `Failed to create archive file: ${archiveFilePath}`,

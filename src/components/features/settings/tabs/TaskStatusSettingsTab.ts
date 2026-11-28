@@ -196,7 +196,7 @@ export function renderTaskStatusSettingsTab(
 							excludeMarks.length = 0;
 
 							// Add new statuses to cycle and marks
-							for (const [symbol, name, type] of statuses) {
+							for (const [symbol, name] of statuses) {
 								const realName = name
 									.split("/")[0]
 									.trim();
@@ -770,7 +770,7 @@ export function renderTaskStatusSettingsTab(
 								const newMarks: Record<string, string> = {};
 
 								// Add new statuses to cycle and marks
-								for (const [symbol, name, type] of statuses) {
+								for (const [symbol, name] of statuses) {
 									const realName = name
 										.split("/")[0]
 										.trim();
@@ -1153,7 +1153,7 @@ function renderMultiCycleManagement(
 			cls: "status-cycle-controls",
 		});
 
-		const headerSetting = new Setting(controlsContainer)
+		new Setting(controlsContainer)
 			.addToggle((toggle) => {
 				toggle
 					.setValue(cycle.enabled)

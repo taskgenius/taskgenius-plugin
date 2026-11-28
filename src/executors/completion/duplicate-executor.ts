@@ -20,7 +20,7 @@ export class DuplicateActionExecutor extends BaseActionExecutor {
 		config: OnCompletionConfig,
 	): Promise<OnCompletionExecutionResult> {
 		const duplicateConfig = config as OnCompletionDuplicateConfig;
-		const { task, app } = context;
+		const { task } = context;
 
 		try {
 			const canvasUpdater = this.getCanvasTaskUpdater(context);
@@ -96,7 +96,7 @@ export class DuplicateActionExecutor extends BaseActionExecutor {
 							duplicateConfig.targetFile,
 							"",
 						);
-					} catch (error) {
+					} catch {
 						return this.createErrorResult(
 							`Failed to create target file: ${duplicateConfig.targetFile}`,
 						);
@@ -225,7 +225,7 @@ export class DuplicateActionExecutor extends BaseActionExecutor {
 				// Try to create the target file if it doesn't exist
 				try {
 					targetFileObj = await app.vault.create(targetFile, "");
-				} catch (error) {
+				} catch {
 					return this.createErrorResult(
 						`Failed to create target file: ${targetFile}`,
 					);

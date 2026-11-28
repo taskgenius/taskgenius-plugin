@@ -5,23 +5,17 @@
 
 import {
 	Setting,
-	DropdownComponent,
 	TextComponent,
-	ToggleComponent,
-	ButtonComponent,
 	Modal,
 	App,
 	Notice,
-	setIcon,
 } from "obsidian";
 import {
 	IcsSource,
 	IcsManagerConfig,
 	IcsTextReplacement,
-	IcsHolidayConfig,
 } from "@/types/ics";
 import {
-	isUrlIcsSource,
 	LegacyIcsSource,
 	AnyCalendarSource,
 } from "@/types/calendar-provider";
@@ -671,11 +665,11 @@ class IcsSourceModal extends Modal {
 					const ruleHeader = ruleContainer.createDiv(
 						"text-replacement-header",
 					);
-					const titleEl = ruleHeader.createEl("strong", {
+					ruleHeader.createEl("strong", {
 						text: rule.name || `Rule ${index + 1}`,
 					});
 
-					const statusEl = ruleHeader.createSpan({
+					ruleHeader.createSpan({
 						cls: `text-replacement-status ${
 							rule.enabled ? "enabled" : "disabled"
 						}`,
@@ -1395,7 +1389,7 @@ class TextReplacementModal extends Modal {
 						resultSpan.style.color = "#666";
 					}
 				}
-			} catch (error) {
+			} catch {
 				const resultSpan = testOutput.querySelector(
 					".test-result",
 				) as HTMLElement;
@@ -1500,7 +1494,7 @@ class TextReplacementModal extends Modal {
 		// Create test output first
 		testOutput = testContainer.createDiv("test-output");
 		testOutput.createEl("strong", { text: t("Output: ") });
-		const outputText = testOutput.createSpan({ cls: "test-result" });
+		testOutput.createSpan({ cls: "test-result" });
 
 		// Create test input
 		new Setting(testContainer)
@@ -1551,7 +1545,7 @@ class TextReplacementModal extends Modal {
 		// Test if the regex pattern is valid
 		try {
 			new RegExp(this.rule.pattern, this.rule.flags || "g");
-		} catch (error) {
+		} catch {
 			new Notice(t("Invalid regular expression pattern"));
 			return false;
 		}

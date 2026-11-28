@@ -1,4 +1,4 @@
-import { App, editorInfoField } from "obsidian";
+import { App } from "obsidian";
 import {
 	EditorState,
 	Text,
@@ -9,11 +9,8 @@ import TaskProgressBarPlugin from "../../index";
 import { taskStatusChangeAnnotation } from "./status-switcher";
 import { getTasksAPI } from "@/utils";
 import { priorityChangeAnnotation } from "../ui-widgets/priority-picker";
-import { parseTaskLine } from "@/utils/task/task-operations";
 import {
-	findPrimaryCycle,
 	getNextStatusPrimary,
-	findApplicableCycles,
 	getTaskStatusConfig,
 	getAllMarks,
 } from "@/utils/status-cycle-resolver";
@@ -593,7 +590,7 @@ export function handleCycleCompleteStatusTransaction(
 			try {
 				const line = tr.newDoc.lineAt(pos);
 				return line.text.includes("[") && line.text.includes("]");
-			} catch (e) {
+			} catch {
 				return false;
 			}
 		});
@@ -682,7 +679,6 @@ export function handleCycleCompleteStatusTransaction(
 
 	// Build a new list of changes to replace the original ones
 	const newChanges = [];
-	let completingTask = false;
 
 	// Process each task status change
 	for (const taskStatusInfo of taskStatusChanges) {
@@ -850,10 +846,6 @@ export function handleCycleCompleteStatusTransaction(
 			continue;
 		}
 
-		if (nextMark === "x" || nextMark === "X") {
-			completingTask = true;
-		}
-
 		// Log the status cycle for debugging
 		console.log(
 			`[Status Cycler] Cycling at position ${markPosition}: '${currentMark}' → '${nextMark}'`,
@@ -877,19 +869,6 @@ export function handleCycleCompleteStatusTransaction(
 		});
 		console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
 
-		const editorInfo = tr.startState.field(editorInfoField);
-		const change = newChanges[0];
-		const line = tr.newDoc.lineAt(change.from);
-		const task = parseTaskLine(
-			editorInfo?.file?.path || "",
-			line.text,
-			line.number,
-			plugin.settings.preferMetadataFormat,
-			plugin, // Pass plugin for configurable prefix support
-		);
-		// if (completingTask && task) {
-		// 	app.workspace.trigger("task-genius:task-completed", task);
-		// }
 		return {
 			changes: newChanges,
 			selection: tr.selection,

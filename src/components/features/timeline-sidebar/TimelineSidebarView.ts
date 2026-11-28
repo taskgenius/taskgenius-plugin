@@ -3,10 +3,7 @@ import {
 	WorkspaceLeaf,
 	setIcon,
 	moment,
-	Component,
 	debounce,
-	ButtonComponent,
-	Platform,
 	TFile,
 } from "obsidian";
 import { Task } from "@/types/task";
@@ -533,7 +530,6 @@ export class TimelineSidebarView extends ItemView {
 
 		// Check if task has enhanced metadata with time components
 		const enhancedMetadata = task.metadata as any;
-		const timeComponents = enhancedMetadata?.timeComponents;
 		const enhancedDates = enhancedMetadata?.enhancedDates;
 
 		// For completed tasks: prioritize due date, fallback to completed date

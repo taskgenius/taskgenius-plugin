@@ -4,17 +4,15 @@
  */
 
 import { App } from "obsidian";
-import { Task, EnhancedStandardTaskMetadata } from "../types/task";
+import { EnhancedStandardTaskMetadata } from "../types/task";
 import {
 	FileTask,
 	FileTaskManager,
 	FileTaskPropertyMapping,
-	FileTaskViewConfig,
 } from "../types/file-task";
-import { TFile } from "obsidian";
 import { FileSourceConfiguration } from "../types/file-source";
 import { TimeParsingService } from "../services/time-parsing-service";
-import { TimeComponent, EnhancedParsedTimeResult } from "../types/time-parsing";
+import { TimeComponent } from "../types/time-parsing";
 
 // BasesEntry interface (copied from types to avoid import issues)
 interface BasesEntry {

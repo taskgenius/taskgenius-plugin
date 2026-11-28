@@ -22,7 +22,6 @@ export function taskMarkCleanupExtension(): Extension {
 			if (fromA >= toA) return;
 
 			const deletedText = tr.startState.doc.sliceString(fromA, toA);
-			const insertedText = inserted.toString();
 
 			// Check if the deleted text contains task marks
 			if (containsTaskMarks(deletedText)) {
@@ -122,21 +121,4 @@ function cleanOrphanedMarks(line: string): string {
 
 	// Reconstruct the line with cleaned content
 	return taskMarker + cleanedContent;
-}
-
-/**
- * Check if marks in the line are orphaned (not properly associated with content)
- */
-function hasOrphanedMarks(line: string): boolean {
-	// Extract content after task marker
-	const taskMarkerMatch = line.match(/^\s*[-*+]\s*\[[^\]]*\]\s*(.*)/);
-	if (!taskMarkerMatch) return false;
-
-	const content = taskMarkerMatch[1];
-	
-	// Check if there are marks but no meaningful content
-	const hasMarks = containsTaskMarks(content);
-	const hasContent = content.replace(/[🔺⏫🔼🔽⏬️📅🛫⏳✅➕❌🆔⛔🏁🔁@#!\[\]]/g, '').trim().length > 0;
-
-	return hasMarks && !hasContent;
 }

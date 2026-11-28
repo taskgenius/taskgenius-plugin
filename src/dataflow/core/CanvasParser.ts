@@ -8,7 +8,6 @@ import {
 	CanvasTextData,
 	ParsedCanvasContent,
 	CanvasParsingOptions,
-	AllCanvasNodeData,
 } from "../../types/canvas";
 import { MarkdownTaskParser } from "./ConfigurableTaskParser";
 import { TaskParserConfig } from "../../types/TaskParserConfig";
@@ -141,7 +140,7 @@ export class CanvasParser {
 	private parseTasksFromCanvasContent(
 		parsedContent: ParsedCanvasContent
 	): Task[] {
-		const { textContent, filePath, textNodes } = parsedContent;
+		const { textContent, filePath } = parsedContent;
 
 		// Use the markdown parser to extract tasks from the combined text
 		const tasks = this.markdownParser.parseLegacy(textContent, filePath);

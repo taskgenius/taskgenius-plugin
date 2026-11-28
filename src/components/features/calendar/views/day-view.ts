@@ -1,7 +1,7 @@
 /**
  * @deprecated This file is deprecated. Use @taskgenius/calendar's DayView instead.
  */
-import { App, Component, moment } from "obsidian";
+import { App, moment } from "obsidian";
 import { CalendarEvent } from "@/components/features/calendar/index";
 import { renderCalendarEvent } from "../rendering/event-renderer";
 import { CalendarViewComponent, CalendarViewOptions } from "./base-view";
