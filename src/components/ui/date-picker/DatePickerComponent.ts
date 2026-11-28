@@ -215,20 +215,20 @@ export class DatePickerComponent extends Component {
 			cls: "calendar-grid",
 		});
 
-		// Day headers
-		const dayHeaders = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
-		dayHeaders.forEach((day) => {
-			grid.createDiv({
-				cls: "calendar-day-header",
-				text: day,
-			});
-		});
-
 		// Get first day of month and number of days
 		const firstDay = currentDate.clone().startOf("month");
 		const lastDay = currentDate.clone().endOf("month");
 		const startDate = firstDay.clone().startOf("week");
 		const endDate = lastDay.clone().endOf("week");
+
+		// Day headers: derived from the grid's first week so they follow the
+		// locale's first day of week used by startOf("week") above
+		for (let i = 0; i < 7; i++) {
+			grid.createDiv({
+				cls: "calendar-day-header",
+				text: startDate.clone().add(i, "day").format("dd"),
+			});
+		}
 
 		// Generate calendar days
 		const current = startDate.clone();
