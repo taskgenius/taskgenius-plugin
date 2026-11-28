@@ -21,7 +21,11 @@ import {
 	EmbeddableMarkdownEditor,
 } from "./markdown-editor";
 import TaskProgressBarPlugin from "../../index";
-import { saveCapture, processDateTemplates } from "@/utils/file/file-operations";
+import {
+	saveCapture,
+	processDateTemplates,
+	formatCaptureContent,
+} from "@/utils/file/file-operations";
 import { t } from "@/translations/helper";
 import "@/styles/quick-capture.scss";
 import { FileSuggest } from "@/components/ui/inputs/AutoComplete";
@@ -173,24 +177,7 @@ const handleSubmit = async (
 	}
 	
 	// Add task prefix if enabled
-	if (options.autoAddTaskPrefix !== false) { // Default to true
-		const prefix = options.taskPrefix || "- [ ]";
-		// Check if content doesn't already start with a task or list prefix
-		const taskPrefixes = ["- [ ]", "- [x]", "- [X]", "- [/]", "- [-]", "- [>]", "- ", "* ", "+ "];
-		const hasPrefix = taskPrefixes.some(p => content.trimStart().startsWith(p));
-		
-		if (!hasPrefix) {
-			// Handle multi-line content
-			const lines = content.split("\n");
-			content = lines.map(line => {
-				// Only add prefix to non-empty lines
-				if (line.trim()) {
-					return `${prefix} ${line.trim()}`;
-				}
-				return line;
-			}).join("\n");
-		}
-	}
+	content = formatCaptureContent(content, options);
 
 	try {
 		// Use the processed target path or determine based on target type
