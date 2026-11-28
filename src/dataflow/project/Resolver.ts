@@ -5,7 +5,7 @@ import { ProjectDataCache } from "@/cache/project-data-cache";
 
 export interface ProjectData {
   tgProject?: TgProject;
-  enhancedMetadata: Record<string, any>;
+  enhancedMetadata: Record<string, unknown>;
   timestamp: number;
   configSource?: string;
 }

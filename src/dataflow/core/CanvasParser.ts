@@ -13,6 +13,7 @@ import { MarkdownTaskParser } from "./ConfigurableTaskParser";
 import { TaskParserConfig } from "../../types/TaskParserConfig";
 import { getConfig } from "../../common/task-parser-config";
 import type TaskProgressBarPlugin from "../../index";
+import type { TFile } from "obsidian";
 
 /**
  * Default options for canvas parsing
@@ -309,13 +310,13 @@ export class CanvasParser {
 	 */
 	public static async parseCanvas(
 		plugin: TaskProgressBarPlugin,
-		file: { path: string },
+		file: TFile,
 		content?: string
 	): Promise<Task[]> {
 		const config = getConfig(plugin.settings.preferMetadataFormat, plugin);
 		const parser = new CanvasParser(config);
 		const filePath = file.path;
-		const text = content ?? await plugin.app.vault.cachedRead(file as any);
+		const text = content ?? await plugin.app.vault.cachedRead(file);
 		return parser.parseCanvasFile(text, filePath);
 	}
 }

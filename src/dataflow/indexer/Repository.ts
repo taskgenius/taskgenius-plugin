@@ -8,6 +8,7 @@ import { TaskIndexer } from "@/core/task-indexer";
 import { Storage } from "@/dataflow/persistence/Storage";
 import { emit, Events, Seq } from "@/dataflow/events/Events";
 import { normalizeTaskProject } from "@/utils/task/project-name";
+import type { FileFilterManager } from "@/managers/file-filter-manager";
 
 /**
  * Task Repository - combines TaskIndexer with Storage for a complete data layer
@@ -43,9 +44,9 @@ export class Repository {
 	}
 
 	/** Allow orchestrator to pass a central FileFilterManager down to indexer */
-	public setFileFilterManager(filterManager: any) {
+	public setFileFilterManager(filterManager?: FileFilterManager) {
 		// TaskIndexer has setFileFilterManager API
-		(this.indexer as any).setFileFilterManager?.(filterManager);
+		this.indexer.setFileFilterManager?.(filterManager);
 	}
 
 	/** Get all file paths currently present in the inline index */
@@ -611,7 +612,7 @@ export class Repository {
 		// are released. The Component base class' unload() walks _events and
 		// calls offref on each.
 		try {
-			(this.indexer as any).unload?.();
+			this.indexer.unload?.();
 		} catch (error) {
 			console.error("[Repository] Error unloading TaskIndexer:", error);
 		}

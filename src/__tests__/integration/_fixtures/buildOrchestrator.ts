@@ -15,6 +15,7 @@
 import { DataflowOrchestrator } from "@/dataflow/Orchestrator";
 import { DEFAULT_SETTINGS } from "@/common/setting-definition";
 import type { TaskProgressBarSettings } from "@/common/setting-definition";
+import type TaskProgressBarPlugin from "@/index";
 
 export interface VaultFile {
 	path: string;
@@ -393,7 +394,7 @@ export async function buildOrchestrator(
 		app as any,
 		vault as any,
 		metadataCache as any,
-		plugin,
+		plugin as unknown as TaskProgressBarPlugin,
 	);
 	plugin.dataflowOrchestrator = orchestrator;
 

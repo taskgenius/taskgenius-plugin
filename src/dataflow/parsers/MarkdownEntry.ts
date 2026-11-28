@@ -1,5 +1,6 @@
 import { MarkdownTaskParser } from "../core/ConfigurableTaskParser";
 import type { Task } from "../../types/task";
+import type { FrontMatterCache } from "obsidian";
 import { TaskParserConfig, MetadataParseMode } from "../../types/TaskParserConfig";
 
 // Default config for compatibility
@@ -23,7 +24,7 @@ const defaultConfig: TaskParserConfig = {
 
 const parser = new MarkdownTaskParser(defaultConfig);
 
-export async function parseMarkdown(content: string, filePath: string, fileMetadata?: Record<string, any>): Promise<Task[]> {
+export async function parseMarkdown(content: string, filePath: string, fileMetadata?: FrontMatterCache): Promise<Task[]> {
   // Use existing legacy output for compatibility
   return parser.parseLegacy(content, filePath, fileMetadata);
 }

@@ -7,7 +7,8 @@
  */
 
 import { App, TFile, Vault, MetadataCache, moment } from "obsidian";
-import { Task, CanvasTaskMetadata } from "@/types/task";
+import { Task, CanvasTaskMetadata, StandardTaskMetadata } from "@/types/task";
+import type { IcsTask } from "@/types/ics";
 import TaskProgressBarPlugin from "@/index";
 import {
 	createDailyNote,
@@ -397,7 +398,7 @@ export class WriteAPI {
 
 			// Handle FileSource (file-level) tasks differently
 			const isFileSourceTask =
-				(originalTask as any)?.metadata?.source === "file-source" ||
+				originalTask?.metadata?.source === "file-source" ||
 				originalTask.id.startsWith("file-source:");
 			if (isFileSourceTask) {
 				return this.updateFileSourceTask(
@@ -533,7 +534,8 @@ export class WriteAPI {
 
 			// Update metadata if changed
 			if (args.updates.metadata) {
-				const md: any = args.updates.metadata || {};
+				const md: Partial<StandardTaskMetadata> =
+					args.updates.metadata || {};
 				const mdKeys = Object.keys(md);
 				const onlyCompletionDate =
 					mdKeys.length > 0 &&
@@ -725,7 +727,7 @@ export class WriteAPI {
 							const mergedMd = {
 								...originalTask.metadata,
 								...args.updates.metadata,
-							} as any;
+							};
 							const completedFlag =
 								args.updates.status !== undefined ||
 								args.updates.completed !== undefined
@@ -935,7 +937,7 @@ export class WriteAPI {
 
 		if (hasStatusUpdate || hasCompletedUpdate || hasMetadataUpdates) {
 			try {
-				await this.app.fileManager.processFrontMatter(file, (fm) => {
+				await this.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
 					// Handle status update
 					if (hasStatusUpdate && updates.status !== undefined) {
 						// Map status symbol to metadata value using statusMapping
@@ -1114,13 +1116,13 @@ export class WriteAPI {
 					this.plugin.settings.fileSource?.fileTaskProperties || {};
 				const displayMode = settings.contentSource || "filename";
 				const preferFrontmatterTitle = settings.preferFrontmatterTitle;
-				const customContentField = (settings as any).customContentField;
+				const customContentField = settings.customContentField;
 
 				switch (displayMode) {
 					case "title": {
 						await this.app.fileManager.processFrontMatter(
 							file,
-							(fm) => {
+							(fm: Record<string, unknown>) => {
 								fm.title = updates.content;
 							},
 						);
@@ -1144,7 +1146,7 @@ export class WriteAPI {
 						if (customContentField) {
 							await this.app.fileManager.processFrontMatter(
 								file,
-								(fm) => {
+								(fm: Record<string, unknown>) => {
 									fm[customContentField] = updates.content;
 								},
 							);
@@ -1169,7 +1171,7 @@ export class WriteAPI {
 						} else if (preferFrontmatterTitle) {
 							await this.app.fileManager.processFrontMatter(
 								file,
-								(fm) => {
+								(fm: Record<string, unknown>) => {
 									fm.title = updates.content;
 								},
 							);
@@ -1200,7 +1202,7 @@ export class WriteAPI {
 						if (preferFrontmatterTitle) {
 							await this.app.fileManager.processFrontMatter(
 								file,
-								(fm) => {
+								(fm: Record<string, unknown>) => {
 									fm.title = updates.content;
 								},
 							);
@@ -1781,7 +1783,9 @@ export class WriteAPI {
 		for (const taskId of args.taskIds) {
 			const result = await this.updateTask({
 				taskId,
-				updates: { metadata: { dueDate: newDateMs } as any },
+				updates: {
+					metadata: { dueDate: newDateMs } as StandardTaskMetadata,
+				},
 			});
 
 			if (result.success) {
@@ -1992,7 +1996,7 @@ export class WriteAPI {
 			priority: args.priority,
 			startDate: args.startDate,
 			dueDate: args.dueDate,
-			heading: (args as any).heading,
+			heading: args.heading,
 			completed: !!args.completed,
 			completedDate: args.completedDate,
 		});
@@ -2414,7 +2418,7 @@ export class WriteAPI {
 				...args.updates,
 				metadata: {
 					...originalTask.metadata,
-					...(args.updates as any).metadata,
+					...args.updates.metadata,
 				},
 			} as Task<CanvasTaskMetadata>;
 
@@ -3060,7 +3064,7 @@ export class WriteAPI {
 		return (
 			task.id.startsWith("ics-") ||
 			task.filePath.startsWith("ics://") ||
-			(task as any).icsEvent !== undefined
+			(task as Partial<IcsTask>).icsEvent !== undefined
 		);
 	}
 
@@ -3084,7 +3088,7 @@ export class WriteAPI {
 
 			// Extract source ID from task
 			// ICS task ID format: ics-{sourceId}-{eventUid}
-			const icsTask = originalTask as any;
+			const icsTask = originalTask as Partial<IcsTask>;
 			const sourceId = icsTask.source?.id;
 
 			if (!sourceId) {
@@ -3199,7 +3203,7 @@ export class WriteAPI {
 
 			// Update icsEvent on the task if we got a new one back
 			if (result.event) {
-				(updatedTask as any).icsEvent = result.event;
+				(updatedTask as Partial<IcsTask>).icsEvent = result.event;
 			}
 
 			console.log(

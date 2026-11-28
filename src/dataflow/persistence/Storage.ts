@@ -1,4 +1,4 @@
-import type { Task, TaskCache } from "../../types/task";
+import type { Task, TaskCache, TgProject } from "../../types/task";
 import { LocalStorageCache } from "../../cache/local-storage-cache";
 
 /**
@@ -19,8 +19,8 @@ export interface ProjectRecord {
 	version: string;
 	schema: number;
 	data: {
-		tgProject?: any;
-		enhancedMetadata: Record<string, any>;
+		tgProject?: TgProject;
+		enhancedMetadata: Record<string, unknown>;
 	};
 }
 
@@ -30,6 +30,14 @@ export interface AugmentedRecord {
 	version: string;
 	schema: number;
 	data: Task[];
+}
+
+/** Versioned list record written by storeIcsEvents / storeFileTasks */
+interface VersionedListRecord<T> {
+	time: number;
+	version: string;
+	schema: number;
+	data: T[];
 }
 
 export interface ConsolidatedRecord {
@@ -77,7 +85,7 @@ export class Storage {
 	 * Generate content hash for cache validation
 	 * Using a simple hash function suitable for browser environment
 	 */
-	private generateHash(content: any): string {
+	private generateHash(content: unknown): string {
 		const str = JSON.stringify(content);
 		let hash = 0;
 		for (let i = 0; i < str.length; i++) {
@@ -198,7 +206,7 @@ export class Storage {
 	 */
 	async storeProject(
 		path: string,
-		data: { tgProject?: any; enhancedMetadata: Record<string, any> }
+		data: { tgProject?: TgProject; enhancedMetadata: Record<string, unknown> }
 	): Promise<void> {
 		const record: ProjectRecord = {
 			hash: this.generateHash(data),
@@ -269,7 +277,9 @@ export class Storage {
 	 */
 	async loadIcsEvents(): Promise<Task[]> {
 		try {
-			const cached = await this.cache.loadFile<any>(Keys.icsEvents());
+			const cached = await this.cache.loadFile<VersionedListRecord<Task>>(
+				Keys.icsEvents()
+			);
 			if (!cached || !cached.data) {
 				return [];
 			}
@@ -307,7 +317,9 @@ export class Storage {
 	 */
 	async loadFileTasks(): Promise<Map<string, Task>> {
 		try {
-			const cached = await this.cache.loadFile<any>(Keys.fileTasks());
+			const cached = await this.cache.loadFile<
+				VersionedListRecord<[string, Task]>
+			>(Keys.fileTasks());
 			if (!cached || !cached.data) {
 				return new Map();
 			}
@@ -381,14 +393,14 @@ export class Storage {
 	/**
 	 * Save arbitrary meta data (small JSON)
 	 */
-	async saveMeta<T = any>(key: string, value: T): Promise<void> {
-		await this.cache.storeFile(Keys.meta.custom(key), value as any);
+	async saveMeta<T = unknown>(key: string, value: T): Promise<void> {
+		await this.cache.storeFile(Keys.meta.custom(key), value);
 	}
 
 	/**
 	 * Load arbitrary meta data
 	 */
-	async loadMeta<T = any>(key: string): Promise<T | null> {
+	async loadMeta<T = unknown>(key: string): Promise<T | null> {
 		const rec = await this.cache.loadFile<T>(Keys.meta.custom(key));
 		return rec?.data ?? null;
 	}

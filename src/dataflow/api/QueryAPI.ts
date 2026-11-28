@@ -389,7 +389,7 @@ export class QueryAPI {
 			}
 
 			// Support legacy tgProject format
-			const metadata = task.metadata as any;
+			const metadata = task.metadata;
 			if (metadata?.tgProject?.name) {
 				projects.add(metadata.tgProject.name);
 			}
@@ -424,7 +424,7 @@ export class QueryAPI {
 			}
 
 			// Support legacy tgProject format
-			const metadata = task.metadata as any;
+			const metadata = task.metadata;
 			if (metadata?.tgProject?.name) {
 				projects.add(metadata.tgProject.name);
 			}
