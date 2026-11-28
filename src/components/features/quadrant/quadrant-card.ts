@@ -99,12 +99,10 @@ export class QuadrantCardComponent extends Component {
 			this.checkboxEl,
 		);
 
-		// Add change event listener for checkbox
+		// Toggle completion through the same handler as the "Complete" action,
+		// which resolves the configured completed / not-started marks.
 		this.registerDomEvent(checkbox, "change", () => {
-			const newStatus = checkbox.checked ? "x" : " ";
-			if (this.params.onTaskStatusUpdate) {
-				this.params.onTaskStatusUpdate(this.task.id, newStatus);
-			}
+			this.params.onTaskCompleted?.(this.task);
 		});
 
 		// Actions menu
