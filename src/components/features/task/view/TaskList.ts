@@ -11,6 +11,7 @@ export class TaskListRendererComponent extends Component {
 	private taskComponents: TaskListItemComponent[] = [];
 	private treeComponents: TaskTreeItemComponent[] = [];
 	private allTasksMap: Map<string, Task> = new Map(); // Store the full map
+	private treeTaskMap: Map<string, Task> = new Map(); // Tasks the tree view shows
 
 	// Event handlers to be set by the parent component
 	public onTaskSelected: (task: Task) => void;
@@ -237,16 +238,40 @@ export class TaskListRendererComponent extends Component {
 				? sortTasks(rootTasksToRender, sortCriteria, this.plugin.settings)
 				: rootTasksToRender.sort((a, b) => a.line - b.line);
 
+		// Ancestors outside the section are only context: keep the section's
+		// tasks with their subtasks, plus the ancestors leading to them, and
+		// leave out the ancestors' other children.
+		const treeTaskMap = new Map<string, Task>();
+		this.treeTaskMap = treeTaskMap;
+		const addWithSubtasks = (task: Task) => {
+			if (treeTaskMap.has(task.id)) return;
+			treeTaskMap.set(task.id, task);
+			task.metadata.children?.forEach((childId) => {
+				const childTask = allTasksMap.get(childId);
+				if (childTask) addWithSubtasks(childTask);
+			});
+		};
+		sectionTasks.forEach(addWithSubtasks);
+		sectionTasks.forEach((task) => {
+			let parentId = task.metadata.parent;
+			while (parentId && !treeTaskMap.has(parentId)) {
+				const parentTask = allTasksMap.get(parentId);
+				if (!parentTask) break;
+				treeTaskMap.set(parentId, parentTask);
+				parentId = parentTask.metadata.parent;
+			}
+		});
+
 		// --- Render Tree Items ---
 		orderedRootTasks.forEach((rootTask) => {
-			// Find direct children of this root task using the *full* map
+			// Find direct children of this root task in the tree's tasks
 			const directChildren: Task[] = [];
 			if (rootTask.metadata.children) {
 				rootTask.metadata.children.forEach((childId: string) => {
-					const childTask = allTasksMap.get(childId);
+					const childTask = treeTaskMap.get(childId);
 					if (childTask) {
 						directChildren.push(childTask);
-					} else {
+					} else if (!allTasksMap.has(childId)) {
 						console.warn(
 							`Child task ${childId} (parent: ${rootTask.id}) not found in allTasksMap.`,
 						);
@@ -261,8 +286,8 @@ export class TaskListRendererComponent extends Component {
 				this.context,
 				this.app,
 				0, // Root level is 0
-				directChildren, // Pass the actual children from the full map
-				allTasksMap, // Pass the full map for recursive building
+				directChildren,
+				treeTaskMap, // Tasks the tree may show, for recursive building
 				this.plugin,
 			);
 
@@ -308,6 +333,9 @@ export class TaskListRendererComponent extends Component {
 		// Update the task in the stored map first
 		if (this.allTasksMap.has(updatedTask.id)) {
 			this.allTasksMap.set(updatedTask.id, updatedTask);
+		}
+		if (this.treeTaskMap.has(updatedTask.id)) {
+			this.treeTaskMap.set(updatedTask.id, updatedTask);
 		}
 
 		// Try updating in list view components
