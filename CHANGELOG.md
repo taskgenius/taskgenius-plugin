@@ -3,6 +3,225 @@
 All notable changes to this project will be documented in this file.
 
 
+## [10.0.0](https://github.com/Quorafind/Obsidian-Task-Genius/compare/9.13.1...10.0.0) (2026-11-28)
+
+### Features
+
+* **migration:** version-keyed MigrationRegistry with tombstones (Phase 0 W1) ([12481c1](https://github.com/Quorafind/Obsidian-Task-Genius/commit/12481c1))
+  - Replaces the ad-hoc settings migration calls in loadSettings with a
+* **dataflow:** typed cache scope map + invariants checker (Phase 0 W4) ([fe4c976](https://github.com/Quorafind/Obsidian-Task-Genius/commit/fe4c976))
+  - W4a — Typed cache scope map
+* **calendar:** add Apple CalDAV two-way sync with write operations ([97f28e7](https://github.com/Quorafind/Obsidian-Task-Genius/commit/97f28e7))
+  - Implement createEvent, updateEvent, deleteEvent methods in AppleCaldavProvider
+* integrate calendar auth manager and update styles ([5610bc4](https://github.com/Quorafind/Obsidian-Task-Genius/commit/5610bc4))
+  - Register CalendarAuthManager in plugin entry point
+* **dataflow:** enhance WriteAPI and project data handling ([3d4c4ed](https://github.com/Quorafind/Obsidian-Task-Genius/commit/3d4c4ed))
+  - Extend WriteAPI with new task manipulation methods
+* **ics:** enhance ICS calendar integration ([c456c38](https://github.com/Quorafind/Obsidian-Task-Genius/commit/c456c38))
+  - Extend IcsManager with improved event parsing and caching
+* **calendar:** add Google/Outlook Calendar OAuth integration ([cfa4671](https://github.com/Quorafind/Obsidian-Task-Genius/commit/cfa4671))
+  - Add CalendarAuthManager with PKCE OAuth 2.0 flow
+* **widgets:** add embeddable widget system with codeblock support ([bb3cc33](https://github.com/Quorafind/Obsidian-Task-Genius/commit/bb3cc33))
+  - Introduce a new widget architecture for embedding task views directly in
+* **settings:** add modal settings interface with vertical tabs ([c3165c5](https://github.com/Quorafind/Obsidian-Task-Genius/commit/c3165c5))
+  - Introduce a new SettingsModal component that provides a full-featured
+
+### Bug Fixes
+
+* **migration:** keep the timeline sidebar for users upgrading to 10.0.0 ([b9b9e9c](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b9b9e9c))
+  - #612 made Enable Timeline Sidebar gate every way the sidebar opens and
+* **settings:** align entry page section headings with their grids ([f963c8c](https://github.com/Quorafind/Obsidian-Task-Genius/commit/f963c8c))
+  - Setting headings get 16px inline padding in Obsidian 1.15's settings
+* **settings:** use setHeading for the settings entry page sections ([6f09fdd](https://github.com/Quorafind/Obsidian-Task-Genius/commit/6f09fdd))
+  - The Obsidian review action raises
+* **lint:** reset inline styles without static style assignments ([43ce6ef](https://github.com/Quorafind/Obsidian-Task-Genius/commit/43ce6ef))
+  - The Obsidian review action raises obsidianmd/no-static-styles-assignment
+* **lint:** use the u flag for emoji character classes and drop useless escapes ([5ca3784](https://github.com/Quorafind/Obsidian-Task-Genius/commit/5ca3784))
+  - Scanner rules: no-misleading-character-class 85 -> 0,
+* **timeline:** enable the timeline sidebar by default ([aa79dad](https://github.com/Quorafind/Obsidian-Task-Genius/commit/aa79dad))
+  - Now that the option actually gates the sidebar, a false default would
+* **settings:** apply the LYTMode status theme ([84933b3](https://github.com/Quorafind/Obsidian-Task-Genius/commit/84933b3))
+  - The theme picker looked up `value.toLowerCase() + "SupportedStatuses"`
+* **mcp:** start the MCP server again on plugin load ([f5e2495](https://github.com/Quorafind/Obsidian-Task-Genius/commit/f5e2495))
+  - The entry-point refactor in f28ea8e9 removed the code that created and
+* **icons:** load checkbox icon styles from styles.css ([9f3f0af](https://github.com/Quorafind/Obsidian-Task-Genius/commit/9f3f0af))
+  - TaskGeniusIconManager generated its CSS at runtime, one rule set per
+* **security:** evaluate progress text expressions without new Function ([473b6fe](https://github.com/Quorafind/Obsidian-Task-Genius/commit/473b6fe))
+  - Obsidian's directory scanner reports the Function constructor as an
+* **security:** stop assigning HTML strings to innerHTML ([50b8961](https://github.com/Quorafind/Obsidian-Task-Genius/commit/50b8961))
+  - Obsidian's directory scanner reports innerHTML assignments as errors
+* **render:** hide the legacy 🚀 start date in task text ([5536ef9](https://github.com/Quorafind/Obsidian-Task-Genius/commit/5536ef9))
+  - Task lists render content through clearAllMarks, which stripped 🛫
+* **fluent:** guard saving the cleared project filter by API version ([599db6c](https://github.com/Quorafind/Obsidian-Task-Genius/commit/599db6c))
+  - Obsidian's review scanner (no-unsupported-api) flags the new
+* **dataflow:** pass the file task to project detection as Task ([935e525](https://github.com/Quorafind/Obsidian-Task-Genius/commit/935e525))
+  - Obsidian's review scanner flags passing the untyped event payload task
+* **task-edit:** type previous date lookups without any ([6bc7b79](https://github.com/Quorafind/Obsidian-Task-Genius/commit/6bc7b79))
+  - Obsidian's review scanner flags the (metadata as any) / Record<string, any>
+* **timeline:** mark fire-and-forget sidebar activation as void ([e7cd3d9](https://github.com/Quorafind/Obsidian-Task-Genius/commit/e7cd3d9))
+  - Obsidian's review scanner (no-floating-promises) flags the unawaited
+* **kanban:** map the "Lowest" priority column to priority 1 ([1bbcb69](https://github.com/Quorafind/Obsidian-Task-Genius/commit/1bbcb69))
+  - getColumnValueFromTitle checked title.includes("Low") before "Lowest",
+* **auto-date:** write canonical start date marker and read legacy one ([b22b9ad](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b22b9ad))
+  - The auto date manager wrote start dates as 🚀 while the parser, task
+* **write:** keep trailing block reference last when writing metadata ([afc9ebc](https://github.com/Quorafind/Obsidian-Task-Genius/commit/afc9ebc))
+  - WriteAPI appended or regenerated metadata on the whole task line, so a
+* **fluent:** stop auto-collapse from undoing the side-leaf toggle ([8bfef2f](https://github.com/Quorafind/Obsidian-Task-Genius/commit/8bfef2f))
+  - The narrow-pane auto-collapse calls toggleSidebar(), which in side-leaves
+* **settings:** re-render settings tabs after changes in the modal ([2e02691](https://github.com/Quorafind/Obsidian-Task-Genius/commit/2e02691))
+  - Tab renderers get the SettingsModal as `settingTab` and call
+* **timeline:** make "Enable Timeline Sidebar" gate the sidebar ([7154cb4](https://github.com/Quorafind/Obsidian-Task-Genius/commit/7154cb4))
+  - The setting was only checked for auto-open: the command always opened
+* **settings:** make status cycle name and mark inputs editable ([08baf85](https://github.com/Quorafind/Obsidian-Task-Genius/commit/08baf85))
+  - The status reorder Sortable filters ".setting-item", which wraps every
+* **calendar:** make the year view scrollable when it does not fit ([153042e](https://github.com/Quorafind/Obsidian-Task-Genius/commit/153042e))
+  - The year view renders into the TG calendar's .tg-view-container, which
+* **calendar:** update the date label on prev/next/today ([512a94e](https://github.com/Quorafind/Obsidian-Task-Genius/commit/512a94e))
+  - With the TG calendar mounted, navigate() and goToToday() moved the
+* **dataflow:** apply project detection to File Source tasks ([1c1943a](https://github.com/Quorafind/Obsidian-Task-Genius/commit/1c1943a))
+  - File Source tasks went straight to the repository without project
+* **status:** use configured marks in task details status selector ([4b6eeb5](https://github.com/Quorafind/Obsidian-Task-Genius/commit/4b6eeb5))
+  - StatusComponent took the first mark of each taskStatuses group (">" for
+* **project:** resolve #project/ tags to the file's detected project ([419fffc](https://github.com/Quorafind/Obsidian-Task-Genius/commit/419fffc))
+  - Tags cannot hold spaces, so the write path stores a detected project
+* **filter:** open the Add filter dropdown in the view's window ([9fe47bd](https://github.com/Quorafind/Obsidian-Task-Genius/commit/9fe47bd))
+  - FilterDropdown appended itself to the main window's document.body and
+* **quadrant:** complete tasks from the Matrix card checkbox ([e304c6b](https://github.com/Quorafind/Obsidian-Task-Genius/commit/e304c6b))
+  - The card checkbox sent a hardcoded "x"/" " mark via onTaskStatusUpdate,
+* **dataflow:** normalise project values before tasks are stored ([2421cae](https://github.com/Quorafind/Obsidian-Task-Genius/commit/2421cae))
+  - Non-string frontmatter project values (number, list, [[link]]) reached
+* **inline-editor:** stop saving typed metadata on a timer ([6440030](https://github.com/Quorafind/Obsidian-Task-Genius/commit/6440030))
+  - Every input event in an inline metadata field queued an 800 ms debounced
+* **fluent:** persist status changes from the Status (kanban) view ([b34c1ae](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b34c1ae))
+  - Fluent built the ViewComponentManager handlers without onTaskStatusUpdate,
+* **recurrence:** skip weekends for "every weekday" tasks ([5e1328e](https://github.com/Quorafind/Obsidian-Task-Genius/commit/5e1328e))
+  - The "every <unit>" fallback in calculateNextDueDate had no weekday case,
+* **quick-capture:** format sidebar captures as tasks ([f6ff905](https://github.com/Quorafind/Obsidian-Task-Genius/commit/f6ff905))
+  - The timeline sidebar Quick Capture passed the raw editor text to
+* **fluent:** apply status chosen from the Switch status menu ([8fa319f](https://github.com/Quorafind/Obsidian-Task-Genius/commit/8fa319f))
+  - The multi-cycle menu items built the updated task first and passed it as
+* **task-edit:** keep task time when saving dates from date inputs ([b233f46](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b233f46))
+  - localDateStringToTimestamp stored picked dates at 12:00 UTC (20:00 in
+* **recurrence:** shift all task dates with the next occurrence ([ffab629](https://github.com/Quorafind/Obsidian-Task-Genius/commit/ffab629))
+  - createRecurringTask wrote the computed date only into the base field and
+* **quick-capture:** normalize target path before looking up the file ([355879f](https://github.com/Quorafind/Obsidian-Task-Genius/commit/355879f))
+  - saveCapture looked the target up by the raw joined path, so a daily note
+* **fluent:** drop sidebar project filter when switching views ([7a6e5c3](https://github.com/Quorafind/Obsidian-Task-Genius/commit/7a6e5c3))
+  - Selecting a project in the sidebar adds a project filter group to the
+* **date-picker:** align weekday headers with locale week start ([fd26263](https://github.com/Quorafind/Obsidian-Task-Genius/commit/fd26263))
+  - The grid starts at startOf("week"), which follows the moment locale
+* **release:** honor changelog preset types; backfill beta.6 notes ([dff841d](https://github.com/Quorafind/Obsidian-Task-Genius/commit/dff841d))
+  - @release-it/conventional-changelog 10.0.2 passed only preset.name to the
+* **dataflow:** close lifecycle and worker hazards (Phase 0 W2/W2-bis/W3) ([1de55f4](https://github.com/Quorafind/Obsidian-Task-Genius/commit/1de55f4))
+  - Three related stability fixes that the v10 deprecation work needs to
+* **release:** correct require path in beta-continue config ([c9971b8](https://github.com/Quorafind/Obsidian-Task-Genius/commit/c9971b8))
+
+### Refactors
+
+* **lint:** drop the redundant jest namespace augmentation ([7cc4a99](https://github.com/Quorafind/Obsidian-Task-Genius/commit/7cc4a99))
+  - test-setup.ts re-declared jest.Mock's call signature in a global
+* **lint:** build the About tab donate link with DOM APIs ([12d9c62](https://github.com/Quorafind/Obsidian-Task-Genius/commit/12d9c62))
+  - The donate button was replaced by assigning an HTML string to
+* **lint:** replace explicit any in shared metadata and event contracts ([d283c32](https://github.com/Quorafind/Obsidian-Task-Genius/commit/d283c32))
+  - Scanner rule: @typescript-eslint/no-explicit-any ("Unexpected any").
+* **lint:** replace explicit any in dataflow workers ([82b15af](https://github.com/Quorafind/Obsidian-Task-Genius/commit/82b15af))
+  - Scanner rule: @typescript-eslint/no-explicit-any ("Unexpected any").
+* **lint:** replace explicit any in the dataflow layer ([b960659](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b960659))
+  - Scanner rule: @typescript-eslint/no-explicit-any ("Unexpected any").
+* **lint:** replace explicit any in utils, parsers, cache and core ([0627aac](https://github.com/Quorafind/Obsidian-Task-Genius/commit/0627aac))
+  - Scanner rule: @typescript-eslint/no-explicit-any ("Unexpected any").
+* **lint:** replace explicit any in shared type definitions ([04344c9](https://github.com/Quorafind/Obsidian-Task-Genius/commit/04344c9))
+  - Scanner rule: @typescript-eslint/no-explicit-any ("Unexpected any").
+* **lint:** replace explicit any in mcp, services and misc modules ([04d1141](https://github.com/Quorafind/Obsidian-Task-Genius/commit/04d1141))
+  - Scanner rule @typescript-eslint/no-explicit-any ("Unexpected any") in
+* **lint:** replace explicit any in editor extensions, pages and commands ([30db641](https://github.com/Quorafind/Obsidian-Task-Genius/commit/30db641))
+  - Scanner rule @typescript-eslint/no-explicit-any:
+* **lint:** replace explicit any in managers ([69cee16](https://github.com/Quorafind/Obsidian-Task-Genius/commit/69cee16))
+  - Scanner rule @typescript-eslint/no-explicit-any:
+* **lint:** replace explicit any in on-completion, workflow and quick-capture components ([40980f5](https://github.com/Quorafind/Obsidian-Task-Genius/commit/40980f5))
+  - Scanner rule @typescript-eslint/no-explicit-any in
+* **lint:** replace explicit any in shared ui components ([bdd5c9a](https://github.com/Quorafind/Obsidian-Task-Genius/commit/bdd5c9a))
+  - Scanner rule @typescript-eslint/no-explicit-any in src/components/ui:
+* **lint:** replace explicit any in calendar, gantt, kanban and related views ([b26c13e](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b26c13e))
+  - Scanner rule: @typescript-eslint/no-explicit-any.
+* **lint:** replace explicit any in settings and onboarding components ([03e35fc](https://github.com/Quorafind/Obsidian-Task-Genius/commit/03e35fc))
+  - Scanner rule @typescript-eslint/no-explicit-any in
+* **lint:** replace explicit any in task view and table components ([33f9146](https://github.com/Quorafind/Obsidian-Task-Genius/commit/33f9146))
+  - Scanner rule: @typescript-eslint/no-explicit-any
+* **lint:** replace explicit any in fluent view components ([1e588bc](https://github.com/Quorafind/Obsidian-Task-Genius/commit/1e588bc))
+  - Scanner rule: @typescript-eslint/no-explicit-any
+* **lint:** tighten union, enum, function and this typings ([6889de2](https://github.com/Quorafind/Obsidian-Task-Genius/commit/6889de2))
+  - Scanner rules (before -> after):
+* **lint:** drop unnecessary type assertions ([e5cbb36](https://github.com/Quorafind/Obsidian-Task-Genius/commit/e5cbb36))
+  - Scanner rule @typescript-eslint/no-unnecessary-type-assertion: 385 -> 0.
+* **lint:** move static inline styles into stylesheet classes ([798abfe](https://github.com/Quorafind/Obsidian-Task-Genius/commit/798abfe))
+  - Scanner rule obsidianmd/no-static-styles-assignment: 101 -> 0.
+* **lint:** stop passing promises where void is expected ([9b74bc2](https://github.com/Quorafind/Obsidian-Task-Genius/commit/9b74bc2))
+  - Scanner rules:
+* **lint:** mark fire-and-forget promises explicitly ([464cfc3](https://github.com/Quorafind/Obsidian-Task-Genius/commit/464cfc3))
+  - Scanner rule @typescript-eslint/no-floating-promises: 249 -> 0.
+* **lint:** guard Node modules, drop confirm() and plugin-as-component ([cc68311](https://github.com/Quorafind/Obsidian-Task-Genius/commit/cc68311))
+  - Scanner rules:
+* **lint:** keep view preferences in vault-scoped localStorage ([ce1b7e8](https://github.com/Quorafind/Obsidian-Task-Genius/commit/ce1b7e8))
+  - Scanner rule no-restricted-globals (raw localStorage): 19 -> 0
+* **lint:** narrow files with instanceof and cross-window instanceOf ([0ec85fa](https://github.com/Quorafind/Obsidian-Task-Genius/commit/0ec85fa))
+  - Scanner rules:
+* **lint:** replace deprecated API usage ([e5df435](https://github.com/Quorafind/Obsidian-Task-Genius/commit/e5df435))
+  - Scanner rule @typescript-eslint/no-deprecated: 48 -> 0
+* **lint:** fix empty blocks, expression statements and small JS findings ([c825af1](https://github.com/Quorafind/Obsidian-Task-Genius/commit/c825af1))
+  - Scanner rules:
+* **lint:** remove unused imports, locals and catch bindings ([ee4bb37](https://github.com/Quorafind/Obsidian-Task-Genius/commit/ee4bb37))
+  - Scanner rule @typescript-eslint/no-unused-vars: 392 -> 0
+* **lint:** use the right window's document for popout windows ([e66c414](https://github.com/Quorafind/Obsidian-Task-Genius/commit/e66c414))
+  - Scanner rules: obsidianmd/prefer-active-doc 68 -> 4,
+* **lint:** use window-scoped timers for popout window compatibility ([938a238](https://github.com/Quorafind/Obsidian-Task-Genius/commit/938a238))
+  - Scanner rule obsidianmd/prefer-window-timers: 220 -> 0.
+* **lint:** use Obsidian createDiv/createSpan/createFragment helpers ([e973b87](https://github.com/Quorafind/Obsidian-Task-Genius/commit/e973b87))
+  - Clear the obsidianmd/prefer-create-el scanner findings:
+* **lint:** wrap switch cases with lexical declarations in blocks ([0b3b748](https://github.com/Quorafind/Obsidian-Task-Genius/commit/0b3b748))
+  - Scanner rule no-case-declarations: 113 -> 0.
+* **project:** type project-name helpers without any ([682480b](https://github.com/Quorafind/Obsidian-Task-Genius/commit/682480b))
+  - Obsidian's review scanner flags the Record<string, any> metadata access
+* **project:** type project-name helpers without any ([b644602](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b644602))
+  - Obsidian's review scanner flags the Record<string, any> metadata access
+* **project:** add shared project name normalisation helpers ([309ca2c](https://github.com/Quorafind/Obsidian-Task-Genius/commit/309ca2c))
+  - Project values from tags, inline fields, frontmatter, detection and File
+* **v10:** modularize entry + gantt year-view and project grouping fixes ([f28ea8e](https://github.com/Quorafind/Obsidian-Task-Genius/commit/f28ea8e))
+  - Decompose the monolithic plugin entry into bootstrap modules and extracted
+* **settings:** improve settings modal UI and tabs ([00ac2b0](https://github.com/Quorafind/Obsidian-Task-Genius/commit/00ac2b0))
+  - Update SettingsModal with calendar settings integration
+* **styles:** migrate from CSS to SCSS ([7116bb1](https://github.com/Quorafind/Obsidian-Task-Genius/commit/7116bb1))
+  - Convert all .css files to .scss format
+
+### Documentation
+
+* **changelog:** backfill commits hidden from 9.14.0-beta.5 notes ([d335945](https://github.com/Quorafind/Obsidian-Task-Genius/commit/d335945))
+  - Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+* **v10:** self-contained worktree briefs for Phase 1-4 ([d5d03cf](https://github.com/Quorafind/Obsidian-Task-Genius/commit/d5d03cf))
+  - Splits the v10 Phase 1-4 work into 5 self-contained briefs in
+* Phase 0 deferred items + Phase 1-4 worktree split plan ([e90fc53](https://github.com/Quorafind/Obsidian-Task-Genius/commit/e90fc53))
+  - PHASE0_DEFERRED.md tracks the two W6 items that couldn't ship in Phase 0:
+* update README and simplify DEVELOPMENT structure ([b1caa05](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b1caa05))
+  - Update README installation links to correct GitHub repo
+
+### Tests
+
+* pin suite timezone to UTC+8; relax suggest perf budget on CI ([fdc02ae](https://github.com/Quorafind/Obsidian-Task-Genius/commit/fdc02ae))
+  - Date fixtures hardcode epoch values for local midnight in UTC+8, so the
+* **dataflow:** critical-path integration tests (Phase 0 W5) ([d583e96](https://github.com/Quorafind/Obsidian-Task-Genius/commit/d583e96))
+  - Adds three integration tests that exercise the full dataflow pipeline
+* **dataflow:** add integration test fixtures for orchestrator ([dd3fe89](https://github.com/Quorafind/Obsidian-Task-Genius/commit/dd3fe89))
+  - Phase 0 W0 of the v10 refactor: introduce a buildOrchestrator()
+
+### Styles
+
+* apply eslint --fix (prefer-const, no-inferrable-types) ([e30638d](https://github.com/Quorafind/Obsidian-Task-Genius/commit/e30638d))
+  - Mechanical auto-fix only: let -> const for never-reassigned bindings and
+* format test files with consistent spacing ([4d3116c](https://github.com/Quorafind/Obsidian-Task-Genius/commit/4d3116c))
+  - Apply consistent code formatting to integration test files
+* **fluent:** simplify theme by removing redundant backgrounds and borders ([62f235a](https://github.com/Quorafind/Obsidian-Task-Genius/commit/62f235a))
+  - Comment out background-color on sidebar container
+
 ## [9.13.1](https://github.com/Quorafind/Obsidian-Task-Genius/compare/9.13.0...9.13.1) (2025-12-11)
 
 ## [9.13.0](https://github.com/Quorafind/Obsidian-Task-Genius/compare/9.12.6...9.13.0) (2025-12-09)
