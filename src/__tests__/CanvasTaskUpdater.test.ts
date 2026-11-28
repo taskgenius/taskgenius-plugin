@@ -890,7 +890,7 @@ describe('CanvasTaskUpdater', () => {
     });
 
     describe('duplicateCanvasTask', () => {
-        const today = new Date().toISOString().split('T')[0];
+        const today = toLocalDateString(Date.now());
 
         const createCanvasTask = (status: string, content: string): Task<CanvasTaskMetadata> => ({
             id: `task-${status}-${content}`,

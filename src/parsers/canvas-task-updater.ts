@@ -9,6 +9,7 @@ import type TaskProgressBarPlugin from "../index";
 import { Events, emit } from "../dataflow/events/Events";
 import { CanvasParser } from "../dataflow/core/CanvasParser";
 import { formatDate as formatDateSmart } from "@/utils/date/date-utils";
+import { getTodayLocalDateString } from "@/utils/date/date-formatter";
 import { getPrimaryCompletedStatusMark } from "@/modules/view-tasks/completedStatusPredicate";
 import { isClosedStatusMark } from "@/modules/view-tasks/closedStatusPredicate";
 
@@ -882,7 +883,7 @@ export class CanvasTaskUpdater {
 			}
 
 			// Add duplicate indicator
-			const timestamp = new Date().toISOString().split("T")[0];
+			const timestamp = getTodayLocalDateString();
 			duplicateContent += ` (duplicated ${timestamp})`;
 
 			// Add to target location
