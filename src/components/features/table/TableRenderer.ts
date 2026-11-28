@@ -1333,7 +1333,8 @@ export class TableRenderer extends Component {
 						t("Auto-assigned") + `: ${tgProject.source}`;
 			}
 
-			indicator.innerHTML = `<span class="indicator-icon">${indicatorIcon}</span>`;
+			indicator.empty();
+			indicator.createSpan({ cls: "indicator-icon", text: indicatorIcon });
 			indicator.title = indicatorTitle;
 
 			if (isReadonly) {

@@ -12,31 +12,72 @@ import { t } from "@/translations/helper";
 import { EventDetailModal } from "../habit";
 import { getTodayLocalDateString } from "@/utils/date/date-formatter";
 
-function renderPieDotSVG(completed: number, total: number): string {
-	if (total <= 0) return "";
+/**
+ * Render a small circular progress dot into `parent` (built with DOM APIs,
+ * not an HTML string).
+ */
+export function renderPieDot(
+	parent: HTMLElement,
+	completed: number,
+	total: number
+): void {
+	if (total <= 0) return;
 	const percentage = (completed / total) * 100;
 	const radius = 8; // SVG viewbox units
 	const circumference = 2 * Math.PI * radius;
 	const offset = circumference - (percentage / 100) * circumference;
 
 	// Simple SVG circle progress
-	return `
-        <svg viewBox="0 0 20 20" width="100%" height="100%">
-            <circle cx="10" cy="10" r="${radius}" fill="transparent" stroke="var(--background-modifier-border)" stroke-width="3"></circle>
-            <circle cx="10" cy="10" r="${radius}" fill="transparent"
-                    stroke="var(--interactive-accent)"
-                    stroke-width="3"
-                    stroke-dasharray="${circumference}"
-                    stroke-dashoffset="${offset}"
-                    transform="rotate(-90 10 10)">
-            </circle>
-            ${
-				completed > 0
-					? `<text x="10" y="10" text-anchor="middle" dy=".3em" font-size="8px" fill="var(--text-muted)">${completed}</text>`
-					: ""
-			}
-        </svg>
-    `;
+	const svg = appendSvg(parent, "svg", {
+		viewBox: "0 0 20 20",
+		width: "100%",
+		height: "100%",
+	});
+	appendSvg(svg, "circle", {
+		cx: 10,
+		cy: 10,
+		r: radius,
+		fill: "transparent",
+		stroke: "var(--background-modifier-border)",
+		"stroke-width": 3,
+	});
+	appendSvg(svg, "circle", {
+		cx: 10,
+		cy: 10,
+		r: radius,
+		fill: "transparent",
+		stroke: "var(--interactive-accent)",
+		"stroke-width": 3,
+		"stroke-dasharray": circumference,
+		"stroke-dashoffset": offset,
+		transform: "rotate(-90 10 10)",
+	});
+	if (completed > 0) {
+		const text = appendSvg(svg, "text", {
+			x: 10,
+			y: 10,
+			"text-anchor": "middle",
+			dy: ".3em",
+			"font-size": "8px",
+			fill: "var(--text-muted)",
+		});
+		text.textContent = String(completed);
+	}
+}
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function appendSvg(
+	parent: Element,
+	tag: string,
+	attrs: Record<string, string | number>
+): SVGElement {
+	const el = parent.ownerDocument.createElementNS(SVG_NS, tag);
+	for (const [name, value] of Object.entries(attrs)) {
+		el.setAttribute(name, String(value));
+	}
+	parent.appendChild(el);
+	return el;
 }
 
 export class ScheduledHabitCard extends HabitCard {
@@ -97,7 +138,7 @@ export class ScheduledHabitCard extends HabitCard {
 					? this.habit.events.length
 					: 0;
 				const pieDiv = createDiv({ cls: "pie-dot-container" });
-				pieDiv.innerHTML = renderPieDotSVG(completedCount, totalEvents);
+				renderPieDot(pieDiv, completedCount, totalEvents);
 				// Add tooltip showing completed events for the day
 				const tooltipText = Object.entries(value)
 					.map(([name, detail]) =>
