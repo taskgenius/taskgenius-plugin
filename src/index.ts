@@ -56,6 +56,7 @@ import { getStatusIcon, getTaskGeniusIcon } from "./icon";
 import { RewardManager } from "./managers/reward-manager";
 import { HabitManager } from "./managers/habit-manager";
 import { TaskGeniusIconManager } from "./managers/icon-manager";
+import { McpServerManager } from "./mcp/McpServerManager";
 import { monitorTaskCompletedExtension } from "./editor-extensions/task-operations/completion-monitor";
 import { IcsManager } from "./managers/ics-manager";
 import { CalendarAuthManager } from "./managers/calendar-auth-manager";
@@ -167,7 +168,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 	// URI handler instance
 	uriHandler?: ObsidianUriHandler;
 
-	mcpServerManager?: any;
+	mcpServerManager?: McpServerManager;
 
 	// OnCompletion manager instance
 	onCompletionManager?: OnCompletionManager;
@@ -306,8 +307,14 @@ export default class TaskProgressBarPlugin extends Plugin {
 			this.taskGeniusIconManager = new TaskGeniusIconManager(this);
 			this.addChild(this.taskGeniusIconManager);
 
-			// Initialize Notification Manager (desktop only)
+			// Initialize MCP Server Manager and Notification Manager (desktop only)
 			if (Platform.isDesktopApp) {
+				// Starts the MCP server only when it is enabled in settings
+				this.mcpServerManager = new McpServerManager(this);
+				this.mcpServerManager.initialize().catch((error) => {
+					console.error("Failed to initialize MCP server:", error);
+				});
+
 				this.notificationManager = new DesktopIntegrationManager(this);
 				this.addChild(this.notificationManager);
 
@@ -941,6 +948,17 @@ export default class TaskProgressBarPlugin extends Plugin {
 						"Error cleaning up dataflow orchestrator:",
 						error,
 					);
+				}),
+			);
+		}
+
+		// Stop the MCP server (desktop only, async — capture into asyncTasks)
+		if (this.mcpServerManager) {
+			const mcp = this.mcpServerManager;
+			this.mcpServerManager = undefined;
+			asyncTasks.push(
+				mcp.cleanup().catch((error) => {
+					console.error("Error cleaning up MCP server:", error);
 				}),
 			);
 		}
