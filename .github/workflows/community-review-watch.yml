@@ -1,0 +1,43 @@
+name: Community directory watch
+
+# Checks Task Genius on community.obsidian.md twice a day, so a hidden or
+# unlisted plugin, or Error-level review findings on the current release, are
+# noticed right away. On a problem it opens/updates the
+# "Community directory alert: Task Genius" issue (label: community-review) and
+# the run fails, which also sends GitHub's failed-workflow email. When the
+# check passes again, the issue is closed. See
+# .github/scripts/community-review-watch.mjs.
+
+on:
+    schedule:
+        - cron: "17 1,13 * * *"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    issues: write
+
+concurrency:
+    group: community-review-watch
+    cancel-in-progress: false
+
+jobs:
+    watch:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  sparse-checkout: |
+                      manifest.json
+                      .github/scripts
+                  sparse-checkout-cone-mode: false
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: "24"
+
+            - name: Check the community directory listing
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: node .github/scripts/community-review-watch.mjs
