@@ -89,6 +89,13 @@ export interface BatchCreateSubtasksArgs {
 	}>;
 }
 
+/**
+ * Trailing-metadata token for the legacy start-date marker (`🚀 YYYY-MM-DD`)
+ * that the auto date manager used to write. It is only recognised when followed
+ * by a date so a decorative rocket in the task text is not treated as metadata.
+ */
+const LEGACY_START_DATE_TOKEN = "🚀\\s*\\d{4}-\\d{2}-\\d{2}[^\\n]*";
+
 export class WriteAPI {
 	canvasTaskUpdater: CanvasTaskUpdater;
 	private writeQueue: Promise<void>;
@@ -494,7 +501,7 @@ export class WriteAPI {
 					const tagToken2 = EMOJI_TAG_REGEX.source;
 					const atToken2 = TOKEN_CONTEXT_REGEX.source;
 					const emojiSeg2 = `(?:${baseEmoji2}[^\\n]*)`;
-					const token2 = `(?:${emojiSeg2}|${dvFieldToken2}|${tagToken2}|${atToken2})`;
+					const token2 = `(?:${emojiSeg2}|${LEGACY_START_DATE_TOKEN}|${dvFieldToken2}|${tagToken2}|${atToken2})`;
 					const trailing2 = new RegExp(`(?:\\s+${token2})+$`);
 					const tm2 = sanitized2.match(trailing2);
 					const trailingMeta = tm2
@@ -636,7 +643,7 @@ export class WriteAPI {
 							const atToken = TOKEN_CONTEXT_REGEX.source;
 							const emojiSeg = `(?:${baseEmoji}[^\\n]*)`;
 							// Prefer the wide tokens first so we consume the full trailing segment
-							const token = `(?:${emojiSeg}|${dvFieldToken}|${projectWideToken}|${atWideToken}|${tagToken}|${atToken})`;
+							const token = `(?:${emojiSeg}|${LEGACY_START_DATE_TOKEN}|${dvFieldToken}|${projectWideToken}|${atWideToken}|${tagToken}|${atToken})`;
 							const trailing = new RegExp(`(?:\\s+${token})+$`);
 							const tm = sanitized.match(trailing);
 
@@ -1546,7 +1553,7 @@ export class WriteAPI {
 							const tagToken3 = EMOJI_TAG_REGEX.source;
 							const atToken3 = TOKEN_CONTEXT_REGEX.source;
 							const emojiSeg3 = `(?:${baseEmoji3}[^\\n]*)`;
-							const token3 = `(?:${emojiSeg3}|${dvFieldToken3}|${tagToken3}|${atToken3})`;
+							const token3 = `(?:${emojiSeg3}|${LEGACY_START_DATE_TOKEN}|${dvFieldToken3}|${tagToken3}|${atToken3})`;
 							const trailing3 = new RegExp(`(?:\\s+${token3})+$`);
 							const tm3 = sanitized3.match(trailing3);
 							const trailingMeta2 = tm3
@@ -2664,7 +2671,7 @@ export class WriteAPI {
 		const atTokenD = "@[A-Za-z][\\w/-]*";
 		const plusTokenD = "\\+[A-Za-z][\\w/-]*";
 		const emojiSegD = `(?:${baseEmojiD}[^\\n]*)`;
-		const tokenD = `(?:${emojiSegD}|${dvFieldTokenD}|${tagTokenD}|${atTokenD}|${plusTokenD})`;
+		const tokenD = `(?:${emojiSegD}|${LEGACY_START_DATE_TOKEN}|${dvFieldTokenD}|${tagTokenD}|${atTokenD}|${plusTokenD})`;
 		const trailingD = new RegExp(`(?:\\s+${tokenD})+$`);
 		const tmD = sanitizedFull.match(trailingD);
 

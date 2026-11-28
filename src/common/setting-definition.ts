@@ -1673,7 +1673,7 @@ export const DEFAULT_SETTINGS: TaskProgressBarSettings = {
 		startDateFormat: "YYYY-MM-DD",
 		cancelledDateFormat: "YYYY-MM-DD",
 		completedDateMarker: "✅",
-		startDateMarker: "🚀",
+		startDateMarker: "🛫",
 		cancelledDateMarker: "❌",
 	},
 
