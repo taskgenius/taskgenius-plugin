@@ -551,8 +551,11 @@ export class InlineEditor extends Component {
 
 		const updateDate = (value: string) => {
 			if (value) {
-				// Store dates consistently at UTC noon
-				const ts = localDateStringToTimestamp(value);
+				// Keep the field's time of day (if any) on the picked date
+				const ts = localDateStringToTimestamp(
+					value,
+					this.task.metadata[fieldType]
+				);
 				this.task.metadata[fieldType] = ts;
 			} else {
 				this.task.metadata[fieldType] = undefined;

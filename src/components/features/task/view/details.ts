@@ -587,7 +587,7 @@ export class TaskDetailsComponent extends Component {
 			cls: "date-input",
 		});
 		if (task.metadata.dueDate) {
-			// Use helper to correctly display UTC noon timestamp as local date
+			// Show the task date as a local date
 			dueDateInput.value = timestampToLocalDateString(
 				task.metadata.dueDate
 			);
@@ -601,7 +601,7 @@ export class TaskDetailsComponent extends Component {
 			cls: "date-input",
 		});
 		if (task.metadata.startDate) {
-			// Use helper to correctly display UTC noon timestamp as local date
+			// Show the task date as a local date
 			startDateInput.value = timestampToLocalDateString(
 				task.metadata.startDate
 			);
@@ -617,7 +617,7 @@ export class TaskDetailsComponent extends Component {
 			cls: "date-input",
 		});
 		if (task.metadata.scheduledDate) {
-			// Use helper to correctly display UTC noon timestamp as local date
+			// Show the task date as a local date
 			scheduledDateInput.value = timestampToLocalDateString(
 				task.metadata.scheduledDate
 			);
@@ -633,7 +633,7 @@ export class TaskDetailsComponent extends Component {
 			cls: "date-input",
 		});
 		if (task.metadata.cancelledDate) {
-			// Use helper to correctly display UTC noon timestamp as local date
+			// Show the task date as a local date
 			cancelledDateInput.value = timestampToLocalDateString(
 				task.metadata.cancelledDate
 			);
@@ -684,8 +684,11 @@ export class TaskDetailsComponent extends Component {
 			// Parse dates and check if they've changed
 			const dueDateValue = dueDateInput.value;
 			if (dueDateValue) {
-				// Use helper to convert local date string to UTC noon timestamp
-				const newDueDate = localDateStringToTimestamp(dueDateValue);
+				// Keep the original time of day (if any) on the picked date
+				const newDueDate = localDateStringToTimestamp(
+					dueDateValue,
+					task.metadata.dueDate
+				);
 				// Only update if the date has changed or is different from the original
 				if (task.metadata.dueDate !== newDueDate) {
 					metadata.dueDate = newDueDate;
@@ -702,8 +705,11 @@ export class TaskDetailsComponent extends Component {
 
 			const startDateValue = startDateInput.value;
 			if (startDateValue) {
-				// Use helper to convert local date string to UTC noon timestamp
-				const newStartDate = localDateStringToTimestamp(startDateValue);
+				// Keep the original time of day (if any) on the picked date
+				const newStartDate = localDateStringToTimestamp(
+					startDateValue,
+					task.metadata.startDate
+				);
 				// Only update if the date has changed or is different from the original
 				if (task.metadata.startDate !== newStartDate) {
 					metadata.startDate = newStartDate;
@@ -720,9 +726,11 @@ export class TaskDetailsComponent extends Component {
 
 			const scheduledDateValue = scheduledDateInput.value;
 			if (scheduledDateValue) {
-				// Use helper to convert local date string to UTC noon timestamp
-				const newScheduledDate =
-					localDateStringToTimestamp(scheduledDateValue);
+				// Keep the original time of day (if any) on the picked date
+				const newScheduledDate = localDateStringToTimestamp(
+					scheduledDateValue,
+					task.metadata.scheduledDate
+				);
 				// Only update if the date has changed or is different from the original
 				if (task.metadata.scheduledDate !== newScheduledDate) {
 					metadata.scheduledDate = newScheduledDate;
@@ -739,9 +747,11 @@ export class TaskDetailsComponent extends Component {
 
 			const cancelledDateValue = cancelledDateInput.value;
 			if (cancelledDateValue) {
-				// Use helper to convert local date string to UTC noon timestamp
-				const newCancelledDate =
-					localDateStringToTimestamp(cancelledDateValue);
+				// Keep the original time of day (if any) on the picked date
+				const newCancelledDate = localDateStringToTimestamp(
+					cancelledDateValue,
+					task.metadata.cancelledDate
+				);
 				// Only update if the date has changed or is different from the original
 				if (task.metadata.cancelledDate !== newCancelledDate) {
 					metadata.cancelledDate = newCancelledDate;

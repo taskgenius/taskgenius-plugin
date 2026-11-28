@@ -37,12 +37,12 @@ describe("Date Display Helper", () => {
 	});
 
 	describe("localDateStringToTimestamp", () => {
-		it("should convert local date string to UTC noon timestamp", () => {
+		it("should convert local date string to local midnight timestamp", () => {
 			const dateString = "2025-09-01";
 			const result = localDateStringToTimestamp(dateString);
 			
-			// Should be UTC noon for the given date
-			const expected = new Date(Date.UTC(2025, 8, 1, 12, 0, 0)).getTime();
+			// Should be local midnight for the given date (date-only, #551)
+			const expected = new Date(2025, 8, 1).getTime();
 			expect(result).toBe(expected);
 		});
 
@@ -60,7 +60,7 @@ describe("Date Display Helper", () => {
 			const dateString = "2024-12-31";
 			const result = localDateStringToTimestamp(dateString);
 			
-			const expected = new Date(Date.UTC(2024, 11, 31, 12, 0, 0)).getTime();
+			const expected = new Date(2024, 11, 31).getTime();
 			expect(result).toBe(expected);
 		});
 	});
