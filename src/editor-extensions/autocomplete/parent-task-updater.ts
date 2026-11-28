@@ -124,6 +124,31 @@ function handleParentTaskUpdateTransaction(
 		app
 	);
 
+	const inProgressMarker =
+		plugin.settings.taskStatuses.inProgress.split("|")[0] || "/";
+
+	// A child was set back to not started and no child has a status any more:
+	// the parent is no longer partially complete, so reset the in-progress or
+	// done mark these features set on it (marks the user chose are kept)
+	const { oldStatus, newStatus } = taskStatusChangeInfo;
+	if (
+		newStatus === " " &&
+		oldStatus !== null &&
+		oldStatus !== " " &&
+		hasAnyChildTasks &&
+		!anySiblingHasStatus &&
+		(parentCurrentStatus === inProgressMarker ||
+			parentCurrentStatus === "x")
+	) {
+		return markParentAsInProgress(
+			tr,
+			parentLineNumber,
+			doc,
+			[" "],
+			"autoCompleteParent.NOT_STARTED"
+		);
+	}
+
 	// Mark as in-progress if:
 	// 1. Parent is currently empty and any sibling has status, OR
 	// 2. Parent is currently complete but not all siblings are complete and there are child tasks
@@ -133,9 +158,6 @@ function handleParentTaskUpdateTransaction(
 			!allSiblingsCompleted &&
 			hasAnyChildTasks)
 	) {
-		const inProgressMarker =
-			plugin.settings.taskStatuses.inProgress.split("|")[0] || "/";
-
 		return markParentAsInProgress(tr, parentLineNumber, doc, [
 			inProgressMarker,
 			]);
@@ -240,8 +262,14 @@ function isMoveOperation(tr: Transaction): boolean {
 function findTaskStatusChange(tr: Transaction): {
 	doc: Text;
 	lineNumber: number;
+	/** Mark before the change, null for a new task line or an unknown old line */
+	oldStatus: string | null;
+	/** Mark after the change, null for a new task line */
+	newStatus: string | null;
 } | null {
 	let taskChangedLine: number | null = null;
+	let changedOldStatus: string | null = null;
+	let changedNewStatus: string | null = null;
 
 	// Check each change in the transaction
 	tr.changes.iterChanges(
@@ -319,6 +347,8 @@ function findTaskStatusChange(tr: Transaction): {
 				// If the status character changed or we couldn't get the old line, mark as changed
 				if (!oldLine || newStatus !== oldStatus) {
 					taskChangedLine = line.number;
+					changedOldStatus = oldStatus;
+					changedNewStatus = newStatus;
 				}
 			}
 		}
@@ -331,6 +361,8 @@ function findTaskStatusChange(tr: Transaction): {
 	return {
 		doc: tr.newDoc,
 		lineNumber: taskChangedLine,
+		oldStatus: changedOldStatus,
+		newStatus: changedNewStatus,
 	};
 }
 
@@ -657,13 +689,16 @@ function getParentTaskStatus(doc: Text, parentLineNumber: number): string {
  * @param tr The transaction to modify
  * @param parentLineNumber The line number of the parent task
  * @param doc The document
+ * @param taskStatusCycle The first entry is the mark to set
+ * @param annotationValue Annotation identifying the change
  * @returns The modified transaction
  */
 function markParentAsInProgress(
 	tr: Transaction,
 	parentLineNumber: number,
 	doc: Text,
-	taskStatusCycle: string[]
+	taskStatusCycle: string[],
+	annotationValue = "autoCompleteParent.IN_PROGRESS"
 ): TransactionSpec {
 	const parentLine = doc.line(parentLineNumber);
 	const parentLineText = parentLine.text;
@@ -717,9 +752,7 @@ function markParentAsInProgress(
 			},
 		],
 		selection: tr.selection,
-		annotations: [
-			taskStatusChangeAnnotation.of("autoCompleteParent.IN_PROGRESS"),
-		],
+		annotations: [taskStatusChangeAnnotation.of(annotationValue)],
 	};
 }
 
