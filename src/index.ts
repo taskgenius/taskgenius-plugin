@@ -33,6 +33,7 @@ import "./styles/native-layout.scss";
 import "./styles/view-config.scss";
 import "./styles/task-status.scss";
 import "./styles/task-selection.scss";
+import "./styles/changelog.scss";
 import "./styles/quadrant/quadrant.scss";
 import "./styles/universal-suggest.scss";
 import "./styles/widgets.scss";
@@ -50,6 +51,15 @@ import { RewardManager } from "./managers/reward-manager";
 import { HabitManager } from "./managers/habit-manager";
 import { TaskGeniusIconManager } from "./managers/icon-manager";
 import { McpServerManager } from "./mcp/McpServerManager";
+import { ChangelogManager } from "./managers/changelog-manager";
+import {
+	getChangelogStartupAction,
+	isBetaVersion,
+} from "./utils/changelog-startup";
+import {
+	CHANGELOG_VIEW_TYPE,
+	ChangelogView,
+} from "./components/features/changelog/ChangelogView";
 import { monitorTaskCompletedExtension } from "./editor-extensions/task-operations/completion-monitor";
 import { IcsManager } from "./managers/ics-manager";
 import { CalendarAuthManager } from "./managers/calendar-auth-manager";
@@ -183,6 +193,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 	uriHandler?: ObsidianUriHandler;
 
 	mcpServerManager?: McpServerManager;
+	changelogManager?: ChangelogManager;
 
 	// OnCompletion manager instance
 	onCompletionManager?: OnCompletionManager;
@@ -413,6 +424,8 @@ export default class TaskProgressBarPlugin extends Plugin {
 				}, 1000);
 			}
 
+			this.maybeShowChangelog();
+
 			console.timeEnd("[Task Genius] onLayoutReady");
 		});
 
@@ -494,6 +507,12 @@ export default class TaskProgressBarPlugin extends Plugin {
 			(leaf) => new TimelineSidebarView(leaf, this),
 		);
 
+		this.changelogManager = new ChangelogManager(this);
+		this.registerView(
+			CHANGELOG_VIEW_TYPE,
+			(leaf) => new ChangelogView(leaf, this),
+		);
+
 		try {
 			registerTaskGeniusBasesViews(this);
 		} catch (error) {
@@ -519,6 +538,12 @@ export default class TaskProgressBarPlugin extends Plugin {
 			callback: () => {
 				void this.activateTaskView();
 			},
+		});
+
+		this.addCommand({
+			id: "open-task-genius-changelog",
+			name: t("Open Task Genius changelog"),
+			callback: () => this.openChangelog(),
 		});
 
 		this.addCommand({
@@ -1009,6 +1034,30 @@ export default class TaskProgressBarPlugin extends Plugin {
 			TIMELINE_SIDEBAR_VIEW_TYPE,
 		);
 		timelineLeaves.forEach((leaf) => leaf.detach());
+	}
+
+	/** Open the changelog of the installed version in a tab. */
+	openChangelog(): void {
+		const version = this.manifest.version;
+		void this.changelogManager?.openChangelog(
+			version,
+			isBetaVersion(version),
+		);
+	}
+
+	/**
+	 * After an update, show the new version's changelog (unless turned off in
+	 * Settings → About). A fresh install only records its version.
+	 */
+	private maybeShowChangelog(): void {
+		const version = this.manifest.version;
+		const action = getChangelogStartupAction(this.settings.changelog, version);
+		if (action === "show") {
+			this.openChangelog();
+		} else if (action === "record") {
+			this.settings.changelog.lastVersion = version;
+			void this.saveSettings();
+		}
 	}
 
 	async loadSettings() {

@@ -865,6 +865,8 @@ const translations = {
 	"Select a tag to see related tasks": "Select a tag to see related tasks",
 	"Open Task Genius view": "Open Task Genius view",
 	"Open Task Genius changelog": "Open Task Genius changelog",
+	"Changelog": "Changelog",
+	"Show changelog after plugin updates": "Show changelog after plugin updates",
 	"Minimal Quick Capture": "Minimal Quick Capture",
 	"Refresh task index": "Refresh task index",
 	"Refreshing task index...": "Refreshing task index...",
