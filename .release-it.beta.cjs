@@ -149,7 +149,6 @@ module.exports = {
 			"dist/main.js",
 			"dist/manifest.json",
 			"dist/styles.css",
-			"dist/task-genius-${version}.zip",
 		],
 		proxy: process.env.HTTPS_PROXY,
 		releaseName: "${version} (Beta)",
