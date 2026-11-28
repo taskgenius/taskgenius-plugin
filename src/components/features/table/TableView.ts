@@ -1288,9 +1288,12 @@ export class TableView extends Component {
 
 		if (newDate) {
 			// Set the date value as a local date, keeping any time of day
+			const previous = (task.metadata as unknown as Record<string, unknown>)[
+				columnId
+			];
 			const dateValue = localDateStringToTimestamp(
 				newDate,
-				(task.metadata as any)[columnId]
+				typeof previous === "number" ? previous : undefined
 			);
 			(updatedTask.metadata as any)[columnId] = dateValue;
 		} else {

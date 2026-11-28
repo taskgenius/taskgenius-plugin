@@ -372,9 +372,9 @@ export class TaskMetadataEditor extends Component {
 			const dateValue = dateInput.value;
 			if (dateValue) {
 				// Keep the field's time of day (if any) on the picked date
-				const previous = (this.task.metadata as Record<string, any>)[
-					field
-				];
+				const previous = (
+					this.task.metadata as unknown as Record<string, unknown>
+				)[field];
 				const timestamp = localDateStringToTimestamp(
 					dateValue,
 					typeof previous === "number" ? previous : undefined
