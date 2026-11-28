@@ -9,6 +9,7 @@ import type { App, Vault, MetadataCache, TFile } from "obsidian";
 import { TaskIndexer } from "@/core/task-indexer";
 import { Storage } from "@/dataflow/persistence/Storage";
 import { emit, Events, Seq } from "@/dataflow/events/Events";
+import { normalizeTaskProject } from "@/utils/task/project-name";
 
 /**
  * Task Repository - combines TaskIndexer with Storage for a complete data layer
@@ -84,6 +85,7 @@ export class Repository {
 					`[Repository] Found persisted snapshot with ${snapshotTaskCount} tasks, restoring...`
 				);
 				await this.indexer.restoreFromSnapshot(consolidated.data);
+				await this.normalizeRestoredProjects();
 
 				const taskCount = await this.indexer.getTotalTaskCount();
 				console.log(
@@ -112,6 +114,9 @@ export class Repository {
 			// Load file tasks from storage
 			console.log("[Repository] Loading file tasks from storage...");
 			this.fileTasks = await this.storage.loadFileTasks();
+			for (const [path, task] of this.fileTasks) {
+				this.fileTasks.set(path, normalizeTaskProject(task));
+			}
 			console.log(
 				`[Repository] Loaded ${this.fileTasks.size} file tasks from storage`
 			);
@@ -119,6 +124,33 @@ export class Repository {
 			console.error("[Repository] Error during initialization:", error);
 			// Continue with empty index on error
 			console.log("[Repository] Continuing with empty index after error");
+		}
+	}
+
+	/**
+	 * Re-index restored files whose tasks still carry non-normalised project
+	 * values (e.g. a snapshot persisted by an older version).
+	 */
+	private async normalizeRestoredProjects(): Promise<void> {
+		const snapshot = await this.indexer.getIndexSnapshot();
+		if (
+			!(snapshot?.files instanceof Map) ||
+			!(snapshot?.tasks instanceof Map)
+		) {
+			return;
+		}
+		const pending: Array<[string, Task[]]> = [];
+		for (const [filePath, taskIds] of snapshot.files) {
+			const tasks = Array.from(taskIds)
+				.map((id) => snapshot.tasks.get(id))
+				.filter((task): task is Task => !!task);
+			const normalized = tasks.map(normalizeTaskProject);
+			if (normalized.some((task, i) => task !== tasks[i])) {
+				pending.push([filePath, normalized]);
+			}
+		}
+		for (const [filePath, tasks] of pending) {
+			this.indexer.updateIndexWithTasks(filePath, tasks);
 		}
 	}
 
@@ -137,6 +169,7 @@ export class Repository {
 	): Promise<void> {
 		const persist = options?.persist !== false; // default true
 		const forceEmit = options?.forceEmit === true;
+		tasks = tasks.map(normalizeTaskProject);
 		// Check if tasks have actually changed relative to storage
 		const existingAugmented = await this.storage.loadAugmented(filePath);
 		const hasChanges =
@@ -190,7 +223,8 @@ export class Repository {
 		let hasActualChanges = false;
 
 		// Process each file update and check for actual changes
-		for (const [filePath, tasks] of updates) {
+		for (const [filePath, rawTasks] of updates) {
+			const tasks = rawTasks.map(normalizeTaskProject);
 			// Check if tasks have actually changed relative to storage
 			const existingAugmented = await this.storage.loadAugmented(
 				filePath
@@ -593,7 +627,7 @@ export class Repository {
 		if (!filePath) return;
 
 		// Store the file task
-		this.fileTasks.set(filePath, task);
+		this.fileTasks.set(filePath, normalizeTaskProject(task));
 
 		// Schedule persist for file tasks
 		this.schedulePersist(`file-task:${filePath}`);
@@ -684,7 +718,7 @@ export class Repository {
 		}
 
 		// Update the task
-		tasks[taskIndex] = updatedTask;
+		tasks[taskIndex] = normalizeTaskProject(updatedTask);
 
 		// Update the index and storage
 		await this.indexer.updateIndexWithTasks(filePath, tasks);
