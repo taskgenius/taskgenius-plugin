@@ -303,6 +303,7 @@ export class CalendarComponent extends Component {
 			} else {
 				this.tgCalendar.next();
 			}
+			this.updateDateDisplay();
 		} else {
 			this.render();
 		}
@@ -313,8 +314,22 @@ export class CalendarComponent extends Component {
 
 		if (this.tgCalendar) {
 			this.tgCalendar.today();
+			this.updateDateDisplay();
 		} else {
 			this.render();
+		}
+	}
+
+	/**
+	 * Refresh the header date label. Navigating the TG calendar does not
+	 * re-render the header, so the label has to follow the date here.
+	 */
+	private updateDateDisplay() {
+		const dateDisplay = this.headerEl.querySelector(
+			".calendar-current-date",
+		);
+		if (dateDisplay) {
+			dateDisplay.textContent = this.getCurrentDateDisplay();
 		}
 	}
 
