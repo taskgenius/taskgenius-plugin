@@ -35,6 +35,10 @@ const translations = {
 		'部分完成时将父任务标记为"进行中"',
 	"When some but not all child tasks are completed, mark the parent task as 'In Progress'. Only works when 'Auto complete parent' is enabled.":
 		'当部分子任务完成但不是全部时，将父任务标记为"进行中"。仅在启用"自动完成父任务"时有效。',
+	"Mark parent as abandoned when all subtasks are abandoned":
+		"所有子任务都已放弃时将父任务标记为已放弃",
+	"When ALL subtasks are abandoned, mark the parent task as abandoned (using the first abandoned symbol). A parent with a mix of completed and abandoned subtasks is not marked abandoned. Requires 'Auto-complete parent tasks' to be enabled.":
+		'当所有子任务都已放弃时，将父任务标记为已放弃（使用第一个"已放弃"符号）。子任务中既有已完成又有已放弃时，父任务不会被标记为已放弃。需要启用"自动完成父任务"。',
 	"Count sub children level of current Task": "计算当前任务的子任务层级",
 	"Toggle this to allow this plugin to count sub tasks.":
 		"切换此选项以允许插件计算子任务。",
