@@ -17,6 +17,7 @@ import { shouldHideProgressBarInLivePriview } from "@/utils";
 import "../../styles/progressbar.scss";
 import { extractTaskAndGoalInfo } from "@/core/goal/edit-mode";
 import { showPopoverWithProgressBar } from "@/components/ui";
+import { evaluateSafeExpression } from "@/utils/safe-expression";
 
 interface Tasks {
 	completed: number;
@@ -233,9 +234,8 @@ export function formatProgressText(
 	// Process JavaScript expressions enclosed in ${= }
 	resultText = resultText.replace(/\${=(.+?)}/g, (match, expr) => {
 		try {
-			// Create a safe function to evaluate the expression with the data context
-			const evalFunc = new Function("data", `return ${expr}`);
-			return evalFunc(fullData);
+			// Evaluate with a whitelisted interpreter instead of new Function()
+			return String(evaluateSafeExpression(expr, fullData));
 		} catch (error) {
 			console.error("Error evaluating expression:", expr, error);
 			return match; // Return the original match on error
