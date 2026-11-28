@@ -40,7 +40,5 @@ jobs:
               uses: obsidianmd/obsidian-workflows@v1
               with:
                   scanner-lint: true
-                  # Advisory for now: the existing scanner warnings would fail
-                  # the job. Switch to `strict: true` once they are cleared so
-                  # no new finding can land.
-                  strict: false
+                  # Every finding the directory scanner reports fails the job.
+                  strict: true
