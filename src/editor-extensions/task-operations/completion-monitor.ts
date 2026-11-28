@@ -4,6 +4,7 @@ import TaskProgressBarPlugin from "@/index"; // Adjust path if needed
 import { MarkdownTaskParser } from "@/dataflow/core/ConfigurableTaskParser";
 import { getConfig } from "@/common/task-parser-config";
 import { Task } from "@/types/task";
+import { isContentInsertion } from "./status-toggle-guard";
 
 const debounceTrigger = debounce((app: App, task: Task) => {
 	app.workspace.trigger("task-genius:task-completed", task);
@@ -159,7 +160,7 @@ function handleMonitorTaskCompletionTransaction(
 		return tr;
 	}
 
-	if (tr.isUserEvent("input.paste")) {
+	if (isContentInsertion(tr)) {
 		return tr;
 	}
 

@@ -7,6 +7,7 @@ import {
 } from "@codemirror/state";
 import { getTabSize } from "@/utils";
 import { taskStatusChangeAnnotation } from "@/editor-extensions/task-operations/status-switcher";
+import { isContentInsertion } from "@/editor-extensions/task-operations/status-toggle-guard";
 import TaskProgressBarPlugin from "@/index";
 import {
 	isLastWorkflowStageOrNotWorkflow,
@@ -58,8 +59,8 @@ function handleParentTaskUpdateTransaction(
 		return tr;
 	}
 
-	// Skip if this is a paste operation or other bulk operations
-	if (tr.isUserEvent("input.paste") || tr.isUserEvent("set")) {
+	// Skip pasted, dropped or composed text and other bulk operations
+	if (isContentInsertion(tr) || tr.isUserEvent("set")) {
 		return tr;
 	}
 

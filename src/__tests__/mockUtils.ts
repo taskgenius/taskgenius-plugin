@@ -395,6 +395,7 @@ const createMockPlugin = (
 	const defaults: Partial<TaskProgressBarSettings> = {
 		// Default settings from both original versions combined
 		markParentInProgressWhenPartiallyComplete: true,
+		enableCycleCompleteStatus: true,
 		taskStatuses: {
 			inProgress: "/",
 			completed: "x|X",
