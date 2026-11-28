@@ -4,7 +4,6 @@ import {
 	requireApiVersion,
 	Scope,
 	WorkspaceLeaf,
-	setIcon,
 } from "obsidian";
 import TaskProgressBarPlugin from "@/index";
 import { Task } from "@/types/task";
