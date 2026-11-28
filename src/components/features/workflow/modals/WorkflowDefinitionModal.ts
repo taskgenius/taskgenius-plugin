@@ -1,23 +1,28 @@
 import { Modal, App, Setting } from "obsidian";
 import TaskProgressBarPlugin from '@/index';
-import { WorkflowStage } from '@/common/setting-definition';
+import {
+	WorkflowDefinition,
+	WorkflowStage,
+} from '@/common/setting-definition';
 import { t } from '@/translations/helper';
 import { StageEditModal } from '@/components/features/workflow/modals/StageEditModal';
 
 export class WorkflowDefinitionModal extends Modal {
-	workflow: any;
-	onSave: (workflow: any) => void;
+	workflow: WorkflowDefinition;
+	onSave: (workflow: WorkflowDefinition) => void;
 	plugin: TaskProgressBarPlugin;
 
 	constructor(
 		app: App,
 		plugin: TaskProgressBarPlugin,
-		workflow: any,
-		onSave: (workflow: any) => void
+		workflow: WorkflowDefinition,
+		onSave: (workflow: WorkflowDefinition) => void
 	) {
 		super(app);
 		this.plugin = plugin;
-		this.workflow = JSON.parse(JSON.stringify(workflow)); // Deep copy to avoid direct mutation
+		this.workflow = JSON.parse(
+			JSON.stringify(workflow)
+		) as WorkflowDefinition; // Deep copy to avoid direct mutation
 		this.onSave = onSave;
 	}
 
@@ -100,7 +105,7 @@ export class WorkflowDefinitionModal extends Modal {
 					cls: "workflow-stages-list",
 				});
 
-				this.workflow.stages.forEach((stage: any, index: number) => {
+				this.workflow.stages.forEach((stage, index: number) => {
 					const stageItem = stagesList.createEl("li", {
 						cls: "workflow-stage-item",
 					});
@@ -205,7 +210,7 @@ export class WorkflowDefinitionModal extends Modal {
 						});
 
 						stage.subStages.forEach(
-							(subStage: any, index: number) => {
+							(subStage, index: number) => {
 								const subStageItem = subStagesList.createDiv(
 									{
 										cls: "substage-item",
@@ -341,7 +346,8 @@ export class WorkflowDefinitionModal extends Modal {
 					}
 				}
 
-				this.workflow.stages.push(newSubStage);
+				// The new entry has no `type` yet; it is stored as a stage as before
+				this.workflow.stages.push(newSubStage as WorkflowStage);
 				renderStages();
 			});
 		};
@@ -369,7 +375,7 @@ export class WorkflowDefinitionModal extends Modal {
 		saveButton.addEventListener("click", () => {
 			// Update the lastModified date
 			if (!this.workflow.metadata) {
-				this.workflow.metadata = {};
+				this.workflow.metadata = {} as WorkflowDefinition["metadata"];
 			}
 			this.workflow.metadata.lastModified = new Date()
 				.toISOString()

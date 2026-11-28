@@ -13,6 +13,11 @@ import {
 	getNextStatusPrimary,
 } from "@/utils/status-cycle-resolver";
 
+/** The post-processor context carries the rendered section element internally (not in the public API). */
+interface MarkdownPostProcessorContextWithEl extends MarkdownPostProcessorContext {
+	el?: HTMLElement;
+}
+
 // This component replaces standard checkboxes with custom text marks in reading view
 export function applyTaskTextMarks({
 	plugin,
@@ -72,7 +77,11 @@ class TaskTextMark extends Component {
 	}
 
 	load() {
-		if ((this.ctx as any)?.el?.hasClass("planner-sticky-block-content")) {
+		if (
+			(this.ctx as MarkdownPostProcessorContextWithEl)?.el?.hasClass(
+				"planner-sticky-block-content",
+			)
+		) {
 			return;
 		}
 

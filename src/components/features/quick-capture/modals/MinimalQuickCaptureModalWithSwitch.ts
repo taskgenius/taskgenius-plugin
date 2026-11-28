@@ -1,4 +1,5 @@
-import { App, Menu, setIcon, EditorPosition } from "obsidian";
+import { App, Editor, Menu, setIcon, EditorPosition } from "obsidian";
+import type { EditorView } from "@codemirror/view";
 import { createEmbeddableMarkdownEditor } from "@/editor-extensions/core/markdown-editor";
 import TaskProgressBarPlugin from "@/index";
 import { t } from "@/translations/helper";
@@ -14,6 +15,21 @@ import { moment } from "obsidian";
 import { processDateTemplates } from "@/utils/file/file-operations";
 import { FileSuggest } from "@/components/ui/inputs/AutoComplete";
 import { DatePickerModal } from "@/components/ui/date-picker/DatePickerModal";
+
+/** Screen coordinates used to position the suggest-triggered menus. */
+interface CursorCoords {
+	left: number;
+	top: number;
+}
+
+/** Modal element carrying the back-reference read by the quick capture suggests. */
+interface MinimalQuickCaptureModalEl extends HTMLElement {
+	__minimalQuickCaptureModal?: MinimalQuickCaptureModal;
+}
+
+/** CM6 EditorView has no replaceRange; the guard below checks for one at runtime. */
+type ReplaceRangeCapableView = EditorView &
+	Partial<Pick<Editor, "replaceRange">>;
 
 /**
  * Minimal Quick Capture Modal extending the base class
@@ -60,7 +76,7 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 
 	onOpen() {
 		// Store modal instance reference for suggest system
-		(this.modalEl as any).__minimalQuickCaptureModal = this;
+		(this.modalEl as MinimalQuickCaptureModalEl).__minimalQuickCaptureModal = this;
 		this.modalEl.toggleClass("tg-minimal-capture-modal", true);
 
 		// Set up the suggest system
@@ -385,11 +401,14 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 	}
 
 	// Date picker methods
-	public showDatePickerAtCursor(cursorCoords: any, cursor: EditorPosition) {
+	public showDatePickerAtCursor(
+		cursorCoords: CursorCoords,
+		cursor: EditorPosition,
+	) {
 		this.showDatePicker(cursor, cursorCoords);
 	}
 
-	public showDatePicker(cursor?: EditorPosition, coords?: any) {
+	public showDatePicker(cursor?: EditorPosition, coords?: CursorCoords) {
 		const quickDates = [
 			{ label: t("Tomorrow"), date: moment().add(1, "day").toDate() },
 			{
@@ -468,11 +487,14 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 	}
 
 	// Priority menu methods
-	public showPriorityMenuAtCursor(cursorCoords: any, cursor: EditorPosition) {
+	public showPriorityMenuAtCursor(
+		cursorCoords: CursorCoords,
+		cursor: EditorPosition,
+	) {
 		this.showPriorityMenu(cursor, cursorCoords);
 	}
 
-	public showPriorityMenu(cursor?: EditorPosition, coords?: any) {
+	public showPriorityMenu(cursor?: EditorPosition, coords?: CursorCoords) {
 		const priorities = [
 			{ level: 5, label: t("Highest"), icon: "🔺" },
 			{ level: 4, label: t("High"), icon: "⏫" },
@@ -508,11 +530,14 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 	}
 
 	// Location menu methods
-	public showLocationMenuAtCursor(cursorCoords: any, cursor: EditorPosition) {
+	public showLocationMenuAtCursor(
+		cursorCoords: CursorCoords,
+		cursor: EditorPosition,
+	) {
 		this.showLocationMenu(cursor, cursorCoords);
 	}
 
-	public showLocationMenu(cursor?: EditorPosition, coords?: any) {
+	public showLocationMenu(cursor?: EditorPosition, coords?: CursorCoords) {
 		const menu = new Menu();
 
 		menu.addItem((item) => {
@@ -589,7 +614,7 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 		if (!this.markdownEditor) return;
 
 		// Replace the character at cursor position using CodeMirror API
-		const cm = (this.markdownEditor.editor as any).cm;
+		const cm: ReplaceRangeCapableView = this.markdownEditor.editor.cm;
 		if (cm && cm.replaceRange) {
 			cm.replaceRange(
 				replacement,
@@ -823,7 +848,7 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 		}
 
 		// Clean up modal reference
-		delete (this.modalEl as any).__minimalQuickCaptureModal;
+		delete (this.modalEl as MinimalQuickCaptureModalEl).__minimalQuickCaptureModal;
 
 		super.onClose();
 	}

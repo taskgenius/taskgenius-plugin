@@ -22,6 +22,8 @@ export class OnCompletionModal extends Modal {
 	private plugin: TaskProgressBarPlugin;
 	private currentValue = "";
 	private isValid = false;
+	private saveButton?: HTMLButtonElement;
+	private resetButton?: HTMLButtonElement;
 
 	constructor(
 		app: App,
@@ -92,15 +94,15 @@ export class OnCompletionModal extends Modal {
 		resetButton.addEventListener("click", () => this.handleReset());
 
 		// Store button references for state management
-		(this as any).saveButton = saveButton;
-		(this as any).resetButton = resetButton;
+		this.saveButton = saveButton;
+		this.resetButton = resetButton;
 
 		// Set initial button state
 		this.updateSaveButtonState();
 	}
 
 	private updateSaveButtonState() {
-		const saveButton = (this as any).saveButton as HTMLButtonElement;
+		const saveButton = this.saveButton;
 		if (saveButton) {
 			saveButton.disabled =
 				!this.isValid && this.currentValue.trim() !== "";
