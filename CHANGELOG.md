@@ -3,6 +3,30 @@
 All notable changes to this project will be documented in this file.
 
 
+## [10.1.1](https://github.com/Quorafind/Obsidian-Task-Genius/compare/10.1.0...10.1.1) (2026-11-28)
+
+### Bug Fixes
+
+* **build:** bundle localforage without its Promise polyfill ([aa82ecd](https://github.com/Quorafind/Obsidian-Task-Genius/commit/aa82ecd))
+  - localforage's default build bundles the lie Promise polyfill, whose immediate fallback creates <script> elements at runtime. Obsidian's automated review flags that as an error (code obfuscation) and failed 10.1.0. Alias localforage to its nopromises build; Obsidian's Electron has native Promise.
+* **canvas:** stamp duplicated tasks with the local date ([d243622](https://github.com/Quorafind/Obsidian-Task-Genius/commit/d243622))
+  - Duplicating a Canvas task appended "(duplicated YYYY-MM-DD)" from toISOString(), the UTC date, so between midnight and the UTC offset it showed yesterday. Use getTodayLocalDateString(), as completion dates already do.
+
+### Documentation
+
+* **changelog:** drop test-only entries from 10.1.0 ([88deb09](https://github.com/Quorafind/Obsidian-Task-Genius/commit/88deb09))
+  - The 10.1.0 section listed two CI test-timing commits under Tests; keep the changelog to user-facing features and fixes, as for 10.0.0 (#678).
+
+### Tests
+
+* **canvas:** expect the local completion date ([3e2b1dd](https://github.com/Quorafind/Obsidian-Task-Genius/commit/3e2b1dd))
+  - The canvas updater writes completion dates in local time, but the test expected the UTC date, so it failed between 00:00 and 08:00 in the pinned Asia/Shanghai timezone (it failed CI for the 10.1.0 release commit).
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+
 ## [10.1.0](https://github.com/Quorafind/Obsidian-Task-Genius/compare/10.0.1...10.1.0) (2026-11-28)
 
 ### Features
