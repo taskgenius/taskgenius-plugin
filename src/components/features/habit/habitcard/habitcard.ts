@@ -10,6 +10,12 @@ import {
 	getLocalDateString,
 } from "@/utils/date/date-formatter";
 
+/** Value recorded for one day in a habit's completions map */
+export type HabitCompletionValue = HabitProps["completions"][string];
+
+/** Extra data passed when toggling a scheduled (event) or mapping (value) habit */
+type HabitToggleData = number | { id: string; details?: string };
+
 function getDatesInRange(startDate: string, endDate: string): string[] {
 	const dates = [];
 	const currentDate = new Date(startDate);
@@ -85,10 +91,10 @@ export class HabitCard extends Component {
 	// Basic heatmap renderer (shows last N days)
 	renderHeatmap(
 		container: HTMLElement,
-		completions: Record<string, any>,
+		completions: Record<string, HabitCompletionValue>,
 		size: "sm" | "md" | "lg",
-		getVariantCondition: (value: any) => boolean, // Function to determine if cell is "filled"
-		getCellValue?: (value: any) => string | HTMLElement | null // Optional function to get custom cell content
+		getVariantCondition: (value: HabitCompletionValue) => boolean, // Function to determine if cell is "filled"
+		getCellValue?: (value: HabitCompletionValue) => string | HTMLElement | null // Optional function to get custom cell content
 	) {
 		const countsMap = {
 			sm: 18,
@@ -171,12 +177,12 @@ export class HabitCard extends Component {
 	// Render heatmap for a custom date range [startDateStr, endDateStr]
 	renderHeatmapRange(
 		container: HTMLElement,
-		completions: Record<string, any>,
+		completions: Record<string, HabitCompletionValue>,
 		startDateStr: string,
 		endDateStr: string,
 		size: "sm" | "md" | "lg",
-		getVariantCondition: (value: any) => boolean,
-		getCellValue?: (value: any) => string | HTMLElement | null
+		getVariantCondition: (value: HabitCompletionValue) => boolean,
+		getCellValue?: (value: HabitCompletionValue) => string | HTMLElement | null
 	) {
 		const heatmapRoot = container.createDiv({
 			cls: `tg-heatmap-root heatmap-${size}`,
@@ -240,7 +246,7 @@ export class HabitCard extends Component {
 		});
 	}
 
-	toggleHabitCompletion(habitId: string, data?: any) {
+	toggleHabitCompletion(habitId: string, data?: HabitToggleData) {
 		console.log(`Toggling completion for ${habitId}`, data);
 
 		// 1. Get current habit state (use a deep copy to avoid mutation issues)
@@ -257,7 +263,7 @@ export class HabitCard extends Component {
 		const today = getTodayLocalDateString();
 
 		// 2. Calculate new completion state based on habit type
-		let newCompletionValue: any;
+		let newCompletionValue: HabitCompletionValue;
 		habitToUpdate.completions = habitToUpdate.completions || {}; // Ensure completions exists
 		const currentCompletionToday = habitToUpdate.completions[today];
 
@@ -280,7 +286,7 @@ export class HabitCard extends Component {
 						: 0) + 1;
 				break;
 			case "scheduled": {
-				if (!data || !data.id) {
+				if (!data || typeof data === "number" || !data.id) {
 					console.error(
 						"Missing event data for scheduled habit toggle"
 					);

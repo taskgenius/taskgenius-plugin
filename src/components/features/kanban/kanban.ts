@@ -29,6 +29,9 @@ import {
 import { getTaskStatusConfig } from "@/utils/status-cycle-resolver";
 import { loadLocalStorageWithLegacy } from "@/utils/local-storage-migration";
 
+/** Property value a kanban column groups tasks by (null/"" = "no value" column) */
+type KanbanColumnValue = KanbanColumnConfig["value"];
+
 export interface KanbanSortOption {
 	field:
 		| "priority"
@@ -505,7 +508,7 @@ export class KanbanComponent extends Component {
 	): Set<string> | null {
 		if (!statusName) return null;
 		const s = statusName.trim().toLowerCase();
-		const ts = this.plugin.settings.taskStatuses as any;
+		const ts = this.plugin.settings.taskStatuses;
 		if (!ts) return null;
 		// Map common status names to configured categories
 		const keyMap: Record<string, string> = {
@@ -805,7 +808,11 @@ export class KanbanComponent extends Component {
 		groupBy: string,
 		customColumns?: KanbanColumnConfig[],
 	) {
-		let columnConfigs: { title: string; value: any; id: string }[] = [];
+		let columnConfigs: {
+			title: string;
+			value: KanbanColumnValue;
+			id: string;
+		}[] = [];
 
 		if (customColumns && customColumns.length > 0) {
 			// Use custom defined columns
@@ -863,7 +870,7 @@ export class KanbanComponent extends Component {
 
 	private generateDefaultColumns(
 		groupBy: string,
-	): { title: string; value: any; id: string }[] {
+	): { title: string; value: KanbanColumnValue; id: string }[] {
 		switch (groupBy) {
 			case "priority":
 				return [
@@ -1211,7 +1218,7 @@ export class KanbanComponent extends Component {
 						taskId,
 						groupBy,
 						sourceValue,
-						targetValue,
+						targetValue as string,
 					);
 				}
 
@@ -1335,7 +1342,7 @@ export class KanbanComponent extends Component {
 		// Get marks from configuration
 		const { marks } = getTaskStatusConfig(this.plugin.settings);
 		// Try exact match
-		const exact = (marks as any)[trimmed];
+		const exact = marks[trimmed];
 		if (typeof exact === "string") return exact;
 		// Try case-insensitive match
 		for (const [name, mark] of Object.entries(marks)) {
@@ -1384,7 +1391,7 @@ export class KanbanComponent extends Component {
 	private async handlePropertyUpdate(
 		taskId: string,
 		groupBy: string,
-		oldValue: any,
+		oldValue: KanbanColumnValue,
 		newValue: string,
 	): Promise<void> {
 		// This method will handle updating task properties when dragged between columns
@@ -1435,8 +1442,8 @@ export class KanbanComponent extends Component {
 						const oldTagVariants = [
 							oldValue,
 							`#${oldValue}`,
-							oldValue.startsWith("#")
-								? oldValue.substring(1)
+							(oldValue as string).startsWith("#")
+								? (oldValue as string).substring(1)
 								: oldValue,
 						];
 
@@ -1541,7 +1548,10 @@ export class KanbanComponent extends Component {
 		}
 	}
 
-	private getTasksForProperty(groupBy: string, value: any): Task[] {
+	private getTasksForProperty(
+		groupBy: string,
+		value: KanbanColumnValue,
+	): Task[] {
 		// Filter tasks based on the groupBy property and value
 		const tasksForProperty = this.tasks.filter((task) => {
 			const metadata = task.metadata || {};
@@ -1574,7 +1584,11 @@ export class KanbanComponent extends Component {
 				case "dueDate":
 				case "scheduledDate":
 				case "startDate":
-					return this.matchesDateCategory(task, groupBy, value);
+					return this.matchesDateCategory(
+						task,
+						groupBy,
+						value as string,
+					);
 				case "filePath":
 					return task.filePath === value;
 				default:
@@ -1659,7 +1673,7 @@ export class KanbanComponent extends Component {
 		title: string,
 		groupBy: string,
 		customColumns?: KanbanColumnConfig[],
-	): any {
+	): KanbanColumnValue {
 		console.log("customColumns", customColumns);
 		if (customColumns && customColumns.length > 0) {
 			const column = customColumns.find((col) => col.title === title);
@@ -1755,7 +1769,10 @@ export class KanbanComponent extends Component {
 		}
 	}
 
-	private getTaskOriginalColumnValue(task: Task, groupBy: string): any {
+	private getTaskOriginalColumnValue(
+		task: Task,
+		groupBy: string,
+	): KanbanColumnValue {
 		// Determine which column the task currently belongs to based on its properties
 		const metadata = task.metadata || {};
 		switch (groupBy) {

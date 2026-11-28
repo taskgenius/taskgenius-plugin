@@ -227,9 +227,9 @@ export class HabitEditDialog extends Modal {
 							name: name,
 							description: descInput.getValue() || undefined,
 							icon: this.iconInput || "circle-check",
-							type: this.habitType as any,
+							type: this.habitType as BaseHabitData["type"],
 							// Type-specific fields from getTypeSpecificData
-						} as any;
+						} as BaseHabitData;
 
 						// Add type-specific fields
 						const typeData = this.getTypeSpecificData();
@@ -237,7 +237,7 @@ export class HabitEditDialog extends Modal {
 							return; // Validation failed
 						}
 
-						habitData = { ...habitData, ...typeData };
+						habitData = { ...habitData, ...typeData } as BaseHabitData;
 
 						this.onSubmit(habitData);
 						this.close();
@@ -598,7 +598,7 @@ export class HabitEditDialog extends Modal {
 	}
 
 	// Get type-specific field data
-	getTypeSpecificData(): any {
+	getTypeSpecificData(): Partial<BaseHabitData> | null {
 		switch (this.habitType) {
 			case "daily":
 				return this.getDailyHabitData();

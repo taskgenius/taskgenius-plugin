@@ -32,12 +32,14 @@ import {
 } from "@taskgenius/calendar";
 import type {
 	CalendarConfig,
+	CalendarEvent as TGCalendarEvent,
 	ExtendedCalendarConfig,
 	EventRenderContext,
+	DateCellContext,
 } from "@taskgenius/calendar";
 import * as dateFns from "date-fns";
 import { addDays, startOfDay, differenceInDays, isBefore } from "date-fns";
-import { Task } from "@/types/task";
+import { StandardTaskMetadata, Task } from "@/types/task";
 import { IcsTask } from "@/types/ics";
 import {
 	tasksToCalendarEvents,
@@ -53,8 +55,8 @@ import "@/styles/calendar/badge.scss";
 import { t } from "@/translations/helper";
 
 // Import new TG-based view implementations
-import { TGAgendaView } from "./views/tg-agenda-view";
-import { TGYearView } from "./views/tg-year-view";
+import { TGAgendaView, type AgendaViewOptions } from "./views/tg-agenda-view";
+import { TGYearView, type YearViewOptions } from "./views/tg-year-view";
 import TaskProgressBarPlugin from "@/index";
 import { QuickCaptureModal } from "@/components/features/quick-capture/modals/QuickCaptureModalWithSwitch";
 import {
@@ -66,6 +68,18 @@ import { createTaskCheckbox } from "@/components/features/task/view/details";
 // View modes - now includes custom view IDs
 type BuiltinCalendarViewMode = "year" | "month" | "week" | "day" | "agenda";
 type CalendarViewMode = BuiltinCalendarViewMode | (string & {});
+
+// Custom calendar config as read for agenda-based views (agenda-only keys are optional extras)
+type AgendaCalendarConfig = CustomCalendarViewConfig["calendarConfig"] &
+	Pick<AgendaViewOptions, "daysToShow" | "showEmptyDays">;
+
+// Calendar config with the top-level maxEventsPerRow key set for month-based custom views
+type CustomViewCalendarConfig = ExtendedCalendarConfig & {
+	maxEventsPerRow?: number;
+};
+
+// Metadata patch passed to WriteAPI.updateTask, which merges it into the task's metadata
+type TaskMetadataUpdates = { metadata: Partial<StandardTaskMetadata> };
 
 // Legacy CalendarEvent interface (extends Task)
 export interface CalendarEvent extends Task {
@@ -345,7 +359,7 @@ export class CalendarComponent extends Component {
 
 		const badgeEvents: CalendarEvent[] = [];
 		this.tasks.forEach((task) => {
-			const isIcsTask = (task as any).source?.type === "ics";
+			const isIcsTask = (task as Partial<IcsTask>).source?.type === "ics";
 			const icsTask = isIcsTask ? (task as IcsTask) : null;
 			const showAsBadge = icsTask?.icsEvent?.source?.showType === "badge";
 
@@ -666,14 +680,20 @@ export class CalendarComponent extends Component {
 			const customView = this.tgCalendar.getActiveView();
 			if (customView) {
 				if ("setPluginContext" in customView) {
-					(customView as any).setPluginContext(this.plugin, this.app);
+					(customView as TGAgendaView | TGYearView).setPluginContext(
+						this.plugin,
+						this.app,
+					);
 				}
 				if ("setOptions" in customView) {
 					const cc = customConfig.calendarConfig;
 					if (customConfig.baseViewType === "agenda") {
-						(customView as any).setOptions({
-							daysToShow: (cc as any).daysToShow ?? 7,
-							showEmptyDays: (cc as any).showEmptyDays ?? false,
+						(customView as TGAgendaView).setOptions({
+							daysToShow:
+								(cc as AgendaCalendarConfig).daysToShow ?? 7,
+							showEmptyDays:
+								(cc as AgendaCalendarConfig).showEmptyDays ??
+								false,
 							onEventClick: this.onEventClick,
 							onEventHover: this.onEventHover,
 							onEventContextMenu: this.onEventContextMenu,
@@ -681,7 +701,7 @@ export class CalendarComponent extends Component {
 						});
 					}
 					if (customConfig.baseViewType === "year") {
-						(customView as any).setOptions({
+						(customView as TGYearView).setOptions({
 							firstDayOfWeek: cc.firstDayOfWeek,
 							hideWeekends: cc.dayFilter?.type === "hideWeekends",
 							onDayClick: this.onDayClick,
@@ -759,7 +779,7 @@ export class CalendarComponent extends Component {
 			? "month"
 			: (customConfig.baseViewType as "month" | "week" | "day");
 
-		const calendarConfig: ExtendedCalendarConfig = {
+		const calendarConfig: CustomViewCalendarConfig = {
 			view: {
 				type: viewType,
 				showWeekNumbers: cc.showWeekNumbers ?? false,
@@ -794,13 +814,17 @@ export class CalendarComponent extends Component {
 				},
 			},
 			// Event interactions
-			onEventClick: (event: any) => this.handleTGEventClick(event),
-			onEventContextMenu: (event: any, x: number, y: number) =>
+			onEventClick: (event: TGCalendarEvent) =>
+				this.handleTGEventClick(event),
+			onEventContextMenu: (event: TGCalendarEvent, x: number, y: number) =>
 				this.handleTGEventContextMenu(event, x, y),
-			onEventDrop: (event: any, newStart: any, newEnd: any) =>
+			onEventDrop: (event: TGCalendarEvent, newStart: Date, newEnd: Date) =>
 				void this.handleTGEventDrop(event, newStart, newEnd),
-			onEventResize: (event: any, newStart: any, newEnd: any) =>
-				void this.handleTGEventResize(event, newStart, newEnd),
+			onEventResize: (
+				event: TGCalendarEvent,
+				newStart: Date,
+				newEnd: Date,
+			) => void this.handleTGEventResize(event, newStart, newEnd),
 			onDateClick: (date: Date) => this.handleDateClick(date),
 			onDateDoubleClick: (date: Date) => this.handleDateDoubleClick(date),
 			onDateContextMenu: (date: Date, x: number, y: number) =>
@@ -814,7 +838,8 @@ export class CalendarComponent extends Component {
 				this.handleDateRangeSelect(startDate, endDate),
 			onTimeRangeSelect: (startDateTime: Date, endDateTime: Date) =>
 				this.handleTimeRangeSelect(startDateTime, endDateTime),
-			onRenderDateCell: (ctx: any) => this.handleTGRenderDateCell(ctx),
+			onRenderDateCell: (ctx: DateCellContext) =>
+				this.handleTGRenderDateCell(ctx),
 			// Custom event rendering - adds checkbox for task completion
 			onRenderEvent: (ctx: EventRenderContext) =>
 				this.handleTGRenderEvent(ctx),
@@ -822,7 +847,7 @@ export class CalendarComponent extends Component {
 
 		// Add maxEventsPerRow for month view
 		if (customConfig.baseViewType === "month" && cc.maxEventsPerRow) {
-			(calendarConfig as any).maxEventsPerRow = cc.maxEventsPerRow;
+			calendarConfig.maxEventsPerRow = cc.maxEventsPerRow;
 		}
 
 		return calendarConfig;
@@ -884,13 +909,17 @@ export class CalendarComponent extends Component {
 			// Use custom view registry for agenda/year views
 			viewRegistry: this.viewRegistry,
 			// Event interactions - use arrow functions for safe binding
-			onEventClick: (event: any) => this.handleTGEventClick(event),
-			onEventContextMenu: (event: any, x: number, y: number) =>
+			onEventClick: (event: TGCalendarEvent) =>
+				this.handleTGEventClick(event),
+			onEventContextMenu: (event: TGCalendarEvent, x: number, y: number) =>
 				this.handleTGEventContextMenu(event, x, y),
-			onEventDrop: (event: any, newStart: any, newEnd: any) =>
+			onEventDrop: (event: TGCalendarEvent, newStart: Date, newEnd: Date) =>
 				void this.handleTGEventDrop(event, newStart, newEnd),
-			onEventResize: (event: any, newStart: any, newEnd: any) =>
-				void this.handleTGEventResize(event, newStart, newEnd),
+			onEventResize: (
+				event: TGCalendarEvent,
+				newStart: Date,
+				newEnd: Date,
+			) => void this.handleTGEventResize(event, newStart, newEnd),
 			// Date interactions (v0.6.0+) - match library's callback signatures
 			onDateClick: (date: Date) => this.handleDateClick(date),
 			onDateDoubleClick: (date: Date) => this.handleDateDoubleClick(date),
@@ -907,7 +936,8 @@ export class CalendarComponent extends Component {
 			onTimeRangeSelect: (startDateTime: Date, endDateTime: Date) =>
 				this.handleTimeRangeSelect(startDateTime, endDateTime),
 			// Custom cell rendering
-			onRenderDateCell: (ctx: any) => this.handleTGRenderDateCell(ctx),
+			onRenderDateCell: (ctx: DateCellContext) =>
+				this.handleTGRenderDateCell(ctx),
 			// Custom event rendering - adds checkbox for task completion
 			onRenderEvent: (ctx: EventRenderContext) =>
 				this.handleTGRenderEvent(ctx),
@@ -929,12 +959,15 @@ export class CalendarComponent extends Component {
 			const customView = this.tgCalendar.getActiveView();
 			if (customView) {
 				if ("setPluginContext" in customView) {
-					(customView as any).setPluginContext(this.plugin, this.app);
+					(customView as TGAgendaView | TGYearView).setPluginContext(
+						this.plugin,
+						this.app,
+					);
 				}
 				if ("setOptions" in customView) {
 					// Set options for agenda view
 					if (this.currentViewMode === "agenda") {
-						(customView as any).setOptions({
+						(customView as TGAgendaView).setOptions({
 							onEventClick: this.onEventClick,
 							onEventHover: this.onEventHover,
 							onEventContextMenu: this.onEventContextMenu,
@@ -943,8 +976,9 @@ export class CalendarComponent extends Component {
 					}
 					// Set options for year view
 					if (this.currentViewMode === "year") {
-						(customView as any).setOptions({
-							firstDayOfWeek: config.firstDayOfWeek,
+						(customView as TGYearView).setOptions({
+							firstDayOfWeek:
+								config.firstDayOfWeek as YearViewOptions["firstDayOfWeek"],
 							hideWeekends: config.hideWeekends,
 							onDayClick: this.onDayClick,
 							onDayHover: this.onDayHover,
@@ -952,7 +986,7 @@ export class CalendarComponent extends Component {
 							onMonthHover: this.onMonthHover,
 						});
 						if ("setOverrideConfig" in customView) {
-							(customView as any).setOverrideConfig(config);
+							(customView as TGYearView).setOverrideConfig(config);
 						}
 					}
 				}
@@ -1115,8 +1149,8 @@ export class CalendarComponent extends Component {
 
 		// Don't allow dragging read-only ICS tasks (URL-based external calendar events)
 		// OAuth providers (Google, Outlook, Apple) support two-way sync and can be dragged
-		const isIcsTask = (task as any).source?.type === "ics";
-		const isReadOnly = (task as any).readonly === true;
+		const isIcsTask = (task as Partial<IcsTask>).source?.type === "ics";
+		const isReadOnly = (task as Partial<IcsTask>).readonly === true;
 		if (isIcsTask && isReadOnly) {
 			new Notice(
 				t(
@@ -1156,7 +1190,7 @@ export class CalendarComponent extends Component {
 		const isAllDayEvent = event.allDay === true;
 
 		try {
-			const updates: any = { metadata: {} };
+			const updates: TaskMetadataUpdates = { metadata: {} };
 			const updatedFields: string[] = [];
 
 			if (isAllDayEvent) {
@@ -1306,7 +1340,7 @@ export class CalendarComponent extends Component {
 
 			const result = await this.plugin.writeAPI.updateTask({
 				taskId: task.id,
-				updates,
+				updates: updates as Partial<Task>,
 			});
 
 			if (result.success) {
@@ -1350,8 +1384,8 @@ export class CalendarComponent extends Component {
 
 		// Don't allow resizing read-only ICS tasks (URL-based external calendar events)
 		// OAuth providers (Google, Outlook, Apple) support two-way sync and can be resized
-		const isIcsTask = (task as any).source?.type === "ics";
-		const isReadOnly = (task as any).readonly === true;
+		const isIcsTask = (task as Partial<IcsTask>).source?.type === "ics";
+		const isReadOnly = (task as Partial<IcsTask>).readonly === true;
 		if (isIcsTask && isReadOnly) {
 			new Notice(
 				t(
@@ -1392,7 +1426,7 @@ export class CalendarComponent extends Component {
 
 		if (!startChanged && !endChanged) return;
 
-		const updates: any = { metadata: {} };
+		const updates: TaskMetadataUpdates = { metadata: {} };
 		const updatedFields: string[] = [];
 		const newStartMs = normalizedNewStart.getTime();
 		const newEndMs = normalizedNewEnd.getTime();
@@ -1440,7 +1474,7 @@ export class CalendarComponent extends Component {
 
 		const result = await this.plugin.writeAPI.updateTask({
 			taskId: task.id,
-			updates,
+			updates: updates as Partial<Task>,
 		});
 
 		if (result.success) {
@@ -1483,7 +1517,7 @@ export class CalendarComponent extends Component {
 		}
 	}
 
-	private handleTGRenderDateCell(ctx: any) {
+	private handleTGRenderDateCell(ctx: DateCellContext) {
 		const { date, cellEl } = ctx;
 		const tasksOnDate = this.getTasksForDate(date);
 		const badgeEvents = this.getBadgeEventsForDate(date);
@@ -1940,7 +1974,7 @@ export class CalendarComponent extends Component {
 		this.badgeEventsCache.clear();
 
 		this.tasks.forEach((task) => {
-			const isIcsTask = (task as any).source?.type === "ics";
+			const isIcsTask = (task as Partial<IcsTask>).source?.type === "ics";
 			const icsTask = isIcsTask ? (task as IcsTask) : null;
 			const showAsBadge = icsTask?.icsEvent?.source?.showType === "badge";
 

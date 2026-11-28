@@ -101,7 +101,7 @@ export class QuadrantComponent extends Component {
 
 
 	// Quadrant-specific configuration
-	private get quadrantConfig() {
+	private get quadrantConfig(): Partial<QuadrantSpecificConfig> {
 		const view = this.plugin.settings.viewConfiguration.find(
 			(v) => v.id === this.currentViewId
 		);
@@ -110,13 +110,14 @@ export class QuadrantComponent extends Component {
 			view.specificConfig &&
 			view.specificConfig.viewType === "quadrant"
 		) {
-			return { ...(view.specificConfig as any), ...(this.configOverride ?? {}) };
+			return { ...view.specificConfig, ...(this.configOverride ?? {}) };
 		}
 		// Fallback to default quadrant config
 		const defaultView = this.plugin.settings.viewConfiguration.find(
 			(v) => v.id === "quadrant"
 		);
-		const base = (defaultView?.specificConfig as any) || {
+		const base: Partial<QuadrantSpecificConfig> =
+			(defaultView?.specificConfig as QuadrantSpecificConfig) || {
 			urgentTag: "#urgent",
 			importantTag: "#important",
 			urgentThresholdDays: 3,
@@ -379,7 +380,10 @@ export class QuadrantComponent extends Component {
 		this.sortableInstances.push(sortable);
 	}
 
-	private handleTaskReorder(evt: any, quadrant: QuadrantDefinition) {
+	private handleTaskReorder(
+		evt: Sortable.SortableEvent,
+		quadrant: QuadrantDefinition
+	) {
 		const taskEl = evt.item;
 		const taskId = taskEl.getAttribute("data-task-id");
 
@@ -525,11 +529,11 @@ export class QuadrantComponent extends Component {
 			}
 
 			// Store quadrant information in metadata using custom fields
-			if (!(updatedTask.metadata as any).customFields) {
-				(updatedTask.metadata as any).customFields = {};
+			if (!updatedTask.metadata.customFields) {
+				updatedTask.metadata.customFields = {};
 			}
-			(updatedTask.metadata as any).customFields.quadrant = quadrant.id;
-			(updatedTask.metadata as any).customFields.lastQuadrantUpdate =
+			updatedTask.metadata.customFields.quadrant = quadrant.id;
+			updatedTask.metadata.customFields.lastQuadrantUpdate =
 				Date.now();
 
 			// Call the onTaskUpdated callback if provided
@@ -562,7 +566,7 @@ export class QuadrantComponent extends Component {
 		new Notice(message, 2000);
 	}
 
-	private showErrorFeedback(_task: Task, error: any) {
+	private showErrorFeedback(_task: Task, error: unknown) {
 		console.error("Task update error:", error);
 
 		// Use Obsidian's native Notice API for error feedback
@@ -960,7 +964,7 @@ export class QuadrantComponent extends Component {
 		);
 
 		sortedTasks.sort((a, b) => {
-			let aValue: any, bValue: any;
+			let aValue: number, bValue: number;
 
 			switch (this.sortOption.field) {
 				case "priority":

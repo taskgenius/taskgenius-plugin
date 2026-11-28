@@ -1,6 +1,6 @@
 import { Notice, setIcon } from "obsidian";
 import { DailyHabitProps } from "@/types/habit-card";
-import { HabitCard } from "./habitcard";
+import { HabitCard, type HabitCompletionValue } from "./habitcard";
 import { t } from "@/translations/helper";
 import TaskProgressBarPlugin from "@/index";
 import { getTodayLocalDateString } from "@/utils/date/date-formatter";
@@ -81,7 +81,7 @@ export class DailyHabitCard extends HabitCard {
 			contentWrapper,
 			this.habit.completions,
 			"lg",
-			(value: any) => {
+			(value: HabitCompletionValue) => {
 				// If completionText is defined, check if value is 1 (meaning it matched completionText)
 				if (this.habit.completionText) {
 					return value === 1;

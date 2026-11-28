@@ -4,7 +4,7 @@ import {
 	setIcon,
 } from "obsidian";
 import { ScheduledHabitProps } from "@/types/habit-card";
-import { HabitCard } from "./habitcard";
+import { HabitCard, type HabitCompletionValue } from "./habitcard";
 import TaskProgressBarPlugin from "@/index";
 import { t } from "@/translations/helper";
 import { EventDetailModal } from "../habit";
@@ -118,8 +118,8 @@ export class ScheduledHabitCard extends HabitCard {
 			heatmapContainer,
 			this.habit.completions,
 			"md",
-			(value: any) =>
-				value &&
+			(value: HabitCompletionValue) =>
+				!!value &&
 				typeof value === "object" &&
 				Object.keys(value).length > 0, // Check if it's an object with keys
 			(value: Record<string, string>) => {

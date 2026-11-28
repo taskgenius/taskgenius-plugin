@@ -288,8 +288,8 @@ export class GanttComponent extends Component {
 
 	onunload() {
 		console.log("GanttComponent unloaded.");
-		(this.debouncedRender as any).cancel();
-		(this.debouncedHeaderUpdate as any).cancel();
+		this.debouncedRender.cancel();
+		this.debouncedHeaderUpdate.cancel();
 
 		// Child components are unloaded automatically when the parent is unloaded
 		// Remove specific elements if needed
@@ -325,7 +325,7 @@ export class GanttComponent extends Component {
 			base = view.specificConfig;
 		} else {
 			const def = this.plugin.settings.viewConfiguration.find(v => v.id === "gantt");
-			base = (def?.specificConfig as GanttSpecificConfig) || ({} as any);
+			base = (def?.specificConfig as GanttSpecificConfig) || {};
 		}
 		return { ...(base ?? {}), ...(this.configOverride ?? {}) };
 	}

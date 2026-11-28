@@ -4,7 +4,10 @@ import {
 	getLocalDateString,
 	getTodayLocalDateString,
 } from "@/utils/date/date-formatter";
-import { HabitCard } from "@/components/features/habit/habitcard/habitcard";
+import {
+	HabitCard,
+	type HabitCompletionValue,
+} from "@/components/features/habit/habitcard/habitcard";
 import { t } from "@/translations/helper";
 import "@/styles/habit.scss";
 
@@ -152,7 +155,7 @@ export class HabitChartModal extends Modal {
 		const weeks = Math.ceil(totalDays / 7);
 		const grid = this.createCalendarContainer(7, weeks);
 
-		const getVariant = (value: any) =>
+		const getVariant = (value: HabitCompletionValue) =>
 			this.habit.completionText ? value === 1 : value === true;
 		const comps = this.habit.completions || {};
 		for (let w = 0; w < weeks; w++) {
@@ -196,7 +199,7 @@ export class HabitChartModal extends Modal {
 		const rows = 5,
 			cols = 7;
 		const grid = this.createCalendarContainer(rows, cols);
-		const getVariant = (value: any) =>
+		const getVariant = (value: HabitCompletionValue) =>
 			this.habit.completionText ? value === 1 : value === true;
 		const comps = this.habit.completions || {};
 		for (let r = 0; r < rows; r++) {
@@ -237,7 +240,7 @@ export class HabitChartModal extends Modal {
 
 	private renderRange(startStr: string, endStr: string) {
 		this.heatmapHostEl.empty();
-		const getVariant = (value: any) => {
+		const getVariant = (value: HabitCompletionValue) => {
 			if (this.habit.completionText) return value === 1;
 			return value === true;
 		};
