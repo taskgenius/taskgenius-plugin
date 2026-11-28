@@ -24,6 +24,7 @@ import { Events, emit } from "../events/Events";
 import { CanvasTaskUpdater } from "@/parsers/canvas-task-updater";
 import { rrulestr } from "rrule";
 import { EMOJI_TAG_REGEX, TOKEN_CONTEXT_REGEX } from "@/common/regex-define";
+import { toProjectTagValue } from "@/utils/task/project-name";
 import { BulkOperationResult } from "@/types/selection";
 import { formatDate as formatDateSmart } from "@/utils/date/date-utils";
 import {
@@ -2109,9 +2110,9 @@ export class WriteAPI {
 				const projectPrefix =
 					this.plugin.settings.projectTagPrefix?.tasks || "project";
 				// Tasks 格式：空格使用 "-" 连接
-				const sanitizedProject = String(args.project)
-					.trim()
-					.replace(/\s+/g, "-");
+				const sanitizedProject = toProjectTagValue(
+					String(args.project),
+				);
 				metadata.push(`#${projectPrefix}/${sanitizedProject}`);
 			}
 		}
