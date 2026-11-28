@@ -44,7 +44,9 @@ export function normalizeProjectName(value: unknown): string | undefined {
  * normalising; otherwise a shallow copy is returned.
  */
 export function normalizeTaskProject<T extends Task>(task: T): T {
-	const metadata = task?.metadata as Record<string, any> | undefined;
+	const metadata = task?.metadata as unknown as
+		| Record<string, unknown>
+		| undefined;
 	if (!metadata) return task;
 
 	const rawProject = metadata.project;
@@ -52,24 +54,26 @@ export function normalizeTaskProject<T extends Task>(task: T): T {
 		rawProject === undefined ? undefined : normalizeProjectName(rawProject);
 
 	const rawTgProject = metadata.tgProject;
-	let tgProject: TgProject | undefined = rawTgProject;
+	let tgProject: unknown = rawTgProject;
 	if (rawTgProject !== undefined) {
-		const name =
+		const current =
 			rawTgProject && typeof rawTgProject === "object"
-				? normalizeProjectName(rawTgProject.name)
+				? (rawTgProject as TgProject)
 				: undefined;
-		tgProject = !name
-			? undefined
-			: name === rawTgProject.name
-				? rawTgProject
-				: { ...rawTgProject, name };
+		const name = current ? normalizeProjectName(current.name) : undefined;
+		tgProject =
+			!current || !name
+				? undefined
+				: name === current.name
+					? current
+					: { ...current, name };
 	}
 
 	if (project === rawProject && tgProject === rawTgProject) {
 		return task;
 	}
 
-	const nextMetadata: Record<string, any> = { ...metadata };
+	const nextMetadata: Record<string, unknown> = { ...metadata };
 	if (project === undefined) {
 		delete nextMetadata.project;
 	} else {
@@ -80,7 +84,7 @@ export function normalizeTaskProject<T extends Task>(task: T): T {
 	} else {
 		nextMetadata.tgProject = tgProject;
 	}
-	return { ...task, metadata: nextMetadata } as T;
+	return { ...task, metadata: nextMetadata };
 }
 
 /**
