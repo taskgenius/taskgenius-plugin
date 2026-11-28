@@ -229,7 +229,7 @@ export class QuickCaptureModal extends BaseQuickCaptureModal {
 
 		// Update metadata section visibility
 		if (this.metadataContainer) {
-			this.metadataContainer.style.display = "block";
+			this.metadataContainer.addClass("is-visible");
 			if (this.metadataContainer.children.length === 0) {
 				this.createTaskMetadataConfig(this.metadataContainer);
 			}

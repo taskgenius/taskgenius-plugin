@@ -175,7 +175,8 @@ const gutterView = ViewPlugin.fromClass(
 				// FIXME IE11 fallback, which doesn't support position: sticky,
 				// by using position: relative + event handlers that realign the
 				// gutter (or just force fixed=false on IE11?)
-				this.dom.style.position = "sticky";
+				// .task-gutter-fixed sets position: sticky (task-gutter.scss)
+				this.dom.addClass("task-gutter-fixed");
 			}
 			this.syncGutters(false);
 			console.log(view);
@@ -199,7 +200,7 @@ const gutterView = ViewPlugin.fromClass(
 			}
 			if (this.view.state.facet(unfixGutters) != !this.fixed) {
 				this.fixed = !this.fixed;
-				this.dom.style.position = this.fixed ? "sticky" : "";
+				this.dom.toggleClass("task-gutter-fixed", this.fixed);
 			}
 			this.prevViewport = update.view.viewport;
 		}
@@ -434,8 +435,9 @@ class SingleGutterView {
 				config.initialSpacer(view),
 			]);
 			this.dom.appendChild(this.spacer.dom);
-			this.spacer.dom.style.cssText +=
-				"visibility: hidden; pointer-events: none";
+			// Hidden and inert (task-gutter.scss). An attribute, not a class:
+			// GutterElement.setMarkers() rewrites className.
+			this.spacer.dom.setAttribute("data-gutter-spacer", "");
 		}
 	}
 

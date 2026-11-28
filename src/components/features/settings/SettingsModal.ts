@@ -769,11 +769,7 @@ export class SettingsModal extends Modal {
 			const visibleItems = group.querySelectorAll(
 				".vertical-tab-nav-item:not(.is-hidden)",
 			);
-			if (visibleItems.length === 0) {
-				group.style.display = "none";
-			} else {
-				group.style.display = "";
-			}
+			group.toggle(visibleItems.length > 0);
 		});
 
 		// Handle deep search results display
@@ -918,22 +914,9 @@ export class SettingsModal extends Modal {
 		if (Platform.isMobile) {
 			// Mobile: Bottom sheet
 			if (!this.mobileSearchResultsEl) {
+				// Bottom sheet layout: .tg-mobile-search-sheet (settings-modal.scss)
 				this.mobileSearchResultsEl = this.modalEl.createDiv({
 					cls: "tg-settings-search-results tg-mobile-search-sheet",
-				});
-				this.mobileSearchResultsEl.setCssStyles({
-					position: "fixed",
-					bottom: "0",
-					left: "0",
-					right: "0",
-					maxHeight: "50vh",
-					overflowY: "auto",
-					background: "var(--background-primary)",
-					borderTop: "1px solid var(--background-modifier-border)",
-					zIndex: "100",
-					paddingBottom: "env(safe-area-inset-bottom)",
-					boxShadow: "0 -4px 16px rgba(0, 0, 0, 0.15)",
-					borderRadius: "12px 12px 0 0",
 				});
 			}
 			container = this.mobileSearchResultsEl;
@@ -944,51 +927,24 @@ export class SettingsModal extends Modal {
 			const wrapper = this.modalContentEl.createDiv({
 				cls: "tg-settings-search-results-wrapper",
 			});
-			wrapper.setCssStyles({
-				padding: "20px",
-				height: "100%",
-				overflowY: "auto",
-			});
 
 			const header = wrapper.createDiv({
 				cls: "tg-settings-search-header",
 			});
-			header.setCssStyles({
-				marginBottom: "16px",
-				display: "flex",
-				alignItems: "center",
-				justifyContent: "space-between",
+
+			header.createEl("h3", {
+				text: t("Search Results"),
 			});
 
-			header
-				.createEl("h3", {
-					text: t("Search Results"),
-				})
-				.setCssStyles({
-					margin: "0",
-					fontWeight: "600",
-				});
-
-			header
-				.createSpan({
-					text: `${results.length} ${t("results")}`,
-					cls: "tg-search-count",
-				})
-				.setCssStyles({
-					color: "var(--text-muted)",
-					fontSize: "var(--font-ui-small)",
-				});
+			header.createSpan({
+				text: `${results.length} ${t("results")}`,
+				cls: "tg-search-count",
+			});
 
 			// Reuse search results styles but override position
+			// (.tg-settings-search-results-wrapper rules in settings-modal.scss)
 			container = wrapper.createDiv({
 				cls: "tg-settings-search-results",
-			});
-			container.setCssStyles({
-				position: "static",
-				boxShadow: "none",
-				border: "none",
-				maxHeight: "none",
-				background: "transparent",
 			});
 		}
 
@@ -1014,11 +970,9 @@ export class SettingsModal extends Modal {
 				cls: "tg-settings-search-result-category",
 				text: result.category,
 			});
-			const tabLabel = metaEl.createSpan({ text: result.tabName });
-			tabLabel.setCssStyles({
-				fontSize: "0.8em",
-				color: "var(--text-muted)",
-				marginLeft: "8px",
+			metaEl.createSpan({
+				cls: "tg-settings-search-result-tab",
+				text: result.tabName,
 			});
 
 			itemEl.createDiv({

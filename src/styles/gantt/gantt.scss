@@ -365,6 +365,11 @@
 	user-select: none;
 }
 
+/* Task/milestone labels must not capture pointer events meant for the bar */
+.gantt-svg .gantt-no-pointer-events {
+	pointer-events: none;
+}
+
 .gantt-task-label-markdown {
 	color: var(--text-on-accent);
 	font-size: var(--font-ui-smaller);

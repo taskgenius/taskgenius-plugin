@@ -493,6 +493,19 @@
 	text-decoration: line-through;
 }
 
+/* Layout set by the event renderer for timed events (renderTimedEvent) */
+.calendar-event.calendar-event-timed.is-layout-absolute {
+	position: absolute;
+}
+
+.calendar-event.calendar-event-timed.is-layout-relative {
+	position: relative;
+}
+
+.calendar-event.calendar-event-timed.is-layout-full-width {
+	width: 100%;
+}
+
 /* Keep internal styles */
 .full-calendar-container .calendar-event-time {
 	font-size: var(--font-ui-smaller);
@@ -723,6 +736,10 @@
 	border-bottom: 1px solid var(--background-modifier-border);
 }
 
+.mini-month-header.is-clickable {
+	cursor: pointer;
+}
+
 .full-calendar-container .mini-month-body {
 	padding: var(--size-4-2);
 }
@@ -749,6 +766,14 @@
 	padding: 1px;
 	border-radius: var(--radius-s);
 	line-height: 1.5em; /* Adjust for centering */
+}
+
+.mini-day-cell.is-clickable {
+	cursor: pointer;
+}
+
+.mini-day-cell.is-not-clickable {
+	cursor: default;
 }
 
 .full-calendar-container .mini-day-cell.is-other-month {

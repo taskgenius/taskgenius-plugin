@@ -41,6 +41,12 @@
 	scroll-behavior: smooth;
 }
 
+/* Scroll container managed by VirtualScrollManager */
+.virtual-scroll-container {
+	overflow-y: auto;
+	position: relative;
+}
+
 /* Header Styles */
 .task-table-header {
 	position: sticky;
@@ -461,6 +467,11 @@
 
 .task-table.resizing * {
 	cursor: col-resize !important;
+}
+
+/* Keep the resize cursor while the pointer leaves the table */
+body.tg-table-col-resizing {
+	cursor: col-resize;
 }
 
 /* Virtual scrolling styles */

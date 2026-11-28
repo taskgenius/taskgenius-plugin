@@ -195,7 +195,7 @@ export const attachIconMenu = (
 			}
 
 			// Use fixed positioning as the element is appended to body
-			menuRef.style.position = "fixed";
+			menuRef.addClass("tg-icon-menu-fixed");
 			menuRef.style.top = `${top}px`;
 			menuRef.style.left = `${left}px`;
 		};

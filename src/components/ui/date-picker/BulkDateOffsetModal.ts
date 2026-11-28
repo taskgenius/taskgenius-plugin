@@ -41,18 +41,16 @@ export class BulkDateOffsetModal extends Modal {
 		contentEl.addClass("bulk-date-offset-modal");
 
 		// Add title
-		const title = contentEl.createEl("h3", {
+		contentEl.createEl("h3", {
 			text: `Postpone ${this.dateType} for selected tasks`,
+			cls: "bulk-date-modal-title",
 		});
-		title.style.marginBottom = "var(--size-4-3)";
 
 		// Add description
-		const desc = contentEl.createEl("p", {
+		contentEl.createEl("p", {
 			text: "Choose how many days to postpone the selected tasks:",
 			cls: "modal-description",
 		});
-		desc.style.marginBottom = "var(--size-4-3)";
-		desc.style.color = "var(--text-muted)";
 
 		// Create button container
 		const buttonContainer = contentEl.createDiv({
@@ -76,27 +74,21 @@ export class BulkDateOffsetModal extends Modal {
 		const customSection = contentEl.createDiv({
 			cls: "bulk-offset-custom-section",
 		});
-		customSection.style.marginTop = "var(--size-4-6)";
-		customSection.style.paddingTop = "var(--size-4-3)";
-		customSection.style.borderTop =
-			"1px solid var(--background-modifier-border)";
 
 		const customLabel = customSection.createEl("label", {
 			text: "Custom offset (days):",
 		});
 		// customLabel.style.display = "block";
 		customLabel.show();
-		customLabel.style.marginBottom = "var(--size-2-3)";
 
-		const customInputContainer = customSection.createDiv();
-		customInputContainer.style.display = "flex";
-		customInputContainer.style.gap = "var(--size-2-3)";
+		const customInputContainer = customSection.createDiv({
+			cls: "bulk-offset-custom-input-container",
+		});
 
 		const customInput = customInputContainer.createEl("input", {
 			type: "number",
 			placeholder: "Enter days",
 		});
-		customInput.style.flex = "1";
 		customInput.value = "1";
 		customInput.min = "-365";
 		customInput.max = "365";

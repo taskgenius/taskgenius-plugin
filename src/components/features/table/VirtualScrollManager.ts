@@ -66,15 +66,9 @@ export class VirtualScrollManager extends Component {
 		// which might be the table container, not the table itself
 		const scrollableContainer = this.scrollContainer;
 
-		// If the container is not scrollable, look for a parent that is
-		if (
-			scrollableContainer.style.overflowY !== "auto" &&
-			scrollableContainer.style.overflowY !== "scroll"
-		) {
-			scrollableContainer.style.overflowY = "auto";
-		}
-
-		scrollableContainer.style.position = "relative";
+		// .virtual-scroll-container (table.scss) makes the container scroll
+		// vertically and positions the height stabilizer
+		scrollableContainer.addClass("virtual-scroll-container");
 	}
 
 	/**
@@ -451,7 +445,7 @@ export class VirtualScrollManager extends Component {
 
 		// Reset height stabilizer
 		if (this.heightStabilizer) {
-			this.heightStabilizer.style.height = "0px";
+			this.heightStabilizer.style.height = `${this.stableHeight}px`;
 		}
 
 		// Scroll to top and recalculate viewport

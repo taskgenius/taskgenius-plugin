@@ -231,7 +231,7 @@ export class CalendarEventComponent extends Component {
 		if (this.layout) {
 			// Apply absolute positioning from layout ONLY for week-timed view
 			if (this.viewType === "week-timed") {
-				this.eventEl.style.position = "absolute";
+				this.eventEl.addClass("is-layout-absolute");
 				this.eventEl.style.top = `${this.layout.top}px`;
 				this.eventEl.style.left = `${this.layout.left}%`;
 				this.eventEl.style.width = `${this.layout.width}%`;
@@ -239,8 +239,8 @@ export class CalendarEventComponent extends Component {
 				this.eventEl.style.zIndex = String(this.layout.zIndex);
 			} else {
 				// For day-timed (now a list), use relative positioning (handled by CSS)
-				this.eventEl.style.position = "relative"; // Ensure it's not absolute
-				this.eventEl.style.width = "100%"; // Take full width in the list
+				// Ensure it's not absolute and takes full width in the list
+				this.eventEl.addClass("is-layout-relative", "is-layout-full-width");
 			}
 		} else if (this.viewType === "week-timed") {
 			// Only warn if layout is missing for week-timed
@@ -249,7 +249,7 @@ export class CalendarEventComponent extends Component {
 				this.event.id,
 			);
 			// Provide some default fallback style
-			this.eventEl.style.position = "relative"; // Avoid breaking layout completely
+			this.eventEl.addClass("is-layout-relative"); // Avoid breaking layout completely
 		}
 
 		// Add separate time and title elements

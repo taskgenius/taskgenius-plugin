@@ -96,12 +96,12 @@ export class SettingsSearchComponent extends Component {
 		this.clearButton.addClass("tg-settings-search-clear");
 		this.clearButton.setAttribute("aria-label", t("Clear search"));
 		setIcon(this.clearButton, "x");
-		this.clearButton.style.display = "none";
+		this.clearButton.hide();
 
 		// 创建搜索结果容器（在header bar外面）
 		this.resultsContainerEl = mainContainer.createDiv();
 		this.resultsContainerEl.addClass("tg-settings-search-results");
-		this.resultsContainerEl.style.display = "none";
+		this.resultsContainerEl.hide();
 		this.resultsContainerEl.setAttribute("role", "listbox");
 		this.resultsContainerEl.setAttribute("aria-label", t("Search results"));
 	}
@@ -420,7 +420,7 @@ export class SettingsSearchComponent extends Component {
 	 * 显示搜索结果
 	 */
 	private showResults(): void {
-		this.resultsContainerEl.style.display = "block";
+		this.resultsContainerEl.show();
 		this.isVisible = true;
 	}
 
@@ -428,7 +428,7 @@ export class SettingsSearchComponent extends Component {
 	 * 隐藏搜索结果
 	 */
 	private hideResults(): void {
-		this.resultsContainerEl.style.display = "none";
+		this.resultsContainerEl.hide();
 		this.isVisible = false;
 		this.selectedIndex = -1;
 	}
@@ -442,7 +442,7 @@ export class SettingsSearchComponent extends Component {
 		this.hideResults();
 
 		// 隐藏清除按钮
-		this.clearButton.style.display = "none";
+		this.clearButton.hide();
 	}
 
 	/**

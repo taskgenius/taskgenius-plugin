@@ -103,16 +103,13 @@ export class ModeSelectionStep {
 		const theme = isDark ? "" : "-light";
 		const imageUrl = `https://raw.githubusercontent.com/Quorafind/Obsidian-Task-Progress-Bar/master/media/fluent${theme}.png`;
 
-		const img = preview.createEl("img", {
+		preview.createEl("img", {
+			cls: "mode-preview-image",
 			attr: {
 				src: imageUrl,
 				alt: "Fluent mode preview",
 			},
 		});
-		img.style.maxWidth = "100%";
-		img.style.maxHeight = "100%";
-		img.style.objectFit = "contain";
-		img.style.borderRadius = "4px";
 
 		return preview;
 	}
@@ -130,16 +127,13 @@ export class ModeSelectionStep {
 		const theme = isDark ? "" : "-light";
 		const imageUrl = `https://raw.githubusercontent.com/Quorafind/Obsidian-Task-Progress-Bar/master/media/legacy${theme}.png`;
 
-		const img = preview.createEl("img", {
+		preview.createEl("img", {
+			cls: "mode-preview-image",
 			attr: {
 				src: imageUrl,
 				alt: "Legacy mode preview",
 			},
 		});
-		img.style.maxWidth = "100%";
-		img.style.maxHeight = "100%";
-		img.style.objectFit = "contain";
-		img.style.borderRadius = "4px";
 
 		return preview;
 	}

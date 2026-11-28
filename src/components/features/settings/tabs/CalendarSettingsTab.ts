@@ -857,7 +857,7 @@ class CalendarSourceModal extends Modal {
 					.onChange((value) => {
 						icsSource.url = value;
 					});
-				text.inputEl.style.width = "100%";
+				text.inputEl.addClass("calendar-source-url-input");
 			});
 
 		// Authentication (optional)
@@ -2141,6 +2141,15 @@ class TextReplacementModal extends Modal {
 		let testInput: TextComponent;
 		let testOutput: HTMLElement;
 
+		// Colour the test output by state (.test-result.is-* in ics-settings.scss)
+		const setTestResultState = (
+			el: HTMLElement,
+			state: "is-changed" | "is-unchanged" | "is-invalid",
+		) => {
+			el.removeClass("is-changed", "is-unchanged", "is-invalid");
+			el.addClass(state);
+		};
+
 		// Define the update function
 		const updateTestOutput = (input: string) => {
 			if (!testOutput) return;
@@ -2157,8 +2166,10 @@ class TextReplacementModal extends Modal {
 					) as HTMLElement;
 					if (resultSpan) {
 						resultSpan.textContent = result;
-						resultSpan.style.color =
-							result !== input ? "#4caf50" : "#666";
+						setTestResultState(
+							resultSpan,
+							result !== input ? "is-changed" : "is-unchanged",
+						);
 					}
 				} else {
 					const resultSpan = testOutput.querySelector(
@@ -2166,7 +2177,7 @@ class TextReplacementModal extends Modal {
 					) as HTMLElement;
 					if (resultSpan) {
 						resultSpan.textContent = input || "";
-						resultSpan.style.color = "#666";
+						setTestResultState(resultSpan, "is-unchanged");
 					}
 				}
 			} catch {
@@ -2175,7 +2186,7 @@ class TextReplacementModal extends Modal {
 				) as HTMLElement;
 				if (resultSpan) {
 					resultSpan.textContent = "Invalid regex pattern";
-					resultSpan.style.color = "#f44336";
+					setTestResultState(resultSpan, "is-invalid");
 				}
 			}
 		};

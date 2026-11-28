@@ -349,6 +349,16 @@
 
 /* Removed minimal mode styles as minimal UI mode no longer exists */
 
+/* Shown by MinimalQuickCaptureModal.updateTargetDisplay() */
+.quick-capture-minimal-quick-actions.is-visible {
+	display: flex;
+}
+
+/* Shown by QuickCaptureModal.updateTargetDisplay() */
+.quick-capture-metadata-container.is-visible {
+	display: block;
+}
+
 .quick-actions-left {
 	display: flex;
 	gap: var(--size-2-1);

@@ -95,8 +95,8 @@ export class FilterDropdown extends Component {
 		const { innerHeight, innerWidth } = this.ownerWin;
 
 		// Recalculate dropdown dimensions *after* potential content changes
-		this.element.style.visibility = "hidden"; // Temporarily hide to measure
-		this.element.style.display = "flex"; // Ensure it's laid out
+		this.element.toggleVisibility(false); // Temporarily hide to measure
+		// .filter-dropdown is laid out with display: flex (filter.scss)
 		const dropdownHeight = this.element.offsetHeight;
 		const dropdownWidth = this.element.offsetWidth;
 		this.element.show(); // Reset display

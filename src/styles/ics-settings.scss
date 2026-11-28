@@ -495,6 +495,19 @@
 	font-weight: 500;
 }
 
+/* Test output state, set by the text replacement modals */
+.test-output .test-result.is-changed {
+	color: #4caf50;
+}
+
+.test-output .test-result.is-unchanged {
+	color: #666;
+}
+
+.test-output .test-result.is-invalid {
+	color: #f44336;
+}
+
 /* Examples section */
 .text-replacement-modal ul {
 	margin: 0.5rem 0;

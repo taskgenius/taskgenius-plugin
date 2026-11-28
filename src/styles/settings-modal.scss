@@ -574,3 +574,61 @@
 		}
 	}
 }
+
+/* Search results (SettingsModal.renderSearchResults) */
+.modal.mod-settings {
+	/* Mobile: bottom sheet */
+	.tg-settings-search-results.tg-mobile-search-sheet {
+		position: fixed;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		max-height: 50vh;
+		overflow-y: auto;
+		background: var(--background-primary);
+		border-top: 1px solid var(--background-modifier-border);
+		z-index: 100;
+		padding-bottom: env(safe-area-inset-bottom);
+		box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.15);
+		border-radius: 12px 12px 0 0;
+	}
+
+	/* Desktop: replaces the right panel content */
+	.tg-settings-search-results-wrapper {
+		padding: 20px;
+		height: 100%;
+		overflow-y: auto;
+
+		/* Reuse search results styles but override position */
+		.tg-settings-search-results {
+			position: static;
+			box-shadow: none;
+			border: none;
+			max-height: none;
+			background: transparent;
+		}
+	}
+
+	.tg-settings-search-header {
+		margin-bottom: 16px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+
+		h3 {
+			margin: 0;
+			font-weight: 600;
+		}
+
+		.tg-search-count {
+			color: var(--text-muted);
+			font-size: var(--font-ui-small);
+		}
+	}
+
+	.tg-settings-search-result-meta .tg-settings-search-result-tab {
+		font-size: 0.8em;
+		color: var(--text-muted);
+		margin-left: 8px;
+	}
+}

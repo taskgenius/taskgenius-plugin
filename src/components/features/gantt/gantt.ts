@@ -382,7 +382,7 @@ export class GanttComponent extends Component {
 
 		this.svgEl.setAttribute("width", "100%");
 		this.svgEl.setAttribute("height", "100%");
-		this.svgEl.style.display = "block";
+		// display: block comes from .gantt-svg (gantt.scss)
 
 		// Define SVG groups for children
 		this.svgEl.createSvg("defs");

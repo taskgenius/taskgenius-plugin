@@ -16,13 +16,10 @@ export class TransitionMessage {
 	 * Show transition message with fade-in animation
 	 */
 	private show(message: string, delay: number) {
+		// Starts hidden; adding `is-visible` fades it in (onboarding-components.scss)
 		const messageEl = this.container.createDiv({
 			cls: "intro-transition-message",
 		});
-
-		// Start hidden
-		messageEl.style.opacity = "0";
-		messageEl.style.transform = "translateY(10px)";
 
 		// Create icon
 		messageEl.createSpan({
@@ -39,14 +36,12 @@ export class TransitionMessage {
 		// Fade in after delay
 		if (delay > 0) {
 			this.timer = window.setTimeout(() => {
-				messageEl.style.opacity = "1";
-				messageEl.style.transform = "translateY(0)";
+				messageEl.addClass("is-visible");
 			}, delay);
 		} else {
 			// Immediate fade in
 			window.requestAnimationFrame(() => {
-				messageEl.style.opacity = "1";
-				messageEl.style.transform = "translateY(0)";
+				messageEl.addClass("is-visible");
 			});
 		}
 	}
