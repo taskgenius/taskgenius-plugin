@@ -23,7 +23,11 @@ export class DesktopIntegrationManager extends Component {
 		super();
 	}
 
-	async onload() {
+	onload() {
+		void this.onloadAsync();
+	}
+
+	private async onloadAsync() {
 		// Initialize on load
 		if (!Platform.isDesktopApp) return;
 
@@ -73,7 +77,7 @@ export class DesktopIntegrationManager extends Component {
 		// System tray (if allowed) — defer to avoid blocking plugin load
 		if (trayMode === "system" || trayMode === "both") {
 			if (this.plugin.settings.desktopIntegration?.enableTray) {
-				window.setTimeout(async () => {
+				window.setTimeout(() => void (async () => {
 					const trayOk = await this.createOrAdoptElectronTray();
 					if (!trayOk && trayMode === "system") {
 						// Fallback to status bar if system tray not available
@@ -81,7 +85,7 @@ export class DesktopIntegrationManager extends Component {
 					}
 					// Ensure tray reflects current state after creation
 					this.updateTray().catch(() => {});
-				}, 0);
+				})(), 0);
 			}
 		}
 
@@ -176,7 +180,7 @@ export class DesktopIntegrationManager extends Component {
 		this.onunload();
 		// Add a small delay to ensure cleanup completes
 		await new Promise((resolve) => window.setTimeout(resolve, 100));
-		await this.onload();
+		await this.onloadAsync();
 		console.log("[TrayDebug] reloadSettings completed");
 	}
 
@@ -300,14 +304,14 @@ export class DesktopIntegrationManager extends Component {
 			}
 
 			// Store click handler reference for cleanup
-			this.trayClickHandler = async () => {
+			this.trayClickHandler = () => void (async () => {
 				await this.sendDailySummary();
 				try {
 					(this.plugin as any).activateTaskView?.();
 				} catch {
 					// Opening the task view from the tray is best-effort
 				}
-			};
+			})();
 			this.electronTray.removeAllListeners?.();
 			this.electronTray.on?.("click", this.trayClickHandler);
 
@@ -704,11 +708,11 @@ export class DesktopIntegrationManager extends Component {
 			target.setDate(target.getDate() + 1);
 		}
 		const ms = target.getTime() - now.getTime();
-		this.dailyTimeout = window.setTimeout(async () => {
+		this.dailyTimeout = window.setTimeout(() => void (async () => {
 			await this.sendDailySummary();
 			// Reschedule next day
 			this.setupDailySummary();
-		}, ms);
+		})(), ms);
 	}
 
 	private async updateStatusBar(): Promise<void> {
@@ -1030,7 +1034,7 @@ export class DesktopIntegrationManager extends Component {
 				undefined,
 				"📅"
 			);
-			modal.onDateSelected = async (dateStr) => {
+			modal.onDateSelected = (dateStr) => void (async () => {
 				if (!dateStr) return;
 				const m =
 					(window as any).moment?.(dateStr) ||
@@ -1046,7 +1050,7 @@ export class DesktopIntegrationManager extends Component {
 						} as any,
 					},
 				});
-			};
+			})();
 			modal.open();
 		} catch (error) {
 			console.error("Failed to open date picker for task:", error);

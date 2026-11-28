@@ -154,7 +154,7 @@ export function renderFileFilterSettingsTab(
 				});
 			}
 
-			pathInput.addEventListener("input", async () => {
+			pathInput.addEventListener("input", () => {
 				rule.path = pathInput.value;
 				debouncedApplySettingsUpdate();
 				// File filter configuration is now handled by dataflow
@@ -172,7 +172,7 @@ export function renderFileFilterSettingsTab(
 			});
 			enabledCheckbox.checked = rule.enabled;
 
-			enabledCheckbox.addEventListener("change", async () => {
+			enabledCheckbox.addEventListener("change", () => {
 				rule.enabled = enabledCheckbox.checked;
 				debouncedApplySettingsUpdate();
 				// File filter configuration is now handled by dataflow
@@ -186,7 +186,7 @@ export function renderFileFilterSettingsTab(
 			setIcon(deleteButton, "trash");
 			deleteButton.title = t("Delete rule");
 
-			deleteButton.addEventListener("click", async () => {
+			deleteButton.addEventListener("click", () => {
 				settingTab.plugin.settings.fileFilter.rules.splice(index, 1);
 				debouncedApplySettingsUpdate();
 				// File filter configuration is now handled by dataflow

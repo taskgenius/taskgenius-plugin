@@ -175,7 +175,7 @@ export class Repository {
 			JSON.stringify(tasks) !== JSON.stringify(existingAugmented.data);
 
 		// Always update the in-memory index for consistency
-		await this.indexer.updateIndexWithTasks(filePath, tasks);
+		this.indexer.updateIndexWithTasks(filePath, tasks);
 
 		// Optionally store augmented tasks to cache
 		if (persist) {
@@ -232,7 +232,7 @@ export class Repository {
 				JSON.stringify(tasks) !==
 					JSON.stringify(existingAugmented.data);
 
-			await this.indexer.updateIndexWithTasks(filePath, tasks);
+			this.indexer.updateIndexWithTasks(filePath, tasks);
 			if (persist) {
 				await this.storage.storeAugmented(filePath, tasks);
 			}
@@ -305,11 +305,11 @@ export class Repository {
 	 */
 	async removeTaskById(taskId: string): Promise<void> {
 		// Get the task to find its file path
-		const task = await this.indexer.getTaskById(taskId);
+		const task = this.indexer.getTaskById(taskId);
 		if (!task) return;
 
 		// Remove from indexer
-		await this.indexer.removeTask(taskId);
+		this.indexer.removeTask(taskId);
 
 		// Schedule persist for the task's file
 		this.schedulePersist(task.filePath);
@@ -415,7 +415,7 @@ export class Repository {
 		field?: "due" | "start" | "scheduled";
 	}): Promise<Task[]> {
 		const field = opts.field || "due";
-		const cache = await this.indexer.getCache();
+		const cache = this.indexer.getCache();
 
 		const dateIndex =
 			field === "due"
@@ -467,7 +467,7 @@ export class Repository {
 		byTag: Map<string, number>;
 		byStatus: Map<boolean, number>;
 	}> {
-		const cache = await this.indexer.getCache();
+		const cache = this.indexer.getCache();
 
 		const byProject = new Map<string, number>();
 		for (const [project, ids] of cache.projects) {
@@ -584,7 +584,7 @@ export class Repository {
 		const ids = Array.isArray(taskIds) ? taskIds : Array.from(taskIds);
 
 		for (const id of ids) {
-			const task = await this.indexer.getTaskById(id);
+			const task = this.indexer.getTaskById(id);
 			if (task) {
 				tasks.push(task);
 			}
@@ -719,7 +719,7 @@ export class Repository {
 		tasks[taskIndex] = normalizeTaskProject(updatedTask);
 
 		// Update the index and storage
-		await this.indexer.updateIndexWithTasks(filePath, tasks);
+		this.indexer.updateIndexWithTasks(filePath, tasks);
 		await this.storage.storeAugmented(filePath, tasks);
 
 		// Schedule persist operation

@@ -1691,7 +1691,7 @@ export class McpServer {
 						body += chunk;
 					});
 
-					req.on("end", async () => {
+					req.on("end", () => void (async () => {
 						// Debug: log received body for UTF-8 validation
 						if (body.includes("content")) {
 							console.log(
@@ -1810,7 +1810,7 @@ export class McpServer {
 								}),
 							);
 						}
-					});
+					})());
 					return;
 				}
 
@@ -1937,10 +1937,10 @@ export class McpServer {
 				this.httpServer.on("error", (error: any) => {
 					console.error("MCP Server error:", error);
 					this.isRunning = false;
-					reject(error);
+					reject(error instanceof Error ? error : new Error(String(error)));
 				});
 			} catch (error) {
-				reject(error);
+				reject(error instanceof Error ? error : new Error(String(error)));
 			}
 		});
 	}

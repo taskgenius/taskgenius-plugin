@@ -439,7 +439,7 @@ export class DataflowOrchestrator {
 	private subscribeToEvents(): void {
 		// Listen for ICS events updates
 		this.eventRefs.push(
-			on(this.app, Events.ICS_EVENTS_UPDATED, async (payload: any) => {
+			on(this.app, Events.ICS_EVENTS_UPDATED, (payload: any) => void (async () => {
 				const { events, seq } = payload;
 				console.log(
 					`[DataflowOrchestrator] ICS_EVENTS_UPDATED: ${
@@ -451,12 +451,12 @@ export class DataflowOrchestrator {
 				if (events) {
 					await this.repository.updateIcsEvents(events, seq);
 				}
-			}),
+			})()),
 		);
 
 		// Listen for file updates from ObsidianSource
 		this.eventRefs.push(
-			on(this.app, Events.FILE_UPDATED, async (payload: any) => {
+			on(this.app, Events.FILE_UPDATED, (payload: any) => void (async () => {
 				const { path, reason } = payload;
 				console.log(
 					`[DataflowOrchestrator] FILE_UPDATED event: ${path} (${reason})`,
@@ -472,13 +472,13 @@ export class DataflowOrchestrator {
 						await this.processFile(file);
 					}
 				}
-			}),
+			})()),
 		);
 
 		// Listen for batch updates from Repository only
 		// ObsidianSource uses FILE_UPDATED events instead
 		this.eventRefs.push(
-			on(this.app, Events.TASK_CACHE_UPDATED, async (payload: any) => {
+			on(this.app, Events.TASK_CACHE_UPDATED, (payload: any) => void (async () => {
 				const { changedFiles, sourceSeq } = payload;
 
 				// Skip if this is our own event (avoid infinite loop)
@@ -508,7 +508,7 @@ export class DataflowOrchestrator {
 						}
 					}
 				}
-			}),
+			})()),
 		);
 
 		// Listen for WriteAPI completion events to trigger re-processing
@@ -516,7 +516,7 @@ export class DataflowOrchestrator {
 			on(
 				this.app,
 				Events.WRITE_OPERATION_COMPLETE,
-				async (payload: any) => {
+				(payload: any) => void (async () => {
 					const { path, taskId } = payload;
 					console.log(
 						`[DataflowOrchestrator] WRITE_OPERATION_COMPLETE: ${path}, taskId: ${taskId}`,
@@ -533,13 +533,13 @@ export class DataflowOrchestrator {
 							await this.processFileImmediate(file, true);
 						}
 					}
-				},
+				})(),
 			),
 		);
 
 		// Listen for direct task updates (from inline editing)
 		this.eventRefs.push(
-			on(this.app, Events.TASK_UPDATED, async (payload: any) => {
+			on(this.app, Events.TASK_UPDATED, (payload: any) => void (async () => {
 				const { task } = payload;
 				if (task) {
 					console.log(
@@ -548,12 +548,12 @@ export class DataflowOrchestrator {
 					// Update the single task directly in the repository
 					await this.repository.updateSingleTask(task);
 				}
-			}),
+			})()),
 		);
 
 		// Listen for task deletion events
 		this.eventRefs.push(
-			on(this.app, Events.TASK_DELETED, async (payload: any) => {
+			on(this.app, Events.TASK_DELETED, (payload: any) => void (async () => {
 				const { taskId, filePath, deletedTaskIds, mode } = payload;
 				console.log(
 					`[DataflowOrchestrator] TASK_DELETED: ${taskId} in ${filePath}, mode: ${mode}, deleted: ${
@@ -573,13 +573,13 @@ export class DataflowOrchestrator {
 				if (file) {
 					await this.processFileImmediate(file, true);
 				}
-			}),
+			})()),
 		);
 
 		// Listen for FileSource file task updates
 		if (this.fileSource) {
 			this.eventRefs.push(
-				on(this.app, Events.FILE_TASK_UPDATED, async (payload: any) => {
+				on(this.app, Events.FILE_TASK_UPDATED, (payload: any) => void (async () => {
 					const { task } = payload;
 					console.log(
 						`[DataflowOrchestrator] FILE_TASK_UPDATED: ${task?.filePath}`,
@@ -589,11 +589,11 @@ export class DataflowOrchestrator {
 						await this.applyFileTaskProject(task as Task);
 						await this.repository.updateFileTask(task);
 					}
-				}),
+				})()),
 			);
 
 			this.eventRefs.push(
-				on(this.app, Events.FILE_TASK_REMOVED, async (payload: any) => {
+				on(this.app, Events.FILE_TASK_REMOVED, (payload: any) => void (async () => {
 					const { filePath } = payload;
 					console.log(
 						`[DataflowOrchestrator] FILE_TASK_REMOVED: ${filePath}`,
@@ -602,7 +602,7 @@ export class DataflowOrchestrator {
 					if (filePath) {
 						await this.repository.removeFileTask(filePath);
 					}
-				}),
+				})()),
 			);
 		}
 	}
@@ -641,10 +641,10 @@ export class DataflowOrchestrator {
 			window.clearTimeout(this.processingQueue.get(filePath));
 		}
 
-		const timeoutId = window.setTimeout(async () => {
+		const timeoutId = window.setTimeout(() => void (async () => {
 			this.processingQueue.delete(filePath);
 			await this.processFileImmediate(file, false);
-		}, this.DEBOUNCE_DELAY);
+		})(), this.DEBOUNCE_DELAY);
 
 		this.processingQueue.set(filePath, timeoutId);
 	}

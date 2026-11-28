@@ -90,7 +90,7 @@ export function renderMcpIntegrationSettingsTab(
 							),
 							confirmText: t("Enable MCP Server"),
 							cancelText: t("Cancel"),
-							onConfirm: async (confirmed) => {
+							onConfirm: (confirmed) => void (async () => {
 								if (confirmed) {
 									// User confirmed, proceed with enabling
 									if (!plugin.settings.mcpIntegration) {
@@ -137,7 +137,7 @@ export function renderMcpIntegrationSettingsTab(
 									settingTab.display();
 									settingTab.openTab("mcp-integration");
 								}
-							},
+							})(),
 						});
 						modal.open();
 					} else {
@@ -193,7 +193,7 @@ export function renderMcpIntegrationSettingsTab(
 							),
 							confirmText: t("Yes, I understand the risks"),
 							cancelText: t("Cancel"),
-							onConfirm: async (confirmed) => {
+							onConfirm: (confirmed) => {
 								if (confirmed) {
 									if (plugin.settings.mcpIntegration) {
 										plugin.settings.mcpIntegration.host =

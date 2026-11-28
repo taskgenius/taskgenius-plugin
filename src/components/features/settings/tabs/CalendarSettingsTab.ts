@@ -354,12 +354,12 @@ export class CalendarSettingsComponent {
 				new CalendarSourceModal(
 					this.plugin.app,
 					this.plugin,
-					async (updatedSource) => {
+					(updatedSource) => void (async () => {
 						this.plugin.settings.icsIntegration.sources[index] =
 							updatedSource;
 						await this.plugin.saveSettings();
 						this.display();
-					},
+					})(),
 					source,
 				).open();
 			});
@@ -422,11 +422,11 @@ export class CalendarSettingsComponent {
 			new CalendarSourceModal(
 				this.plugin.app,
 				this.plugin,
-				async (source) => {
+				(source) => void (async () => {
 					this.plugin.settings.icsIntegration.sources.push(source);
 					await this.plugin.saveSettings();
 					this.display();
-				},
+				})(),
 			).open();
 		};
 	}

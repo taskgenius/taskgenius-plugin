@@ -240,7 +240,7 @@ export class SettingsModal extends Modal {
 				await plugin.saveSettings();
 
 				if (plugin.dataflowOrchestrator) {
-					await plugin.dataflowOrchestrator.updateSettings(
+					plugin.dataflowOrchestrator.updateSettings(
 						plugin.settings,
 					);
 				}

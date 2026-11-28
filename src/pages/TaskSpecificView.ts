@@ -205,10 +205,10 @@ export class TaskSpecificView extends ItemView {
 		) {
 			// Dataflow: 订阅统一事件
 			this.registerEvent(
-				on(this.app, Events.CACHE_READY, async () => {
+				on(this.app, Events.CACHE_READY, () => void (async () => {
 					// 冷启动就绪，从快照加载，并刷新视图
 					await this.loadTasksFast(false);
-				}),
+				})()),
 			);
 			this.registerEvent(
 				on(this.app, Events.TASK_CACHE_UPDATED, debouncedViewUpdate),
@@ -672,11 +672,14 @@ export class TaskSpecificView extends ItemView {
 
 	private setupComponentEvents() {
 		// No sidebar event handlers
-		this.detailsComponent.onTaskToggleComplete = (task: Task) =>
-			this.toggleTaskCompletion(task);
+		this.detailsComponent.onTaskToggleComplete = (task: Task) => {
+			this.toggleTaskCompletion(task).catch((error) => {
+				console.error("Failed to toggle task completion:", error);
+			});
+		};
 
 		// Details component handlers
-		this.detailsComponent.onTaskEdit = (task: Task) => this.editTask(task);
+		this.detailsComponent.onTaskEdit = (task: Task) => void this.editTask(task);
 		this.detailsComponent.onTaskUpdate = async (
 			originalTask: Task,
 			updatedTask: Task,

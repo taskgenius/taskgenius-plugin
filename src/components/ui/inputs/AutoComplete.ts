@@ -174,7 +174,7 @@ export class ProjectSuggest extends CustomSuggest {
 		});
 
 		// Refresh on focus to pick up recent changes (settings/index updates)
-		inputEl.addEventListener("focus", async () => {
+		inputEl.addEventListener("focus", () => void (async () => {
 			try {
 				const data = await getCachedData(plugin, true);
 				this.availableChoices = data.projects;
@@ -184,7 +184,7 @@ export class ProjectSuggest extends CustomSuggest {
 					e,
 				);
 			}
-		});
+		})());
 	}
 }
 

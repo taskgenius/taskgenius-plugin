@@ -346,7 +346,7 @@ export class TaskWorkerManager extends Component {
 				// Handle the error by rejecting the active promise if it exists
 				if (worker.active) {
 					const [file, promise] = worker.active;
-					promise.reject(error);
+					promise.reject(error instanceof Error ? error : new Error(String(error)));
 					worker.active = undefined;
 					this.outstanding.delete(file.path);
 					this.schedule();
@@ -375,7 +375,7 @@ export class TaskWorkerManager extends Component {
 					);
 				} else {
 					// Max retries reached, reject the promise
-					promise.reject("Worker error after max retries");
+					promise.reject(new Error("Worker error after max retries"));
 				}
 
 				worker.active = undefined;
@@ -791,7 +791,7 @@ export class TaskWorkerManager extends Component {
 						clearTimeout(worker.timeoutHandle);
 						worker.timeoutHandle = undefined;
 					}
-					promise.reject(error);
+					promise.reject(error instanceof Error ? error : new Error(String(error)));
 					worker.active = undefined;
 
 					// 移除未完成的任务
@@ -806,7 +806,7 @@ export class TaskWorkerManager extends Component {
 				clearTimeout(worker.timeoutHandle);
 				worker.timeoutHandle = undefined;
 			}
-			promise.reject(error);
+			promise.reject(error instanceof Error ? error : new Error(String(error)));
 			worker.active = undefined;
 
 			// 移除未完成的任务
@@ -972,7 +972,7 @@ export class TaskWorkerManager extends Component {
 		worker.worker.terminate();
 
 		if (worker.active) {
-			worker.active[1].reject("Terminated");
+			worker.active[1].reject(new Error("Terminated"));
 			worker.active = undefined;
 		}
 
@@ -1056,7 +1056,7 @@ export class TaskWorkerManager extends Component {
 			while (!queue.isEmpty()) {
 				const queueItem = queue.dequeue();
 				if (queueItem) {
-					queueItem.promise.reject("Workers being reinitialized");
+					queueItem.promise.reject(new Error("Workers being reinitialized"));
 					this.outstanding.delete(queueItem.file.path);
 				}
 			}
@@ -1093,7 +1093,7 @@ export class TaskWorkerManager extends Component {
 			while (!queue.isEmpty()) {
 				const queueItem = queue.dequeue();
 				if (queueItem) {
-					queueItem.promise.reject("Terminated");
+					queueItem.promise.reject(new Error("Terminated"));
 					this.outstanding.delete(queueItem.file.path);
 				}
 			}

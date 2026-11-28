@@ -55,17 +55,17 @@ export class RightDetailView extends ItemView {
 				updates: updatedTask,
 			});
 		};
-		this.details.onTaskToggleComplete = async (task) => {
+		this.details.onTaskToggleComplete = (task) => void (async () => {
 			if (!this.plugin.writeAPI) return;
 			await this.plugin.writeAPI.updateTaskStatus({
 				taskId: task.id,
 				completed: !task.completed,
 			});
-		};
+		})();
 
 		// Subscribe to cross-view task selection
 		this.registerEvent(
-			onTaskSelected(this.app, async (payload: TaskSelectionPayload) => {
+			onTaskSelected(this.app, (payload: TaskSelectionPayload) => void (async () => {
 				// Filter by active workspace correctly
 				console.log(this.app, payload);
 				try {
@@ -103,7 +103,7 @@ export class RightDetailView extends ItemView {
 				} catch (e) {
 					console.warn("[TG] RightDetailView failed to load task", e);
 				}
-			}),
+			})()),
 		);
 	}
 

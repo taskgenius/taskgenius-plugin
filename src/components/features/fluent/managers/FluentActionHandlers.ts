@@ -781,7 +781,7 @@ export class FluentActionHandlers extends Component {
 			this.getDateMark(dateType)
 		);
 
-		modal.onDateSelected = async (dateStr: string | null) => {
+		modal.onDateSelected = (dateStr: string | null) => void (async () => {
 			if (!dateStr) return;
 
 			const newTimestamp = new Date(dateStr).getTime();
@@ -827,7 +827,7 @@ export class FluentActionHandlers extends Component {
 					t(`${this.getDateLabel(dateType)} updated`)
 				);
 			}
-		};
+		})();
 
 		modal.open();
 	}

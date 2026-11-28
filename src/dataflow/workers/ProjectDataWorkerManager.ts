@@ -229,7 +229,7 @@ export class ProjectDataWorkerManager {
 	): Promise<CachedProjectData | null> {
 		try {
 			const fileMetadata =
-				await this.projectConfigManager.getFileMetadata(filePath);
+				this.projectConfigManager.getFileMetadata(filePath);
 			const configData =
 				await this.projectConfigManager.getProjectConfigData(filePath);
 
@@ -291,7 +291,7 @@ export class ProjectDataWorkerManager {
 			const files = await Promise.all(
 				filePaths.map(async (filePath) => {
 					const fileMetadata =
-						await this.projectConfigManager.getFileMetadata(
+						this.projectConfigManager.getFileMetadata(
 							filePath
 						);
 					const configData =
@@ -419,7 +419,7 @@ export class ProjectDataWorkerManager {
 				},
 				reject: (error) => {
 					clearTimeout(timeout);
-					reject(error);
+					reject(error instanceof Error ? error : new Error(String(error)));
 				},
 			});
 
@@ -428,7 +428,7 @@ export class ProjectDataWorkerManager {
 			} catch (error) {
 				clearTimeout(timeout);
 				this.pendingRequests.delete(message.requestId);
-				reject(error);
+				reject(error instanceof Error ? error : new Error(String(error)));
 			}
 		});
 	}

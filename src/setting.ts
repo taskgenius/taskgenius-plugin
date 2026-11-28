@@ -31,7 +31,7 @@ export class TaskProgressBarSettingTab extends PluginSettingTab {
 				// Update dataflow orchestrator with new settings
 				if (plugin.dataflowOrchestrator) {
 					// Call async updateSettings and await to ensure incremental reindex completes
-					await plugin.dataflowOrchestrator.updateSettings(
+					plugin.dataflowOrchestrator.updateSettings(
 						plugin.settings,
 					);
 				}

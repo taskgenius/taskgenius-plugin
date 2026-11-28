@@ -177,10 +177,10 @@ export class TaskView extends ItemView {
 			this.plugin.dataflowOrchestrator
 		) {
 			this.registerEvent(
-				on(this.app, Events.CACHE_READY, async () => {
+				on(this.app, Events.CACHE_READY, () => void (async () => {
 					// 冷启动就绪，从快照加载，并更新视图
 					await this.loadTasksFast(false);
-				}),
+				})()),
 			);
 			this.registerEvent(
 				on(this.app, Events.TASK_CACHE_UPDATED, debouncedViewUpdate),
@@ -902,7 +902,7 @@ export class TaskView extends ItemView {
 						),
 						confirmText: t("Reindex"),
 						cancelText: t("Cancel"),
-						onConfirm: async (confirmed) => {
+						onConfirm: (confirmed) => void (async () => {
 							if (!confirmed) return;
 							try {
 								if (this.plugin.dataflowOrchestrator) {
@@ -919,7 +919,7 @@ export class TaskView extends ItemView {
 								);
 								new Notice(t("Failed to force reindex tasks"));
 							}
-						},
+						})(),
 					}).open();
 				});
 			});
@@ -958,10 +958,10 @@ export class TaskView extends ItemView {
 
 	private setupComponentEvents() {
 		this.detailsComponent.onTaskToggleComplete = (task: Task) =>
-			this.toggleTaskCompletion(task);
+			void this.toggleTaskCompletion(task);
 
 		// Details component handlers
-		this.detailsComponent.onTaskEdit = (task: Task) => this.editTask(task);
+		this.detailsComponent.onTaskEdit = (task: Task) => void this.editTask(task);
 		this.detailsComponent.onTaskUpdate = async (
 			originalTask: Task,
 			updatedTask: Task,

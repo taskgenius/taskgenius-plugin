@@ -302,10 +302,10 @@ export class FileFilterStep {
 				});
 			}
 
-			pathInput.addEventListener("input", async () => {
+			pathInput.addEventListener("input", () => void (async () => {
 				rule.path = pathInput.value;
 				await plugin.saveSettings();
-			});
+			})());
 
 			// Enabled toggle
 			const enabledContainer = ruleContainer.createDiv({
@@ -318,7 +318,7 @@ export class FileFilterStep {
 			});
 			enabledCheckbox.checked = rule.enabled;
 
-			enabledCheckbox.addEventListener("change", async () => {
+			enabledCheckbox.addEventListener("change", () => void (async () => {
 				rule.enabled = enabledCheckbox.checked;
 				await plugin.saveSettings();
 				this.updateStats(
@@ -327,7 +327,7 @@ export class FileFilterStep {
 					) as HTMLElement,
 					plugin,
 				);
-			});
+			})());
 
 			// Delete button
 			const deleteButton = ruleContainer.createEl("button", {
@@ -336,7 +336,7 @@ export class FileFilterStep {
 			setIcon(deleteButton, "trash");
 			deleteButton.title = t("Delete rule");
 
-			deleteButton.addEventListener("click", async () => {
+			deleteButton.addEventListener("click", () => void (async () => {
 				plugin.settings.fileFilter.rules.splice(index, 1);
 				await plugin.saveSettings();
 				this.renderRules(container, plugin);
@@ -346,7 +346,7 @@ export class FileFilterStep {
 					) as HTMLElement,
 					plugin,
 				);
-			});
+			})());
 		});
 	}
 
@@ -451,7 +451,7 @@ export class FileFilterStep {
 			recEl.createEl("h4", { text: rec.title });
 			recEl.createEl("p", { text: rec.description });
 
-			recEl.addEventListener("click", async () => {
+			recEl.addEventListener("click", () => void (async () => {
 				// Apply recommended configuration
 				if (rec.mode) {
 					plugin.settings.fileFilter.mode = rec.mode;
@@ -485,7 +485,7 @@ export class FileFilterStep {
 						plugin,
 					);
 				}
-			});
+			})());
 		});
 	}
 }

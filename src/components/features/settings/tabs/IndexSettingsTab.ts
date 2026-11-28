@@ -566,7 +566,7 @@ export function renderIndexSettingsTab(
 							),
 							confirmText: t("Reindex"),
 							cancelText: t("Cancel"),
-							onConfirm: async (confirmed: boolean) => {
+							onConfirm: (confirmed: boolean) => void (async () => {
 								if (!confirmed) return;
 								try {
 									new Notice(
@@ -587,7 +587,7 @@ export function renderIndexSettingsTab(
 									);
 									new Notice(t("Failed to reindex tasks"));
 								}
-							},
+							})(),
 						}).open();
 
 						window.setTimeout(() => {
@@ -622,7 +622,7 @@ export function renderIndexSettingsTab(
 								),
 								confirmText: t("Reindex"),
 								cancelText: t("Cancel"),
-								onConfirm: async (confirmed: boolean) => {
+								onConfirm: (confirmed: boolean) => void (async () => {
 									if (!confirmed) return;
 									try {
 										new Notice(
@@ -645,7 +645,7 @@ export function renderIndexSettingsTab(
 											t("Failed to reindex tasks"),
 										);
 									}
-								},
+								})(),
 							}).open();
 						}),
 				);
@@ -675,7 +675,7 @@ export function renderIndexSettingsTab(
 								),
 								confirmText: t("Reindex"),
 								cancelText: t("Cancel"),
-								onConfirm: async (confirmed: boolean) => {
+								onConfirm: (confirmed: boolean) => void (async () => {
 									if (!confirmed) return;
 									try {
 										new Notice(
@@ -698,7 +698,7 @@ export function renderIndexSettingsTab(
 											t("Failed to reindex tasks"),
 										);
 									}
-								},
+								})(),
 							}).open();
 						}),
 				);
@@ -899,7 +899,7 @@ export function renderIndexSettingsTab(
 					),
 					confirmText: t("Reindex"),
 					cancelText: t("Cancel"),
-					onConfirm: async (confirmed: boolean) => {
+					onConfirm: (confirmed: boolean) => void (async () => {
 						if (!confirmed) return;
 						try {
 							new Notice(
@@ -918,7 +918,7 @@ export function renderIndexSettingsTab(
 							);
 							new Notice(t("Failed to force reindex tasks"));
 						}
-					},
+					})(),
 				}).open();
 			});
 		});

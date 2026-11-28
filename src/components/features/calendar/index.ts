@@ -801,9 +801,9 @@ export class CalendarComponent extends Component {
 			onEventContextMenu: (event: any, x: number, y: number) =>
 				this.handleTGEventContextMenu(event, x, y),
 			onEventDrop: (event: any, newStart: any, newEnd: any) =>
-				this.handleTGEventDrop(event, newStart, newEnd),
+				void this.handleTGEventDrop(event, newStart, newEnd),
 			onEventResize: (event: any, newStart: any, newEnd: any) =>
-				this.handleTGEventResize(event, newStart, newEnd),
+				void this.handleTGEventResize(event, newStart, newEnd),
 			onDateClick: (date: Date) => this.handleDateClick(date),
 			onDateDoubleClick: (date: Date) => this.handleDateDoubleClick(date),
 			onDateContextMenu: (date: Date, x: number, y: number) =>
@@ -891,9 +891,9 @@ export class CalendarComponent extends Component {
 			onEventContextMenu: (event: any, x: number, y: number) =>
 				this.handleTGEventContextMenu(event, x, y),
 			onEventDrop: (event: any, newStart: any, newEnd: any) =>
-				this.handleTGEventDrop(event, newStart, newEnd),
+				void this.handleTGEventDrop(event, newStart, newEnd),
 			onEventResize: (event: any, newStart: any, newEnd: any) =>
-				this.handleTGEventResize(event, newStart, newEnd),
+				void this.handleTGEventResize(event, newStart, newEnd),
 			// Date interactions (v0.6.0+) - match library's callback signatures
 			onDateClick: (date: Date) => this.handleDateClick(date),
 			onDateDoubleClick: (date: Date) => this.handleDateDoubleClick(date),

@@ -54,7 +54,11 @@ export class HabitManager extends Component {
 		);
 	}
 
-	async onload() {
+	onload() {
+		void this.onloadAsync();
+	}
+
+	private async onloadAsync() {
 		await this.initializeHabits();
 
 		const useDataflow = (this.plugin as any).settings?.enableIndexer;
@@ -64,7 +68,7 @@ export class HabitManager extends Component {
 				on(
 					this.plugin.app,
 					Events.TASK_CACHE_UPDATED,
-					async (payload: any) => {
+					(payload: any) => {
 						try {
 							const changed =
 								(payload?.changedFiles as string[]) || [];

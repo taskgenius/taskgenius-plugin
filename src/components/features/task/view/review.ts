@@ -244,7 +244,7 @@ class ReviewConfigureModal extends Modal {
 		this.close();
 	}
 
-	async onClose() {
+	onClose() {
 		const { contentEl } = this;
 		contentEl.empty();
 	}

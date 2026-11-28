@@ -388,7 +388,7 @@ export class MinimalQuickCaptureModal extends Modal {
 			text: t("Save"),
 			cls: "mod-cta quick-action-save",
 		});
-		saveButton.addEventListener("click", () => this.handleSubmit());
+		saveButton.addEventListener("click", () => void this.handleSubmit());
 	}
 
 	private updateButtonState(button: HTMLButtonElement, isActive: boolean) {

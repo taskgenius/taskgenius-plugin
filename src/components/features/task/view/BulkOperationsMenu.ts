@@ -508,7 +508,7 @@ async function showDatePickerForBulk(
 	onOperationComplete: () => void,
 ): Promise<void> {
 	const modal = new BulkDatePickerModal(app, plugin, dateType);
-	modal.onDateSelected = async (timestamp: number) => {
+	modal.onDateSelected = (timestamp: number) => void (async () => {
 		await executeBulkSetDate(
 			dateType,
 			timestamp,
@@ -516,7 +516,7 @@ async function showDatePickerForBulk(
 			selectionManager,
 			onOperationComplete,
 		);
-	};
+	})();
 	modal.open();
 }
 
@@ -531,7 +531,7 @@ async function showDateOffsetForBulk(
 	onOperationComplete: () => void,
 ): Promise<void> {
 	const modal = new BulkDateOffsetModal(app, plugin, dateType);
-	modal.onOffsetSelected = async (offsetDays: number) => {
+	modal.onOffsetSelected = (offsetDays: number) => void (async () => {
 		await executeBulkOffsetDate(
 			dateType,
 			offsetDays,
@@ -539,7 +539,7 @@ async function showDateOffsetForBulk(
 			selectionManager,
 			onOperationComplete,
 		);
-	};
+	})();
 	modal.open();
 }
 
