@@ -7,6 +7,7 @@ import {
 } from "@codemirror/state";
 import TaskProgressBarPlugin from "../../index";
 import { taskStatusChangeAnnotation } from "../task-operations/status-switcher";
+import { isContentInsertion } from "../task-operations/status-toggle-guard";
 import { detectBlockReference } from "@/utils/task/block-reference";
 
 /**
@@ -55,8 +56,8 @@ function handleAutoDateManagerTransaction(
 		return tr;
 	}
 
-	// Skip if this is a paste operation or other bulk operations
-	if (tr.isUserEvent("input.paste") || tr.isUserEvent("set")) {
+	// Skip pasted, dropped or composed text and other bulk operations
+	if (isContentInsertion(tr) || tr.isUserEvent("set")) {
 		return tr;
 	}
 

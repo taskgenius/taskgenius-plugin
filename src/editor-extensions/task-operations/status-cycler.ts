@@ -10,6 +10,10 @@ import { taskStatusChangeAnnotation } from "./status-switcher";
 import { getTasksAPI } from "@/utils";
 import { priorityChangeAnnotation } from "../ui-widgets/priority-picker";
 import {
+	changeReplacesTaskMark,
+	isContentInsertion,
+} from "./status-toggle-guard";
+import {
 	getNextStatusPrimary,
 	getTaskStatusConfig,
 	getAllMarks,
@@ -314,6 +318,19 @@ export function findTaskStatusChanges(
 						.trim()
 						.match(/^(?:[\s|\t]*(?:[-*+]|\d+\.)\s+\[.(?:\])?)/)
 				) {
+					// A rewrite of the whole line (e.g. by another plugin) is only a
+					// status change if it really changes the mark
+					if (
+						!changeReplacesTaskMark(
+							originalLine,
+							newLineText,
+							fromA,
+							toA,
+						)
+					) {
+						return;
+					}
+
 					// Get the mark position in the line
 					const markIndex = newLineText.indexOf("[") + 1;
 					changedPosition = newLine.from + markIndex;
@@ -393,7 +410,10 @@ export function findTaskStatusChanges(
 				else if (
 					insertedText.indexOf("[") !== -1 &&
 					insertedText.indexOf("]") !== -1 &&
-					insertedText !== "[]"
+					insertedText !== "[]" &&
+					// Brackets alone (e.g. a dropped or pasted markdown link) don't
+					// make a status change: the mark itself must be replaced
+					changeReplacesTaskMark(originalLine, newLineText, fromA, toA)
 				) {
 					// Handle cases where part of a task including the mark was inserted
 					const markIndex = newLineText.indexOf("[") + 1;
@@ -465,6 +485,11 @@ export function handleCycleCompleteStatusTransaction(
 		return tr;
 	}
 
+	// The extension stays registered until reload after the setting is turned off
+	if (!plugin.settings.enableCycleCompleteStatus) {
+		return tr;
+	}
+
 	const taskAnnotation = tr.annotation(taskStatusChangeAnnotation);
 	const priorityAnnotation = tr.annotation(priorityChangeAnnotation);
 
@@ -476,7 +501,7 @@ export function handleCycleCompleteStatusTransaction(
 		return tr;
 	}
 
-	if (tr.isUserEvent("input.paste")) {
+	if (isContentInsertion(tr)) {
 		return tr;
 	}
 
