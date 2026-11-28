@@ -1,5 +1,6 @@
 import { t } from "@/translations/helper";
 import { setIcon } from "obsidian";
+import type { ViewConfig } from "@/common/setting-definition";
 
 /**
  * Views Grid Component - Display available views
@@ -8,7 +9,7 @@ export class ViewsGrid {
 	/**
 	 * Render views grid
 	 */
-	static render(container: HTMLElement, views: any[]) {
+	static render(container: HTMLElement, views: ViewConfig[]) {
 		const section = container.createDiv("config-views");
 		section.createEl("h3", { text: t("Available views") });
 

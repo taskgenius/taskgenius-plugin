@@ -5,6 +5,7 @@ import {
 	OnboardingConfigManager,
 } from "@/managers/onboarding-manager";
 import { Alert } from "../../ui/Alert";
+import type { ViewConfig } from "@/common/setting-definition";
 
 /**
  * Changes Preview Component - Show what will change
@@ -76,7 +77,7 @@ export class ChangesPreview {
 	 */
 	private static renderPreservedViews(
 		container: HTMLElement,
-		views: any[]
+		views: ViewConfig[]
 	) {
 		const section = container.createDiv("preserved-views");
 		const header = section.createDiv("preserved-header");

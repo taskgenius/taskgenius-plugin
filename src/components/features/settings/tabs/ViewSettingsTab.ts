@@ -3,7 +3,10 @@ import { ViewConfig, ViewFilterRule } from "@/common/setting-definition";
 import { t } from "@/translations/helper";
 import { TaskProgressBarSettingTab } from "@/setting";
 import { ViewConfigModal } from "@/components/features/task/view/modals/ViewConfigModal";
-import { TaskFilterComponent } from "@/components/features/task/filter/ViewTaskFilter";
+import {
+	TaskFilterComponent,
+	RootFilterState,
+} from "@/components/features/task/filter/ViewTaskFilter";
 import Sortable from "sortablejs";
 import "@/styles/view-setting-tab.scss";
 
@@ -258,7 +261,7 @@ export function renderViewSettingsTab(
 		globalFilterComponent.onload();
 
 		// Listen for filter changes
-		const handleGlobalFilterChange = (filterState: any) => {
+		const handleGlobalFilterChange = (filterState: RootFilterState) => {
 			if (globalFilterComponent) {
 				// Update global filter rules in settings
 				settingTab.plugin.settings.globalFilterRules = {
@@ -290,7 +293,9 @@ export function renderViewSettingsTab(
 	initializeGlobalFilter();
 
 	// Store cleanup function for later use
-	(containerEl as any).cleanupGlobalFilter = () => {
+	(
+		containerEl as HTMLElement & { cleanupGlobalFilter?: () => void }
+	).cleanupGlobalFilter = () => {
 		if (globalFilterComponent) {
 			globalFilterComponent.onunload();
 			globalFilterComponent = null;
@@ -416,7 +421,7 @@ export function renderViewSettingsTab(
 				await settingTab.plugin.saveSettings();
 				renderViewList();
 				// Emit event to notify TaskView sidebar to update without full view refresh
-				(settingTab.app.workspace as any).trigger(
+				settingTab.app.workspace.trigger(
 					"task-genius:view-config-changed",
 					{ reason: "visibility-changed", viewId: view.id },
 				);
@@ -454,7 +459,7 @@ export function renderViewSettingsTab(
 							};
 							void settingTab.plugin.saveSettings();
 							renderViewList();
-							(settingTab.app.workspace as any).trigger(
+							settingTab.app.workspace.trigger(
 								"task-genius:view-config-changed",
 								{
 									reason: "view-updated",
@@ -492,7 +497,7 @@ export function renderViewSettingsTab(
 							});
 							void settingTab.plugin.saveSettings();
 							renderViewList();
-							(settingTab.app.workspace as any).trigger(
+							settingTab.app.workspace.trigger(
 								"task-genius:view-config-changed",
 								{
 									reason: "view-copied",
@@ -587,7 +592,7 @@ export function renderViewSettingsTab(
 			// Update the settings
 			settingTab.plugin.settings.viewConfiguration = newOrder;
 			void settingTab.plugin.saveSettings();
-			(settingTab.app.workspace as any).trigger(
+			settingTab.app.workspace.trigger(
 				"task-genius:view-config-changed",
 				{ reason: "order-changed" },
 			);
@@ -659,7 +664,7 @@ export function renderViewSettingsTab(
 							});
 							void settingTab.plugin.saveSettings();
 							renderViewList();
-							(settingTab.app.workspace as any).trigger(
+							settingTab.app.workspace.trigger(
 								"task-genius:view-config-changed",
 								{
 									reason: "view-added",

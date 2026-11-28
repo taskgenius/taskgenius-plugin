@@ -1,8 +1,14 @@
 import { Setting, TextAreaComponent } from "obsidian";
-import { DEFAULT_SETTINGS } from "@/common/setting-definition";
+import {
+	DEFAULT_SETTINGS,
+	TaskProgressBarSettings,
+} from "@/common/setting-definition";
 import { t } from "@/translations/helper";
 import { TaskProgressBarSettingTab } from "@/setting";
-import { formatProgressText } from "@/editor-extensions/ui-widgets/progress-bar-widget";
+import {
+	formatProgressText,
+	ProgressData,
+} from "@/editor-extensions/ui-widgets/progress-bar-widget";
 
 export function renderProgressSettingsTab(
 	settingTab: TaskProgressBarSettingTab,
@@ -28,8 +34,9 @@ export function renderProgressSettingsTab(
 				.addOption("text", t("Text progress indicator"))
 				.addOption("both", t("Both graphical and text"))
 				.setValue(settingTab.plugin.settings.progressBarDisplayMode)
-				.onChange(async (value: any) => {
-					settingTab.plugin.settings.progressBarDisplayMode = value;
+				.onChange(async (value: string) => {
+					settingTab.plugin.settings.progressBarDisplayMode =
+						value as TaskProgressBarSettings["progressBarDisplayMode"];
 					settingTab.applySettingsUpdate();
 					settingTab.display();
 				})
@@ -315,7 +322,7 @@ function displayNumberToProgressbar(
 				.setValue(
 					settingTab.plugin.settings.displayMode || "bracketFraction"
 				)
-				.onChange(async (value: any) => {
+				.onChange(async (value: string) => {
 					settingTab.plugin.settings.displayMode = value;
 					settingTab.applySettingsUpdate();
 					settingTab.display();
@@ -738,7 +745,7 @@ function updateFormatPreview(
 function renderFormatPreview(
 	settingTab: TaskProgressBarSettingTab,
 	formatText: string,
-	sampleData: any
+	sampleData: ProgressData
 ): string {
 	try {
 		// 保存原始的customFormat值

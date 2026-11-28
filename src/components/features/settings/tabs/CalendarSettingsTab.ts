@@ -39,7 +39,12 @@ import {
 	UrlIcsSourceConfig,
 	normalizeCalendarSources,
 } from "@/types/calendar-provider";
-import { IcsTextReplacement } from "@/types/ics";
+import {
+	IcsTextReplacement,
+	IcsHolidayConfig,
+	IcsAuthConfig,
+	TaskStatus,
+} from "@/types/ics";
 import { HolidayDetector } from "@/parsers/holiday-detector";
 import {
 	ProviderFactory,
@@ -877,7 +882,7 @@ class CalendarSourceModal extends Modal {
 							icsSource.auth = undefined;
 						} else {
 							icsSource.auth = {
-								type: value as any,
+								type: value as IcsAuthConfig["type"],
 								...icsSource.auth,
 							};
 						}
@@ -1168,7 +1173,7 @@ class CalendarSourceModal extends Modal {
 					.setValue(this.source.holidayConfig!.groupingStrategy)
 					.onChange((value) => {
 						this.source.holidayConfig!.groupingStrategy =
-							value as any;
+							value as IcsHolidayConfig["groupingStrategy"];
 					});
 			});
 
@@ -1347,7 +1352,7 @@ class CalendarSourceModal extends Modal {
 					.setValue(this.source.statusMapping!.timingRules.pastEvents)
 					.onChange((value) => {
 						this.source.statusMapping!.timingRules.pastEvents =
-							value as any;
+							value as TaskStatus;
 					});
 			});
 
@@ -1367,7 +1372,7 @@ class CalendarSourceModal extends Modal {
 					)
 					.onChange((value) => {
 						this.source.statusMapping!.timingRules.currentEvents =
-							value as any;
+							value as TaskStatus;
 					});
 			});
 
@@ -1387,7 +1392,7 @@ class CalendarSourceModal extends Modal {
 					)
 					.onChange((value) => {
 						this.source.statusMapping!.timingRules.futureEvents =
-							value as any;
+							value as TaskStatus;
 					});
 			});
 
@@ -1434,7 +1439,7 @@ class CalendarSourceModal extends Modal {
 						}
 						if (value) {
 							this.source.statusMapping!.propertyRules!.holidayMapping.holidayStatus =
-								value as any;
+								value as TaskStatus;
 						} else {
 							delete this.source.statusMapping!.propertyRules!
 								.holidayMapping;
@@ -1459,7 +1464,7 @@ class CalendarSourceModal extends Modal {
 					.join("\n");
 
 				text.setValue(mappingText).onChange((value) => {
-					const mapping: Record<string, any> = {};
+					const mapping: Record<string, TaskStatus> = {};
 					const lines = value
 						.split("\n")
 						.filter((line) => line.trim());
@@ -1469,7 +1474,7 @@ class CalendarSourceModal extends Modal {
 							.split(":")
 							.map((s) => s.trim());
 						if (category && status) {
-							mapping[category] = status;
+							mapping[category] = status as TaskStatus;
 						}
 					}
 

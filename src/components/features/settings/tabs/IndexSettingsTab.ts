@@ -847,7 +847,7 @@ export function renderIndexSettingsTab(
 							enableCaching: true,
 							cacheTTL: 300000,
 						},
-					} as any;
+					} as FileSourceConfiguration;
 				}
 				if (!settingTab.plugin.settings.fileSource.performance) {
 					settingTab.plugin.settings.fileSource.performance = {

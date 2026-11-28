@@ -4,6 +4,26 @@ import { t } from "@/translations/helper";
 import { FolderSuggest } from "@/components/ui/inputs/AutoComplete";
 import type { QuickCaptureTemplateDefinition } from "@/common/setting-definition";
 
+/** Minimal shape of Obsidian's internal core-plugin registry (not in the public API). */
+interface InternalPluginsApp {
+	internalPlugins: {
+		plugins: Record<
+			string,
+			| {
+					enabled: boolean;
+					instance?: {
+						options?: {
+							format?: string;
+							folder?: string;
+							template?: string;
+						};
+					};
+			  }
+			| undefined
+		>;
+	};
+}
+
 export function renderQuickCaptureSettingsTab(
 	settingTab: TaskProgressBarSettingTab,
 	containerEl: HTMLElement,
@@ -85,8 +105,9 @@ export function renderQuickCaptureSettingsTab(
 				button.setButtonText(t("Sync now")).onClick(async () => {
 					try {
 						// Get daily notes plugin settings
-						const dailyNotesPlugin = (settingTab.app as any)
-							.internalPlugins.plugins["daily-notes"];
+						const dailyNotesPlugin = (
+							settingTab.app as unknown as InternalPluginsApp
+						).internalPlugins.plugins["daily-notes"];
 						if (dailyNotesPlugin && dailyNotesPlugin.enabled) {
 							const dailyNotesSettings =
 								dailyNotesPlugin.instance?.options || {};
