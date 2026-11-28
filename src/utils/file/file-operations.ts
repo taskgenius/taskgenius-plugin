@@ -1,4 +1,4 @@
-import { App, getFrontMatterInfo, TFile } from "obsidian";
+import { App, getFrontMatterInfo, normalizePath, TFile } from "obsidian";
 import { QuickCaptureOptions } from "@/editor-extensions/core/quick-capture-panel";
 import { moment } from "obsidian";
 
@@ -144,6 +144,10 @@ export async function saveCapture(
 		const rawFilePath = targetFile || "Quick Capture.md";
 		filePath = processDateTemplates(rawFilePath);
 	}
+
+	// Normalise once (e.g. "Daily/" + "/2024-01-01.md" or a leading "/"), so the
+	// lookup below finds the file that vault.create() would otherwise reject.
+	filePath = normalizePath(filePath);
 
 	let file = app.vault.getFileByPath(filePath);
 
