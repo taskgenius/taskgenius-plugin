@@ -687,7 +687,7 @@ export class QuickCaptureModal extends BaseQuickCaptureModal {
 			// Check if line is already a task or list item
 			const isTaskOrList = cleanedLine
 				.trim()
-				.match(/^(-|\d+\.|\*|\+)(\s+\[[^\]\[]+\])?/);
+				.match(/^(-|\d+\.|\*|\+)(\s+\[[^\][]+\])?/);
 
 			if (isSubTask) {
 				// Don't add metadata to sub-tasks
@@ -852,10 +852,10 @@ export class QuickCaptureModal extends BaseQuickCaptureModal {
 		let cleaned = content;
 		cleaned = cleaned.replace(/\s*!\s*/g, " ");
 		cleaned = cleaned.replace(/\s*~\s*/g, " ");
-		cleaned = cleaned.replace(/\s*[🔺⏫🔼🔽⏬️]\s*/g, " ");
-		cleaned = cleaned.replace(/\s*[📅🛫⏳✅➕❌]\s*/g, " ");
-		cleaned = cleaned.replace(/\s*[📁🏠🏢🏪🏫🏬🏭🏯🏰]\s*/g, " ");
-		cleaned = cleaned.replace(/\s*[🆔⛔🏁🔁]\s*/g, " ");
+		cleaned = cleaned.replace(/\s*(?:[🔺⏫🔼🔽⏬]|️)\s*/gu, " ");
+		cleaned = cleaned.replace(/\s*[📅🛫⏳✅➕❌]\s*/gu, " ");
+		cleaned = cleaned.replace(/\s*[📁🏠🏢🏪🏫🏬🏭🏯🏰]\s*/gu, " ");
+		cleaned = cleaned.replace(/\s*[🆔⛔🏁🔁]\s*/gu, " ");
 		cleaned = cleaned.replace(/\s*@\w*\s*/g, " ");
 		cleaned = cleaned.replace(/\s*target:\s*/gi, " ");
 		cleaned = cleaned.replace(/\s+/g, " ").trim();

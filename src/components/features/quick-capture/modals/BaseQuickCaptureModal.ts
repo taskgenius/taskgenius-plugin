@@ -907,7 +907,7 @@ export abstract class BaseQuickCaptureModal extends Modal {
 	 */
 	protected extractTagsFromContentForFrontmatter(content: string): string[] {
 		if (!content) return [];
-		const tagRegex = /(^|\s)#([A-Za-z0-9_\/-]+)/g;
+		const tagRegex = /(^|\s)#([A-Za-z0-9_/-]+)/g;
 		const results = new Set<string>();
 		let match: RegExpExecArray | null;
 		while ((match = tagRegex.exec(content)) !== null) {

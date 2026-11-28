@@ -22,7 +22,7 @@ import {
 // Annotation that marks a transaction as a workflow change
 export const workflowChangeAnnotation = Annotation.define<string>();
 
-const WORKFLOW_TAG_REGEX = /#workflow\/([^\/\s]+)/;
+const WORKFLOW_TAG_REGEX = /#workflow\/([^/\s]+)/;
 const STAGE_MARKER_REGEX = /\[stage::([^\]]+)\]/;
 const STAGE_MARKER_DISPLAY_REGEX = /\s*\[stage::[^\]]+\]/;
 const TASK_REGEX = /^(\s*)([-*+]|\d+\.)\s+\[(.)]/;

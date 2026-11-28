@@ -130,7 +130,7 @@ export class TaskTimerFormatter {
 	static validateTemplate(template: string): boolean {
 		// Check for valid placeholders
 		const validPlaceholders = /\{[hms]\}/g;
-		const invalidPlaceholders = /\{[^hms\}]*\}/g;
+		const invalidPlaceholders = /\{[^hms}]*\}/g;
 
 		// Template should have at least one valid placeholder
 		const hasValidPlaceholders = validPlaceholders.test(template);

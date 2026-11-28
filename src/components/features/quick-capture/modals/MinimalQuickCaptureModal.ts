@@ -256,7 +256,7 @@ export class MinimalQuickCaptureModal extends Modal {
 	/** Extract #tags from content for frontmatter */
 	private extractTagsFromContentForFrontmatter(content: string): string[] {
 		if (!content) return [];
-		const tagRegex = /(^|\s)#([A-Za-z0-9_\/-]+)/g;
+		const tagRegex = /(^|\s)#([A-Za-z0-9_/-]+)/g;
 		const results = new Set<string>();
 		let match: RegExpExecArray | null;
 		while ((match = tagRegex.exec(content)) !== null) {
@@ -628,16 +628,16 @@ export class MinimalQuickCaptureModal extends Modal {
 		cleaned = cleaned.replace(/\s*~\s*/g, " ");
 
 		// Remove standalone priority symbols that users might type
-		cleaned = cleaned.replace(/\s*[🔺⏫🔼🔽⏬️]\s*/g, " ");
+		cleaned = cleaned.replace(/\s*(?:[🔺⏫🔼🔽⏬]|️)\s*/gu, " ");
 
 		// Remove standalone date symbols that users might type
-		cleaned = cleaned.replace(/\s*[📅🛫⏳✅➕❌]\s*/g, " ");
+		cleaned = cleaned.replace(/\s*[📅🛫⏳✅➕❌]\s*/gu, " ");
 
 		// Remove location/folder symbols that users might type
-		cleaned = cleaned.replace(/\s*[📁🏠🏢🏪🏫🏬🏭🏯🏰]\s*/g, " ");
+		cleaned = cleaned.replace(/\s*[📁🏠🏢🏪🏫🏬🏭🏯🏰]\s*/gu, " ");
 
 		// Remove other metadata symbols that users might type
-		cleaned = cleaned.replace(/\s*[🆔⛔🏁🔁]\s*/g, " ");
+		cleaned = cleaned.replace(/\s*[🆔⛔🏁🔁]\s*/gu, " ");
 
 		// Remove target/location prefix patterns (like @location, target:)
 		cleaned = cleaned.replace(/\s*@\w*\s*/g, " ");

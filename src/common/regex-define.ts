@@ -1,5 +1,5 @@
 // Task identification
-const TASK_REGEX = /^(([\s>]*)?(-|\d+\.|\*|\+)\s\[([^\[\]]+)\])\s+(.*)$/m;
+const TASK_REGEX = /^(([\s>]*)?(-|\d+\.|\*|\+)\s\[([^[\]]+)\])\s+(.*)$/m;
 
 // --- Emoji/Tasks Style Regexes ---
 const EMOJI_START_DATE_REGEX = /🛫\s*(\d{4}-\d{2}-\d{2}(?:\s+\d{1,2}:\d{2})?)/;
@@ -18,14 +18,14 @@ const EMOJI_DEPENDS_ON_REGEX = /⛔\s*([^\s]+)/;
 const EMOJI_ON_COMPLETION_REGEX = /🏁\s*([^\s]+)/;
 const EMOJI_RECURRENCE_REGEX =
 	/🔁\s*(.*?)(?=\s(?:📅|🗓️|📆|🛫|⏳|✅|➕|❌|🆔|⛔|🏁|🔁|@|#|\[)|$)/u;
-const EMOJI_PRIORITY_REGEX = /(([🔺⏫🔼🔽⏬️⏬])|(\[#[A-E]\]))/u; // Using the corrected variant selector
+const EMOJI_PRIORITY_REGEX = /(([🔺⏫🔼🔽⏬])|(\[#[A-E]\]))/u; // Using the corrected variant selector
 const EMOJI_CONTEXT_REGEX = /@([\w-]+)/g;
 const EMOJI_TAG_REGEX =
-	/#[^\u2000-\u206F\u2E00-\u2E7F'!"#$%&()*+,.:;<=>?@^`{|}~\[\]\\\s]+/g; // Includes #project/ tags
+	/#[^\u2000-\u206F\u2E00-\u2E7F'!"#$%&()*+,.:;<=>?@^`{|}~[\]\\\s]+/g; // Includes #project/ tags
 const EMOJI_PROJECT_PREFIX = "#project/"; // Keep for backward compatibility
 
 // Token regexes for inline items (Unicode-friendly)
-export const TOKEN_CONTEXT_REGEX = /@[^ \t#@+\[\]]+/u;
+export const TOKEN_CONTEXT_REGEX = /@[^ \t#@+[\]]+/u;
 
 // Format types for prefix generation
 export type MetadataFormat = "emoji" | "dataview";

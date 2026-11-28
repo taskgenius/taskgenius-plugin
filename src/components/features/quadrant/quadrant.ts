@@ -639,7 +639,7 @@ export class QuadrantComponent extends Component {
 
 	private isTaskUrgent(task: Task): boolean {
 		// Check if task has high priority emojis or due date is soon
-		const hasHighPriority = /[🔺⏫]/.test(task.content);
+		const hasHighPriority = /[🔺⏫]/u.test(task.content);
 
 		// Check numeric priority - higher values (4-5) indicate urgent tasks
 		const hasHighNumericPriority =
@@ -661,7 +661,7 @@ export class QuadrantComponent extends Component {
 
 	private isTaskImportant(task: Task): boolean {
 		// Check if task has medium-high priority or is part of important projects
-		const hasMediumHighPriority = /[🔺⏫🔼]/.test(task.content);
+		const hasMediumHighPriority = /[🔺⏫🔼]/u.test(task.content);
 
 		// Check numeric priority - higher values (3-5) indicate important tasks
 		const hasImportantNumericPriority =

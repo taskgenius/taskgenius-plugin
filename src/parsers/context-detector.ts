@@ -135,7 +135,7 @@ export class ContextDetector {
 	 */
 	private detectDirectUrls(): void {
 		// Match common URL schemes
-		const urlRegex = /(?:https?|ftp|mailto|file):\/\/[^\s<>"{}|\\^`\[\]]+/g;
+		const urlRegex = /(?:https?|ftp|mailto|file):\/\/[^\s<>"{}|\\^`[\]]+/g;
 		let match;
 
 		while ((match = urlRegex.exec(this.content)) !== null) {

@@ -1083,7 +1083,7 @@ export class MarkdownTaskParser {
 		// 2. Other hash symbols (multiple hashes)
 		// 3. Special symbols that indicate non-tag context
 
-		const validPrecedingChars = /[\s\(\[\{<,;:!?\-\+\*\/\\\|=]/;
+		const validPrecedingChars = /[\s([{<,;:!?\-+*/\\|=]/;
 		const invalidPrecedingChars = /[a-zA-Z0-9#@$%^&*]/;
 
 		if (validPrecedingChars.test(prevChar)) {

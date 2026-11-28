@@ -1018,7 +1018,7 @@ export class TimeParsingService {
 		const context = beforeText + " " + afterText;
 
 		const escapeRegex = (value: string): string =>
-			value.replace(/[-\/\^$*+?.()|[\]{}]/g, "\$&");
+			value.replace(/[-/^$*+?.()|[\]{}]/g, "\\$&");
 
 		const isAsciiKeyword = (keyword: string): boolean =>
 			/^[a-z0-9\s@-]+$/i.test(keyword);
