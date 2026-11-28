@@ -44,6 +44,9 @@ export interface TaskMetadata {
 	location?: "fixed" | "daily-note" | "file";
 	targetFile?: string;
 	customFileName?: string;
+	// Day whose daily note receives the capture (defaults to today),
+	// e.g. the day the capture was started from in the calendar
+	captureDate?: Date;
 	// Track which fields were manually set by user
 	manuallySet?: {
 		startDate?: boolean;
@@ -205,7 +208,9 @@ export abstract class BaseQuickCaptureModal extends Modal {
 		) {
 			this.tempTargetFilePath = this.taskMetadata.customFileName;
 		} else if (settings.targetType === "daily-note") {
-			const dateStr = moment().format(settings.dailyNoteSettings.format);
+			const dateStr = this.getCaptureMoment().format(
+				settings.dailyNoteSettings.format,
+			);
 			const pathWithDate = settings.dailyNoteSettings.folder
 				? `${settings.dailyNoteSettings.folder}/${dateStr}.md`
 				: `${dateStr}.md`;
@@ -213,6 +218,14 @@ export abstract class BaseQuickCaptureModal extends Modal {
 		} else {
 			this.tempTargetFilePath = settings.targetFile;
 		}
+	}
+
+	/**
+	 * Day the capture is for: the calendar day it was started from, or today
+	 */
+	protected getCaptureMoment(): moment.Moment {
+		const { captureDate } = this.taskMetadata;
+		return captureDate ? moment(captureDate) : moment();
 	}
 
 	/**
@@ -475,11 +488,11 @@ export abstract class BaseQuickCaptureModal extends Modal {
 		}
 
 		// Clear metadata but keep location settings
-		const location = this.taskMetadata.location;
-		const targetFile = this.taskMetadata.targetFile;
+		const { location, targetFile, captureDate } = this.taskMetadata;
 		this.taskMetadata = {
 			location,
 			targetFile,
+			captureDate,
 		};
 
 		// Reset any UI elements
@@ -626,7 +639,12 @@ export abstract class BaseQuickCaptureModal extends Modal {
 					: this.plugin.settings.quickCapture.appendToFile,
 		};
 
-		await saveCapture(this.app, processedContent, captureOptions);
+		await saveCapture(
+			this.app,
+			processedContent,
+			captureOptions,
+			this.taskMetadata.captureDate,
+		);
 
 		// Start timer after successful save (checkbox mode only)
 		if (shouldAutoStartTimer && timerBlockId) {
@@ -660,7 +678,7 @@ export abstract class BaseQuickCaptureModal extends Modal {
 			// Resolve the actual file path
 			let resolvedPath = targetFile;
 			if (this.plugin.settings.quickCapture.targetType === "daily-note") {
-				const dateStr = moment().format(
+				const dateStr = this.getCaptureMoment().format(
 					this.plugin.settings.quickCapture.dailyNoteSettings.format,
 				);
 				const folder =

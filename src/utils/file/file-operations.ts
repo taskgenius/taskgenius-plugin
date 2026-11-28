@@ -142,11 +142,16 @@ export function formatCaptureContent(
 		.join("\n");
 }
 
-// Save the captured content to the target file
+/**
+ * Save the captured content to the target file
+ * @param date - Day whose daily note receives a daily-note capture
+ * (defaults to today), e.g. the day picked in the calendar
+ */
 export async function saveCapture(
 	app: App,
 	content: string,
-	options: QuickCaptureOptions
+	options: QuickCaptureOptions,
+	date?: Date
 ): Promise<void> {
 	const {
 		targetFile,
@@ -161,7 +166,9 @@ export async function saveCapture(
 	// Determine the target file path based on target type
 	if (targetType === "daily-note" && dailyNoteSettings) {
 		// Generate daily note file path
-		const dateStr = moment().format(dailyNoteSettings.format);
+		const dateStr = (date ? moment(date) : moment()).format(
+			dailyNoteSettings.format
+		);
 		// For daily notes, the format might include path separators (e.g., YYYY-MM/YYYY-MM-DD)
 		// We need to preserve the path structure and only sanitize the final filename
 		const pathWithDate = dailyNoteSettings.folder
