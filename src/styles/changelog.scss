@@ -111,3 +111,14 @@
 .tg-changelog-body p + h3 {
 	margin-top: var(--size-4-6);
 }
+
+/* Settings > About: changelog of the installed version */
+.tg-about-changelog {
+	max-height: 420px;
+	margin-bottom: var(--size-4-4);
+	font-size: var(--font-ui-small);
+}
+
+.tg-about-changelog-status {
+	color: var(--text-muted);
+}

@@ -1,8 +1,68 @@
-import { Notice, setIcon, Setting } from "obsidian";
+import { Component, MarkdownRenderer, Notice, setIcon, Setting } from "obsidian";
 import { TaskProgressBarSettingTab } from "@/setting";
 import { t } from "@/translations/helper";
 import { ConfirmModal } from "@/components/ui/modals/ConfirmModal";
 import { DEFAULT_SETTINGS } from "@/common/setting-definition";
+import {
+	extractVersionSection,
+	isBetaVersion,
+} from "@/utils/changelog-startup";
+
+/** Owns the rendered changelog markdown; replaced each time the tab renders. */
+let changelogComponent: Component | null = null;
+
+/** "What's new" for the installed version: its changelog section, scrollable. */
+function renderChangelogSection(
+	settingTab: TaskProgressBarSettingTab,
+	containerEl: HTMLElement,
+) {
+	const plugin = settingTab.plugin;
+	const version = plugin.manifest.version;
+
+	new Setting(containerEl)
+		.setName(t("What's new in v{{version}}", { interpolation: { version } }))
+		.setHeading()
+		.addButton((button) =>
+			button
+				.setButtonText(t("Open in a tab"))
+				.onClick(() => plugin.openChangelog()),
+		);
+
+	const body = containerEl.createDiv({
+		cls: "tg-changelog-body tg-about-changelog",
+	});
+	body.createDiv({
+		cls: "tg-about-changelog-status",
+		text: t("Loading changelog..."),
+	});
+
+	if (changelogComponent) plugin.removeChild(changelogComponent);
+	const component = plugin.addChild(new Component());
+	changelogComponent = component;
+
+	void (async () => {
+		const data = await plugin.changelogManager?.getChangelog(
+			version,
+			isBetaVersion(version),
+		);
+		if (!body.isConnected) return; // the tab was re-rendered meanwhile
+		body.empty();
+		if (!data) {
+			body.createDiv({
+				cls: "tg-about-changelog-status",
+				text: t("Failed to load changelog."),
+			});
+			return;
+		}
+		await MarkdownRenderer.render(
+			plugin.app,
+			extractVersionSection(data.markdown, version),
+			body,
+			"",
+			component,
+		);
+	})();
+}
 
 export function renderAboutSettingsTab(
 	settingTab: TaskProgressBarSettingTab,
@@ -25,6 +85,8 @@ export function renderAboutSettingsTab(
 					await settingTab.plugin.saveSettings();
 				});
 		});
+
+	renderChangelogSection(settingTab, containerEl);
 
 	const donateSetting = new Setting(containerEl)
 		.setName(t("Donate"))

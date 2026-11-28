@@ -354,7 +354,9 @@ export class SettingsModal extends Modal {
 		});
 
 		// Render categories in order
+		// About (with the changelog) comes first
 		const categoryOrder = [
+			"info",
 			"core",
 			"display",
 			"management",
@@ -362,7 +364,6 @@ export class SettingsModal extends Modal {
 			"gamification",
 			"integration",
 			"advanced",
-			"info",
 		];
 
 		categoryOrder.forEach((categoryId) => {

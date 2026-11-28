@@ -15,13 +15,29 @@ const RELEASE_BASE_URL =
 	"https://github.com/taskgenius/taskgenius-plugin/releases/tag";
 const MAX_CHANGELOG_ENTRIES = 10;
 
-interface ChangelogFetchResult {
+export interface ChangelogFetchResult {
 	markdown: string;
 	sourceUrl: string;
 }
 
 export class ChangelogManager {
 	private currentVersionDisplayed: string | null = null;
+
+	/** The changelog for `version`, from the cache, or fetched and cached. */
+	async getChangelog(
+		version: string,
+		isBeta: boolean,
+	): Promise<ChangelogFetchResult | null> {
+		const cached = getCachedChangelog(version, isBeta, this.plugin.app);
+		if (cached) {
+			return { markdown: cached.markdown, sourceUrl: cached.sourceUrl };
+		}
+		const data = await this.fetchAndPrepareChangelog(isBeta);
+		if (data) {
+			cacheChangelog(version, isBeta, data, this.plugin.app);
+		}
+		return data;
+	}
 
 	constructor(private plugin: TaskProgressBarPlugin) {}
 

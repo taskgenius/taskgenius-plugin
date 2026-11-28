@@ -1,3 +1,16 @@
+/**
+ * The `## ` section of a changelog that belongs to `version`
+ * (headings look like `## [10.0.0](…) (2026-11-28)`), or the first section if
+ * no heading names it.
+ */
+export function extractVersionSection(markdown: string, version: string): string {
+	const sections = markdown.match(/^## [\s\S]*?(?=^## |(?![\s\S]))/gm) ?? [];
+	if (sections.length === 0) return markdown.trim();
+	const escaped = version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	const heading = new RegExp(`^## \\[?v?${escaped}(?![\\w.-])`);
+	return (sections.find((s) => heading.test(s)) ?? sections[0]).trim();
+}
+
 /** Beta versions read their notes from CHANGELOG-BETA.md. */
 export function isBetaVersion(version: string): boolean {
 	return version.toLowerCase().includes("beta");
