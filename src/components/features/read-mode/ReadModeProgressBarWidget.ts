@@ -6,7 +6,10 @@ import {
 	MarkdownSectionInformation,
 } from "obsidian";
 import { shouldHideProgressBarInPreview } from "@/utils";
-import { formatProgressText } from '@/editor-extensions/ui-widgets/progress-bar-widget';
+import {
+	applyAbandonedAsCompleted,
+	formatProgressText,
+} from '@/editor-extensions/ui-widgets/progress-bar-widget';
 import {
 	checkIfParentElementHasGoalFormat,
 	extractTaskAndGoalInfoReadMode,
@@ -1046,9 +1049,13 @@ class ProgressBar extends Component {
 			}
 		}
 
-		this.completed = completed;
+		const counts = applyAbandonedAsCompleted(
+			{ completed, abandoned },
+			this.plugin
+		);
+		this.completed = counts.completed;
 		this.inProgress = inProgress;
-		this.abandoned = abandoned;
+		this.abandoned = counts.abandoned;
 		this.planned = planned;
 		this.notStarted = notStarted;
 		this.total = total;
@@ -1134,7 +1141,10 @@ class ProgressBar extends Component {
 			total++;
 		}
 
-		return { completed, inProgress, abandoned, planned, notStarted, total };
+		return applyAbandonedAsCompleted(
+			{ completed, inProgress, abandoned, planned, notStarted, total },
+			this.plugin
+		);
 	}
 
 	updateCompletedAndTotal() {

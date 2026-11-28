@@ -50,6 +50,9 @@ const translations = {
 		"Count sub children level of current Task",
 	"Toggle this to allow this plugin to count sub tasks.":
 		"Toggle this to allow this plugin to count sub tasks.",
+	"Count abandoned tasks as completed": "Count abandoned tasks as completed",
+	"Abandoned tasks count as done in progress bars. Example: 4 completed and 2 abandoned out of 10 tasks shows 6/10.":
+		"Abandoned tasks count as done in progress bars. Example: 4 completed and 2 abandoned out of 10 tasks shows 6/10.",
 	"Checkbox Status Settings": "Checkbox Status Settings",
 	"Select a predefined task status collection or customize your own":
 		"Select a predefined task status collection or customize your own",

@@ -846,6 +846,7 @@ export interface TaskProgressBarSettings {
 	taskStatuses: TaskStatusConfig;
 	countOtherStatusesAs: string; // e.g., 'notStarted', 'abandoned', etc.
 	excludeTaskMarks: string;
+	countAbandonedAsCompleted: boolean; // Count abandoned tasks as completed in progress bars
 	useOnlyCountMarks: boolean;
 	onlyCountTaskMarks: string;
 	enableTaskStatusSwitcher: boolean;
@@ -1059,6 +1060,7 @@ export const DEFAULT_SETTINGS: TaskProgressBarSettings = {
 	},
 	countOtherStatusesAs: "notStarted",
 	excludeTaskMarks: "",
+	countAbandonedAsCompleted: false,
 	useOnlyCountMarks: false,
 	onlyCountTaskMarks: "x|X|>|/", // Default example
 	enableTaskStatusSwitcher: false,
