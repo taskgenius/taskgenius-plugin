@@ -586,7 +586,10 @@ export function renderTaskHandlerSettingsTab(
 							.addOption("dueDate", t("Due Date"))
 							.addOption("startDate", t("Start Date"))
 							.addOption("scheduledDate", t("Scheduled Date"))
+							.addOption("createdDate", t("Created Date"))
+							.addOption("completedDate", t("Completed Date"))
 							.addOption("content", t("Content"))
+							.addOption("filePath", t("File Path"))
 							.addOption("lineNumber", t("Line Number"))
 							.setValue(criterion.field)
 							.onChange((value: SortCriterion["field"]) => {
@@ -613,9 +616,13 @@ export function renderTaskHandlerSettingsTab(
 								"Ascending: High -> Low -> None. Descending: None -> Low -> High"
 							);
 						} else if (
-							["dueDate", "startDate", "scheduledDate"].includes(
-								criterion.field
-							)
+							[
+								"dueDate",
+								"startDate",
+								"scheduledDate",
+								"createdDate",
+								"completedDate",
+							].includes(criterion.field)
 						) {
 							dropdown.selectEl.title = t(
 								"Ascending: Earlier -> Later -> None. Descending: None -> Later -> Earlier"

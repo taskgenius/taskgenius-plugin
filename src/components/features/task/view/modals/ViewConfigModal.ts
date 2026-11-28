@@ -1713,7 +1713,10 @@ export class ViewConfigModal extends Modal {
 								.addOption("dueDate", t("Due Date"))
 								.addOption("startDate", t("Start Date"))
 								.addOption("scheduledDate", t("Scheduled Date"))
+								.addOption("createdDate", t("Created Date"))
+								.addOption("completedDate", t("Completed Date"))
 								.addOption("content", t("Content"))
+								.addOption("filePath", t("File Path"))
 								.setValue(criterion.field)
 								.onChange((value: SortCriterion["field"]) => {
 									if (this.viewConfig.sortCriteria) {
@@ -1747,6 +1750,8 @@ export class ViewConfigModal extends Modal {
 									"dueDate",
 									"startDate",
 									"scheduledDate",
+									"createdDate",
+									"completedDate",
 								].includes(criterion.field)
 							) {
 								dropdown.selectEl.title = t(
