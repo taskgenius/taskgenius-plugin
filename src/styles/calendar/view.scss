@@ -338,6 +338,15 @@
 	/* Example style for an event */
 	background-color: var(--interactive-accent);
 	--bold-color: var(--text-on-accent);
+	/* Links, tags and emphasis in the title are on the accent colour too */
+	--italic-color: var(--text-on-accent);
+	--link-color: var(--text-on-accent);
+	--link-color-hover: var(--text-on-accent);
+	--link-unresolved-color: var(--text-on-accent);
+	--link-external-color: var(--text-on-accent);
+	--link-external-color-hover: var(--text-on-accent);
+	--tag-color: var(--text-on-accent);
+	--tag-color-hover: var(--text-on-accent);
 	color: var(--text-on-accent);
 	border-radius: var(--radius-s);
 	padding: 2px 4px;

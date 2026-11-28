@@ -372,6 +372,16 @@
 
 .gantt-task-label-markdown {
 	color: var(--text-on-accent);
+	/* Links, tags and emphasis in the label are on the bar colour too */
+	--bold-color: var(--text-on-accent);
+	--italic-color: var(--text-on-accent);
+	--link-color: var(--text-on-accent);
+	--link-color-hover: var(--text-on-accent);
+	--link-unresolved-color: var(--text-on-accent);
+	--link-external-color: var(--text-on-accent);
+	--link-external-color-hover: var(--text-on-accent);
+	--tag-color: var(--text-on-accent);
+	--tag-color-hover: var(--text-on-accent);
 	font-size: var(--font-ui-smaller);
 	line-height: 1.3;
 	padding: 0 2px;
@@ -416,6 +426,11 @@
 }
 
 .gantt-milestone-label {
+	fill: var(--text-normal);
+}
+
+/* Label beside a bar too narrow to hold it; SVG text is black by default */
+.gantt-task-label-external {
 	fill: var(--text-normal);
 }
 
