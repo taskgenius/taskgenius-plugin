@@ -11,6 +11,25 @@
 // and the colours are their fill or stroke colours;
 // src/__tests__/TaskGeniusIconManager.test.ts checks that they stay in sync.
 
+// The ::after box that draws an icon over the checkbox. Every icon declares
+// all of it rather than reusing the box of Obsidian's checked marker: themes
+// restyle or hide that marker, which would leave the icon out.
+@mixin tg-icon-marker($color, $icon) {
+	content: "";
+	top: -1px;
+	inset-inline-start: -1px;
+	position: absolute;
+	width: var(--checkbox-size);
+	height: var(--checkbox-size);
+	display: block;
+	-webkit-mask-position: 52% 52%;
+	-webkit-mask-repeat: no-repeat;
+	-webkit-mask-image: url("#{$icon}");
+	-webkit-mask-size: 100%;
+	background-color: $color;
+	transition: filter 0.15s ease;
+}
+
 // The icon shows whether or not the checkbox is checked.
 @mixin tg-status-icon($status, $color, $icon) {
 	body.task-genius-checkbox input[type="checkbox"][data-tg-status="#{$status}"] {
@@ -21,19 +40,7 @@
 		border: none;
 
 		&::after {
-			content: "";
-			top: -1px;
-			inset-inline-start: -1px;
-			position: absolute;
-			width: var(--checkbox-size);
-			height: var(--checkbox-size);
-			display: block;
-			-webkit-mask-position: 52% 52%;
-			-webkit-mask-repeat: no-repeat;
-			-webkit-mask-image: url("#{$icon}");
-			-webkit-mask-size: 100%;
-			background-color: $color;
-			transition: filter 0.15s ease;
+			@include tg-icon-marker($color, $icon);
 		}
 
 		&:hover::after {
@@ -63,10 +70,7 @@
 		}
 
 		&:checked::after {
-			-webkit-mask-image: url("#{$icon}");
-			-webkit-mask-size: 100%;
-			background-color: $color;
-			transition: filter 0.15s ease;
+			@include tg-icon-marker($color, $icon);
 		}
 
 		&:checked:hover::after {

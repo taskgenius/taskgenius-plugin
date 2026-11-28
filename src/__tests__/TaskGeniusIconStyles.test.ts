@@ -147,6 +147,27 @@ describe("Task Genius icon styles", () => {
 			rules.some((r) => r.selector === `${checkbox("completed")}::after`),
 		).toBe(false);
 	});
+
+	// #455: the completed icon only set its mask and colour and relied on
+	// Obsidian's checked-marker box, so themes that restyle or hide that
+	// marker left a transparent box with just their own checkmark.
+	it("draws the completed icon in a box of its own, like the other icons", () => {
+		// The not started icon's box, without what differs between icons
+		const box = { ...rule(`${checkbox("notStarted")}::after`) };
+		delete box["-webkit-mask-image"];
+		delete box["background-color"];
+
+		expect(box).toMatchObject({
+			content: '""',
+			position: "absolute",
+			display: "block",
+			width: "var(--checkbox-size)",
+			height: "var(--checkbox-size)",
+		});
+		expect(rule(`${checkbox("completed")}:checked::after`)).toMatchObject(
+			box,
+		);
+	});
 });
 
 describe("Task Genius icon manager source", () => {
