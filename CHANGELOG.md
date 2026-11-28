@@ -67,13 +67,6 @@ All notable changes to this project will be documented in this file.
 * **workflow:** create the next stage task when moving past a stage ([63c1b2b](https://github.com/Quorafind/Obsidian-Task-Genius/commit/63c1b2b))
   - createWorkflowStageTransition receives a 0-based line number but passed it
 
-### Tests
-
-* **tags:** stop the Chinese tag performance test failing on CI timing noise ([11e9969](https://github.com/Quorafind/Obsidian-Task-Genius/commit/11e9969))
-  - Its wall-clock limits (100/100/20/10ms) left no headroom on shared CI runners and failed master CI at 117ms. Raise them about 5x; they still catch a real slowdown.
-* **date-inheritance:** stop the cache test failing on CI timing noise ([44de887](https://github.com/Quorafind/Obsidian-Task-Genius/commit/44de887))
-  - The cache test required the second run to be within 5ms of the first, which GC pauses on shared CI runners break (it failed #686 and #694 at 16-20ms). Keep a loose timing bound and rely on the cache statistics check.
-
 ## [10.0.1](https://github.com/Quorafind/Obsidian-Task-Genius/compare/10.0.0...10.0.1) (2026-11-28)
 
 ### Features
