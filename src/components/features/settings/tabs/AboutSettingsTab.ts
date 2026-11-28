@@ -7,6 +7,7 @@ import {
 	extractVersionSection,
 	isBetaVersion,
 } from "@/utils/changelog-startup";
+import { toUserFacingChangelog } from "@/utils/changelog-filter";
 
 /** Owns the rendered changelog markdown; replaced each time the tab renders. */
 let changelogComponent: Component | null = null;
@@ -54,13 +55,17 @@ function renderChangelogSection(
 			});
 			return;
 		}
-		await MarkdownRenderer.render(
-			plugin.app,
+		const markdown = toUserFacingChangelog(
 			extractVersionSection(data.markdown, version),
-			body,
-			"",
-			component,
 		);
+		if (!markdown) {
+			body.createDiv({
+				cls: "tg-about-changelog-status",
+				text: t("No user-facing changes in this version."),
+			});
+			return;
+		}
+		await MarkdownRenderer.render(plugin.app, markdown, body, "", component);
 	})();
 }
 

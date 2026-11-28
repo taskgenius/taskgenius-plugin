@@ -871,6 +871,8 @@ const translations = {
 	"Open in a tab": "Open in a tab",
 	"Loading changelog...": "Loading changelog...",
 	"Failed to load changelog.": "Failed to load changelog.",
+	"No user-facing changes in this version.": "No user-facing changes in this version.",
+	"No user-facing changes in these versions.": "No user-facing changes in these versions.",
 	"Minimal Quick Capture": "Minimal Quick Capture",
 	"Refresh task index": "Refresh task index",
 	"Refreshing task index...": "Refreshing task index...",
