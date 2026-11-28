@@ -2693,37 +2693,44 @@ export class WriteAPI {
 		const nextDate = this.calculateNextDueDate(completedTask);
 
 		// Create a new task with the same content but updated dates
-		const newTask = { ...completedTask };
+		const original = completedTask.metadata;
+		const newTask = { ...completedTask, metadata: { ...original } };
 		// Reset completion status and date
 		newTask.completed = false;
 		newTask.metadata.completedDate = undefined;
 
-		// Determine where to apply the next date based on user settings
+		// Determine where to apply the next date based on user settings:
+		// "due"/"scheduled" use that field, "current" keeps the task's own field
 		const recurrenceDateBase =
 			this.plugin.settings.recurrenceDateBase || "due";
+		const baseField: "dueDate" | "scheduledDate" =
+			recurrenceDateBase === "scheduled" ||
+			(recurrenceDateBase !== "due" &&
+				!original.dueDate &&
+				original.scheduledDate)
+				? "scheduledDate"
+				: "dueDate";
+		newTask.metadata[baseField] = nextDate;
 
-		if (recurrenceDateBase === "scheduled") {
-			// User wants to use scheduled dates for recurrence
-			newTask.metadata.scheduledDate = nextDate;
-			// Clear due date if it was calculated from scheduled date
-			if (!completedTask.metadata.dueDate) {
-				newTask.metadata.dueDate = undefined;
-			}
-		} else if (recurrenceDateBase === "due") {
-			// User wants to use due dates for recurrence (default)
-			newTask.metadata.dueDate = nextDate;
-			// Clear scheduled date if it was calculated from due date
-			if (!completedTask.metadata.scheduledDate) {
-				newTask.metadata.scheduledDate = undefined;
-			}
-		} else {
-			// recurrenceDateBase === "current" - preserve existing date fields
-			if (completedTask.metadata.dueDate) {
-				newTask.metadata.dueDate = nextDate;
-			} else if (completedTask.metadata.scheduledDate) {
-				newTask.metadata.scheduledDate = nextDate;
-			} else {
-				newTask.metadata.dueDate = nextDate;
+		// Shift the other date fields by the same number of days the base date
+		// moved (from its old value, or from today when it had none), so start,
+		// scheduled and due keep their spacing
+		if (nextDate !== undefined) {
+			const reference = new Date(original[baseField] ?? Date.now());
+			reference.setHours(0, 0, 0, 0);
+			const dayShift = Math.round(
+				(nextDate - reference.getTime()) / 86400000,
+			);
+			for (const field of [
+				"startDate",
+				"scheduledDate",
+				"dueDate",
+			] as const) {
+				const value = original[field];
+				if (field === baseField || !value) continue;
+				const shifted = new Date(value);
+				shifted.setDate(shifted.getDate() + dayShift);
+				newTask.metadata[field] = shifted.getTime();
 			}
 		}
 
@@ -2854,11 +2861,11 @@ export class WriteAPI {
 					nextOccurrence.setHours(0, 0, 0, 0);
 					// Ensure it's in the future
 					if (nextOccurrence.getTime() > todayStart.getTime()) {
-						// Convert to UTC noon timestamp for consistent storage
+						// Return a local-midnight (date-only) timestamp
 						const year = nextOccurrence.getFullYear();
 						const month = nextOccurrence.getMonth();
 						const day = nextOccurrence.getDate();
-						return Date.UTC(year, month, day, 12, 0, 0);
+						return new Date(year, month, day).getTime();
 					}
 					// If somehow still not in future, try getting the next occurrence
 					const futureOccurrence = rule.after(
@@ -2866,11 +2873,11 @@ export class WriteAPI {
 					); // Tomorrow
 					if (futureOccurrence) {
 						futureOccurrence.setHours(0, 0, 0, 0);
-						// Convert to UTC noon timestamp
+						// Return a local-midnight (date-only) timestamp
 						const year = futureOccurrence.getFullYear();
 						const month = futureOccurrence.getMonth();
 						const day = futureOccurrence.getDate();
-						return Date.UTC(year, month, day, 12, 0, 0);
+						return new Date(year, month, day).getTime();
 					}
 				}
 			} catch (e) {
@@ -2945,11 +2952,11 @@ export class WriteAPI {
 					// Normalize to midnight
 					nextDate.setHours(0, 0, 0, 0);
 
-					// Convert to UTC noon timestamp for consistent storage
+					// Return a local-midnight (date-only) timestamp
 					const year = nextDate.getFullYear();
 					const month = nextDate.getMonth();
 					const day = nextDate.getDate();
-					return Date.UTC(year, month, day, 12, 0, 0);
+					return new Date(year, month, day).getTime();
 				}
 			}
 
@@ -2994,11 +3001,11 @@ export class WriteAPI {
 				// Normalize to midnight
 				nextDate.setHours(0, 0, 0, 0);
 
-				// Convert to UTC noon timestamp
+				// Return a local-midnight (date-only) timestamp
 				const year = nextDate.getFullYear();
 				const month = nextDate.getMonth();
 				const day = nextDate.getDate();
-				return Date.UTC(year, month, day, 12, 0, 0);
+				return new Date(year, month, day).getTime();
 			}
 
 			// If we can't parse it, return tomorrow as default
@@ -3007,7 +3014,7 @@ export class WriteAPI {
 			const year = tomorrow.getFullYear();
 			const month = tomorrow.getMonth();
 			const day = tomorrow.getDate();
-			return Date.UTC(year, month, day, 12, 0, 0);
+			return new Date(year, month, day).getTime();
 		} catch (error) {
 			console.error("Error calculating next due date:", error);
 			// Return tomorrow as fallback
@@ -3017,7 +3024,7 @@ export class WriteAPI {
 			const year = tomorrow.getFullYear();
 			const month = tomorrow.getMonth();
 			const day = tomorrow.getDate();
-			return Date.UTC(year, month, day, 12, 0, 0);
+			return new Date(year, month, day).getTime();
 		}
 	}
 
