@@ -5,7 +5,7 @@ import {
 	SliderComponent,
 } from "obsidian";
 import { MappingHabitProps } from "@/types/habit-card";
-import { HabitCard } from "./habitcard";
+import { HabitCard, type HabitCompletionValue } from "./habitcard";
 import TaskProgressBarPlugin from "@/index";
 import { getTodayLocalDateString } from "@/utils/date/date-formatter";
 
@@ -44,7 +44,8 @@ export class MappingHabitCard extends HabitCard {
 			heatmapContainer,
 			this.habit.completions,
 			"md",
-			(value: any) => typeof value === "number" && value > 0, // Check if it's a positive number
+			(value: HabitCompletionValue) =>
+				typeof value === "number" && value > 0, // Check if it's a positive number
 			(value: number) => {
 				// Custom renderer for emoji
 				if (typeof value !== "number" || value <= 0) return null;

@@ -1,6 +1,6 @@
 import { ButtonComponent, Notice } from "obsidian";
 import { CountHabitProps } from "@/types/habit-card";
-import { HabitCard } from "./habitcard";
+import { HabitCard, type HabitCompletionValue } from "./habitcard";
 import { t } from "@/translations/helper";
 import TaskProgressBarPlugin from "@/index";
 import { getTodayLocalDateString } from "@/utils/date/date-formatter";
@@ -72,7 +72,7 @@ export class CountHabitCard extends HabitCard {
 			heatmapContainer,
 			this.habit.completions,
 			"md",
-			(value: any) => {
+			(value: HabitCompletionValue) => {
 				if (typeof value !== "number") return false;
 				if (this.habit.max && this.habit.max > 0) {
 					return value >= this.habit.max;

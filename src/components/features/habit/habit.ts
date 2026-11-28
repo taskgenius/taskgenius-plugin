@@ -181,7 +181,9 @@ export class Habit extends Component {
 			}
 			default: {
 				// Use a type assertion to handle potential future types or errors
-				const unknownHabit = habit as any;
+				const unknownHabit = habit as
+					| { type?: string; name?: string }
+					| undefined;
 				console.warn(`Unsupported habit type: ${unknownHabit?.type}`);
 				container.createDiv({
 					text: `Unsupported habit: ${

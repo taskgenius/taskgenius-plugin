@@ -5,9 +5,14 @@ import {
 	moment,
 	debounce,
 	TFile,
+	MarkdownView,
 } from "obsidian";
-import { Task } from "@/types/task";
-import { TimeComponent } from "@/types/time-parsing";
+import { CanvasTaskMetadata, Task } from "@/types/task";
+import { IcsTask } from "@/types/ics";
+import {
+	EnhancedStandardTaskMetadata,
+	TimeComponent,
+} from "@/types/time-parsing";
 import { t } from "@/translations/helper";
 import TaskProgressBarPlugin from "@/index";
 import { QuickCaptureModal } from "@/components/features/quick-capture/modals/QuickCaptureModalWithSwitch";
@@ -329,8 +334,8 @@ export class TimelineSidebarView extends ItemView {
 		// ICS badge events should only appear as badges in calendar views, not as individual timeline events
 		const timelineFilteredTasks = filteredTasks.filter((task) => {
 			// Check if this is an ICS task with badge showType
-			const isIcsTask = (task as any).source?.type === "ics";
-			const icsTask = isIcsTask ? (task as any) : null;
+			const isIcsTask = (task as Partial<IcsTask>).source?.type === "ics";
+			const icsTask = isIcsTask ? (task as IcsTask) : null;
 			const showAsBadge = icsTask?.icsEvent?.source?.showType === "badge";
 
 			// Exclude ICS tasks with badge showType from timeline
@@ -427,7 +432,7 @@ export class TimelineSidebarView extends ItemView {
 		type: string
 	): EnhancedTimelineEvent["timeInfo"] {
 		// Check if task has enhanced metadata with time components
-		const enhancedMetadata = task.metadata as any;
+		const enhancedMetadata = task.metadata as EnhancedStandardTaskMetadata;
 		const timeComponents = enhancedMetadata?.timeComponents;
 		const enhancedDates = enhancedMetadata?.enhancedDates;
 
@@ -529,7 +534,7 @@ export class TimelineSidebarView extends ItemView {
 		// Task-level deduplication: ensure each task appears only once in timeline
 
 		// Check if task has enhanced metadata with time components
-		const enhancedMetadata = task.metadata as any;
+		const enhancedMetadata = task.metadata as EnhancedStandardTaskMetadata;
 		const enhancedDates = enhancedMetadata?.enhancedDates;
 
 		// For completed tasks: prioritize due date, fallback to completed date
@@ -1124,7 +1129,7 @@ export class TimelineSidebarView extends ItemView {
 		if (!file) return;
 
 		// Check if it's a canvas file
-		if ((task.metadata as any).sourceType === "canvas") {
+		if ((task.metadata as CanvasTaskMetadata).sourceType === "canvas") {
 			// For canvas files, open directly
 			const leaf = this.app.workspace.getLeaf("tab");
 			await leaf.openFile(file);
@@ -1136,7 +1141,7 @@ export class TimelineSidebarView extends ItemView {
 		const existingLeaf = this.app.workspace
 			.getLeavesOfType("markdown")
 			.find(
-				(leaf) => (leaf.view as any).file === file // Type assertion needed here
+				(leaf) => (leaf.view as MarkdownView).file === file // Type assertion needed here
 			);
 
 		const leafToUse = existingLeaf || this.app.workspace.getLeaf("tab"); // Open in new tab if not open
