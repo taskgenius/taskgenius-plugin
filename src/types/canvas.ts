@@ -16,7 +16,7 @@ export interface CanvasData {
     edges: CanvasEdgeData[];
 
     /** Support arbitrary keys for forward compatibility */
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 /** A node */
@@ -32,7 +32,7 @@ export interface CanvasNodeData {
     color?: CanvasColor;
 
     // Support arbitrary keys for forward compatibility
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 export type AllCanvasNodeData = CanvasFileData | CanvasTextData | CanvasLinkData | CanvasGroupData;
@@ -97,7 +97,7 @@ export interface CanvasEdgeData {
     label?: string;
 
     // Support arbitrary keys for forward compatibility
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 /**

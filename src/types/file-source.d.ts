@@ -5,6 +5,7 @@
  * as tasks based on their metadata properties.
  */
 
+import type { CachedMetadata } from "obsidian";
 import type { StandardTaskMetadata } from "./task";
 
 /** Recognition strategies for identifying files as tasks */
@@ -194,16 +195,16 @@ export interface RecognitionStrategyInterface {
   name: RecognitionStrategy;
   
   /** Check if file matches this strategy */
-  matches(filePath: string, fileContent: string, fileCache: any): boolean;
+  matches(filePath: string, fileContent: string, fileCache: CachedMetadata | null): boolean;
   
   /** Extract task metadata from file */
-  extractMetadata(filePath: string, fileContent: string, fileCache: any): Partial<FileSourceTaskMetadata>;
+  extractMetadata(filePath: string, fileContent: string, fileCache: CachedMetadata | null): Partial<FileSourceTaskMetadata>;
   
   /** Get strategy configuration */
-  getConfig(): any;
+  getConfig(): unknown;
   
   /** Update strategy configuration */
-  updateConfig(config: any): void;
+  updateConfig(config: unknown): void;
 }
 
 /** Update decision for change detection */
@@ -212,7 +213,7 @@ export interface UpdateDecision {
   reason: 'not-a-file-task' | 'task-status-changed' | 
           'task-properties-changed' | 'children-structure-changed' | 
           'no-relevant-changes';
-  details?: any;
+  details?: unknown;
 }
 
 /** File task cache structure for change detection */

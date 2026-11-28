@@ -1,3 +1,5 @@
+import type { FluentViewFilters } from "@/components/features/fluent/managers/FluentDataManager";
+
 export interface FluentTaskViewState {
 	currentWorkspace: string;
 	selectedProject?: string | null;
@@ -8,7 +10,7 @@ export interface FluentTaskViewState {
 	>;
 	searchQuery?: string;
 	filterInputValue?: string;
-	filters?: any;
+	filters?: FluentViewFilters;
 }
 
 export type FluentTaskNavigationItem = {

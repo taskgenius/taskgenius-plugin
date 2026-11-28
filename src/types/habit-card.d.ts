@@ -76,7 +76,7 @@ export type HabitProps =
 // HabitCardProps
 export interface HabitCardProps {
 	habit: HabitProps;
-	toggleCompletion: (habitId: string, ...args: any[]) => void;
+	toggleCompletion: (habitId: string, ...args: unknown[]) => void;
 	triggerConfetti?: (pos: {
 		x: number;
 		y: number;

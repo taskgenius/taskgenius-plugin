@@ -79,9 +79,9 @@ export interface BulkOperationConfig {
 	/** Operation type */
 	type: BulkOperationType;
 	/** Target value (e.g., new status, project name, priority level) */
-	value?: any;
+	value?: unknown;
 	/** Additional metadata for the operation */
-	metadata?: Record<string, any>;
+	metadata?: Record<string, unknown>;
 }
 
 /**
