@@ -371,8 +371,14 @@ export class TaskMetadataEditor extends Component {
 		this.registerDomEvent(dateInput, "change", () => {
 			const dateValue = dateInput.value;
 			if (dateValue) {
-				// Use helper to convert local date string to UTC noon timestamp
-				const timestamp = localDateStringToTimestamp(dateValue);
+				// Keep the field's time of day (if any) on the picked date
+				const previous = (this.task.metadata as Record<string, any>)[
+					field
+				];
+				const timestamp = localDateStringToTimestamp(
+					dateValue,
+					typeof previous === "number" ? previous : undefined
+				);
 				if (timestamp !== undefined) {
 					this.notifyMetadataChange(field, timestamp);
 				}

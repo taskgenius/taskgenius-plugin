@@ -1,70 +1,52 @@
 /**
  * Helper functions for displaying dates correctly in the UI
- * Handles the conversion between UTC noon timestamps and local date display
+ * Converts between task timestamps (local time) and date input values
  */
 
+import { getLocalDateString } from "./date-formatter";
+
 /**
- * Convert a UTC noon timestamp to a local date string for display in date inputs
+ * Convert a task timestamp to a local date string for display in date inputs
  *
- * The timestamp is stored as UTC noon (12:00 UTC) to avoid date boundary issues.
- * This function converts it back to the intended local date for display.
- *
- * @param timestamp - The timestamp stored as UTC noon
+ * @param timestamp - Task date timestamp (local time)
  * @returns Date string in YYYY-MM-DD format for the local date
  */
 export function timestampToLocalDateString(
 	timestamp: number | undefined
 ): string {
 	if (!timestamp) return "";
-
-	const date = new Date(timestamp);
-
-	// Detect UTC-noon storage (exact 12:00 UTC)
-	const isUTCNoon = date.getUTCHours() === 12 && date.getUTCMinutes() === 0;
-
-	let year: number;
-	let month: number; // 0-based
-	let day: number;
-
-	if (isUTCNoon) {
-		// Use UTC calendar date to reconstruct the intended local date
-		year = date.getUTCFullYear();
-		month = date.getUTCMonth();
-		day = date.getUTCDate();
-
-		const localDate = new Date(year, month, day);
-		const y = localDate.getFullYear();
-		const m = String(localDate.getMonth() + 1).padStart(2, "0");
-		const d = String(localDate.getDate()).padStart(2, "0");
-		return `${y}-${m}-${d}`;
-	} else {
-		// For local-midnight or arbitrary timestamps, use local calendar date directly
-		year = date.getFullYear();
-		month = date.getMonth();
-		day = date.getDate();
-		return `${year}-${String(month + 1).padStart(2, "0")}-${String(
-			day
-		).padStart(2, "0")}`;
-	}
+	return getLocalDateString(new Date(timestamp));
 }
 
 /**
- * Convert a local date string (YYYY-MM-DD) to a UTC noon timestamp for storage
+ * Convert a local date string (YYYY-MM-DD) from a date input to a task timestamp
  *
- * This ensures consistent date storage across timezones by storing all dates
- * at UTC noon, avoiding edge cases where dates might shift due to timezone differences.
+ * Task dates are local calendar dates: a date-only value is stored at local
+ * midnight, the same as the task parser does, so it is written back without a
+ * time. When `timeSource` (the field's previous value) carries a time of day,
+ * that time is kept on the new date.
  *
  * @param dateString - Date string in YYYY-MM-DD format
- * @returns Timestamp at UTC noon for the given date
+ * @param timeSource - Previous timestamp of the field whose time to preserve
+ * @returns Local timestamp for the given date
  */
 export function localDateStringToTimestamp(
-	dateString: string
+	dateString: string,
+	timeSource?: number
 ): number | undefined {
 	if (!dateString) return undefined;
 
 	const [year, month, day] = dateString.split("-").map(Number);
 	if (!year || !month || !day) return undefined;
 
-	// Create date at noon UTC to ensure consistent storage
-	return new Date(Date.UTC(year, month - 1, day, 12, 0, 0)).getTime();
+	const time = timeSource ? new Date(timeSource) : undefined;
+	return new Date(
+		year,
+		month - 1,
+		day,
+		time ? time.getHours() : 0,
+		time ? time.getMinutes() : 0,
+		time ? time.getSeconds() : 0,
+		time ? time.getMilliseconds() : 0
+	).getTime();
 }
