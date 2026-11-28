@@ -7,7 +7,11 @@ import {
 	getStatusText,
 } from "@/components/features/task/view/details";
 import { t } from "@/translations/helper";
-import { getAllStatusMarks } from "@/utils/status-cycle-resolver";
+import {
+	getAllStatusMarks,
+	getStatusMarkForCategory,
+} from "@/utils/status-cycle-resolver";
+import { isCompletedStatusMark } from "@/modules/view-tasks/completedStatusPredicate";
 
 export class StatusComponent extends Component {
 	constructor(
@@ -42,10 +46,12 @@ export class StatusComponent extends Component {
 			).map((status) => {
 				return {
 					status: status,
-					text: this.plugin.settings.taskStatuses[
-						status as keyof typeof this.plugin.settings.taskStatuses
-					].split("|")[0],
-				}; // Get the first status from each group
+					// Same mark the "Switch status" menu uses for this group
+					text: getStatusMarkForCategory(
+						this.plugin.settings,
+						status,
+					),
+				};
 			});
 
 			// Create five side-by-side status elements
@@ -84,9 +90,18 @@ export class StatusComponent extends Component {
 						status: status.text,
 					};
 
-					if (status.text === "x" && !this.task.completed) {
+					if (
+						isCompletedStatusMark(
+							status.text,
+							this.plugin.settings.taskStatuses,
+						) &&
+						!this.task.completed
+					) {
 						options.completed = true;
-						options.metadata.completedDate = new Date().getTime();
+						// Quick Capture passes a bare { status } task without metadata
+						if (options.metadata) {
+							options.metadata.completedDate = new Date().getTime();
+						}
 					}
 
 					this.params.onTaskUpdate?.(this.task, options);

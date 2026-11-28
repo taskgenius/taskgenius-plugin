@@ -451,3 +451,37 @@ export function getAllStatusMarks(settings: {
 
 	return uniqueStatuses;
 }
+
+/**
+ * Resolves the checkbox mark to write for a status category of
+ * `taskStatuses` (e.g. "inProgress").
+ *
+ * Prefers a mark the user assigned to a named status (status cycles, or
+ * taskStatusMarks in legacy mode) that belongs to the category, so the result
+ * matches the "Switch status" menu and Kanban columns. Falls back to the
+ * category's first mark.
+ *
+ * @param settings - Plugin settings object
+ * @param category - Key of `taskStatuses` (completed, inProgress, ...)
+ * @returns The checkbox mark character for the category
+ */
+export function getStatusMarkForCategory(
+	settings: {
+		taskStatuses?: Record<string, string>;
+		statusCycles?: StatusCycle[];
+		taskStatusMarks?: Record<string, string>;
+	},
+	category: string,
+): string {
+	const categoryMarks = String(settings.taskStatuses?.[category] ?? "")
+		.split("|")
+		.filter((mark) => mark.length > 0);
+
+	for (const mark of getAllStatusMarks(settings).keys()) {
+		if (categoryMarks.includes(mark)) {
+			return mark;
+		}
+	}
+
+	return categoryMarks[0] ?? " ";
+}
