@@ -13,7 +13,7 @@
  * @module calendar-auth-manager
  */
 
-import { Component, requestUrl, Notice, Plugin } from "obsidian";
+import { Component, requestUrl, Notice, Plugin, Platform } from "obsidian";
 import type { Server, IncomingMessage, ServerResponse } from "http";
 import {
 	OAuthTokenData,
@@ -21,10 +21,6 @@ import {
 	OAuthConnectionState,
 } from "../types/calendar-provider";
 import { t } from "../translations/helper";
-
-// Node.js http module (available in Electron)
-// eslint-disable-next-line @typescript-eslint/no-var-requires -- Node built-in, only available in Electron (desktop)
-const http = require("http") as typeof import("http");
 
 /**
  * Decode base64-encoded string
@@ -354,6 +350,13 @@ export class CalendarAuthManager extends Component {
 	 * Google OAuth supports http://127.0.0.1 for desktop apps
 	 */
 	private async startCallbackServer(): Promise<string> {
+		// Node.js http module (available in Electron, i.e. the desktop app only)
+		if (!Platform.isDesktopApp) {
+			throw new Error("OAuth callback server is only available on desktop");
+		}
+		// eslint-disable-next-line @typescript-eslint/no-var-requires -- Node built-in, only available in Electron (desktop)
+		const http = require("http") as typeof import("http");
+
 		// Stop existing server if any
 		await this.stopCallbackServer();
 

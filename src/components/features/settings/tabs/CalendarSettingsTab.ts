@@ -23,6 +23,7 @@ import {
 } from "obsidian";
 import TaskProgressBarPlugin from "@/index";
 import { t } from "@/translations/helper";
+import { confirmWithModal } from "@/components/ui/modals/ConfirmModal";
 import {
 	CalendarSource,
 	CalendarProviderType,
@@ -369,11 +370,14 @@ export class CalendarSettingsComponent {
 			.setTooltip(t("Delete"))
 			.onClick(async () => {
 				if (
-					confirm(
-						t(
+					await confirmWithModal(this.plugin.app, {
+						title: t("Delete"),
+						message: t(
 							"Are you sure you want to remove this calendar source?",
 						),
-					)
+						confirmText: t("Delete"),
+						cancelText: t("Cancel"),
+					})
 				) {
 					// Disconnect OAuth if applicable
 					if (isOAuthSource(source) && source.auth) {
@@ -1021,13 +1025,16 @@ class CalendarSourceModal extends Modal {
 						text: t("Delete"),
 						cls: "mod-warning",
 					});
-					deleteButton.onclick = () => {
+					deleteButton.onclick = async () => {
 						if (
-							confirm(
-								t(
+							await confirmWithModal(this.app, {
+								title: t("Delete"),
+								message: t(
 									"Are you sure you want to delete this text replacement rule?",
 								),
-							)
+								confirmText: t("Delete"),
+								cancelText: t("Cancel"),
+							})
 						) {
 							this.source.textReplacements!.splice(index, 1);
 							refreshRulesList();
@@ -1515,7 +1522,14 @@ class CalendarSourceModal extends Modal {
 				.setButtonText(t("Disconnect"))
 				.setWarning()
 				.onClick(async () => {
-					if (confirm(t("Are you sure you want to disconnect?"))) {
+					if (
+						await confirmWithModal(this.app, {
+							title: t("Disconnect"),
+							message: t("Are you sure you want to disconnect?"),
+							confirmText: t("Disconnect"),
+							cancelText: t("Cancel"),
+						})
+					) {
 						oauthSource.auth = undefined;
 						oauthSource.accountEmail = undefined;
 						if (provider === "google") {

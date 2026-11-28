@@ -49,7 +49,7 @@ class TaskProgressBarPopover extends HoverPopover {
 `,
 			this.hoverEl,
 			"",
-			this.plugin
+			this
 		);
 	}
 }

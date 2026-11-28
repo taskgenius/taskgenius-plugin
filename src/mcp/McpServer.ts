@@ -3,18 +3,14 @@
  * Avoids external dependencies that can't be bundled
  */
 
-import { IncomingMessage, ServerResponse } from "http";
+import { Platform } from "obsidian";
+import type { IncomingMessage, ServerResponse } from "http";
 import { AuthMiddleware } from "./auth/AuthMiddleware";
 import { DataflowBridge } from "./bridge/DataflowBridge";
 import { McpServerConfig } from "./types/mcp";
 import TaskProgressBarPlugin from "../index";
 import { QueryAPI } from "@/dataflow/api/QueryAPI";
 import { WriteAPI } from "@/dataflow/api/WriteAPI";
-
-// eslint-disable-next-line @typescript-eslint/no-var-requires -- Node built-in, only available in Electron (desktop)
-const http = require("http");
-// eslint-disable-next-line @typescript-eslint/no-var-requires -- Node built-in, only available in Electron (desktop)
-const url = require("url");
 
 /**
  * Internal/noise fields that should be stripped from MCP responses
@@ -1529,6 +1525,14 @@ export class McpServer {
 			console.log("MCP Server is already running");
 			return;
 		}
+		// Node's http and url modules exist in the desktop app only
+		if (!Platform.isDesktopApp) {
+			throw new Error("MCP Server is only available on desktop");
+		}
+		// eslint-disable-next-line @typescript-eslint/no-var-requires -- Node built-in, only available in Electron (desktop)
+		const http = require("http");
+		// eslint-disable-next-line @typescript-eslint/no-var-requires -- Node built-in, only available in Electron (desktop)
+		const url = require("url");
 
 		await this.ensureBridgeReady();
 

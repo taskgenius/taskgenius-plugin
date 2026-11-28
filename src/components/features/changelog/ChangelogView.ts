@@ -148,7 +148,7 @@ export class ChangelogView extends ItemView {
 				this.content.markdown,
 				bodyEl,
 				"",
-				this.plugin,
+				this,
 			);
 			return;
 		}

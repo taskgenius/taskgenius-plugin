@@ -20,6 +20,7 @@ import {
 	AnyCalendarSource,
 } from "@/types/calendar-provider";
 import { t } from "@/translations/helper";
+import { confirmWithModal } from "@/components/ui/modals/ConfirmModal";
 import TaskProgressBarPlugin from "@/index";
 import "@/styles/ics-settings.scss";
 import { HolidayDetector } from "@/parsers/holiday-detector";
@@ -339,13 +340,16 @@ export class IcsSettingsComponent {
 				cls: "mod-warning",
 				title: t("Delete this calendar source"),
 			});
-			deleteButton.onclick = () => {
+			deleteButton.onclick = async () => {
 				if (
-					confirm(
-						t(
+					await confirmWithModal(this.plugin.app, {
+						title: t("Delete"),
+						message: t(
 							"Are you sure you want to delete this calendar source?",
 						),
-					)
+						confirmText: t("Delete"),
+						cancelText: t("Cancel"),
+					})
 				) {
 					this.config.sources.splice(index, 1);
 					this.saveAndRefresh();
@@ -726,13 +730,16 @@ class IcsSourceModal extends Modal {
 						text: t("Delete"),
 						cls: "mod-warning",
 					});
-					deleteButton.onclick = () => {
+					deleteButton.onclick = async () => {
 						if (
-							confirm(
-								t(
+							await confirmWithModal(this.app, {
+								title: t("Delete"),
+								message: t(
 									"Are you sure you want to delete this text replacement rule?",
 								),
-							)
+								confirmText: t("Delete"),
+								cancelText: t("Cancel"),
+							})
 						) {
 							this.source.textReplacements!.splice(index, 1);
 							refreshRulesList();

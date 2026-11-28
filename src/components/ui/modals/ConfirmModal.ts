@@ -1,12 +1,18 @@
-import { ButtonComponent, Modal, MarkdownRenderer } from "obsidian";
-import TaskProgressBarPlugin from "@/index";
+import {
+	App,
+	ButtonComponent,
+	Component,
+	Modal,
+	MarkdownRenderer,
+} from "obsidian";
 import "@/styles/modal.scss";
 
 export class ConfirmModal extends Modal {
-	private plugin: TaskProgressBarPlugin;
+	// Owns what the rendered markdown registers; unloaded when the modal closes
+	private component = new Component();
 
 	constructor(
-		plugin: TaskProgressBarPlugin,
+		plugin: { app: App },
 		public params: {
 			title: string;
 			message: string;
@@ -16,21 +22,21 @@ export class ConfirmModal extends Modal {
 		}
 	) {
 		super(plugin.app);
-		this.plugin = plugin;
 	}
 
 	async onOpen() {
+		this.component.load();
 		this.titleEl.setText(this.params.title);
 
 		// Check if message contains newlines to determine if Markdown rendering is needed
 		if (this.params.message.includes('\n')) {
 			// Use MarkdownRenderer for multi-line content
 			await MarkdownRenderer.render(
-				this.plugin.app,
+				this.app,
 				this.params.message,
 				this.contentEl,
 				'',
-				this.plugin
+				this.component
 			);
 		} else {
 			// Use setText for single-line content
@@ -59,5 +65,24 @@ export class ConfirmModal extends Modal {
 
 	onClose() {
 		this.contentEl.empty();
+		this.component.unload();
 	}
+}
+
+/**
+ * Ask for confirmation in a ConfirmModal, in place of window.confirm().
+ * Resolves to true when confirmed, false when cancelled or dismissed.
+ */
+export function confirmWithModal(
+	app: App,
+	params: Omit<ConfirmModal["params"], "onConfirm">
+): Promise<boolean> {
+	return new Promise((resolve) => {
+		new (class extends ConfirmModal {
+			onClose() {
+				super.onClose();
+				resolve(false); // no-op once a button was chosen
+			}
+		})({ app }, { ...params, onConfirm: resolve }).open();
+	});
 }
