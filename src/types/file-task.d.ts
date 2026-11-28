@@ -3,43 +3,43 @@
  * Compatible with existing Task interface but uses file properties for data storage
  */
 
-import { App } from "obsidian";
+import { App, TFolder } from "obsidian";
 import { Task } from "./task";
 
 // Forward declaration for BasesEntry
 interface BasesEntry {
 	ctx: {
-		_local: any;
+		_local: unknown;
 		app: App;
-		filter: any;
-		formulas: any;
+		filter: unknown;
+		formulas: unknown;
 		localUsed: boolean;
 	};
 	file: {
-		parent: any;
+		parent: TFolder | null;
 		deleted: boolean;
-		vault: any;
+		vault: unknown;
 		path: string;
 		name: string;
 		extension: string;
 		getShortName(): string;
 	};
-	formulas: Record<string, any>;
+	formulas: Record<string, unknown>;
 	implicit: {
-		file: any;
+		file: unknown;
 		name: string;
 		path: string;
 		folder: string;
 		ext: string;
 	};
-	lazyEvalCache: Record<string, any>;
-	properties: Record<string, any>;
+	lazyEvalCache: Record<string, unknown>;
+	properties: Record<string, unknown>;
 	getValue(prop: {
 		type: "property" | "file" | "formula";
 		name: string;
-	}): any;
-	updateProperty(key: string, value: any): void;
-	getFormulaValue(formula: string): any;
+	}): unknown;
+	updateProperty(key: string, value: unknown): void;
+	getFormulaValue(formula: string): unknown;
 	getPropertyKeys(): string[];
 }
 
@@ -106,7 +106,7 @@ export interface FileTaskManager {
 	fileTaskToPropertyUpdates(
 		task: FileTask,
 		mapping?: FileTaskPropertyMapping
-	): Record<string, any>;
+	): Record<string, unknown>;
 
 	/** Update a file task by updating its properties */
 	updateFileTask(task: FileTask, updates: Partial<FileTask>): Promise<void>;
@@ -118,7 +118,7 @@ export interface FileTaskManager {
 	): FileTask[];
 
 	/** Filter file tasks based on criteria */
-	filterFileTasks(tasks: FileTask[], filters: any): FileTask[];
+	filterFileTasks(tasks: FileTask[], filters: unknown): FileTask[];
 }
 
 /** File task view configuration */

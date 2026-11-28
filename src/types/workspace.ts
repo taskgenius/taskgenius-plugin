@@ -10,37 +10,37 @@ export interface WorkspaceData {
 
 export interface WorkspaceOverrides {
 	// View display settings
-	filters?: any;
-	sort?: any;
-	group?: any;
-	columns?: any;
+	filters?: unknown;
+	sort?: unknown;
+	group?: unknown;
+	columns?: unknown;
 	viewMode?: string;
 
 	// Calendar settings
-	calendar?: any;
+	calendar?: unknown;
 
 	// Kanban settings
-	kanban?: any;
+	kanban?: unknown;
 
 	// Gantt settings
-	gantt?: any;
+	gantt?: unknown;
 
 	// Other display-related settings
-	displayOptions?: any;
-	viewConfiguration?: any;
-	taskListDisplayOption?: any;
-	forecastOption?: any;
-	customProjectGroupsAndNames?: any;
-	tagCustomOrder?: any;
+	displayOptions?: unknown;
+	viewConfiguration?: unknown;
+	taskListDisplayOption?: unknown;
+	forecastOption?: unknown;
+	customProjectGroupsAndNames?: unknown;
+	tagCustomOrder?: unknown;
 
 	// fluent filter state per view
 	fluentFilterState?: Record<
 		string,
 		{
-			filters?: any;
+			filters?: unknown;
 			searchQuery?: string;
 			selectedProject?: string | null;
-			advancedFilter?: any;
+			advancedFilter?: unknown;
 			viewMode?: string;
 		}
 	>;

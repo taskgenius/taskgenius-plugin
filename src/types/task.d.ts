@@ -257,7 +257,7 @@ export interface TaskFilter {
 		| "not-empty"
 		| "before"
 		| "after";
-	value: any;
+	value: unknown;
 	conjunction?: "AND" | "OR";
 }
 

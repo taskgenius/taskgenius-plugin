@@ -1,4 +1,4 @@
-import { App } from "obsidian";
+import { App, Editor, Menu, TAbstractFile, TFolder } from "obsidian";
 
 /**
  * Sort direction enum
@@ -112,12 +112,12 @@ interface BasePlugin {
 
 // View related types
 interface BasesViewSettings {
-	get(key: string): any;
-	set(data: any): void;
+	get(key: string): unknown;
+	set(data: unknown): void;
 	getOrder(): string[] | null;
 	setOrder(order: string[]): void;
-	getDisplayName(prop: any): string;
-	setDisplayName(prop: any, name: string): void;
+	getDisplayName(prop: unknown): string;
+	setDisplayName(prop: unknown, name: string): void;
 	getViewName(): string;
 }
 
@@ -128,43 +128,43 @@ interface BasesViewData {
 interface BasesEntry {
 	/** Context object with app instance and filter */
 	ctx: {
-		_local: any;
+		_local: unknown;
 		app: App;
-		filter: any;
-		formulas: any;
+		filter: unknown;
+		formulas: unknown;
 		localUsed: boolean;
 	};
 	/** File object */
 	file: {
-		parent: any;
+		parent: TFolder | null;
 		deleted: boolean;
-		vault: any;
+		vault: unknown;
 		path: string;
 		name: string;
 		extension: string;
 		getShortName(): string;
 	};
 	/** Formula definitions */
-	formulas: Record<string, any>;
+	formulas: Record<string, unknown>;
 	/** Implicit file properties */
 	implicit: {
-		file: any;
+		file: unknown;
 		name: string;
 		path: string;
 		folder: string;
 		ext: string;
 	};
 	/** Lazy evaluation cache for computed values */
-	lazyEvalCache: Record<string, any>;
+	lazyEvalCache: Record<string, unknown>;
 	/** File properties from frontmatter */
-	properties: Record<string, any>;
+	properties: Record<string, unknown>;
 
 	/** Get value for a property */
-	getValue(prop: { type: "note" | "file" | "formula"; name: string }): any;
+	getValue(prop: { type: "note" | "file" | "formula"; name: string }): unknown;
 	/** Update a property value */
-	updateProperty(key: string, value: any): void;
+	updateProperty(key: string, value: unknown): void;
 	/** Get formula value */
-	getFormulaValue(formula: string): any;
+	getFormulaValue(formula: string): unknown;
 	/** Get all property keys */
 	getPropertyKeys(): string[];
 }
@@ -203,7 +203,7 @@ interface BaseView {
 	 */
 	onEditMenu(): Array<{
 		displayName: string;
-		component: (container: HTMLElement) => any;
+		component: (container: HTMLElement) => unknown;
 	}>;
 
 	/**
@@ -221,20 +221,20 @@ interface BasesView extends BaseView {
 	containerEl: HTMLElement;
 	settings: BasesViewSettings;
 	// New Bases API may provide a model object instead of array groups
-	data: any;
+	data: unknown;
 	// New Bases API also exposes allProperties; keep backward compatibility
 	allProperties?: BasesProperty[];
 	properties?: BasesProperty[];
 	// View config from Bases
-	config?: any;
+	config?: unknown;
 
 	// Core methods
 	updateConfig(settings: BasesViewSettings): void;
-	updateData(properties: BasesProperty[], data: any): void;
+	updateData(properties: BasesProperty[], data: unknown): void;
 	display(): void;
 	// Ephemeral state (new Bases API)
-	getEphemeralState?(): any;
-	setEphemeralState?(state: any): void;
+	getEphemeralState?(): unknown;
+	setEphemeralState?(state: unknown): void;
 }
 
 // Function related types
@@ -248,7 +248,7 @@ interface BasesFunction {
 	}>;
 	isOperator?: boolean;
 
-	apply(arg1: any, arg2?: any): any;
+	apply(arg1: unknown, arg2?: unknown): unknown;
 	getDisplayName?(type: string): string;
 	getRHSWidgetType?(type: string): string;
 	serialize?(arg1: string, arg2?: string): string;
@@ -268,7 +268,7 @@ interface BasesViewRegistration {
 	name: string;
 	icon: string;
 	factory: BasesViewFactory;
-	getSettings?: () => any;
+	getSettings?: () => unknown;
 }
 
 /**
@@ -292,8 +292,8 @@ interface BasesPlugin {
 	registrations: Record<string, BasesViewRegistration>;
 
 	// Methods
-	init(app: App, plugin: any): void;
-	onEnable(app: App, plugin: any): void;
+	init(app: App, plugin: unknown): void;
+	onEnable(app: App, plugin: unknown): void;
 	registerView(viewId: string, factory: BasesViewFactory): void;
 	registerView(viewId: string, config: BasesViewRegistration): void;
 	deregisterView(viewId: string): void;
@@ -305,13 +305,13 @@ interface BasesPlugin {
 	deregisterFunction(name: string): void;
 	getFunction(name: string): BasesFunction | null;
 	getOperatorFunctions(): BasesOperatorFunction[];
-	createAndEmbedBase(editor: any): Promise<void>;
+	createAndEmbedBase(editor: Editor): Promise<void>;
 	createNewBasesFile(
-		parent: any,
+		parent: TFolder,
 		name?: string,
 		template?: string
-	): Promise<any>;
-	onFileMenu(menu: any, file: any, source: string, trigger?: any): void;
+	): Promise<unknown>;
+	onFileMenu(menu: Menu, file: TAbstractFile, source: string, trigger?: unknown): void;
 }
 
 // Declare global variable
