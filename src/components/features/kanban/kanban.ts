@@ -1662,8 +1662,9 @@ export class KanbanComponent extends Component {
 				if (title.includes("Highest")) return 5;
 				if (title.includes("High")) return 4;
 				if (title.includes("Medium")) return 3;
-				if (title.includes("Low")) return 2;
+				// "Lowest" contains "Low", so it must be checked first
 				if (title.includes("Lowest")) return 1;
+				if (title.includes("Low")) return 2;
 				if (title.includes("No Priority")) return null;
 				break;
 			case "tags":
