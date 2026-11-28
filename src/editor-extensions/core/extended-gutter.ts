@@ -162,7 +162,9 @@ const gutterView = ViewPlugin.fromClass(
 		constructor(readonly view: EditorView) {
 			this.prevViewport = view.viewport;
 			this.dom = createDiv();
-			this.dom.className = "cm-gutters task-gutter";
+			// Not "cm-gutters": themes restyle that for the line number
+			// gutter, and would move this one too (task-gutter.scss)
+			this.dom.className = "task-gutters";
 			this.dom.setAttribute("aria-hidden", "true");
 			this.dom.style.minHeight =
 				this.view.contentHeight / this.view.scaleY + "px";
