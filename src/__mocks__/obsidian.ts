@@ -553,6 +553,11 @@ export function setIcon(el: HTMLElement, iconId: string): void {
 	// Mock implementation
 }
 
+export function requireApiVersion(version: string): boolean {
+	// The mock stands in for a current Obsidian build
+	return true;
+}
+
 export function debounce<T extends (...args: any[]) => any>(
 	func: T,
 	wait: number,
