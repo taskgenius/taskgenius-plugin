@@ -163,6 +163,13 @@ export class FluentComponentManager extends Component {
 			},
 			onTaskContextMenu: (event: MouseEvent, task: Task) =>
 				this.viewHandlers.onTaskContextMenu(event, task),
+			// Status changes from special views (e.g. Kanban drag & drop)
+			onTaskStatusUpdate: async (taskId: string, newStatusMark: string) => {
+				this.viewHandlers.onKanbanTaskStatusUpdate(
+					taskId,
+					newStatusMark
+				);
+			},
 		};
 
 		this.viewComponentManager = new ViewComponentManager(
