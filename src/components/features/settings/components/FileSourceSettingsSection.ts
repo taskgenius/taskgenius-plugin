@@ -5,9 +5,12 @@
  * and treated as tasks with various strategies and options.
  */
 
-import { Setting, Notice } from "obsidian";
+import { Setting, Notice, type TextComponent } from "obsidian";
 import type TaskProgressBarPlugin from "@/index";
-import type { FileSourceConfiguration } from "@/types/file-source";
+import type {
+	FileSourceConfiguration,
+	StatusMappingConfig,
+} from "@/types/file-source";
 import { t } from "@/translations/helper";
 import { ListConfigModal } from "@/components/ui/modals/ListConfigModal";
 
@@ -714,6 +717,67 @@ function createFileTaskPropertiesSection(
 }
 
 /**
+ * Parse a "metadata value:symbol" entry from the "Add Custom Mapping" input.
+ * The metadata value is trimmed; the symbol must be a single character
+ * (a lone space is kept so "new: " maps to the not-started symbol).
+ */
+export function parseStatusMappingInput(
+	value: string,
+): { metadata: string; symbol: string } | null {
+	const separatorIndex = value.indexOf(":");
+	if (separatorIndex < 0) return null;
+
+	const metadata = value.slice(0, separatorIndex).trim();
+	const rest = value.slice(separatorIndex + 1);
+	const symbol = rest.length === 1 ? rest : rest.trim();
+	if (!metadata || symbol.length !== 1) return null;
+
+	return { metadata, symbol };
+}
+
+/**
+ * Add a metadata value -> symbol mapping, and the reverse symbol -> metadata
+ * mapping when that symbol has none yet.
+ */
+export function addStatusMapping(
+	statusMapping: StatusMappingConfig,
+	metadata: string,
+	symbol: string,
+): void {
+	statusMapping.metadataToSymbol[metadata] = symbol;
+	if (!statusMapping.symbolToMetadata[symbol]) {
+		statusMapping.symbolToMetadata[symbol] = metadata;
+	}
+}
+
+/**
+ * Remove a metadata value mapping. A reverse mapping that pointed to it moves
+ * to another metadata value with the same symbol, or is removed if none is left.
+ */
+export function removeStatusMapping(
+	statusMapping: StatusMappingConfig,
+	metadata: string,
+): void {
+	const symbol = statusMapping.metadataToSymbol[metadata];
+	delete statusMapping.metadataToSymbol[metadata];
+	if (
+		symbol === undefined ||
+		statusMapping.symbolToMetadata[symbol] !== metadata
+	) {
+		return;
+	}
+
+	const replacement = Object.keys(statusMapping.metadataToSymbol).find(
+		(key) => statusMapping.metadataToSymbol[key] === symbol,
+	);
+	if (replacement !== undefined) {
+		statusMapping.symbolToMetadata[symbol] = replacement;
+	} else {
+		delete statusMapping.symbolToMetadata[symbol];
+	}
+}
+
+/**
  * Create status mapping section
  */
 function createStatusMappingSection(
@@ -916,56 +980,86 @@ function createStatusMappingSection(
 			});
 		});
 
-		// Add custom mapping management UI
-		containerEl.createEl("h5", { text: t("Custom Mappings") });
+		// Custom mapping management UI: list the configured mappings
+		new Setting(containerEl)
+			.setName(t("Custom Mappings"))
+			.setDesc(t("Add custom status mappings for your workflow."))
+			.setHeading();
 
-		const customMappingDesc = containerEl.createEl("p");
-		customMappingDesc.textContent = t(
-			"Add custom status mappings for your workflow.",
+		const mappingListEl = containerEl.createDiv(
+			"file-source-custom-mappings",
 		);
+		const renderMappingList = () => {
+			mappingListEl.empty();
+			const statusMapping = plugin.settings.fileSource.statusMapping;
+			const metadataToSymbol = statusMapping.metadataToSymbol || {};
+			const metadataValues = Object.keys(metadataToSymbol);
+			if (metadataValues.length === 0) {
+				mappingListEl.createDiv({
+					cls: "setting-item-description",
+					text: t("No status mappings configured."),
+				});
+				return;
+			}
+			for (const metadata of metadataValues) {
+				const symbol = metadataToSymbol[metadata];
+				new Setting(mappingListEl)
+					.setName(metadata)
+					.setDesc(`${t("Task Symbol")}: [${symbol}]`)
+					.addExtraButton((button) =>
+						button
+							.setIcon("trash")
+							.setTooltip(t("Remove"))
+							.onClick(() => {
+								removeStatusMapping(statusMapping, metadata);
+								void plugin.saveSettings();
+								renderMappingList();
+							}),
+					);
+			}
+		};
+		renderMappingList();
 
-		// Add mapping input
+		// Add mapping input: saved when "Add" is clicked or Enter is pressed
+		let pendingMapping = "";
+		let mappingInput: TextComponent | null = null;
+		const commitPendingMapping = () => {
+			const parsed = parseStatusMappingInput(pendingMapping);
+			if (!parsed) {
+				new Notice(t("Enter metadata value and symbol (e.g., 'done:x')"));
+				return;
+			}
+			addStatusMapping(
+				plugin.settings.fileSource.statusMapping,
+				parsed.metadata,
+				parsed.symbol,
+			);
+			void plugin.saveSettings();
+			pendingMapping = "";
+			mappingInput?.setValue("");
+			renderMappingList();
+		};
+
 		new Setting(containerEl)
 			.setName(t("Add Custom Mapping"))
 			.setDesc(t("Enter metadata value and symbol (e.g., 'done:x')"))
-			.addText((text) =>
-				text.setPlaceholder("done:x").onChange(async (value) => {
-					if (value.includes(":")) {
-						const [metadata, symbol] = value.split(":", 2);
-						if (metadata && symbol) {
-							plugin.settings.fileSource.statusMapping.metadataToSymbol[
-								metadata
-							] = symbol;
-
-							// Also update reverse mapping if not exists
-							if (
-								!plugin.settings.fileSource.statusMapping
-									.symbolToMetadata[symbol]
-							) {
-								plugin.settings.fileSource.statusMapping.symbolToMetadata[
-									symbol
-								] = metadata;
-							}
-
-							await plugin.saveSettings();
-							text.setValue("");
-						}
+			.addText((text) => {
+				mappingInput = text;
+				text.setPlaceholder("done:x").onChange((value) => {
+					pendingMapping = value;
+				});
+				text.inputEl.addEventListener("keydown", (event) => {
+					if (event.key === "Enter") {
+						event.preventDefault();
+						commitPendingMapping();
 					}
-				}),
-			)
+				});
+			})
 			.addButton((button) =>
 				button
 					.setButtonText(t("Add"))
 					.setCta()
-					.onClick(() => {
-						// Trigger the text change event with the current value
-						const textInput = containerEl.querySelector(
-							".setting-item:last-child input[type='text']",
-						) as HTMLInputElement;
-						if (textInput) {
-							textInput.dispatchEvent(new Event("change"));
-						}
-					}),
+					.onClick(() => commitPendingMapping()),
 			);
 
 		// Note about Task Status Settings integration
