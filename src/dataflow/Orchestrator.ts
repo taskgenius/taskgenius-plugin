@@ -394,6 +394,8 @@ export class DataflowOrchestrator {
 				console.log(
 					"[DataflowOrchestrator] Using cached tasks, skipping initial scan",
 				);
+				// The cache may still hold files removed while Obsidian was closed
+				await this.repository.removeMissingFiles();
 			}
 
 			// Subscribe to file update events from ObsidianSource and ICS events
