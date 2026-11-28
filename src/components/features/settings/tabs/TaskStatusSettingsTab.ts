@@ -8,7 +8,7 @@ import {
 	TaskStatusConfig,
 	StatusCycle,
 } from "@/common/setting-definition";
-import * as taskStatusModule from "@/common/task-status";
+import { getThemeStatusCollection } from "@/common/task-status/theme-lookup";
 import Sortable from "sortablejs";
 import { ListConfigModal } from "@/components/ui/modals/ListConfigModal";
 
@@ -173,14 +173,8 @@ export function renderTaskStatusSettingsTab(
 
 					// Apply the selected theme's task statuses
 					try {
-						// Get the function based on the selected theme
-						const functionName =
-							value.toLowerCase() + "SupportedStatuses";
-
-						// Use type assertion for the dynamic function access
-						const getStatuses = (taskStatusModule as any)[
-							functionName
-						];
+						// Get the status collection for the selected theme
+						const getStatuses = getThemeStatusCollection(value);
 
 						if (typeof getStatuses === "function") {
 							const statuses = getStatuses();
@@ -203,7 +197,7 @@ export function renderTaskStatusSettingsTab(
 
 							// Add new statuses to cycle and marks
 							for (const [symbol, name, type] of statuses) {
-								const realName = (name as string)
+								const realName = name
 									.split("/")[0]
 									.trim();
 								// Add to cycle if not already included
@@ -231,7 +225,7 @@ export function renderTaskStatusSettingsTab(
 							for (const [symbol, _, type] of statuses) {
 								if (type in statusMap) {
 									statusMap[
-										type as keyof typeof statusMap
+										type
 									].push(symbol);
 								}
 							}
@@ -767,14 +761,8 @@ export function renderTaskStatusSettingsTab(
 
 						// Add a new cycle based on the selected theme
 						try {
-							// Get the function based on the selected theme
-							const functionName =
-								value.toLowerCase() + "SupportedStatuses";
-
-							// Use type assertion for the dynamic function access
-							const getStatuses = (taskStatusModule as any)[
-								functionName
-							];
+							// Get the status collection for the selected theme
+							const getStatuses = getThemeStatusCollection(value);
 
 							if (typeof getStatuses === "function") {
 								const statuses = getStatuses();
@@ -785,7 +773,7 @@ export function renderTaskStatusSettingsTab(
 
 								// Add new statuses to cycle and marks
 								for (const [symbol, name, type] of statuses) {
-									const realName = (name as string)
+									const realName = name
 										.split("/")[0]
 										.trim();
 									// Add to cycle if not already included
@@ -826,7 +814,7 @@ export function renderTaskStatusSettingsTab(
 								for (const [symbol, _, type] of statuses) {
 									if (type in statusMap) {
 										statusMap[
-											type as keyof typeof statusMap
+											type
 										].push(symbol);
 									}
 								}
