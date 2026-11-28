@@ -31,6 +31,9 @@ import {
 	localDateStringToTimestamp,
 } from "@/utils/date/date-display-helper";
 
+// Task viewed as a bag of properties for key-by-key comparison
+type TaskRecord = (Task | FileTask) & Record<string, unknown>;
+
 function getStatus(task: Task, settings: TaskProgressBarSettings) {
 	const status = Object.keys(settings.taskStatuses).find((key) => {
 		return settings.taskStatuses[key as keyof typeof settings.taskStatuses]
@@ -950,10 +953,10 @@ export class TaskDetailsComponent extends Component {
 
 			// Remove sourceEntry from comparison for FileTask
 			if ("sourceEntry" in originalCopy) {
-				delete (originalCopy as any).sourceEntry;
+				delete (originalCopy as Partial<FileTask>).sourceEntry;
 			}
 			if ("sourceEntry" in updatedCopy) {
-				delete (updatedCopy as any).sourceEntry;
+				delete (updatedCopy as Partial<FileTask>).sourceEntry;
 			}
 
 			try {
@@ -1006,8 +1009,8 @@ export class TaskDetailsComponent extends Component {
 		];
 
 		for (const prop of compareProps) {
-			const originalValue = (originalTask as any)[prop];
-			const updatedValue = (updatedTask as any)[prop];
+			const originalValue = (originalTask as TaskRecord)[prop];
+			const updatedValue = (updatedTask as TaskRecord)[prop];
 
 			// Handle array comparison for tags
 			if (prop === "tags") {
@@ -1124,7 +1127,10 @@ export class TaskDetailsComponent extends Component {
 		return this.isEditing;
 	}
 
-	private shouldTriggerOnCompletionSave(config: any, value: string): boolean {
+	private shouldTriggerOnCompletionSave(
+		config: { type: string } | null,
+		value: string
+	): boolean {
 		// Don't save if value is empty
 		if (!value || !value.trim()) {
 			return false;

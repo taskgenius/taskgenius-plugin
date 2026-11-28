@@ -70,7 +70,7 @@ export class TaskDetailsModal extends Modal {
 
 			if (isTopLevelField) {
 				// Update top-level task property
-				(updatedTask as any)[event.field] = event.value;
+				(updatedTask as Record<string, unknown>)[event.field] = event.value;
 			} else {
 				// Update metadata property
 				updatedTask.metadata = {
@@ -128,9 +128,9 @@ export class TaskDetailsModal extends Modal {
 	/**
 	 * Updates a task field.
 	 */
-	private updateTaskField(field: string, value: any) {
+	private updateTaskField<K extends keyof Task>(field: K, value: Task[K]) {
 		if (field in this.task) {
-			(this.task as any)[field] = value;
+			this.task[field] = value;
 		}
 	}
 }

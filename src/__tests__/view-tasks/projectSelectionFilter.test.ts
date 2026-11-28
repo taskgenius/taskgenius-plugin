@@ -41,7 +41,7 @@ describe("clearProjectSelectionFilter (#553)", () => {
 			id: "user-group",
 			groupCondition: "all" as const,
 			filters: [
-				{ id: "f1", property: "priority", condition: "is", value: 3 },
+				{ id: "f1", property: "priority", condition: "is", value: "3" },
 				{ id: "f2", property: "project", condition: "is", value: "Home" },
 			],
 		};

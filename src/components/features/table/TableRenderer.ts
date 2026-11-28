@@ -1,5 +1,11 @@
 import { Component, setIcon, Menu, App } from "obsidian";
-import { TableColumn, TableRow, TableCell } from "./TableTypes";
+import {
+	TableColumn,
+	TableRow,
+	TableCell,
+	TableCellValue,
+} from "./TableTypes";
+import { Task } from "@/types/task";
 import { TableSpecificConfig } from "../../../common/setting-definition";
 import { t } from "@/translations/helper";
 import { DatePickerPopover } from "@/components/ui/date-picker/DatePickerPopover";
@@ -23,6 +29,9 @@ interface AutoCompleteCache {
 	contexts: string[];
 	lastUpdate: number;
 }
+
+// Tasks as read by the autocomplete cache (flat project/context fields)
+type TaskWithFlatFields = Task & { project?: string; context?: string };
 
 /**
  * Table renderer component responsible for rendering the table HTML structure
@@ -61,7 +70,7 @@ export class TableRenderer extends Component {
 	public onCellChange?: (
 		rowId: string,
 		columnId: string,
-		newValue: any,
+		newValue: TableCellValue | null,
 	) => void;
 
 	constructor(
@@ -134,7 +143,7 @@ export class TableRenderer extends Component {
 					const projectSet = new Set<string>();
 					const contextSet = new Set<string>();
 
-					allTasks.forEach((task: any) => {
+					allTasks.forEach((task: TaskWithFlatFields) => {
 						if (task.project) projectSet.add(task.project);
 						if (task.context) contextSet.add(task.context);
 					});
@@ -179,15 +188,15 @@ export class TableRenderer extends Component {
 			case "tags":
 				suggest = new TagSuggest(this.app, input, this.plugin);
 				// Override the expensive getTags call with cached data
-				(suggest as any).availableChoices = data.tags;
+				suggest["availableChoices"] = data.tags;
 				break;
 			case "project":
 				suggest = new ProjectSuggest(this.app, input, this.plugin);
-				(suggest as any).availableChoices = data.projects;
+				suggest["availableChoices"] = data.projects;
 				break;
 			case "context":
 				suggest = new ContextSuggest(this.app, input, this.plugin);
-				(suggest as any).availableChoices = data.contexts;
+				suggest["availableChoices"] = data.contexts;
 				break;
 		}
 
@@ -647,14 +656,24 @@ export class TableRenderer extends Component {
 	registerDomEvent<K extends keyof HTMLElementEventMap>(
 		el: HTMLElement | Document | Window,
 		type: K,
-		callback: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any,
+		callback: (this: HTMLElement, ev: HTMLElementEventMap[K]) => unknown,
 		options?: boolean | AddEventListenerOptions,
 	): void {
 		// Call the appropriate overload based on the element type
 		if (el instanceof Window) {
-			super.registerDomEvent(el, type as any, callback as any, options);
+			super.registerDomEvent(
+				el,
+				type as keyof WindowEventMap,
+				callback,
+				options,
+			);
 		} else if (el instanceof Document) {
-			super.registerDomEvent(el, type as any, callback as any, options);
+			super.registerDomEvent(
+				el,
+				type as keyof DocumentEventMap,
+				callback,
+				options,
+			);
 		} else {
 			super.registerDomEvent(el, type, callback, options);
 
@@ -663,7 +682,7 @@ export class TableRenderer extends Component {
 				this.eventCleanupMap.set(el, []);
 			}
 			this.eventCleanupMap.get(el)!.push(() => {
-				el.removeEventListener(type, callback as any, options);
+				el.removeEventListener(type, callback, options);
 			});
 		}
 	}
@@ -1544,7 +1563,7 @@ export class TableRenderer extends Component {
 		if (!this.plugin) return [];
 
 		// Get all tasks from dataflow
-		let allTasks: any[] = [];
+		let allTasks: Task[] = [];
 		if (this.plugin.dataflowOrchestrator) {
 			try {
 				const queryAPI = this.plugin.dataflowOrchestrator.getQueryAPI();
@@ -1556,7 +1575,7 @@ export class TableRenderer extends Component {
 		}
 		const values = new Set<string>();
 
-		allTasks.forEach((task: any) => {
+		allTasks.forEach((task) => {
 			switch (columnType) {
 				case "tags":
 					task.metadata.tags?.forEach((tag: string) => {
@@ -1611,7 +1630,11 @@ export class TableRenderer extends Component {
 	/**
 	 * Save cell value helper - now with improved change detection
 	 */
-	private saveCellValue(cellEl: HTMLElement, cell: TableCell, newValue: any) {
+	private saveCellValue(
+		cellEl: HTMLElement,
+		cell: TableCell,
+		newValue: TableCellValue,
+	) {
 		const rowId = cellEl.dataset.rowId;
 		if (rowId && this.onCellChange) {
 			// The caller should have already verified the value has changed

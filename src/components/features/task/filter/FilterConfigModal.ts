@@ -10,6 +10,7 @@ export class FilterConfigModal extends Modal {
 	private currentFilterState?: RootFilterState;
 	private onSave?: (config: SavedFilterConfig) => void;
 	private onLoad?: (config: SavedFilterConfig) => void;
+	private detailsContainer?: HTMLElement;
 
 	constructor(
 		app: App,
@@ -159,11 +160,11 @@ export class FilterConfigModal extends Modal {
 			});
 
 		// Store references for updating
-		(this as any).detailsContainer = detailsContainer;
+		this.detailsContainer = detailsContainer;
 	}
 
 	private updateConfigDetails(configId: string) {
-		const detailsContainer = (this as any).detailsContainer;
+		const detailsContainer = this.detailsContainer;
 		if (!detailsContainer) return;
 
 		detailsContainer.empty();

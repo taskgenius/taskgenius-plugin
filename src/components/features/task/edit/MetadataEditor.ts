@@ -31,7 +31,7 @@ import {
 
 export interface MetadataChangeEvent {
 	field: string;
-	value: any;
+	value: unknown;
 	task: Task;
 }
 
@@ -641,7 +641,7 @@ export class TaskMetadataEditor extends Component {
 	/**
 	 * Notifies about metadata changes.
 	 */
-	private notifyMetadataChange(field: string, value: any): void {
+	private notifyMetadataChange(field: string, value: unknown): void {
 		if (this.onMetadataChange) {
 			this.onMetadataChange({
 				field,

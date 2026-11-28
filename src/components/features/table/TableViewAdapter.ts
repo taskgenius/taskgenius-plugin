@@ -3,6 +3,7 @@ import { Task } from "@/types/task";
 import { TableView, TableViewCallbacks } from "./TableView";
 import { TableSpecificConfig } from "../../../common/setting-definition";
 import TaskProgressBarPlugin from "@/index";
+import { TableCellValue } from "./TableTypes";
 
 /**
  * Table view adapter to make TableView compatible with ViewComponentManager
@@ -86,7 +87,7 @@ export class TableViewAdapter extends Component {
 	/**
 	 * Export table data
 	 */
-	public exportData(): any[] {
+	public exportData(): Record<string, TableCellValue>[] {
 		return this.tableView.exportData();
 	}
 }

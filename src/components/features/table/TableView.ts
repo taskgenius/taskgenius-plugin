@@ -6,7 +6,13 @@ import {
 } from "../../../common/setting-definition";
 import TaskProgressBarPlugin from "@/index";
 import { t } from "@/translations/helper";
-import { TableColumn, TableRow, TableCell } from "./TableTypes";
+import {
+	TableColumn,
+	TableRow,
+	TableCell,
+	TableCellValue,
+	ViewportData,
+} from "./TableTypes";
 import { TableRenderer } from "./TableRenderer";
 import { TableEditor } from "./TableEditor";
 import { TreeManager } from "./TreeManager";
@@ -314,7 +320,7 @@ export class TableView extends Component {
 		this.renderer.onCellChange = (
 			rowId: string,
 			columnId: string,
-			newValue: any
+			newValue: TableCellValue | null
 		) => {
 			this.handleCellChange(rowId, columnId, newValue);
 		};
@@ -514,7 +520,7 @@ export class TableView extends Component {
 	 */
 	private buildCellsForTask(task: Task, rowNumber: number): TableCell[] {
 		return this.columns.map((column) => {
-			let value: any;
+			let value: TableCellValue;
 			let displayValue: string;
 
 			switch (column.id) {
@@ -843,7 +849,7 @@ export class TableView extends Component {
 	/**
 	 * Perform actual rendering with throttling
 	 */
-	private performRender(viewport: any, currentTime: number) {
+	private performRender(viewport: ViewportData, currentTime: number) {
 		// Cancel any pending render
 		if (this.renderThrottleRAF) {
 			window.cancelAnimationFrame(this.renderThrottleRAF);
@@ -917,7 +923,11 @@ export class TableView extends Component {
 	/**
 	 * Handle cell edit from table editor
 	 */
-	private handleCellEdit(rowId: string, columnId: string, newValue: any) {
+	private handleCellEdit(
+		rowId: string,
+		columnId: string,
+		newValue: TableCellValue
+	) {
 		const task = this.allTasks.find((t) => t.id === rowId);
 		if (!task) return;
 
@@ -947,14 +957,18 @@ export class TableView extends Component {
 		}
 	}
 
-	private updateTaskProperty(task: Task, property: string, value: any) {
+	private updateTaskProperty(
+		task: Task,
+		property: string,
+		value: TableCellValue | null
+	) {
 		switch (property) {
 			case "status":
-				task.status = value;
+				task.status = value as string;
 				task.completed = value === "x" || value === "X";
 				break;
 			case "content":
-				task.content = value;
+				task.content = value as string;
 				break;
 			case "priority":
 				task.metadata.priority = value
@@ -963,27 +977,27 @@ export class TableView extends Component {
 				break;
 			case "dueDate":
 				task.metadata.dueDate = value
-					? new Date(value).getTime()
+					? new Date(value as string | number).getTime()
 					: undefined;
 				break;
 			case "startDate":
 				task.metadata.startDate = value
-					? new Date(value).getTime()
+					? new Date(value as string | number).getTime()
 					: undefined;
 				break;
 			case "scheduledDate":
 				task.metadata.scheduledDate = value
-					? new Date(value).getTime()
+					? new Date(value as string | number).getTime()
 					: undefined;
 				break;
 			case "createdDate":
 				task.metadata.createdDate = value
-					? new Date(value).getTime()
+					? new Date(value as string | number).getTime()
 					: undefined;
 				break;
 			case "completedDate":
 				task.metadata.completedDate = value
-					? new Date(value).getTime()
+					? new Date(value as string | number).getTime()
 					: undefined;
 				break;
 			case "tags":
@@ -1004,14 +1018,14 @@ export class TableView extends Component {
 			case "project":
 				// Only update project if it's not a read-only tgProject
 				if (!isProjectReadonly(task)) {
-					task.metadata.project = value || undefined;
+					task.metadata.project = (value as string) || undefined;
 				}
 				break;
 			case "context":
-				task.metadata.context = value || undefined;
+				task.metadata.context = (value as string) || undefined;
 				break;
 			case "recurrence":
-				task.metadata.recurrence = value || undefined;
+				task.metadata.recurrence = (value as string) || undefined;
 				break;
 		}
 	}
@@ -1088,9 +1102,9 @@ export class TableView extends Component {
 	/**
 	 * Export table data
 	 */
-	public exportData(): any[] {
+	public exportData(): Record<string, TableCellValue>[] {
 		return this.displayedRows.map((row) => {
-			const data: any = {};
+			const data: Record<string, TableCellValue> = {};
 			row.cells.forEach((cell) => {
 				data[cell.columnId] = cell.value;
 			});
@@ -1154,7 +1168,7 @@ export class TableView extends Component {
 			);
 
 			if (tableViewConfig && tableViewConfig.specificConfig) {
-				const tableConfig = tableViewConfig.specificConfig as any;
+				const tableConfig = tableViewConfig.specificConfig;
 				if (tableConfig.viewType === "table") {
 					// Update the visible columns in the plugin settings
 					tableConfig.visibleColumns = [
@@ -1286,7 +1300,7 @@ export class TableView extends Component {
 		] as const;
 
 		// Check if the column is a valid date column
-		if (!dateColumns.includes(columnId as any)) {
+		if (!(dateColumns as readonly string[]).includes(columnId)) {
 			return;
 		}
 
@@ -1299,10 +1313,10 @@ export class TableView extends Component {
 				newDate,
 				typeof previous === "number" ? previous : undefined
 			);
-			(updatedTask.metadata as any)[columnId] = dateValue;
+			updatedTask.metadata[columnId] = dateValue;
 		} else {
 			// Clear the date
-			delete (updatedTask.metadata as any)[columnId];
+			delete updatedTask.metadata[columnId];
 		}
 
 		// Notify task update
@@ -1336,7 +1350,11 @@ export class TableView extends Component {
 	/**
 	 * Handle cell change from inline editing
 	 */
-	private handleCellChange(rowId: string, columnId: string, newValue: any) {
+	private handleCellChange(
+		rowId: string,
+		columnId: string,
+		newValue: TableCellValue | null
+	) {
 		const taskIndex = this.allTasks.findIndex((t) => t.id === rowId);
 		if (taskIndex === -1) {
 			return;
