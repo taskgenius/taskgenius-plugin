@@ -1277,7 +1277,9 @@ function renderMultiCycleManagement(
 					text.setValue(cycle.marks[statusName] || " ")
 						.setPlaceholder(t("Mark"))
 						.onChange((value) => {
-							cycle.marks[statusName] = value.charAt(0) || " ";
+							// Use the current name: the status may have been renamed in place
+							cycle.marks[cycle.cycle[statusIndex]] =
+								value.charAt(0) || " ";
 							settingTab.applySettingsUpdate();
 						});
 					text.inputEl.style.width = "50px";
@@ -1288,8 +1290,11 @@ function renderMultiCycleManagement(
 						.setIcon("trash")
 						.setTooltip(t("Remove this status"))
 						.onClick(() => {
-							cycle.cycle.splice(statusIndex, 1);
-							delete cycle.marks[statusName];
+							const [removedStatus] = cycle.cycle.splice(
+								statusIndex,
+								1,
+							);
+							delete cycle.marks[removedStatus];
 							settingTab.applySettingsUpdate();
 							setTimeout(() => settingTab.display(), 200);
 						});
@@ -1305,6 +1310,9 @@ function renderMultiCycleManagement(
 			chosenClass: "status-row-chosen",
 			dragClass: "status-row-drag",
 			filter: ".setting-item", // Exclude the add button
+			// Every status row wraps its inputs in a .setting-item; cancelling
+			// the press there would stop the inputs from taking focus
+			preventOnFilter: false,
 			onEnd: (evt) => {
 				if (evt.oldIndex !== undefined && evt.newIndex !== undefined) {
 					// Reorder the status array
