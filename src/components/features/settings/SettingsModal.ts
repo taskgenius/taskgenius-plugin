@@ -275,7 +275,10 @@ export class SettingsModal extends Modal {
 
 	onOpen() {
 		const { modalEl, contentEl } = this;
-		modalEl.toggleClass(["mod-settings", "mod-sidebar-layout"], true);
+		modalEl.toggleClass(
+			["mod-settings", "mod-sidebar-layout", "tg-settings-modal"],
+			true,
+		);
 		contentEl.empty();
 		contentEl.addClass("vertical-tabs-container");
 
@@ -334,8 +337,13 @@ export class SettingsModal extends Modal {
 			this.debouncedSearch(),
 		);
 
-		// Navigation groups
-		this.renderNavigation(this.sidebarEl);
+		// Navigation groups, in a scrollable container below the search box
+		// (the structure Obsidian's own settings sidebar uses since 1.15)
+		this.renderNavigation(
+			this.sidebarEl.createDiv({
+				cls: "vertical-tab-header-group-container",
+			}),
+		);
 	}
 
 	private renderNavigation(container: HTMLElement) {
