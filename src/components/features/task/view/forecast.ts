@@ -1306,8 +1306,18 @@ export class ForecastComponent extends Component {
 	}
 
 	private getRelevantDate(task: Task): number | undefined {
-		// Prioritize scheduledDate, fallback to dueDate
-		const dateToUse = task.metadata.scheduledDate || task.metadata.dueDate;
+		// Optionally place completed tasks on the day they were completed
+		const completedDate =
+			task.completed &&
+			task.metadata.completedDate &&
+			this.getEffectiveForecastConfig().showCompletedOnCompletionDate
+				? task.metadata.completedDate
+				: undefined;
+		// Otherwise prioritize scheduledDate, fallback to dueDate
+		const dateToUse =
+			completedDate ||
+			task.metadata.scheduledDate ||
+			task.metadata.dueDate;
 		if (!dateToUse) return undefined;
 
 		// Return timestamp (or Date object if needed elsewhere, but timestamp is good for comparisons)

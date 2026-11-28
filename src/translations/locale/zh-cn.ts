@@ -2520,6 +2520,9 @@ const translations = {
 	"Remove file extension": "移除文件扩展名",
 	"Remove the file extension (.md) from the filename when using as project name":
 		"用作项目名称时从文件名中移除文件扩展名（.md）",
+	"Show completed tasks on their completion date": "按完成日期显示已完成任务",
+	"Completed tasks appear on the day they were completed instead of their scheduled or due date. Only works when 'Hide completed and abandoned tasks' is off.":
+		"已完成的任务显示在其完成当天，而不是计划日期或截止日期。仅在关闭“隐藏已完成和已放弃的任务”时生效。",
 };
 
 export default translations;

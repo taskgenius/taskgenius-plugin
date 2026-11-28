@@ -1114,6 +1114,39 @@ export class ViewConfigModal extends Modal {
 						this.checkForChanges();
 					});
 				});
+
+			new Setting(contentEl)
+				.setName(t("Show completed tasks on their completion date"))
+				.setDesc(
+					t(
+						"Completed tasks appear on the day they were completed instead of their scheduled or due date. Only works when 'Hide completed and abandoned tasks' is off.",
+					),
+				)
+				.addToggle((toggle) => {
+					const config = this.viewConfig.specificConfig;
+					toggle.setValue(
+						config?.viewType === "forecast"
+							? (config.showCompletedOnCompletionDate ?? false)
+							: false,
+					);
+					toggle.onChange((value) => {
+						if (
+							!this.viewConfig.specificConfig ||
+							this.viewConfig.specificConfig.viewType !==
+								"forecast"
+						) {
+							this.viewConfig.specificConfig = {
+								viewType: "forecast",
+								firstDayOfWeek: undefined,
+								showCompletedOnCompletionDate: value,
+							};
+						} else {
+							this.viewConfig.specificConfig.showCompletedOnCompletionDate =
+								value;
+						}
+						this.checkForChanges();
+					});
+				});
 		} else if (isQuadrantView) {
 			new Setting(contentEl)
 				.setName(t("Quadrant Classification Method"))
