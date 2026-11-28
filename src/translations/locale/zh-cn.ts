@@ -42,6 +42,9 @@ const translations = {
 	"Count sub children level of current Task": "计算当前任务的子任务层级",
 	"Toggle this to allow this plugin to count sub tasks.":
 		"切换此选项以允许插件计算子任务。",
+	"Count abandoned tasks as completed": "将已放弃的任务计为已完成",
+	"Abandoned tasks count as done in progress bars. Example: 4 completed and 2 abandoned out of 10 tasks shows 6/10.":
+		"在进度条中将已放弃的任务计为已完成。例如：10 个任务中 4 个已完成、2 个已放弃，显示为 6/10。",
 	"Checkbox Status Settings": "任务状态设置",
 	"Select a predefined task status collection or customize your own":
 		"选择预定义的任务状态集合或自定义您自己的",

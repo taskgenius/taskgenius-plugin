@@ -22,6 +22,7 @@ import { buildProjectTree } from "@/core/project-tree-builder";
 import { TreeNode, ProjectNodeData } from "@/types/tree";
 import { filterTasksByProjectPaths } from "@/core/project-filter";
 import {
+	applyAbandonedAsCompleted,
 	formatProgressText,
 	ProgressData,
 } from "@/editor-extensions/ui-widgets/progress-bar-widget";
@@ -452,7 +453,12 @@ export class ProjectsComponent extends Component {
 				if (projectTaskIds) {
 					projectTaskIds.forEach((taskId) => {
 						const task = this.allTasksMap.get(taskId);
-						if (task && this.getTaskStatus(task) === "completed") {
+						const status = task && this.getTaskStatus(task);
+						if (
+							status === "completed" ||
+							(status === "abandoned" &&
+								this.plugin.settings.countAbandonedAsCompleted)
+						) {
 							completedCount++;
 						}
 					});
@@ -934,7 +940,7 @@ export class ProjectsComponent extends Component {
 			}
 		});
 
-		return data;
+		return applyAbandonedAsCompleted(data, this.plugin);
 	}
 
 	/**

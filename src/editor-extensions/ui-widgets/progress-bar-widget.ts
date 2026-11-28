@@ -48,6 +48,25 @@ export interface ProgressData {
 }
 
 /**
+ * Move abandoned tasks into the completed count when the
+ * "Count abandoned tasks as completed" setting is enabled, so progress bars
+ * treat an abandoned task as done (e.g. 4 done + 2 abandoned of 10 -> 6/10).
+ * Returns the counts unchanged (same object) when the setting is off.
+ */
+export function applyAbandonedAsCompleted<
+	T extends { completed: number; abandoned?: number },
+>(counts: T, plugin?: TaskProgressBarPlugin): T {
+	if (!plugin?.settings.countAbandonedAsCompleted || !counts.abandoned) {
+		return counts;
+	}
+	return {
+		...counts,
+		completed: counts.completed + counts.abandoned,
+		abandoned: 0,
+	};
+}
+
+/**
  * Format the progress text according to settings and data
  * Supports various display modes including fraction, percentage, and custom formats
  *
@@ -1584,14 +1603,17 @@ export function taskProgressBarExtension(
 				notStarted =
 					total - completed - inProgress - abandoned - planned;
 
-				return {
-					completed,
-					total,
-					inProgress,
-					abandoned,
-					notStarted,
-					planned,
-				};
+				return applyAbandonedAsCompleted(
+					{
+						completed,
+						total,
+						inProgress,
+						abandoned,
+						notStarted,
+						planned,
+					},
+					plugin
+				);
 			}
 		},
 		{

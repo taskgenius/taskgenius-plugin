@@ -228,7 +228,17 @@ export class ProjectTreeComponent extends Component {
 				"x",
 				"X",
 			];
-		return completedMarks.includes(mark);
+		if (completedMarks.includes(mark)) {
+			return true;
+		}
+
+		// Abandoned tasks count as completed when the setting is enabled
+		return (
+			!!this.plugin?.settings.countAbandonedAsCompleted &&
+			(this.plugin.settings.taskStatuses?.abandoned?.split("|") || [
+				"-",
+			]).includes(mark)
+		);
 	}
 
 	/**

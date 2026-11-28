@@ -463,6 +463,22 @@ export function renderTaskStatusSettingsTab(
 		);
 
 	new Setting(containerEl)
+		.setName(t("Count abandoned tasks as completed"))
+		.setDesc(
+			t(
+				"Abandoned tasks count as done in progress bars. Example: 4 completed and 2 abandoned out of 10 tasks shows 6/10.",
+			),
+		)
+		.addToggle((toggle) =>
+			toggle
+				.setValue(settingTab.plugin.settings.countAbandonedAsCompleted)
+				.onChange((value) => {
+					settingTab.plugin.settings.countAbandonedAsCompleted = value;
+					settingTab.applySettingsUpdate();
+				}),
+		);
+
+	new Setting(containerEl)
 		.setName(t("Use whitelist mode"))
 		.setDesc(
 			t(
