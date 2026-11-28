@@ -1,6 +1,6 @@
 import { Component, App } from "obsidian";
 import { TableSpecificConfig } from "@/common/setting-definition";
-import { EditorCallbacks } from "./TableTypes";
+import { EditorCallbacks, TableCellValue } from "./TableTypes";
 import TaskProgressBarPlugin from "@/index";
 import { t } from "@/translations/helper";
 import { DatePickerPopover } from "@/components/ui/date-picker/DatePickerPopover";
@@ -14,7 +14,7 @@ export class TableEditor extends Component {
 	private currentInput: HTMLInputElement | HTMLSelectElement | null = null;
 	private currentRowId = "";
 	private currentColumnId = "";
-	private originalValue: any = null;
+	private originalValue: TableCellValue | null = null;
 
 	constructor(
 		private app: App,
@@ -114,27 +114,27 @@ export class TableEditor extends Component {
 	 */
 	private createInputElement(
 		columnId: string,
-		currentValue: any
+		currentValue: TableCellValue | null
 	): HTMLInputElement | HTMLSelectElement | null {
 		switch (columnId) {
 			case "status":
-				return this.createStatusSelect(currentValue);
+				return this.createStatusSelect(currentValue as string);
 			case "priority":
-				return this.createPrioritySelect(currentValue);
+				return this.createPrioritySelect(currentValue as number);
 			case "dueDate":
 			case "startDate":
 			case "scheduledDate":
-				return this.createDateInput(currentValue);
+				return this.createDateInput(currentValue as number);
 			case "tags":
-				return this.createTagsInput(currentValue);
+				return this.createTagsInput(currentValue as string[]);
 			case "content":
-				return this.createTextInput(currentValue, true); // Multiline for content
+				return this.createTextInput(currentValue as string, true); // Multiline for content
 			case "project":
-				return this.createProjectInput(currentValue);
+				return this.createProjectInput(currentValue as string);
 			case "context":
-				return this.createContextInput(currentValue);
+				return this.createContextInput(currentValue as string);
 			default:
-				return this.createTextInput(currentValue, false);
+				return this.createTextInput(currentValue as string, false);
 		}
 	}
 
@@ -322,7 +322,7 @@ export class TableEditor extends Component {
 	private getInputValue(
 		input: HTMLInputElement | HTMLSelectElement,
 		columnId: string
-	): any {
+	): TableCellValue {
 		switch (columnId) {
 			case "status":
 				return input.value;
@@ -357,7 +357,10 @@ export class TableEditor extends Component {
 	/**
 	 * Extract current value from cell element
 	 */
-	private extractCellValue(cellEl: HTMLElement, columnId: string): any {
+	private extractCellValue(
+		cellEl: HTMLElement,
+		columnId: string
+	): TableCellValue {
 		// This is a simplified extraction - in a real implementation,
 		// you might want to store the original value in a data attribute
 		const textContent = cellEl.textContent || "";
@@ -399,7 +402,7 @@ export class TableEditor extends Component {
 	/**
 	 * Validate input value
 	 */
-	private validateValue(value: any, columnId: string): boolean {
+	private validateValue(value: TableCellValue, columnId: string): boolean {
 		switch (columnId) {
 			case "priority":
 				return (

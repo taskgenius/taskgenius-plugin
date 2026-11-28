@@ -104,7 +104,7 @@ export class TaskPropertyTwoColumnView extends TwoColumnViewBase<string> {
 	/**
 	 * Extract values for the selected property from a task
 	 */
-	private getPropertyValues(task: Task): any[] {
+	private getPropertyValues(task: Task): string[] {
 		switch (this.propertyKey) {
 			case "tags":
 				return task.metadata.tags || [];

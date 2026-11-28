@@ -1,7 +1,16 @@
 import { Component } from "obsidian";
 import { Task } from "@/types/task";
-import { TreeNode, TableRow, TableCell, TableColumn } from "./TableTypes";
-import { SortCriterion } from "@/common/setting-definition";
+import {
+	TreeNode,
+	TableRow,
+	TableCell,
+	TableCellValue,
+	TableColumn,
+} from "./TableTypes";
+import {
+	SortCriterion,
+	TaskProgressBarSettings,
+} from "@/common/setting-definition";
 import { sortTasks } from "@/commands/sortTaskCommands";
 import { t } from "@/translations/helper";
 
@@ -14,9 +23,12 @@ export class TreeManager extends Component {
 	private columns: TableColumn[] = [];
 	private currentSortField = "";
 	private currentSortOrder: "asc" | "desc" = "asc";
-	private pluginSettings: any; // Plugin settings for sorting
+	private pluginSettings?: TaskProgressBarSettings; // Plugin settings for sorting
 
-	constructor(columns: TableColumn[], pluginSettings?: any) {
+	constructor(
+		columns: TableColumn[],
+		pluginSettings?: TaskProgressBarSettings
+	) {
 		super();
 		this.columns = columns;
 		this.pluginSettings = pluginSettings;
@@ -153,7 +165,7 @@ export class TreeManager extends Component {
 			// Apply the specified sorting
 			const sortCriteria: SortCriterion[] = [
 				{
-					field: this.currentSortField as any,
+					field: this.currentSortField as SortCriterion["field"],
 					order: this.currentSortOrder,
 				},
 			];
@@ -244,7 +256,7 @@ export class TreeManager extends Component {
 		const task = node.task;
 
 		return this.columns.map((column) => {
-			let value: any;
+			let value: TableCellValue;
 			let displayValue: string;
 
 			switch (column.id) {

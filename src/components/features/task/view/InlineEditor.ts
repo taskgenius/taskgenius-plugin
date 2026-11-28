@@ -21,6 +21,12 @@ import { sanitizePriorityForClass } from "@/utils/task/priority-utils";
 import { OnCompletionModal } from "@/components/features/on-completion/OnCompletionModal";
 import { localDateStringToTimestamp } from "@/utils/date/date-display-helper";
 
+// Input element tagged with its metadata field type and update callback
+type InlineEditInput = HTMLElement & {
+	_fieldType?: string;
+	_updateCallback?: (value: string) => void;
+};
+
 export interface InlineEditorOptions {
 	onTaskUpdate: (task: Task, updatedTask: Task) => Promise<void>;
 	onContentEditFinished?: (targetEl: HTMLElement, task: Task) => void;
@@ -161,12 +167,16 @@ export class InlineEditor extends Component {
 					value: content,
 					placeholder: "Enter task content...",
 					cls: "inline-embedded-editor",
-					onEnter: (editor: any, mod: any, shift: any) => {
+					onEnter: (
+						editor: EmbeddableMarkdownEditor,
+						mod: boolean,
+						shift: boolean
+					) => {
 						// Save and exit on Enter (regardless of shift)
 						this.finishContentEdit(targetEl).catch(console.error);
 						return true;
 					},
-					onEscape: (editor: any) => {
+					onEscape: (editor: EmbeddableMarkdownEditor) => {
 						this.cancelContentEdit(targetEl);
 					},
 					onBlur: () => {
@@ -841,8 +851,8 @@ export class InlineEditor extends Component {
 		fieldType?: string
 	): void {
 		// Store the field type for later use
-		(input as any)._fieldType = fieldType;
-		(input as any)._updateCallback = updateCallback;
+		(input as InlineEditInput)._fieldType = fieldType;
+		(input as InlineEditInput)._updateCallback = updateCallback;
 
 		// For date inputs, only save on blur or Enter key, not on input change
 		const isDateField =
@@ -859,7 +869,7 @@ export class InlineEditor extends Component {
 			// For date inputs, update the value but don't trigger save on input
 			this.registerDomEvent(input, "input", (e: Event) => {
 				const target = e.target as HTMLInputElement;
-				const updateCallback = (target as any)._updateCallback;
+				const updateCallback = (target as InlineEditInput)._updateCallback;
 				if (updateCallback) {
 					updateCallback(target.value);
 					// Don't call debouncedSave here for date fields
@@ -893,7 +903,7 @@ export class InlineEditor extends Component {
 			this.task.content = target.value;
 		} else if (target === this.activeInput) {
 			// Handle metadata input
-			const updateCallback = (target as any)._updateCallback;
+			const updateCallback = (target as InlineEditInput)._updateCallback;
 			if (updateCallback) {
 				updateCallback(target.value);
 				// Typed text is saved on Enter or blur, not on a timer, so a
@@ -931,7 +941,7 @@ export class InlineEditor extends Component {
 
 		// For metadata editing, finish the specific metadata edit
 		if (target === this.activeInput && this.isEditing) {
-			const fieldType = (target as any)._fieldType;
+			const fieldType = (target as InlineEditInput)._fieldType;
 			const targetEl = target.closest(".inline-metadata-editor")
 				?.parentElement as HTMLElement;
 			if (targetEl && fieldType) {
@@ -965,7 +975,7 @@ export class InlineEditor extends Component {
 
 			if (target === this.activeInput) {
 				e.preventDefault();
-				const fieldType = (target as any)._fieldType;
+				const fieldType = (target as InlineEditInput)._fieldType;
 				const targetEl = target.closest(".inline-metadata-editor")
 					?.parentElement as HTMLElement;
 				if (targetEl && fieldType) {
@@ -1075,7 +1085,9 @@ export class InlineEditor extends Component {
 						.onClick(() => {
 							this.showMetadataEditor(
 								buttonEl.parentElement!,
-								field.key as any
+								field.key as Parameters<
+									InlineEditor["showMetadataEditor"]
+								>[1]
 							);
 						});
 				});
@@ -1292,7 +1304,7 @@ export class InlineEditor extends Component {
 	private cancelMetadataEdit(targetEl: HTMLElement): void {
 		// Get field type before cleanup
 		const fieldType = this.activeInput
-			? (this.activeInput as any)._fieldType
+			? (this.activeInput as InlineEditInput)._fieldType
 			: null;
 
 		// Revert changes

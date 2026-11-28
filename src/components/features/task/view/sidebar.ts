@@ -134,8 +134,8 @@ export class SidebarComponent extends Component {
 						// Special handling for habit view
 						if (viewId === "habit") {
 							// Open the settings tab and navigate to habit section
-							(this.app as any).setting.open();
-							(this.app as any).setting.openTabById(this.plugin.manifest.id);
+							this.app.setting.open();
+							this.app.setting.openTabById(this.plugin.manifest.id);
 							// Wait a bit for the settings to open
 							window.setTimeout(() => {
 								if (this.plugin.settingTab) {

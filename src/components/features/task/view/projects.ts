@@ -5,6 +5,7 @@ import {
 	ExtraButtonComponent,
 	Platform,
 	Notice,
+	TFile,
 } from "obsidian";
 import { Task } from "@/types/task";
 import { t } from "@/translations/helper";
@@ -14,7 +15,7 @@ import { TaskListRendererComponent } from "./TaskList";
 import TaskProgressBarPlugin from "@/index";
 import { sortTasks } from "@/commands/sortTaskCommands";
 import { getEffectiveProject } from "@/utils/task/task-operations";
-import { createPopper } from "@popperjs/core";
+import { createPopper, Instance as PopperInstance } from "@popperjs/core";
 import { getInitialViewMode, saveViewMode } from "@/utils/ui/view-mode-utils";
 import { ProjectTreeComponent } from "./ProjectTreeComponent";
 import { buildProjectTree } from "@/core/project-tree-builder";
@@ -48,7 +49,7 @@ export class ProjectsComponent extends Component {
 	private headerTopRightRowEl?: HTMLElement;
 	private projectPropsBtnEl: HTMLElement | null = null;
 	private projectPropsPopoverEl: HTMLElement | null = null;
-	private projectPropsPopper: any = null;
+	private projectPropsPopper: PopperInstance | null = null;
 
 	private outsideClickHandler?: (e: MouseEvent) => void;
 	private escKeyHandler?: (e: KeyboardEvent) => void;
@@ -1205,7 +1206,7 @@ export class ProjectsComponent extends Component {
 					p === selectedProject ||
 					(p && p.startsWith(selectedProject + separator));
 				if (!match) return false;
-				const tg = (task.metadata as any)?.tgProject;
+				const tg = task.metadata?.tgProject;
 				if (!tg || typeof tg !== "object") return false;
 				const mp = task.metadata?.project;
 				return (
@@ -1318,7 +1319,7 @@ export class ProjectsComponent extends Component {
 					);
 				});
 				const candidates = tasksInProject.filter((t) => {
-					const tg = (t.metadata as any)?.tgProject;
+					const tg = t.metadata?.tgProject;
 					if (!tg || typeof tg !== "object") return false;
 					const mp = t.metadata?.project;
 					return (
@@ -1330,7 +1331,7 @@ export class ProjectsComponent extends Component {
 				});
 				const taskPrefMatch = candidates.find((t) => {
 					const mp = t.metadata?.project;
-					const tg = (t.metadata as any)?.tgProject;
+					const tg = t.metadata?.tgProject;
 					return mp && tg && mp === tg.name;
 				});
 				const taskForResolve: Task | undefined =
@@ -1342,11 +1343,11 @@ export class ProjectsComponent extends Component {
 				}
 				list.textContent = t("Loading...") || "Loading...";
 
-				let enhanced: Record<string, any> = {};
+				let enhanced: Record<string, unknown> = {};
 				let configSourcePath: string | undefined;
 				try {
-					const resolver = (this.plugin.dataflowOrchestrator as any)
-						?.projectResolver;
+					const resolver =
+						this.plugin.dataflowOrchestrator?.["projectResolver"];
 					if (resolver?.get) {
 						const pdata = await resolver.get(
 							taskForResolve.filePath,
@@ -1356,12 +1357,14 @@ export class ProjectsComponent extends Component {
 					} else {
 						const repo =
 							this.plugin.dataflowOrchestrator?.getRepository();
-						const storage = (repo as any)?.getStorage?.();
+						const storage = repo?.getStorage?.();
 						const rec = storage
 							? await storage.loadProject(taskForResolve.filePath)
 							: null;
 						enhanced = rec?.data?.enhancedMetadata || {};
-						configSourcePath = rec?.data?.configSource;
+						configSourcePath = (
+							rec?.data as { configSource?: string } | undefined
+						)?.configSource;
 					}
 				} catch (err) {
 					console.warn(
@@ -1377,12 +1380,13 @@ export class ProjectsComponent extends Component {
 
 				// Choose tg strictly from the selected candidate (must exist by button rule)
 				const tg =
-					(taskForResolve?.metadata as any)?.tgProject || undefined;
+					taskForResolve?.metadata?.tgProject ||
+					undefined;
 				if (!tg) {
 					this.teardownProjectPropsUI();
 					return;
 				}
-				const entries: Array<[string, any]> = [];
+				const entries: Array<[string, unknown]> = [];
 				let fmKeys: Set<string> = new Set();
 				const projectName =
 					taskForResolve?.metadata?.project ??
@@ -1406,8 +1410,8 @@ export class ProjectsComponent extends Component {
 					try {
 						const abs =
 							this.app.vault.getAbstractFileByPath(metaPath);
-						if (abs && (abs as any).extension) {
-							const file = abs as any; // TFile
+						if (abs instanceof TFile && abs.extension) {
+							const file = abs;
 							const fm =
 								this.app.metadataCache.getFileCache(
 									file,
@@ -1447,7 +1451,7 @@ export class ProjectsComponent extends Component {
 				}
 
 				// Build details from enhanced first, fallback to task metadata
-				const sourceObj: Record<string, any> =
+				const sourceObj: Record<string, unknown> =
 					Object.keys(enhanced).length > 0
 						? enhanced
 						: taskForResolve.metadata || {};
@@ -1474,7 +1478,7 @@ export class ProjectsComponent extends Component {
 						continue;
 					// avoid duplicates: if key already comes from frontmatter, skip plain key
 					if (fmKeys && fmKeys.has(k)) continue;
-					let v: any = vRaw;
+					let v: unknown = vRaw;
 					// Format arrays/objects
 					if (Array.isArray(v)) {
 						if (v.length === 0) continue;

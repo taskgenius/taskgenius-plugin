@@ -15,6 +15,12 @@ import TaskProgressBarPlugin from "@/index";
 import { sortTasks } from "@/commands/sortTaskCommands";
 import { getInitialViewMode, saveViewMode } from "@/utils/ui/view-mode-utils";
 
+// Tag tree node: child nodes keyed by tag segment, plus `_tasks`/`_path` metadata
+type TagHierarchyNode = { [segment: string]: TagHierarchyNode } & {
+	_tasks: Set<string>;
+	_path: string;
+};
+
 interface SelectedTags {
 	tags: string[];
 	tasks: Task[];
@@ -266,7 +272,7 @@ export class TagsComponent extends Component {
 		const sortedTags = Array.from(this.allTagsMap.keys()).sort();
 
 		// Create hierarchical structure for nested tags
-		const tagHierarchy: Record<string, any> = {};
+		const tagHierarchy: Record<string, TagHierarchyNode> = {};
 
 		sortedTags.forEach((tag) => {
 			const parts = tag.split("/");
@@ -277,7 +283,7 @@ export class TagsComponent extends Component {
 					current[part] = {
 						_tasks: new Set(),
 						_path: parts.slice(0, index + 1).join("/"),
-					};
+					} as TagHierarchyNode;
 				}
 
 				// Add tasks to this level
@@ -295,7 +301,7 @@ export class TagsComponent extends Component {
 	}
 
 	private renderTagHierarchy(
-		node: Record<string, any>,
+		node: Record<string, TagHierarchyNode>,
 		parentEl: HTMLElement,
 		level: number,
 	) {

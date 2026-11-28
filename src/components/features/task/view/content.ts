@@ -1471,7 +1471,7 @@ export class ContentComponent extends Component {
 				(t) => t.id === taskToInsert.id,
 			);
 			// Find the next rendered neighbor after sortedIndex
-			let nextComp: any = null;
+			let nextComp: TaskListItemComponent | null | undefined = null;
 			for (let i = sortedIndex + 1; i < this.filteredTasks.length; i++) {
 				const id = this.filteredTasks[i].id;
 				if (compIds.has(id)) {

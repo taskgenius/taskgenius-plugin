@@ -15,11 +15,16 @@ export interface TableColumn {
 }
 
 /**
+ * Raw value held by a table cell (task field value)
+ */
+export type TableCellValue = string | number | string[] | undefined;
+
+/**
  * Table cell data
  */
 export interface TableCell {
 	columnId: string;
-	value: any;
+	value: TableCellValue;
 	displayValue: string;
 	editable: boolean;
 	className?: string;
@@ -61,8 +66,8 @@ export interface ColumnResizeEvent {
 export interface CellEditEvent {
 	rowId: string;
 	columnId: string;
-	oldValue: any;
-	newValue: any;
+	oldValue: TableCellValue;
+	newValue: TableCellValue;
 }
 
 /**
@@ -118,7 +123,11 @@ export interface TableConfig {
  * Editor callbacks
  */
 export interface EditorCallbacks {
-	onCellEdit: (rowId: string, columnId: string, newValue: any) => void;
+	onCellEdit: (
+		rowId: string,
+		columnId: string,
+		newValue: TableCellValue
+	) => void;
 	onEditComplete: () => void;
 	onEditCancel: () => void;
 }

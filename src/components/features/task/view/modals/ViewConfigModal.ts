@@ -657,11 +657,12 @@ export class ViewConfigModal extends Modal {
 									hideEmptyColumns: false,
 									defaultSortField: "priority",
 									defaultSortOrder: "desc",
-									groupBy: value as any,
+									groupBy:
+										value as KanbanSpecificConfig["groupBy"],
 								};
 							} else {
 								this.viewConfig.specificConfig.groupBy =
-									value as any;
+									value as KanbanSpecificConfig["groupBy"];
 							}
 							this.checkForChanges();
 							// Refresh the modal to show/hide custom columns settings
@@ -754,13 +755,14 @@ export class ViewConfigModal extends Modal {
 									viewType: "kanban",
 									showCheckbox: true,
 									hideEmptyColumns: false,
-									defaultSortField: value as any,
+									defaultSortField:
+										value as KanbanSpecificConfig["defaultSortField"],
 									defaultSortOrder: "desc",
 									groupBy: "status",
 								};
 							} else {
 								this.viewConfig.specificConfig.defaultSortField =
-									value as any;
+									value as KanbanSpecificConfig["defaultSortField"];
 							}
 							this.checkForChanges();
 						});
@@ -790,12 +792,13 @@ export class ViewConfigModal extends Modal {
 									showCheckbox: true,
 									hideEmptyColumns: false,
 									defaultSortField: "priority",
-									defaultSortOrder: value as any,
+									defaultSortOrder:
+										value as KanbanSpecificConfig["defaultSortOrder"],
 									groupBy: "status",
 								};
 							} else {
 								this.viewConfig.specificConfig.defaultSortOrder =
-									value as any;
+									value as KanbanSpecificConfig["defaultSortOrder"];
 							}
 							this.checkForChanges();
 						});

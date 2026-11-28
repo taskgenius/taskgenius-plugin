@@ -7,6 +7,12 @@ import { TaskListRendererComponent } from "./TaskList";
 import TaskProgressBarPlugin from "@/index";
 import { TwoColumnViewBase, TwoColumnViewConfig } from "./TwoColumnViewBase";
 
+// Tag tree node: child nodes keyed by tag segment, plus `_tasks`/`_path` metadata
+type TagHierarchyNode = { [segment: string]: TagHierarchyNode } & {
+	_tasks: Set<string>;
+	_path: string;
+};
+
 // 用于存储标签节的数据结构
 interface TagSection {
 	tag: string;
@@ -106,7 +112,7 @@ export class TagViewComponent extends TwoColumnViewBase<string> {
 		const sortedTags = Array.from(this.allTagsMap.keys()).sort();
 
 		// 创建层级结构
-		const tagHierarchy: Record<string, any> = {};
+		const tagHierarchy: Record<string, TagHierarchyNode> = {};
 
 		sortedTags.forEach((tag) => {
 			const parts = tag.split("/");
@@ -117,7 +123,7 @@ export class TagViewComponent extends TwoColumnViewBase<string> {
 					current[part] = {
 						_tasks: new Set(),
 						_path: parts.slice(0, index + 1).join("/"),
-					};
+					} as TagHierarchyNode;
 				}
 
 				// 添加任务到此层级
@@ -138,7 +144,7 @@ export class TagViewComponent extends TwoColumnViewBase<string> {
 	 * 递归渲染标签层级结构
 	 */
 	private renderTagHierarchy(
-		node: Record<string, any>,
+		node: Record<string, TagHierarchyNode>,
 		parentEl: HTMLElement,
 		level: number,
 	) {

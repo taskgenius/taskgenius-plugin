@@ -1011,7 +1011,7 @@ export class TaskListItemComponent extends Component {
 			});
 		} else {
 			fieldsToShow.forEach((field) => {
-				menu.addItem((item: any) => {
+				menu.addItem((item) => {
 					item.setTitle(field.label)
 						.setIcon(field.icon)
 						.onClick(() => {
@@ -1023,7 +1023,9 @@ export class TaskListItemComponent extends Component {
 
 							editor.showMetadataEditor(
 								tempContainer,
-								field.key as any
+								field.key as Parameters<
+									InlineEditor["showMetadataEditor"]
+								>[1]
 							);
 						});
 				});

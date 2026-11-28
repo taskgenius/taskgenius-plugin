@@ -92,7 +92,7 @@ export class TaskDetailsPopover
 
 			if (isTopLevelField) {
 				// Update top-level task property
-				(updatedTask as any)[event.field] = event.value;
+				(updatedTask as Record<string, unknown>)[event.field] = event.value;
 			} else {
 				// Update metadata property
 				updatedTask.metadata = {

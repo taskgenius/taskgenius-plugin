@@ -18,7 +18,7 @@ export interface Filter {
 	id: string;
 	property: string; // e.g., 'content', 'dueDate', 'priority'
 	condition: string; // e.g., 'isSet', 'equals', 'contains'
-	value?: any;
+	value?: string;
 }
 
 export interface FilterGroup {
@@ -31,6 +31,9 @@ export interface RootFilterState {
 	rootCondition: "all" | "any" | "none"; // How filter groups are combined
 	filterGroups: FilterGroup[];
 }
+
+// Filters list element that may carry its Sortable instance
+type SortableListEl = Element & { sortableInstance?: Sortable };
 
 export class TaskFilterComponent extends Component {
 	private hostEl: HTMLElement;
@@ -93,8 +96,10 @@ export class TaskFilterComponent extends Component {
 		this.filterGroupsContainerEl
 			?.querySelectorAll(".filters-list")
 			.forEach((listEl) => {
-				if ((listEl as any).sortableInstance) {
-					((listEl as any).sortableInstance as Sortable).destroy();
+				if ((listEl as SortableListEl).sortableInstance) {
+					(
+						(listEl as SortableListEl).sortableInstance as Sortable
+					).destroy();
 				}
 			});
 
@@ -349,10 +354,10 @@ export class TaskFilterComponent extends Component {
 				) as HTMLElement;
 				if (
 					filtersListElForSortable &&
-					(filtersListElForSortable as any).sortableInstance
+					(filtersListElForSortable as SortableListEl).sortableInstance
 				) {
 					(
-						(filtersListElForSortable as any)
+						(filtersListElForSortable as SortableListEl)
 							.sortableInstance as Sortable
 					).destroy();
 				}
@@ -1018,7 +1023,7 @@ export class TaskFilterComponent extends Component {
 			preventOnFilter: true,
 			ghostClass: "dragging-placeholder",
 			onEnd: (evt: Event) => {
-				const sortableEvent = evt as any;
+				const sortableEvent = evt as Sortable.SortableEvent;
 				if (
 					sortableEvent.oldDraggableIndex === undefined ||
 					sortableEvent.newDraggableIndex === undefined
@@ -1080,18 +1085,18 @@ export class TaskFilterComponent extends Component {
 			?.querySelectorAll(".filters-list")
 			.forEach((listEl) => {
 				try {
-					if ((listEl as any).sortableInstance) {
+					if ((listEl as SortableListEl).sortableInstance) {
 						(
-							(listEl as any).sortableInstance as Sortable
+							(listEl as SortableListEl).sortableInstance as Sortable
 						).destroy();
-						(listEl as any).sortableInstance = undefined;
+						(listEl as SortableListEl).sortableInstance = undefined;
 					}
 				} catch (error) {
 					console.warn(
 						"Error destroying filter list sortable:",
 						error,
 					);
-					(listEl as any).sortableInstance = undefined;
+					(listEl as SortableListEl).sortableInstance = undefined;
 				}
 			});
 
