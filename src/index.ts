@@ -34,6 +34,7 @@ import "./styles/view-config.scss";
 import "./styles/task-status.scss";
 import "./styles/task-selection.scss";
 import "./styles/changelog.scss";
+import "./styles/onboarding.scss";
 import "./styles/quadrant/quadrant.scss";
 import "./styles/universal-suggest.scss";
 import "./styles/widgets.scss";
@@ -60,6 +61,12 @@ import {
 	CHANGELOG_VIEW_TYPE,
 	ChangelogView,
 } from "./components/features/changelog/ChangelogView";
+import {
+	ONBOARDING_VIEW_TYPE,
+	OnboardingView,
+} from "./components/features/onboarding/OnboardingView";
+import { OnboardingConfigManager } from "./managers/onboarding-manager";
+import { SettingsChangeDetector } from "./services/settings-change-detector";
 import { monitorTaskCompletedExtension } from "./editor-extensions/task-operations/completion-monitor";
 import { IcsManager } from "./managers/ics-manager";
 import { CalendarAuthManager } from "./managers/calendar-auth-manager";
@@ -194,6 +201,8 @@ export default class TaskProgressBarPlugin extends Plugin {
 
 	mcpServerManager?: McpServerManager;
 	changelogManager?: ChangelogManager;
+	/** Resolves to whether this is the first run of the plugin in this vault. */
+	private firstInstallCheck: Promise<boolean> = Promise.resolve(false);
 
 	// OnCompletion manager instance
 	onCompletionManager?: OnCompletionManager;
@@ -217,6 +226,11 @@ export default class TaskProgressBarPlugin extends Plugin {
 		// Initialize version manager first
 		this.versionManager = new VersionManager(this.app, this);
 		this.addChild(this.versionManager);
+		// Read before the startup index check marks this version as processed.
+		this.firstInstallCheck = this.versionManager
+			.checkVersionChange()
+			.then((result) => result.versionInfo.isFirstInstall)
+			.catch(() => false);
 
 		// Initialize global suggest manager
 		this.globalSuggestManager = new SuggestManager(this.app, this);
@@ -424,6 +438,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 				}, 1000);
 			}
 
+			await this.checkAndShowOnboarding();
 			this.maybeShowChangelog();
 
 			console.timeEnd("[Task Genius] onLayoutReady");
@@ -507,6 +522,11 @@ export default class TaskProgressBarPlugin extends Plugin {
 			(leaf) => new TimelineSidebarView(leaf, this),
 		);
 
+		this.registerView(
+			ONBOARDING_VIEW_TYPE,
+			(leaf) => new OnboardingView(leaf, this, () => leaf.detach()),
+		);
+
 		this.changelogManager = new ChangelogManager(this);
 		this.registerView(
 			CHANGELOG_VIEW_TYPE,
@@ -537,6 +557,14 @@ export default class TaskProgressBarPlugin extends Plugin {
 			name: t("Open Task Genius view"),
 			callback: () => {
 				void this.activateTaskView();
+			},
+		});
+
+		this.addCommand({
+			id: "open-task-genius-setup",
+			name: t("Open Task Genius Setup"),
+			callback: () => {
+				void this.openOnboardingView();
 			},
 		});
 
@@ -1049,6 +1077,41 @@ export default class TaskProgressBarPlugin extends Plugin {
 	 * After an update, show the new version's changelog (unless turned off in
 	 * Settings → About). A fresh install only records its version.
 	 */
+	/**
+	 * Open the setup guide on the first run, or for users who have changed
+	 * settings but never finished or skipped it (the view then offers to keep
+	 * their current configuration).
+	 */
+	private async checkAndShowOnboarding(): Promise<void> {
+		try {
+			if (!new OnboardingConfigManager(this).shouldShowOnboarding()) {
+				return;
+			}
+			const isFirstInstall = await this.firstInstallCheck;
+			if (
+				isFirstInstall ||
+				new SettingsChangeDetector(this).hasUserMadeChanges()
+			) {
+				await this.openOnboardingView();
+			}
+		} catch (error) {
+			console.error("[Task Genius] Failed to check onboarding:", error);
+		}
+	}
+
+	/** Open the setup guide in a tab, or reveal it if it is already open. */
+	async openOnboardingView(): Promise<void> {
+		const { workspace } = this.app;
+		const existing = workspace.getLeavesOfType(ONBOARDING_VIEW_TYPE)[0];
+		if (existing) {
+			await workspace.revealLeaf(existing);
+			return;
+		}
+		const leaf = workspace.getLeaf("tab");
+		await leaf.setViewState({ type: ONBOARDING_VIEW_TYPE });
+		await workspace.revealLeaf(leaf);
+	}
+
 	private maybeShowChangelog(): void {
 		const version = this.manifest.version;
 		const action = getChangelogStartupAction(this.settings.changelog, version);
