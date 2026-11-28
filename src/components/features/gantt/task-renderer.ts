@@ -172,7 +172,7 @@ export class TaskRendererComponent extends Component {
 					});
 
 					// Create a div inside the foreignObject for markdown rendering
-					const labelContainer = document.createElementNS(
+					const labelContainer = foreignObject.doc.createElementNS(
 						"http://www.w3.org/1999/xhtml",
 						"div"
 					);

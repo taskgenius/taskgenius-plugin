@@ -124,7 +124,7 @@ export class HabitEditDialog extends Modal {
 			});
 
 			typeBtn.addEventListener("click", () => {
-				document.querySelectorAll(".habit-type-item").forEach((el) => {
+				typeBtn.doc.querySelectorAll(".habit-type-item").forEach((el) => {
 					el.removeClass("selected");
 				});
 				// Set current selection

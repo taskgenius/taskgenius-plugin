@@ -20,7 +20,9 @@ export class TableEditor extends Component {
 		private app: App,
 		private plugin: TaskProgressBarPlugin,
 		private config: TableSpecificConfig,
-		private callbacks: EditorCallbacks
+		private callbacks: EditorCallbacks,
+		// An element of the table: its document gets the outside-click listener
+		private ownerEl: HTMLElement
 	) {
 		super();
 	}
@@ -474,7 +476,7 @@ export class TableEditor extends Component {
 	 */
 	private setupGlobalEventListeners() {
 		// Cancel edit on outside click
-		this.registerDomEvent(document, "click", (e) => {
+		this.registerDomEvent(this.ownerEl.doc, "click", (e) => {
 			if (
 				this.currentEditCell &&
 				!this.currentEditCell.contains(e.target as Node)

@@ -172,7 +172,7 @@ export class TableHeader extends Component {
 		});
 
 		// Close dropdown when clicking outside
-		this.registerDomEvent(document, "click", () => {
+		this.registerDomEvent(this.containerEl.doc, "click", () => {
 			columnMenu.toggle(false);
 		});
 

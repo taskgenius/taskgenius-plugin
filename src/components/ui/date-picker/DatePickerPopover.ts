@@ -72,7 +72,7 @@ export class DatePickerPopover extends Component implements CloseableComponent {
 		});
 		this.popoverRef.appendChild(contentEl);
 
-		document.body.appendChild(this.popoverRef);
+		this.win.document.body.appendChild(this.popoverRef);
 
 		// Create a virtual element for Popper.js
 		const virtualElement = {

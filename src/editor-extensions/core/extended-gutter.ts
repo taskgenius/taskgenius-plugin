@@ -607,7 +607,7 @@ class NumberMarker extends GutterMarker {
 	}
 
 	toDOM() {
-		return document.createTextNode(this.number);
+		return activeDocument.createTextNode(this.number);
 	}
 }
 

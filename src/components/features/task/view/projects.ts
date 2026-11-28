@@ -1240,8 +1240,8 @@ export class ProjectsComponent extends Component {
 					this.teardownProjectPropsUI();
 					return;
 				}
-				// Create popover using createEl from document.body
-				this.projectPropsPopoverEl = document.body.createDiv({
+				// Create popover using createDiv in the button's document body
+				this.projectPropsPopoverEl = btn.doc.body.createDiv({
 					cls: "tg-project-popover",
 					attr: {
 						style: "background: var(--background-secondary); border: 1px solid var(--background-modifier-border); border-radius: 8px; padding: 8px 10px; box-shadow: var(--shadow-s); max-width: 420px; z-index: 9999;",
@@ -1283,7 +1283,7 @@ export class ProjectsComponent extends Component {
 					this.teardownProjectPropsUI();
 				};
 				this.registerDomEvent(
-					document,
+					btn.doc,
 					"mousedown",
 					this.outsideClickHandler,
 					{ capture: true },
@@ -1294,7 +1294,7 @@ export class ProjectsComponent extends Component {
 						this.teardownProjectPropsUI();
 					}
 				};
-				this.registerDomEvent(document, "keydown", this.escKeyHandler);
+				this.registerDomEvent(btn.doc, "keydown", this.escKeyHandler);
 
 				// Resolve representative task and tgProject using current selection
 				const currentSelected =

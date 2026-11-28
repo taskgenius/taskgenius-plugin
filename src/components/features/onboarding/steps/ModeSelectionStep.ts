@@ -99,7 +99,7 @@ export class ModeSelectionStep {
 		});
 
 		// Check theme
-		const isDark = document.body.classList.contains("theme-dark");
+		const isDark = activeDocument.body.classList.contains("theme-dark");
 		const theme = isDark ? "" : "-light";
 		const imageUrl = `https://raw.githubusercontent.com/Quorafind/Obsidian-Task-Progress-Bar/master/media/fluent${theme}.png`;
 
@@ -126,7 +126,7 @@ export class ModeSelectionStep {
 		});
 
 		// Check theme
-		const isDark = document.body.classList.contains("theme-dark");
+		const isDark = activeDocument.body.classList.contains("theme-dark");
 		const theme = isDark ? "" : "-light";
 		const imageUrl = `https://raw.githubusercontent.com/Quorafind/Obsidian-Task-Progress-Bar/master/media/legacy${theme}.png`;
 

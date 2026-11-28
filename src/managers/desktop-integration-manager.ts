@@ -201,10 +201,10 @@ export class DesktopIntegrationManager extends Component {
 		try {
 			// Prefer window.electron injected by preload (per your change)
 			const injected =
-				(window as any).electron || (globalThis as any).electron;
+				(window as any).electron;
 			if (injected) return injected;
 			// Fallback to require when available
-			const req = (window as any).require || (globalThis as any).require;
+			const req = (window as any).require;
 			return req ? req("electron") : null;
 		} catch {
 			return null;
@@ -455,7 +455,7 @@ export class DesktopIntegrationManager extends Component {
 		// Get current theme color based on system preference
 		const isDark = this.isDarkTheme();
 		// Use CSS variable or default colors
-		const styles = getComputedStyle(document.body);
+		const styles = getComputedStyle(activeDocument.body);
 		const currentColor =
 			styles.getPropertyValue("--text-normal")?.trim() ||
 			(isDark ? "#FFFFFF" : "#000000");
@@ -1022,7 +1022,7 @@ export class DesktopIntegrationManager extends Component {
 
 	private tryElectronNotification(title: string, body: string): any | null {
 		try {
-			const req = (window as any).require || (globalThis as any).require;
+			const req = (window as any).require;
 			const electron = req ? req("electron") : null;
 			const ElectronNotification = electron?.Notification;
 			if (ElectronNotification) {

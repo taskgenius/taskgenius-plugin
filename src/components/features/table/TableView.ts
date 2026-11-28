@@ -325,7 +325,7 @@ export class TableView extends Component {
 				onCellEdit: this.handleCellEdit.bind(this),
 				onEditComplete: this.handleEditComplete.bind(this),
 				onEditCancel: this.handleEditCancel.bind(this),
-			});
+			}, this.tableEl);
 			this.addChild(this.editor);
 		}
 

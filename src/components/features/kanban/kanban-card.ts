@@ -342,7 +342,7 @@ export class KanbanCardComponent extends Component {
 
 		if (tagColorVar === undefined) {
 			// Cache miss: read from DOM once and cache the result
-			const computedStyle = getComputedStyle(document.body);
+			const computedStyle = getComputedStyle(tagEl.doc.body);
 			const val = computedStyle
 				.getPropertyValue(`--tag-color-${tagName}`)
 				.trim();

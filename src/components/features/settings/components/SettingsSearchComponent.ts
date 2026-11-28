@@ -133,14 +133,14 @@ export class SettingsSearchComponent extends Component {
 		);
 		
 		// 全局 Ctrl+K / Cmd+K 快捷键监听
-		this.registerDomEvent(document, "keydown", (e: KeyboardEvent) => {
+		this.registerDomEvent(this.containerEl.doc, "keydown", (e: KeyboardEvent) => {
 			// 检查是否是 Ctrl+K (Windows/Linux) 或 Cmd+K (macOS)
 			const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
 			const isCtrlOrCmd = isMac ? e.metaKey : e.ctrlKey;
 			
 			if (isCtrlOrCmd && e.key.toLowerCase() === 'k') {
 				// 确保当前在设置页面中
-				if (this.containerEl.isConnected && document.body.contains(this.containerEl)) {
+				if (this.containerEl.isConnected && this.containerEl.doc.body.contains(this.containerEl)) {
 					e.preventDefault();
 					e.stopPropagation();
 					this.searchInputEl.focus();
@@ -163,14 +163,14 @@ export class SettingsSearchComponent extends Component {
 		this.registerDomEvent(this.searchInputEl, "blur", () => {
 			// 延迟隐藏，允许点击搜索结果
 			this.blurTimeoutId = window.setTimeout(() => {
-				if (!this.resultsContainerEl.contains(document.activeElement)) {
+				if (!this.resultsContainerEl.contains(this.resultsContainerEl.doc.activeElement)) {
 					this.hideResults();
 				}
 			}, 200);
 		});
 
 		// 点击外部隐藏结果
-		this.registerDomEvent(document, "click", (e: MouseEvent) => {
+		this.registerDomEvent(this.containerEl.doc, "click", (e: MouseEvent) => {
 			if (!this.containerEl.contains(e.target as Node)) {
 				this.hideResults();
 			}

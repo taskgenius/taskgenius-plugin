@@ -290,7 +290,7 @@ export class ContentComponent extends Component {
 		});
 
 		// Show menu at button position
-		const buttonEl = document.querySelector(
+		const buttonEl = this.containerEl.doc.querySelector(
 			'.fluent-nav-custom-buttons [aria-label="' + t("Group By") + '"]',
 		) as HTMLElement;
 
@@ -921,7 +921,7 @@ export class ContentComponent extends Component {
 
 	private isContainerVisible(): boolean {
 		if (!this.containerEl) return false;
-		const inDom = document.body.contains(this.containerEl);
+		const inDom = this.containerEl.isConnected;
 		if (!inDom) return false;
 		if (!this.containerEl.isShown()) return false;
 		const rect = this.containerEl.getBoundingClientRect();
