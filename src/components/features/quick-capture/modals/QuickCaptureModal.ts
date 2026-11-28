@@ -28,6 +28,7 @@ import {
 	TimeParsingService,
 	DEFAULT_TIME_PARSING_CONFIG,
 	LineParseResult,
+	TimeParsingConfig,
 } from "@/services/time-parsing-service";
 import {
 	SuggestManager,
@@ -1243,7 +1244,7 @@ export class QuickCaptureModal extends Modal {
 	/**
 	 * Update TimeParsingService configuration when settings change
 	 */
-	updateTimeParsingSettings(timeParsingConfig: any): void {
+	updateTimeParsingSettings(timeParsingConfig: Partial<TimeParsingConfig>): void {
 		if (this.timeParsingService) {
 			this.timeParsingService.updateConfig(timeParsingConfig);
 		}

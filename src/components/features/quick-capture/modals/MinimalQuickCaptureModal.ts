@@ -1,5 +1,6 @@
 import {
 	App,
+	Editor,
 	Modal,
 	Notice,
 	moment,
@@ -7,6 +8,7 @@ import {
 	Menu,
 	setIcon,
 } from "obsidian";
+import type { EditorView } from "@codemirror/view";
 import {
 	createEmbeddableMarkdownEditor,
 	EmbeddableMarkdownEditor,
@@ -38,7 +40,23 @@ interface TaskMetadata {
 	tags?: string[];
 	location?: "fixed" | "daily-note" | "custom-file";
 	targetFile?: string;
+	customFileName?: string;
 }
+
+/** Screen coordinates used to position the suggest-triggered menus. */
+interface CursorCoords {
+	left: number;
+	top: number;
+}
+
+/** Modal element carrying the back-reference read by the quick capture suggests. */
+interface MinimalQuickCaptureModalEl extends HTMLElement {
+	__minimalQuickCaptureModal?: MinimalQuickCaptureModal;
+}
+
+/** CM6 EditorView has no replaceRange; the guard below checks for one at runtime. */
+type ReplaceRangeCapableView = EditorView &
+	Partial<Pick<Editor, "replaceRange">>;
 
 export class MinimalQuickCaptureModal extends Modal {
 	plugin: TaskProgressBarPlugin;
@@ -94,7 +112,7 @@ export class MinimalQuickCaptureModal extends Modal {
 		this.modalEl.addClass("minimal");
 
 		// Store modal instance reference for suggest system
-		(this.modalEl as any).__minimalQuickCaptureModal = this;
+		(this.modalEl as MinimalQuickCaptureModalEl).__minimalQuickCaptureModal = this;
 
 		// Start managing suggests with high priority
 		this.suggestManager.startManaging();
@@ -141,7 +159,7 @@ export class MinimalQuickCaptureModal extends Modal {
 		}
 
 		// Clean up modal reference
-		delete (this.modalEl as any).__minimalQuickCaptureModal;
+		delete (this.modalEl as MinimalQuickCaptureModalEl).__minimalQuickCaptureModal;
 
 		// Clear content
 		this.contentEl.empty();
@@ -241,7 +259,7 @@ export class MinimalQuickCaptureModal extends Modal {
 							?.defaultFolder,
 					onChange: (value) => {
 						this.taskMetadata.targetFile = undefined; // not used in file mode
-						(this.taskMetadata as any).customFileName = value;
+						this.taskMetadata.customFileName = value;
 					},
 				},
 			);
@@ -412,11 +430,14 @@ export class MinimalQuickCaptureModal extends Modal {
 	}
 
 	// Methods called by MinimalQuickCaptureSuggest
-	public showDatePickerAtCursor(cursorCoords: any, cursor: EditorPosition) {
+	public showDatePickerAtCursor(
+		cursorCoords: CursorCoords,
+		cursor: EditorPosition,
+	) {
 		this.showDatePicker(cursor, cursorCoords);
 	}
 
-	public showDatePicker(cursor?: EditorPosition, coords?: any) {
+	public showDatePicker(cursor?: EditorPosition, coords?: CursorCoords) {
 		const quickDates = [
 			{ label: t("Tomorrow"), date: moment().add(1, "day").toDate() },
 			{
@@ -467,11 +488,14 @@ export class MinimalQuickCaptureModal extends Modal {
 		}
 	}
 
-	public showPriorityMenuAtCursor(cursorCoords: any, cursor: EditorPosition) {
+	public showPriorityMenuAtCursor(
+		cursorCoords: CursorCoords,
+		cursor: EditorPosition,
+	) {
 		this.showPriorityMenu(cursor, cursorCoords);
 	}
 
-	public showPriorityMenu(cursor?: EditorPosition, coords?: any) {
+	public showPriorityMenu(cursor?: EditorPosition, coords?: CursorCoords) {
 		const priorities = [
 			{ level: 5, label: t("Highest"), icon: "🔺" },
 			{ level: 4, label: t("High"), icon: "⏫" },
@@ -506,11 +530,14 @@ export class MinimalQuickCaptureModal extends Modal {
 		}
 	}
 
-	public showLocationMenuAtCursor(cursorCoords: any, cursor: EditorPosition) {
+	public showLocationMenuAtCursor(
+		cursorCoords: CursorCoords,
+		cursor: EditorPosition,
+	) {
 		this.showLocationMenu(cursor, cursorCoords);
 	}
 
-	public showLocationMenu(cursor?: EditorPosition, coords?: any) {
+	public showLocationMenu(cursor?: EditorPosition, coords?: CursorCoords) {
 		const menu = new Menu();
 
 		menu.addItem((item) => {
@@ -563,13 +590,16 @@ export class MinimalQuickCaptureModal extends Modal {
 		}
 	}
 
-	public showTagSelectorAtCursor(cursorCoords: any, cursor: EditorPosition) {}
+	public showTagSelectorAtCursor(
+		cursorCoords: CursorCoords,
+		cursor: EditorPosition,
+	) {}
 
 	private replaceAtCursor(cursor: EditorPosition, replacement: string) {
 		if (!this.markdownEditor) return;
 
 		// Replace the character at cursor position using CodeMirror API
-		const cm = (this.markdownEditor.editor as any).cm;
+		const cm: ReplaceRangeCapableView = this.markdownEditor.editor.cm;
 		if (cm && cm.replaceRange) {
 			cm.replaceRange(
 				replacement,
@@ -745,9 +775,7 @@ export class MinimalQuickCaptureModal extends Modal {
 			}
 
 			// Build target file path
-			let targetFilePath = (this.taskMetadata as any).customFileName as
-				| string
-				| undefined;
+			let targetFilePath = this.taskMetadata.customFileName;
 			if (!targetFilePath || !targetFilePath.trim()) {
 				targetFilePath =
 					this.plugin.settings.quickCapture.defaultFileNameTemplate ||

@@ -6,22 +6,23 @@ import {
 	ExtraButtonComponent,
 } from "obsidian";
 import { t } from '@/translations/helper';
+import { WorkflowStage } from '@/common/setting-definition';
 
 // Stage edit modal
 export class StageEditModal extends Modal {
-	stage: any;
-	allStages: any[];
-	onSave: (stage: any) => void;
+	stage: WorkflowStage;
+	allStages: WorkflowStage[];
+	onSave: (stage: WorkflowStage) => void;
 	renderStageTypeSettings: () => void;
 
 	constructor(
 		app: App,
-		stage: any,
-		allStages: any[],
-		onSave: (stage: any) => void
+		stage: WorkflowStage,
+		allStages: WorkflowStage[],
+		onSave: (stage: WorkflowStage) => void
 	) {
 		super(app);
-		this.stage = JSON.parse(JSON.stringify(stage)); // Deep copy
+		this.stage = JSON.parse(JSON.stringify(stage)) as WorkflowStage; // Deep copy
 		this.allStages = allStages;
 		this.onSave = onSave;
 		// Initialize the renderStageTypeSettings as a no-op function that will be replaced in onOpen
@@ -148,7 +149,7 @@ export class StageEditModal extends Modal {
 							);
 
 							this.stage.subStages.forEach(
-								(subStage: any, index: number) => {
+								(subStage, index: number) => {
 									const subStageItem = subStagesList.createEl(
 										"li",
 										{
@@ -191,7 +192,7 @@ export class StageEditModal extends Modal {
 									});
 
 									// Next sub-stage dropdown (if more than one sub-stage)
-									if (this.stage.subStages.length > 1) {
+									if (this.stage.subStages!.length > 1) {
 										const nextContainer =
 											subStageNameContainer.createDiv({
 												cls: "substage-next-container",
@@ -205,8 +206,8 @@ export class StageEditModal extends Modal {
 										);
 
 										// Add all other sub-stages as options
-										this.stage.subStages.forEach(
-											(s: any) => {
+										this.stage.subStages!.forEach(
+											(s) => {
 												if (s.id !== subStage.id) {
 													dropdown.addOption(
 														s.id,
@@ -234,7 +235,7 @@ export class StageEditModal extends Modal {
 											.setIcon("trash")
 											.setTooltip(t("Remove"))
 											.onClick(() => {
-												this.stage.subStages.splice(
+												this.stage.subStages!.splice(
 													index,
 													1
 												);
@@ -372,7 +373,7 @@ export class StageEditModal extends Modal {
 											.setIcon("trash")
 											.setTooltip(t("Remove"))
 											.onClick(() => {
-												this.stage.canProceedTo.splice(
+												this.stage.canProceedTo!.splice(
 													index,
 													1
 												);

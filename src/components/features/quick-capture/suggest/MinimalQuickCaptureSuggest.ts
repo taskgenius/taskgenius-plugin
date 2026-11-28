@@ -9,7 +9,6 @@ import {
 	setIcon,
 } from "obsidian";
 import { Transaction } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
 import TaskProgressBarPlugin from '@/index';
 import { t } from '@/translations/helper';
 import { getSuggestOptionsByTrigger } from '@/components/ui/suggest';
@@ -22,6 +21,13 @@ interface SuggestOption {
 	replacement: string;
 	trigger?: string;
 	action?: (editor: Editor, cursor: EditorPosition) => void;
+}
+
+/** Modal element carrying the back-reference set by the minimal quick capture modals. */
+interface MinimalQuickCaptureModalEl extends Element {
+	__minimalQuickCaptureModal?: {
+		parseContentAndUpdateButtons: () => void;
+	};
 }
 
 export class MinimalQuickCaptureSuggest extends EditorSuggest<SuggestOption> {
@@ -55,7 +61,7 @@ export class MinimalQuickCaptureSuggest extends EditorSuggest<SuggestOption> {
 		}
 
 		// Check if we're in a minimal quick capture context
-		const editorEl = (editor as any).cm?.dom as HTMLElement;
+		const editorEl = editor.cm?.dom;
 		if (!editorEl || !editorEl.closest(".quick-capture-modal.minimal")) {
 			return null;
 		}
@@ -173,7 +179,7 @@ export class MinimalQuickCaptureSuggest extends EditorSuggest<SuggestOption> {
 		if (isSpecificMetadataSelection) {
 			// This is a specific metadata selection (e.g., "High Priority" from "!" menu)
 			// Just remove the trigger character, don't insert anything
-			const view = (editor as any).cm as EditorView;
+			const view = editor.cm;
 			if (!view) {
 				// Fallback to old method if view is not available
 				const startPos = { line: cursor.line, ch: cursor.ch - 1 };
@@ -198,7 +204,7 @@ export class MinimalQuickCaptureSuggest extends EditorSuggest<SuggestOption> {
 			// This is either:
 			// 1. A main menu selection from "/" (replace with special character)
 			// 2. A general category selection that should insert the replacement
-			const view = (editor as any).cm as EditorView;
+			const view = editor.cm;
 			if (!view) {
 				// Fallback to old method if view is not available
 				const startPos = { line: cursor.line, ch: cursor.ch - 1 };
@@ -236,9 +242,10 @@ export class MinimalQuickCaptureSuggest extends EditorSuggest<SuggestOption> {
 		}
 
 		// Get the modal instance to update button states
-		const editorEl = (editor as any).cm?.dom as HTMLElement;
+		const editorEl = editor.cm?.dom;
 		const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-		const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+		const modal = (modalEl as MinimalQuickCaptureModalEl | null | undefined)
+			?.__minimalQuickCaptureModal;
 
 		// Execute custom action if provided
 		if (suggestion.action) {

@@ -8,6 +8,10 @@ import {
 import {
 	OnCompletionConfig,
 	OnCompletionActionType,
+	OnCompletionCompleteConfig,
+	OnCompletionMoveConfig,
+	OnCompletionArchiveConfig,
+	OnCompletionDuplicateConfig,
 } from "@/types/onCompletion";
 import TaskProgressBarPlugin from "@/index";
 import { t } from "@/translations/helper";
@@ -197,10 +201,10 @@ export class OnCompletionConfigurator extends Component {
 
 	private createCompleteConfiguration(existingConfig?: OnCompletionConfig) {
 		// Use existing config if provided, otherwise create new one
-		const completeConfig =
+		const completeConfig: OnCompletionCompleteConfig =
 			existingConfig &&
 			existingConfig.type === OnCompletionActionType.COMPLETE
-				? (existingConfig as any)
+				? existingConfig
 				: { type: OnCompletionActionType.COMPLETE, taskIds: [] };
 
 		this.currentConfig = completeConfig;
@@ -229,7 +233,7 @@ export class OnCompletionConfigurator extends Component {
 				this.currentConfig.type === OnCompletionActionType.COMPLETE
 			) {
 				this.isUserConfiguring = true; // Mark as user configuring
-				(this.currentConfig as any).taskIds = value
+				this.currentConfig.taskIds = value
 					.split(",")
 					.map((id) => id.trim())
 					.filter((id) => id);
@@ -259,10 +263,10 @@ export class OnCompletionConfigurator extends Component {
 
 	private createMoveConfiguration(existingConfig?: OnCompletionConfig) {
 		// Use existing config if provided, otherwise create new one
-		const moveConfig =
+		const moveConfig: OnCompletionMoveConfig =
 			existingConfig &&
 			existingConfig.type === OnCompletionActionType.MOVE
-				? (existingConfig as any)
+				? existingConfig
 				: { type: OnCompletionActionType.MOVE, targetFile: "" };
 
 		this.currentConfig = moveConfig;
@@ -290,7 +294,7 @@ export class OnCompletionConfigurator extends Component {
 				this.currentConfig.type === OnCompletionActionType.MOVE
 			) {
 				this.isUserConfiguring = true; // Mark as user configuring
-				(this.currentConfig as any).targetFile = value;
+				this.currentConfig.targetFile = value;
 				this.updateValue();
 			}
 		});
@@ -331,7 +335,7 @@ export class OnCompletionConfigurator extends Component {
 				this.currentConfig.type === OnCompletionActionType.MOVE
 			) {
 				this.isUserConfiguring = true; // Mark as user configuring
-				(this.currentConfig as any).targetSection = value || undefined;
+				this.currentConfig.targetSection = value || undefined;
 				this.updateValue();
 			}
 		});
@@ -339,10 +343,10 @@ export class OnCompletionConfigurator extends Component {
 
 	private createArchiveConfiguration(existingConfig?: OnCompletionConfig) {
 		// Use existing config if provided, otherwise create new one
-		const archiveConfig =
+		const archiveConfig: OnCompletionArchiveConfig =
 			existingConfig &&
 			existingConfig.type === OnCompletionActionType.ARCHIVE
-				? (existingConfig as any)
+				? existingConfig
 				: { type: OnCompletionActionType.ARCHIVE };
 
 		this.currentConfig = archiveConfig;
@@ -372,7 +376,7 @@ export class OnCompletionConfigurator extends Component {
 				this.currentConfig.type === OnCompletionActionType.ARCHIVE
 			) {
 				this.isUserConfiguring = true; // Mark as user configuring
-				(this.currentConfig as any).archiveFile = value || undefined;
+				this.currentConfig.archiveFile = value || undefined;
 				this.updateValue();
 			}
 		});
@@ -411,7 +415,7 @@ export class OnCompletionConfigurator extends Component {
 				this.currentConfig.type === OnCompletionActionType.ARCHIVE
 			) {
 				this.isUserConfiguring = true; // Mark as user configuring
-				(this.currentConfig as any).archiveSection = value || undefined;
+				this.currentConfig.archiveSection = value || undefined;
 				this.updateValue();
 			}
 		});
@@ -419,10 +423,10 @@ export class OnCompletionConfigurator extends Component {
 
 	private createDuplicateConfiguration(existingConfig?: OnCompletionConfig) {
 		// Use existing config if provided, otherwise create new one
-		const duplicateConfig =
+		const duplicateConfig: OnCompletionDuplicateConfig =
 			existingConfig &&
 			existingConfig.type === OnCompletionActionType.DUPLICATE
-				? (existingConfig as any)
+				? existingConfig
 				: { type: OnCompletionActionType.DUPLICATE };
 
 		this.currentConfig = duplicateConfig;
@@ -450,7 +454,7 @@ export class OnCompletionConfigurator extends Component {
 				this.currentConfig.type === OnCompletionActionType.DUPLICATE
 			) {
 				this.isUserConfiguring = true; // Mark as user configuring
-				(this.currentConfig as any).targetFile = value || undefined;
+				this.currentConfig.targetFile = value || undefined;
 				console.log(this.currentConfig, "currentConfig", value);
 				this.updateValue();
 			}
@@ -492,7 +496,7 @@ export class OnCompletionConfigurator extends Component {
 				this.currentConfig.type === OnCompletionActionType.DUPLICATE
 			) {
 				this.isUserConfiguring = true; // Mark as user configuring
-				(this.currentConfig as any).targetSection = value || undefined;
+				this.currentConfig.targetSection = value || undefined;
 				this.updateValue();
 			}
 		});
@@ -523,7 +527,7 @@ export class OnCompletionConfigurator extends Component {
 				this.currentConfig.type === OnCompletionActionType.DUPLICATE
 			) {
 				this.isUserConfiguring = true; // Mark as user configuring
-				(this.currentConfig as any).preserveMetadata = value;
+				this.currentConfig.preserveMetadata = value;
 				this.updateValue();
 			}
 		});
@@ -569,14 +573,14 @@ export class OnCompletionConfigurator extends Component {
 			case OnCompletionActionType.KEEP:
 				return "keep";
 			case OnCompletionActionType.ARCHIVE: {
-				const archiveConfig = config as any;
+				const archiveConfig = config;
 				if (archiveConfig.archiveFile) {
 					return `archive:${archiveConfig.archiveFile}`;
 				}
 				return "archive";
 			}
 			case OnCompletionActionType.COMPLETE: {
-				const completeConfig = config as any;
+				const completeConfig = config;
 				if (
 					completeConfig.taskIds &&
 					completeConfig.taskIds.length > 0
@@ -586,14 +590,14 @@ export class OnCompletionConfigurator extends Component {
 				return "complete:"; // Return partial config instead of empty string
 			}
 			case OnCompletionActionType.MOVE: {
-				const moveConfig = config as any;
+				const moveConfig = config;
 				if (moveConfig.targetFile) {
 					return `move:${moveConfig.targetFile}`;
 				}
 				return "move:"; // Return partial config instead of empty string
 			}
 			case OnCompletionActionType.DUPLICATE: {
-				const duplicateConfig = config as any;
+				const duplicateConfig = config;
 				// Use JSON format for complex duplicate configurations
 				if (
 					duplicateConfig.targetFile ||
@@ -668,20 +672,20 @@ export class OnCompletionConfigurator extends Component {
 		if (trimmed === 'archive') return { type: OnCompletionActionType.ARCHIVE };
 		if (trimmed.startsWith('archive:')) {
 			const archiveFile = trimmed.substring(8).trim();
-			return { type: OnCompletionActionType.ARCHIVE, archiveFile } as any;
+			return { type: OnCompletionActionType.ARCHIVE, archiveFile };
 		}
 		
 		// Complete action
 		if (trimmed.startsWith('complete:')) {
 			const taskIdsStr = trimmed.substring(9).trim();
 			const taskIds = taskIdsStr ? taskIdsStr.split(',').map(id => id.trim()) : [];
-			return { type: OnCompletionActionType.COMPLETE, taskIds } as any;
+			return { type: OnCompletionActionType.COMPLETE, taskIds };
 		}
 		
 		// Move action
 		if (trimmed.startsWith('move:')) {
 			const targetFile = trimmed.substring(5).trim();
-			return { type: OnCompletionActionType.MOVE, targetFile } as any;
+			return { type: OnCompletionActionType.MOVE, targetFile };
 		}
 		
 		// Try JSON parsing for complex configurations
