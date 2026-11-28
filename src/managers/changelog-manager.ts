@@ -3,16 +3,16 @@ import {
 	CHANGELOG_VIEW_TYPE,
 	ChangelogView,
 } from "@/components/features/changelog/ChangelogView";
-import TaskProgressBarPlugin from "@/index";
+import type TaskProgressBarPlugin from "@/index";
 import {
 	cacheChangelog,
 	getCachedChangelog,
 } from "@/utils/changelog-cache";
 
 const CHANGELOG_BASE_URL =
-	"https://raw.githubusercontent.com/quorafind/obsidian-task-genius/master";
+	"https://raw.githubusercontent.com/taskgenius/taskgenius-plugin/master";
 const RELEASE_BASE_URL =
-	"https://github.com/quorafind/obsidian-task-genius/releases/tag";
+	"https://github.com/taskgenius/taskgenius-plugin/releases/tag";
 const MAX_CHANGELOG_ENTRIES = 10;
 
 interface ChangelogFetchResult {

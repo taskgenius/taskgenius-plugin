@@ -566,6 +566,8 @@ const translations = {
 	"Select a tag to see related tasks": "選擇一個標籤以查看相關任務",
 	"Open Task Genius view": "打開 Task Genius 視圖",
 	"Open Task Genius changelog": "打開 Task Genius 更新日誌",
+	"Changelog": "更新日誌",
+	"Show changelog after plugin updates": "外掛更新後顯示更新日誌",
 	"Task capture with metadata": "帶元數據的任務捕獲",
 	"Refresh task index": "刷新任務索引",
 	"Refreshing task index...": "正在刷新任務索引...",
