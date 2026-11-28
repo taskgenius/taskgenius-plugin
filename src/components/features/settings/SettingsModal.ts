@@ -835,6 +835,35 @@ export class SettingsModal extends Modal {
 	}
 
 	/**
+	 * Re-render the current tab, keeping its scroll position.
+	 *
+	 * Tab renderers receive this modal as their `settingTab` and call
+	 * `settingTab.display()` (the PluginSettingTab API they were written
+	 * against) to show or hide dependent settings after a change.
+	 */
+	public display() {
+		// Nothing to refresh when no tab is shown or the modal was closed
+		if (!this.modalContentEl || !this.currentTab) return;
+		if (!this.modalEl.isConnected) return;
+
+		const getScrollEls = () => [
+			this.modalContentEl,
+			...Array.from(
+				this.modalContentEl.querySelectorAll<HTMLElement>(
+					".vertical-tab-content, .vertical-tab-content-body",
+				),
+			),
+		];
+		const scrollTops = getScrollEls().map((el) => el.scrollTop);
+
+		this.renderContent();
+
+		getScrollEls().forEach((el, index) => {
+			el.scrollTop = scrollTops[index] ?? 0;
+		});
+	}
+
+	/**
 	 * Build search index by rendering all tabs to extract setting items
 	 */
 	private buildSearchIndex() {
