@@ -595,7 +595,7 @@ export class DataflowOrchestrator {
 					);
 
 					if (task) {
-						await this.applyFileTaskProject(task);
+						await this.applyFileTaskProject(task as Task);
 						await this.repository.updateFileTask(task);
 					}
 				}),
