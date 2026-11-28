@@ -26,11 +26,14 @@ export function renderTimelineSidebarSettingsTab(
 						value;
 					settingTab.applySettingsUpdate();
 
+					if (value) {
+						void settingTab.plugin.activateTimelineSidebarView();
+					} else {
+						settingTab.plugin.closeTimelineSidebarView();
+					}
+
 					setTimeout(() => {
 						settingTab.display();
-						if (value) {
-							settingTab.plugin.activateTimelineSidebarView();
-						}
 					}, 200);
 				})
 		);

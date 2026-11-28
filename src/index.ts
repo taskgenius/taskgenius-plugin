@@ -383,11 +383,11 @@ export default class TaskProgressBarPlugin extends Plugin {
 				});
 			}
 
-			// Auto-open timeline sidebar if enabled
-			if (
-				this.settings.timelineSidebar.enableTimelineSidebar &&
-				this.settings.timelineSidebar.autoOpenOnStartup
-			) {
+			// Auto-open timeline sidebar if enabled. When the feature is
+			// disabled, close any timeline leaf restored from the saved layout.
+			if (!this.settings.timelineSidebar.enableTimelineSidebar) {
+				this.closeTimelineSidebarView();
+			} else if (this.settings.timelineSidebar.autoOpenOnStartup) {
 				// Delay opening to ensure workspace is ready
 				setTimeout(() => {
 					this.activateTimelineSidebarView().catch((error) => {
@@ -510,8 +510,14 @@ export default class TaskProgressBarPlugin extends Plugin {
 		this.addCommand({
 			id: "open-timeline-sidebar-view",
 			name: t("Open Timeline Sidebar"),
-			callback: () => {
-				this.activateTimelineSidebarView();
+			checkCallback: (checking) => {
+				if (!this.settings.timelineSidebar.enableTimelineSidebar) {
+					return false;
+				}
+				if (!checking) {
+					void this.activateTimelineSidebarView();
+				}
+				return true;
 			},
 		});
 
@@ -1152,6 +1158,11 @@ export default class TaskProgressBarPlugin extends Plugin {
 	private isActivatingSidebar = false;
 
 	async activateTimelineSidebarView() {
+		// "Enable Timeline Sidebar" gates every way of opening the view
+		if (!this.settings.timelineSidebar.enableTimelineSidebar) {
+			return;
+		}
+
 		// Prevent multiple simultaneous activations
 		if (this.isActivatingSidebar) {
 			return;
@@ -1186,6 +1197,13 @@ export default class TaskProgressBarPlugin extends Plugin {
 		} finally {
 			this.isActivatingSidebar = false;
 		}
+	}
+
+	/**
+	 * Close every open timeline sidebar leaf (used when the feature is disabled)
+	 */
+	closeTimelineSidebarView() {
+		this.app.workspace.detachLeavesOfType(TIMELINE_SIDEBAR_VIEW_TYPE);
 	}
 
 	async triggerViewUpdate() {

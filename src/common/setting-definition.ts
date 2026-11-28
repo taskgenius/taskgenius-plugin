@@ -1697,7 +1697,7 @@ export const DEFAULT_SETTINGS: TaskProgressBarSettings = {
 
 	// Timeline Sidebar Defaults
 	timelineSidebar: {
-		enableTimelineSidebar: false,
+		enableTimelineSidebar: true,
 		autoOpenOnStartup: false,
 		showCompletedTasks: true,
 		focusModeByDefault: false,
