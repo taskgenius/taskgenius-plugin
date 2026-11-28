@@ -33,6 +33,7 @@ import "./styles/native-layout.scss";
 import "./styles/view-config.scss";
 import "./styles/task-status.scss";
 import "./styles/task-selection.scss";
+import "./styles/changelog.scss";
 import "./styles/quadrant/quadrant.scss";
 import "./styles/universal-suggest.scss";
 import "./styles/widgets.scss";
