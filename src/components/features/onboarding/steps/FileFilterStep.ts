@@ -133,12 +133,12 @@ export class FileFilterStep {
 			const modal = new FileFilterRuleEditorModal(plugin.app, plugin, {
 				autoAddRuleType: "file",
 				onClose: () => {
-					const rulesEl = container.querySelector(
+					const rulesEl = container.querySelector<HTMLElement>(
 						".file-filter-rules-container",
-					) as HTMLElement | null;
-					const statsEl = container.querySelector(
+					);
+					const statsEl = container.querySelector<HTMLElement>(
 						".file-filter-stats-preview",
-					) as HTMLElement | null;
+					);
 					if (rulesEl) {
 						this.renderRules(rulesEl, plugin);
 					}
@@ -158,12 +158,12 @@ export class FileFilterStep {
 			const modal = new FileFilterRuleEditorModal(plugin.app, plugin, {
 				autoAddRuleType: "folder",
 				onClose: () => {
-					const rulesEl = container.querySelector(
+					const rulesEl = container.querySelector<HTMLElement>(
 						".file-filter-rules-container",
-					) as HTMLElement | null;
-					const statsEl = container.querySelector(
+					);
+					const statsEl = container.querySelector<HTMLElement>(
 						".file-filter-stats-preview",
-					) as HTMLElement | null;
+					);
 					if (rulesEl) {
 						this.renderRules(rulesEl, plugin);
 					}
@@ -183,12 +183,12 @@ export class FileFilterStep {
 			const modal = new FileFilterRuleEditorModal(plugin.app, plugin, {
 				autoAddRuleType: "pattern",
 				onClose: () => {
-					const rulesEl = container.querySelector(
+					const rulesEl = container.querySelector<HTMLElement>(
 						".file-filter-rules-container",
-					) as HTMLElement | null;
-					const statsEl = container.querySelector(
+					);
+					const statsEl = container.querySelector<HTMLElement>(
 						".file-filter-stats-preview",
-					) as HTMLElement | null;
+					);
 					if (rulesEl) {
 						this.renderRules(rulesEl, plugin);
 					}

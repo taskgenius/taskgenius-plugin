@@ -435,9 +435,7 @@ export class TreeComponent<T> extends Component {
 		if (!this.config.stateKey) return;
 
 		try {
-			const stored = (this.app as App).loadLocalStorage(
-				this.config.stateKey,
-			);
+			const stored = this.app.loadLocalStorage(this.config.stateKey);
 			if (stored) {
 				const state: TreeState = JSON.parse(stored);
 				this.expandedNodes = new Set(state.expandedNodes || []);

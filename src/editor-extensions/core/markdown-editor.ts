@@ -2,7 +2,6 @@ import {
 	App,
 	MarkdownScrollableEditView,
 	Scope,
-	WidgetEditorView,
 	Workspace,
 	WorkspaceLeaf,
 } from "obsidian";
@@ -40,13 +39,13 @@ function resolveEditorPrototype(app: App): any {
 		{ app, containerEl: createDiv() },
 		null,
 		""
-	) as WidgetEditorView;
+	);
 
 	// Mark as editable to instantiate the editor
 	widgetEditorView.editable = true;
 	widgetEditorView.showEditor();
 	const MarkdownEditor = Object.getPrototypeOf(
-		Object.getPrototypeOf(widgetEditorView.editMode!)
+		Object.getPrototypeOf(widgetEditorView.editMode)
 	);
 
 	// Unload to remove the temporary editor

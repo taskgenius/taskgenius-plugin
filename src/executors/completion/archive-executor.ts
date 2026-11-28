@@ -1,4 +1,4 @@
-import { App, TFile } from "obsidian";
+import { App } from "obsidian";
 import { BaseActionExecutor } from "./base-executor";
 import {
 	OnCompletionConfig,
@@ -135,7 +135,7 @@ export class ArchiveActionExecutor extends BaseActionExecutor {
 
 			// Read source and archive file contents
 			const sourceContent = await app.vault.read(sourceFile);
-			const archiveContent = await app.vault.read(archiveFile as TFile);
+			const archiveContent = await app.vault.read(archiveFile);
 
 			const sourceLines = sourceContent.split("\n");
 			const archiveLines = archiveContent.split("\n");
@@ -189,10 +189,7 @@ export class ArchiveActionExecutor extends BaseActionExecutor {
 
 			// Write updated contents back to files
 			await app.vault.modify(sourceFile, sourceLines.join("\n"));
-			await app.vault.modify(
-				archiveFile as TFile,
-				archiveLines.join("\n")
-			);
+			await app.vault.modify(archiveFile, archiveLines.join("\n"));
 
 			return this.createSuccessResult(
 				`Task archived to ${archiveFilePath} (section: ${archiveSection})`
@@ -244,7 +241,7 @@ export class ArchiveActionExecutor extends BaseActionExecutor {
 			}
 
 			// Read archive file content
-			const archiveContent = await app.vault.read(archiveFile as TFile);
+			const archiveContent = await app.vault.read(archiveFile);
 			const archiveLines = archiveContent.split("\n");
 
 			// Add timestamp using preferMetadataFormat
@@ -278,10 +275,7 @@ export class ArchiveActionExecutor extends BaseActionExecutor {
 			}
 
 			// Write updated archive file
-			await app.vault.modify(
-				archiveFile as TFile,
-				archiveLines.join("\n")
-			);
+			await app.vault.modify(archiveFile, archiveLines.join("\n"));
 
 			return { success: true };
 		} catch (error) {

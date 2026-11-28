@@ -70,14 +70,14 @@ export abstract class BaseWidgetView<
 		state: Partial<TState>,
 		_result: ViewStateResult,
 	): Promise<void> {
-		this.state = { ...this.state, ...state } as TState;
+		this.state = { ...this.state, ...state };
 		this.shell?.setLinked(Boolean(this.state.linked));
 		this.refreshGlobalFilterSubscription();
 		await this.render();
 	}
 
 	protected setWidgetState(patch: Partial<TState>): void {
-		this.state = { ...this.state, ...patch } as TState;
+		this.state = { ...this.state, ...patch };
 		this.shell?.setLinked(Boolean(this.state.linked));
 		this.refreshGlobalFilterSubscription();
 		this.debouncedPersistState();

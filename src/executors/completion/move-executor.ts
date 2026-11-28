@@ -1,4 +1,3 @@
-import { TFile } from "obsidian";
 import { BaseActionExecutor } from "./base-executor";
 import {
 	OnCompletionConfig,
@@ -217,7 +216,7 @@ export class MoveActionExecutor extends BaseActionExecutor {
 			}
 
 			// Read target file content
-			const targetContent = await app.vault.read(targetFile as TFile);
+			const targetContent = await app.vault.read(targetFile);
 			const targetLines = targetContent.split("\n");
 
 			// Find insertion point
@@ -326,7 +325,7 @@ export class MoveActionExecutor extends BaseActionExecutor {
 			return false;
 		}
 
-		const moveConfig = config as OnCompletionMoveConfig;
+		const moveConfig = config;
 		return (
 			typeof moveConfig.targetFile === "string" &&
 			moveConfig.targetFile.trim().length > 0

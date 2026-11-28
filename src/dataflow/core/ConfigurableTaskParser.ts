@@ -536,7 +536,7 @@ export class MarkdownTaskParser {
 				...existingMetadata,
 				tags: this.safeParseTagsField(existingMetadata.tags),
 				children: [],
-			} as EnhancedStandardTaskMetadata;
+			};
 		}
 
 		try {
@@ -582,7 +582,7 @@ export class MarkdownTaskParser {
 				...existingMetadata,
 				tags: this.safeParseTagsField(existingMetadata.tags),
 				children: [],
-			} as EnhancedStandardTaskMetadata;
+			};
 
 			// Add time components if found
 			if (Object.keys(timeComponents).length > 0) {
@@ -612,7 +612,7 @@ export class MarkdownTaskParser {
 				...existingMetadata,
 				tags: this.safeParseTagsField(existingMetadata.tags),
 				children: [],
-			} as EnhancedStandardTaskMetadata;
+			};
 		}
 	}
 
@@ -917,7 +917,7 @@ export class MarkdownTaskParser {
 				"completedDate",
 				"createdDate",
 				"cancelledDate",
-			].includes(earliestEmoji.key as string) &&
+			].includes(earliestEmoji.key) &&
 			typeof metadataValue === "string"
 		) {
 			const m = metadataValue.match(
@@ -1687,7 +1687,7 @@ export class MarkdownTaskParser {
 	 */
 	private normalizeTag(tag: string): string {
 		if (typeof tag !== "string") {
-			return tag as any;
+			return tag;
 		}
 		const trimmed = tag.trim();
 		if (!trimmed || trimmed.startsWith("#")) {

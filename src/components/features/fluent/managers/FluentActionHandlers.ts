@@ -1064,9 +1064,7 @@ export class FluentActionHandlers extends Component {
 			}
 		} catch (error) {
 			console.error("Error deleting task:", error);
-			new Notice(
-				t("Failed to delete task") + ": " + (error as any).message
-			);
+			new Notice(t("Failed to delete task") + ": " + error.message);
 		}
 	}
 
@@ -1158,12 +1156,8 @@ export class FluentActionHandlers extends Component {
 		];
 
 		for (const field of metadataFields) {
-			const originalValue = (
-				originalTask.metadata as StandardTaskMetadata
-			)?.[field];
-			const updatedValue = (
-				updatedTask.metadata as StandardTaskMetadata
-			)?.[field];
+			const originalValue = originalTask.metadata?.[field];
+			const updatedValue = updatedTask.metadata?.[field];
 
 			if (field === "tags") {
 				const origTags = originalValue || [];

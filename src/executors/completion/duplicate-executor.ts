@@ -233,7 +233,7 @@ export class DuplicateActionExecutor extends BaseActionExecutor {
 			}
 
 			// Read target file content
-			const targetContent = await app.vault.read(targetFileObj as TFile);
+			const targetContent = await app.vault.read(targetFileObj);
 			const targetLines = targetContent.split("\n");
 
 			// Find insertion point

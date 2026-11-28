@@ -4,7 +4,7 @@
  */
 
 import { CachedMetadata } from "obsidian";
-import { StandardFileTaskMetadata, Task } from "../types/task";
+import { Task } from "../types/task";
 import { FileParsingConfiguration, ProjectDetectionMethod } from "../common/setting-definition";
 import {
 	getPrimaryCompletedStatusMark,
@@ -207,7 +207,7 @@ export class FileMetadataTaskParser {
 				source: "file-metadata",
 				sourceField: fieldName,
 				sourceValue: fieldValue,
-			} as StandardFileTaskMetadata,
+			},
 		};
 
 		return task;
@@ -258,7 +258,7 @@ export class FileMetadataTaskParser {
 				// Add source information
 				source: "file-tag",
 				sourceTag: tag,
-			} as StandardFileTaskMetadata,
+			},
 		};
 
 		return task;

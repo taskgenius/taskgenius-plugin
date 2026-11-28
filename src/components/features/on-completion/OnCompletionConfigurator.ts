@@ -240,7 +240,7 @@ export class OnCompletionConfigurator extends Component {
 		// Add task ID suggester with safe initialization
 		new TaskIdSuggest(
 			this.plugin.app,
-			this.taskIdsInput!.inputEl,
+			this.taskIdsInput.inputEl,
 			this.plugin,
 			(taskId: string) => {
 				// TaskIdSuggest already updates the input value and triggers input event
@@ -298,7 +298,7 @@ export class OnCompletionConfigurator extends Component {
 		// Add file location suggester with safe initialization
 		new FileLocationSuggest(
 			this.plugin.app,
-			this.targetFileInput!.inputEl,
+			this.targetFileInput.inputEl,
 			(file: TFile) => {
 				// FileLocationSuggest already updates the input value and triggers input event
 				// The TextComponent onChange handler will process the updated value
@@ -380,7 +380,7 @@ export class OnCompletionConfigurator extends Component {
 		// Add file location suggester with safe initialization
 		new FileLocationSuggest(
 			this.plugin.app,
-			this.archiveFileInput!.inputEl,
+			this.archiveFileInput.inputEl,
 			(file: TFile) => {
 				// FileLocationSuggest already updates the input value and triggers input event
 				// The TextComponent onChange handler will process the updated value
@@ -459,7 +459,7 @@ export class OnCompletionConfigurator extends Component {
 		// Add file location suggester with safe initialization
 		new FileLocationSuggest(
 			this.plugin.app,
-			this.targetFileInput!.inputEl,
+			this.targetFileInput.inputEl,
 			(file: TFile) => {
 				// FileLocationSuggest already updates the input value and triggers input event
 				// The TextComponent onChange handler will process the updated value

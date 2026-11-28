@@ -111,7 +111,7 @@ export function parseTasksForSorting(
 				calculatedStatus = Object.values(SortableTaskStatus).includes(
 					parsedTask.status as SortableTaskStatus,
 				)
-					? (parsedTask.status as SortableTaskStatus)
+					? parsedTask.status
 					: parsedTask.status;
 			}
 
@@ -552,8 +552,7 @@ function compareTasks<
 	// 使用工厂方法进行排序
 	for (const criterion of criteria) {
 		if (criterion.field in sortFactory) {
-			const sortMethod =
-				sortFactory[criterion.field as keyof typeof sortFactory];
+			const sortMethod = sortFactory[criterion.field];
 			const result = sortMethod(taskA, taskB, criterion.order);
 			if (result !== 0) {
 				return result;
@@ -692,7 +691,7 @@ export function sortTasks<
 		}
 	}
 
-	return preparedTasks as T[]; // 类型断言回原类型
+	return preparedTasks;
 }
 
 // Recursively sort tasks and their subtasks

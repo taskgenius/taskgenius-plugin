@@ -238,9 +238,7 @@ export class DragManager extends Component {
 				};
 
 				// Check if drag should proceed (callback)
-				const proceed = this.options.onDragStart?.(
-					this.startEventData!
-				);
+				const proceed = this.options.onDragStart?.(this.startEventData);
 				if (proceed === false) {
 					console.log("Drag start cancelled by callback");
 					this.resetDragState(); // Reset includes hasMovedBeyondThreshold
@@ -356,7 +354,7 @@ export class DragManager extends Component {
 			if (elementUnderPointer) {
 				dropTarget = elementUnderPointer.closest(
 					this.options.dropZoneSelector
-				) as HTMLElement;
+				);
 			}
 		}
 
@@ -458,7 +456,7 @@ export class DragManager extends Component {
 		if (elementUnderPointer) {
 			potentialDropTarget = elementUnderPointer.closest(
 				this.options.dropZoneSelector
-			) as HTMLElement;
+			);
 		}
 
 		// Check if the highlighted target has changed

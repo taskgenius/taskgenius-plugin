@@ -27,7 +27,7 @@ export const emitWorkspaceSwitched = (app: App, workspaceId: string) => {
 	coreEmit(app, UIEvents.WORKSPACE_SWITCHED, {
 		workspaceId,
 		seq: Seq.next(),
-	} as WorkspaceEventPayload);
+	});
 };
 
 export const emitWorkspaceOverridesSaved = (
@@ -39,21 +39,21 @@ export const emitWorkspaceOverridesSaved = (
 		workspaceId,
 		changedKeys,
 		seq: Seq.next(),
-	} as WorkspaceEventPayload);
+	});
 };
 
 export const emitWorkspaceReset = (app: App, workspaceId: string) => {
 	coreEmit(app, UIEvents.WORKSPACE_RESET, {
 		workspaceId,
 		seq: Seq.next(),
-	} as WorkspaceEventPayload);
+	});
 };
 
 export const emitDefaultWorkspaceChanged = (app: App, workspaceId: string) => {
 	coreEmit(app, UIEvents.DEFAULT_WORKSPACE_CHANGED, {
 		workspaceId,
 		seq: Seq.next(),
-	} as WorkspaceEventPayload);
+	});
 };
 
 export const emitWorkspaceCreated = (
@@ -65,7 +65,7 @@ export const emitWorkspaceCreated = (
 		workspaceId,
 		baseId,
 		seq: Seq.next(),
-	} as WorkspaceEventPayload);
+	});
 };
 
 // -------- fluent Cross-View Event Payloads --------
@@ -94,7 +94,7 @@ export const emitSidebarSelectionChanged = (
 	coreEmit(app, UIEvents.SIDEBAR_SELECTION_CHANGED, {
 		...payload,
 		seq: Seq.next(),
-	} as SidebarSelectionPayload);
+	});
 };
 
 export const emitTaskSelected = (
@@ -104,7 +104,7 @@ export const emitTaskSelected = (
 	coreEmit(app, UIEvents.TASK_SELECTED, {
 		...payload,
 		seq: Seq.next(),
-	} as TaskSelectionPayload);
+	});
 };
 
 // Subscribers
@@ -126,7 +126,7 @@ export const emitWorkspaceDeleted = (app: App, workspaceId: string) => {
 	coreEmit(app, UIEvents.WORKSPACE_DELETED, {
 		workspaceId,
 		seq: Seq.next(),
-	} as WorkspaceEventPayload);
+	});
 };
 
 export const emitWorkspaceRenamed = (
@@ -138,7 +138,7 @@ export const emitWorkspaceRenamed = (
 		workspaceId,
 		newName,
 		seq: Seq.next(),
-	} as WorkspaceEventPayload);
+	});
 };
 
 // Event subscribers

@@ -31,7 +31,7 @@ export class DailyHabitCard extends HabitCard {
 
 		const titleDiv = header.createDiv({ cls: "card-title" });
 		const iconEl = titleDiv.createSpan({ cls: "habit-icon" });
-		setIcon(iconEl, (this.habit.icon as string) || "dice"); // Use default icon 'dice' if none provided
+		setIcon(iconEl, this.habit.icon || "dice"); // Use default icon 'dice' if none provided
 
 		// Add completion text indicator if defined
 		const titleText = this.habit.completionText

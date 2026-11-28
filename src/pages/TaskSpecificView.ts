@@ -25,7 +25,6 @@ import { t } from "@/translations/helper";
 import {
 	getViewSettingOrDefault,
 	ViewMode,
-	TwoColumnSpecificConfig,
 } from "@/common/setting-definition";
 import { filterTasks } from "@/utils/task/task-filter-utils";
 import {
@@ -271,14 +270,9 @@ export class TaskSpecificView extends ItemView {
 
 		this.createActionButtons(); // Keep details toggle and quick capture
 
-		(this.leaf.tabHeaderStatusContainerEl as HTMLElement)?.empty();
-		(this.leaf.tabHeaderEl as HTMLElement)?.toggleClass(
-			"task-genius-tab-header",
-			true,
-		);
-		this.tabActionButton = (
-			this.leaf.tabHeaderStatusContainerEl as HTMLElement
-		)?.createSpan(
+		this.leaf.tabHeaderStatusContainerEl?.empty();
+		this.leaf.tabHeaderEl?.toggleClass("task-genius-tab-header", true);
+		this.tabActionButton = this.leaf.tabHeaderStatusContainerEl?.createSpan(
 			{
 				cls: "task-genius-action-btn",
 			},
@@ -458,10 +452,7 @@ export class TaskSpecificView extends ItemView {
 					if (realTask) {
 						this.handleTaskContextMenu(ev, realTask);
 					} else {
-						this.handleTaskContextMenu(
-							ev,
-							event as unknown as Task,
-						);
+						this.handleTaskContextMenu(ev, event);
 					}
 				},
 			},
@@ -580,9 +571,7 @@ export class TaskSpecificView extends ItemView {
 							this.liveFilterState &&
 							popover.taskFilterComponent
 						) {
-							// 使用类型断言解决非空问题
-							const filterState = this
-								.liveFilterState as RootFilterState;
+							const filterState = this.liveFilterState;
 							popover.taskFilterComponent.loadFilterState(
 								filterState,
 							);
@@ -730,8 +719,7 @@ export class TaskSpecificView extends ItemView {
 			// Get or create TwoColumnView component
 			if (!this.twoColumnViewComponents.has(viewId)) {
 				// Create a new TwoColumnView component
-				const twoColumnConfig =
-					viewConfig.specificConfig as TwoColumnSpecificConfig;
+				const twoColumnConfig = viewConfig.specificConfig;
 				const twoColumnComponent = new TaskPropertyTwoColumnView(
 					this.rootContainerEl,
 					this.app,

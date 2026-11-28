@@ -282,7 +282,7 @@ export class TaskRendererComponent extends Component {
 
 						const markdownRenderer = new MarkdownRendererComponent(
 							this.app,
-							labelDiv as HTMLElement,
+							labelDiv,
 							sourcePath,
 							true
 						);

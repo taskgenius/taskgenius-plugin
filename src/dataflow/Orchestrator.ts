@@ -22,7 +22,6 @@ import { getConfig } from "../common/task-parser-config";
 import { parseFileMeta } from "./parsers/FileMetaEntry";
 import { ConfigurableTaskParser } from "./core/ConfigurableTaskParser";
 import { TimeParsingService } from "../services/time-parsing-service";
-import type { EnhancedTimeParsingConfig } from "../types/time-parsing";
 import { scopesForFields } from "./cache/scope-map";
 
 /**
@@ -208,29 +207,28 @@ export class DataflowOrchestrator {
 
 		// Initialize TimeParsingService with plugin settings
 		this.timeParsingService = new TimeParsingService(
-			this.plugin.settings?.timeParsing ||
-				({
-					enabled: true,
-					supportedLanguages: ["en", "zh"],
-					dateKeywords: {
-						start: ["start", "begin", "from"],
-						due: ["due", "deadline", "by", "until"],
-						scheduled: ["scheduled", "on", "at"],
-					},
-					removeOriginalText: true,
-					perLineProcessing: true,
-					realTimeReplacement: true,
-					timePatterns: {
-						singleTime: [],
-						timeRange: [],
-						rangeSeparators: ["-", "~", "～"],
-					},
-					timeDefaults: {
-						preferredFormat: "24h",
-						defaultPeriod: "AM",
-						midnightCrossing: "next-day",
-					},
-				} as EnhancedTimeParsingConfig),
+			this.plugin.settings?.timeParsing || {
+				enabled: true,
+				supportedLanguages: ["en", "zh"],
+				dateKeywords: {
+					start: ["start", "begin", "from"],
+					due: ["due", "deadline", "by", "until"],
+					scheduled: ["scheduled", "on", "at"],
+				},
+				removeOriginalText: true,
+				perLineProcessing: true,
+				realTimeReplacement: true,
+				timePatterns: {
+					singleTime: [],
+					timeRange: [],
+					rangeSeparators: ["-", "~", "～"],
+				},
+				timeDefaults: {
+					preferredFormat: "24h",
+					defaultPeriod: "AM",
+					midnightCrossing: "next-day",
+				},
+			},
 		);
 
 		// Initialize FileSource (conditionally based on settings)
@@ -1409,9 +1407,8 @@ export class DataflowOrchestrator {
 
 			try {
 				// Configure worker manager with plugin settings
-				const taskWorkerManager = this.workerOrchestrator[
-					"taskWorkerManager"
-				] as TaskWorkerManager;
+				const taskWorkerManager =
+					this.workerOrchestrator["taskWorkerManager"];
 				if (taskWorkerManager) {
 					taskWorkerManager.updateSettings({
 						preferMetadataFormat:

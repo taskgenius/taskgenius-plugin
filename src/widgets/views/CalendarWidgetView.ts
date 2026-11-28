@@ -106,7 +106,7 @@ export class CalendarWidgetView extends BaseWidgetView<CalendarWidgetState> {
 						if (realTask) {
 							void this.openTask(realTask);
 						} else {
-							void this.openTask(event as unknown as Task);
+							void this.openTask(event);
 						}
 					},
 					persistViewMode: false,
@@ -138,7 +138,7 @@ export class CalendarWidgetView extends BaseWidgetView<CalendarWidgetState> {
 		await this.refreshTasks();
 
 		if (mode !== "compact" && mode !== "narrow") {
-			this.fullCalendar?.setView(this.state.viewMode as any);
+			this.fullCalendar?.setView(this.state.viewMode);
 		}
 
 		if (this.state.selectedDate && this.miniCalendar) {

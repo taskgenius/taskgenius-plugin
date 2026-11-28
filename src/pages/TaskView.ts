@@ -30,7 +30,6 @@ import { t } from "@/translations/helper";
 import {
 	getViewSettingOrDefault,
 	ViewMode,
-	TwoColumnSpecificConfig,
 } from "@/common/setting-definition";
 import { filterTasks } from "@/utils/task/task-filter-utils";
 import {
@@ -262,7 +261,7 @@ export class TaskView extends ItemView {
 						const firstVisible =
 							this.plugin.settings.viewConfiguration.find(
 								(v) => v.visible,
-							)?.id as ViewMode | undefined;
+							)?.id;
 						if (
 							firstVisible &&
 							firstVisible !== this.currentViewId
@@ -348,16 +347,11 @@ export class TaskView extends ItemView {
 
 		this.createActionButtons();
 
-		(this.leaf.tabHeaderStatusContainerEl as HTMLElement).empty();
+		this.leaf.tabHeaderStatusContainerEl.empty();
 
-		(this.leaf.tabHeaderEl as HTMLElement).toggleClass(
-			"task-genius-tab-header",
-			true,
-		);
+		this.leaf.tabHeaderEl.toggleClass("task-genius-tab-header", true);
 
-		this.tabActionButton = (
-			this.leaf.tabHeaderStatusContainerEl as HTMLElement
-		).createSpan(
+		this.tabActionButton = this.leaf.tabHeaderStatusContainerEl.createSpan(
 			{
 				cls: "task-genius-action-btn",
 			},
@@ -593,10 +587,7 @@ export class TaskView extends ItemView {
 					if (realTask) {
 						this.handleTaskContextMenu(ev, realTask);
 					} else {
-						this.handleTaskContextMenu(
-							ev,
-							event as unknown as Task,
-						);
+						this.handleTaskContextMenu(ev, event);
 					}
 				},
 			},
@@ -669,11 +660,11 @@ export class TaskView extends ItemView {
 	}
 
 	private createSidebarToggle() {
-		const toggleContainer = (
-			this.headerEl.find(".view-header-nav-buttons") as HTMLElement
-		)?.createDiv({
-			cls: "panel-toggle-container",
-		});
+		const toggleContainer = this.headerEl
+			.find(".view-header-nav-buttons")
+			?.createDiv({
+				cls: "panel-toggle-container",
+			});
 
 		if (!toggleContainer) {
 			console.error(
@@ -768,9 +759,7 @@ export class TaskView extends ItemView {
 							this.liveFilterState &&
 							popover.taskFilterComponent
 						) {
-							// 使用类型断言解决非空问题
-							const filterState = this
-								.liveFilterState as RootFilterState;
+							const filterState = this.liveFilterState;
 							popover.taskFilterComponent.loadFilterState(
 								filterState,
 							);
@@ -1037,8 +1026,7 @@ export class TaskView extends ItemView {
 			// Get or create TwoColumnView component
 			if (!this.twoColumnViewComponents.has(viewId)) {
 				// Create a new TwoColumnView component
-				const twoColumnConfig =
-					viewConfig.specificConfig as TwoColumnSpecificConfig;
+				const twoColumnConfig = viewConfig.specificConfig;
 				const twoColumnComponent = new TaskPropertyTwoColumnView(
 					this.rootContainerEl,
 					this.app,
@@ -1566,7 +1554,7 @@ export class TaskView extends ItemView {
 		if (!currentCfg?.visible) {
 			const firstVisible = this.plugin.settings.viewConfiguration.find(
 				(v) => v.visible,
-			)?.id as ViewMode | undefined;
+			)?.id;
 			if (firstVisible && firstVisible !== this.currentViewId) {
 				this.currentViewId = firstVisible;
 				this.sidebarComponent?.setViewMode(this.currentViewId);

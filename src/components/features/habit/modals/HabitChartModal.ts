@@ -128,12 +128,8 @@ export class HabitChartModal extends Modal {
 		});
 		// display: grid and gap come from .heatmap-container-calendar
 		const grid = root.createDiv({ cls: "heatmap-container-calendar" });
-		(
-			grid as HTMLDivElement
-		).style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-		(
-			grid as HTMLDivElement
-		).style.gridTemplateRows = `repeat(${rows}, auto)`;
+		grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+		grid.style.gridTemplateRows = `repeat(${rows}, auto)`;
 		return grid;
 	}
 

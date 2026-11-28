@@ -126,7 +126,7 @@ export class TGAgendaView<T = unknown> extends BaseView<T> {
 
 		// Calculate date range
 		const currentDate = this.context.adapter.create(
-			this.context.currentDate as unknown as Date,
+			this.context.currentDate,
 		);
 		const rangeStart = moment(currentDate as unknown as Date).startOf(
 			"day",
@@ -348,7 +348,7 @@ export class TGAgendaView<T = unknown> extends BaseView<T> {
 	 */
 	override getHeaderTitle(): string {
 		const currentDate = this.context.adapter.create(
-			this.context.currentDate as unknown as Date,
+			this.context.currentDate,
 		);
 		const start = moment(currentDate as unknown as Date);
 		const end = start.clone().add(this.daysToShow - 1, "days");

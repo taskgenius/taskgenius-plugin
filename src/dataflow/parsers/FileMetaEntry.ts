@@ -17,7 +17,7 @@ export async function parseFileMeta(
   const fileCache = plugin.app.metadataCache.getFileCache(file);
   if (!fileCache) return [];
 
-  const fileContent = await plugin.app.vault.cachedRead(file as any);
+  const fileContent = await plugin.app.vault.cachedRead(file);
   
   // Create parser with project detection disabled (pass undefined for detection methods)
   const parser = new FileMetadataTaskParser(

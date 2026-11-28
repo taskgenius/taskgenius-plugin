@@ -1,12 +1,4 @@
-import {
-	App,
-	Component,
-	Menu,
-	setIcon,
-	Keymap,
-	Platform,
-	Workspace,
-} from "obsidian";
+import { App, Component, Menu, setIcon, Keymap, Platform } from "obsidian";
 import { Task } from "@/types/task";
 import { MarkdownRendererComponent } from "@/components/ui/renderers/MarkdownRenderer";
 
@@ -172,12 +164,9 @@ export class TaskListItemComponent extends Component {
 		// Register selection change listener
 		if (this.selectionManager) {
 			this.registerEvent(
-				(this.app.workspace as Workspace).on(
-					"task-genius:selection-changed",
-					() => {
-						this.updateSelectionVisualState();
-					}
-				)
+				this.app.workspace.on("task-genius:selection-changed", () => {
+					this.updateSelectionVisualState();
+				})
 			);
 
 			// Setup long press detection for mobile

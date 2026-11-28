@@ -5,18 +5,7 @@ import {
 	moment,
 	TFile,
 } from "obsidian";
-import {
-	HabitProps,
-	ScheduledHabitProps,
-	DailyHabitProps,
-	CountHabitProps,
-	MappingHabitProps,
-	BaseHabitData,
-	BaseDailyHabitData,
-	BaseCountHabitData,
-	BaseScheduledHabitData,
-	BaseMappingHabitData,
-} from "../types/habit-card";
+import { HabitProps, BaseHabitData } from "../types/habit-card";
 import TaskProgressBarPlugin from "../index"; // Assuming HabitTracker is the main plugin class
 import {
 	createDailyNote,
@@ -157,7 +146,7 @@ export class HabitManager extends Component {
 		return baseHabits.map((baseHabit) => {
 			switch (baseHabit.type) {
 				case "daily": {
-					const dailyHabit = baseHabit as BaseDailyHabitData;
+					const dailyHabit = baseHabit;
 					return {
 						id: dailyHabit.id,
 						name: dailyHabit.name,
@@ -169,11 +158,11 @@ export class HabitManager extends Component {
 						type: dailyHabit.type,
 						completionText: dailyHabit.completionText,
 						completions: {},
-					} as DailyHabitProps;
+					};
 				}
 
 				case "count": {
-					const countHabit = baseHabit as BaseCountHabitData;
+					const countHabit = baseHabit;
 					return {
 						id: countHabit.id,
 						name: countHabit.name,
@@ -188,11 +177,11 @@ export class HabitManager extends Component {
 						notice: countHabit.notice,
 						countUnit: countHabit.countUnit,
 						completions: {},
-					} as CountHabitProps;
+					};
 				}
 
 				case "scheduled": {
-					const scheduledHabit = baseHabit as BaseScheduledHabitData;
+					const scheduledHabit = baseHabit;
 					return {
 						id: scheduledHabit.id,
 						name: scheduledHabit.name,
@@ -202,11 +191,11 @@ export class HabitManager extends Component {
 						events: scheduledHabit.events,
 						propertiesMap: scheduledHabit.propertiesMap,
 						completions: {},
-					} as ScheduledHabitProps;
+					};
 				}
 
 				case "mapping": {
-					const mappingHabit = baseHabit as BaseMappingHabitData;
+					const mappingHabit = baseHabit;
 					return {
 						id: mappingHabit.id,
 						name: mappingHabit.name,
@@ -218,7 +207,7 @@ export class HabitManager extends Component {
 						type: mappingHabit.type,
 						mapping: mappingHabit.mapping,
 						completions: {},
-					} as MappingHabitProps;
+					};
 				}
 			}
 		});
@@ -264,7 +253,7 @@ export class HabitManager extends Component {
 					switch (habit.type) {
 						case "scheduled": {
 							// Handle scheduled habits (journey habits)
-							const scheduledHabit = habit as ScheduledHabitProps;
+							const scheduledHabit = habit;
 							const eventMap = habit.propertiesMap || {};
 							if (!scheduledHabit.completions[date])
 								scheduledHabit.completions[date] = {};
@@ -275,16 +264,15 @@ export class HabitManager extends Component {
 							] of Object.entries(eventMap)) {
 								if (
 									propertyKey &&
-									hasValue(frontmatter[propertyKey as string])
+									hasValue(frontmatter[propertyKey])
 								) {
-									const value =
-										frontmatter[propertyKey as string];
+									const value = frontmatter[propertyKey];
 									// 只有当值不为空时才添加到completions
 									if (hasValue(value)) {
 										// Store the raw value or format it as needed
 										scheduledHabit.completions[date][
 											eventName
-										] = value as any;
+										] = value;
 									}
 								}
 							}
@@ -293,7 +281,7 @@ export class HabitManager extends Component {
 
 						case "daily": {
 							// Handle daily habits with custom completion text
-							const dailyHabit = habit as DailyHabitProps;
+							const dailyHabit = habit;
 
 							if (
 								habit.property &&
@@ -323,7 +311,7 @@ export class HabitManager extends Component {
 
 						case "count": {
 							// Handle count habits
-							const countHabit = habit as CountHabitProps;
+							const countHabit = habit;
 							if (
 								countHabit.property &&
 								hasValue(frontmatter[countHabit.property])
@@ -340,7 +328,7 @@ export class HabitManager extends Component {
 
 						case "mapping": {
 							// Handle mapping habits
-							const mappingHabit = habit as MappingHabitProps;
+							const mappingHabit = habit;
 							if (
 								mappingHabit.property &&
 								hasValue(frontmatter[mappingHabit.property])
@@ -459,7 +447,7 @@ export class HabitManager extends Component {
 			switch (habitClone.type) {
 				case "scheduled": {
 					// Handle scheduled habits (journey habits)
-					const scheduledHabit = habitClone as ScheduledHabitProps;
+					const scheduledHabit = habitClone;
 					const eventMap = habitClone.propertiesMap || {};
 					if (!scheduledHabit.completions[dateStr])
 						scheduledHabit.completions[dateStr] = {};
@@ -470,11 +458,10 @@ export class HabitManager extends Component {
 					)) {
 						if (
 							propertyKey &&
-							hasValue(cache.frontmatter?.[propertyKey as string])
+							hasValue(cache.frontmatter?.[propertyKey])
 						) {
 							const newValue =
-								cache.frontmatter?.[propertyKey as string] ??
-								"";
+								cache.frontmatter?.[propertyKey] ?? "";
 							if (
 								hasValue(newValue) &&
 								scheduledHabit.completions[dateStr][
@@ -482,7 +469,7 @@ export class HabitManager extends Component {
 								] !== newValue
 							) {
 								scheduledHabit.completions[dateStr][eventName] =
-									newValue as any;
+									newValue;
 								eventChanged = true;
 							} else if (
 								!hasValue(newValue) &&
@@ -511,7 +498,7 @@ export class HabitManager extends Component {
 
 				case "daily": {
 					// Handle daily habits with custom completion text
-					const dailyHabit = habitClone as DailyHabitProps;
+					const dailyHabit = habitClone;
 					let foundDailyProperty = false;
 
 					if (
@@ -556,7 +543,7 @@ export class HabitManager extends Component {
 
 				case "count": {
 					// Handle count habits
-					const countHabit = habitClone as CountHabitProps;
+					const countHabit = habitClone;
 					let foundCountProperty = false;
 
 					if (
@@ -591,7 +578,7 @@ export class HabitManager extends Component {
 
 				case "mapping": {
 					// Handle mapping habits
-					const mappingHabit = habitClone as MappingHabitProps;
+					const mappingHabit = habitClone;
 					let foundMappingProperty = false;
 
 					if (
@@ -739,13 +726,11 @@ export class HabitManager extends Component {
 												undefined &&
 											completion?.[eventName] !== ""
 										) {
-											frontmatter[propertyKey as string] =
+											frontmatter[propertyKey] =
 												completion[eventName];
 										} else {
 											// 如果completion不存在，事件名缺失或值为空字符串，删除该属性
-											delete frontmatter[
-												propertyKey as string
-											];
+											delete frontmatter[propertyKey];
 										}
 									}
 								}
@@ -754,8 +739,7 @@ export class HabitManager extends Component {
 
 							case "daily": {
 								// Handle daily habits with custom completion text
-								const dailyHabit =
-									updatedHabit as DailyHabitProps;
+								const dailyHabit = updatedHabit;
 
 								if (dailyHabit.property) {
 									const keyToUpdate = dailyHabit.property; // Update the primary property
@@ -796,8 +780,7 @@ export class HabitManager extends Component {
 							}
 
 							case "count": {
-								const countHabit =
-									updatedHabit as CountHabitProps;
+								const countHabit = updatedHabit;
 								// Handle count habits
 								if (countHabit.property) {
 									const keyToUpdate = countHabit.property; // Update the primary property
@@ -818,8 +801,7 @@ export class HabitManager extends Component {
 
 							case "mapping": {
 								// Handle mapping habits
-								const mappingHabit =
-									updatedHabit as MappingHabitProps;
+								const mappingHabit = updatedHabit;
 								if (mappingHabit.property) {
 									const keyToUpdate = mappingHabit.property; // Update the primary property
 

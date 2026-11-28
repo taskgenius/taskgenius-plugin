@@ -7,13 +7,7 @@ import {
 	ButtonComponent,
 	ExtraButtonComponent,
 } from "obsidian";
-import {
-	HabitProps,
-	DailyHabitProps,
-	CountHabitProps,
-	ScheduledHabitProps,
-	MappingHabitProps,
-} from "@/types/habit-card"; // Assuming types are in src/types
+import { HabitProps } from "@/types/habit-card"; // Assuming types are in src/types
 import TaskProgressBarPlugin from "@/index";
 import {
 	DailyHabitCard,
@@ -151,7 +145,7 @@ export class Habit extends Component {
 		switch (habit.type) {
 			case "daily": {
 				const dailyCard = new DailyHabitCard(
-					habit as DailyHabitProps,
+					habit,
 					container,
 					this.plugin
 				);
@@ -160,7 +154,7 @@ export class Habit extends Component {
 			}
 			case "count": {
 				const countCard = new CountHabitCard(
-					habit as CountHabitProps,
+					habit,
 					container,
 					this.plugin
 				);
@@ -169,7 +163,7 @@ export class Habit extends Component {
 			}
 			case "scheduled": {
 				const scheduledCard = new ScheduledHabitCard(
-					habit as ScheduledHabitProps,
+					habit,
 					container,
 					this.plugin
 				);
@@ -178,7 +172,7 @@ export class Habit extends Component {
 			}
 			case "mapping": {
 				const mappingCard = new MappingHabitCard(
-					habit as MappingHabitProps,
+					habit,
 					container,
 					this.plugin
 				);

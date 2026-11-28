@@ -281,7 +281,7 @@ export function updateProgressBarInElement({
 						const checkbox = createEl("input", {
 							cls: "task-list-item-checkbox",
 							type: "checkbox",
-						}) as HTMLInputElement;
+						});
 
 						// Set checkbox checked state based on completion mark
 						const completedMarks =
@@ -596,7 +596,7 @@ class ProgressBar extends Component {
 				const checkbox = createEl("input", {
 					cls: "task-list-item-checkbox",
 					type: "checkbox",
-				}) as HTMLInputElement;
+				});
 
 				// Set checkbox checked state based on completion mark
 				const completedMarks =

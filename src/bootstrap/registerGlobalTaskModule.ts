@@ -1,5 +1,4 @@
 import type TaskProgressBarPlugin from "../index";
-import { EditorView } from "@codemirror/view";
 import { QuickCaptureModal } from "../components/features/quick-capture/modals/QuickCaptureModalWithSwitch";
 import { MinimalQuickCaptureModal } from "../components/features/quick-capture/modals/MinimalQuickCaptureModalWithSwitch";
 import {
@@ -42,7 +41,7 @@ export function registerGlobalTaskCommands(
 		id: "toggle-task-filter",
 		name: t("Toggle task filter panel"),
 		editorCallback: (editor) => {
-			const view = editor.cm as EditorView;
+			const view = editor.cm;
 			if (!view) {
 				return;
 			}

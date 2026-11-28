@@ -57,7 +57,7 @@ export class TreeItemRenderer<T> extends Component {
 			classPrefix: config.classPrefix || "tree",
 			showToggle: config.showToggle !== false,
 			enableSelection: config.enableSelection !== false
-		} as Required<TreeItemRendererConfig<T>>;
+		};
 	}
 	
 	onload(): void {

@@ -300,7 +300,7 @@ export class TaskFilterComponent extends Component {
 				groupData.groupCondition = selectedValue;
 				this.saveStateToLocalStorage();
 				this.updateFilterConjunctions(
-					newGroupEl.querySelector(".filters-list") as HTMLElement,
+					newGroupEl.querySelector(".filters-list"),
 					selectedValue,
 				);
 			})
@@ -646,7 +646,7 @@ export class TaskFilterComponent extends Component {
 				this.saveStateToLocalStorage();
 				newFilterEl.remove();
 				this.updateFilterConjunctions(
-					newFilterEl.parentElement as HTMLElement,
+					newFilterEl.parentElement,
 					groupData.groupCondition,
 				);
 			});

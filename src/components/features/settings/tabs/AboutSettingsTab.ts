@@ -121,15 +121,7 @@ export function renderAboutSettingsTab(
 				settingTab.plugin.settings.taskStatuses
 			)) {
 				const iconEl = el.createSpan();
-				setIcon(
-					iconEl,
-					status as
-						| "notStarted"
-						| "inProgress"
-						| "completed"
-						| "abandoned"
-						| "planned"
-				);
+				setIcon(iconEl, status);
 			}
 			const tgIconEl = el.createSpan();
 			setIcon(tgIconEl, "task-genius");

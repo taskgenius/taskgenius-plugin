@@ -149,7 +149,7 @@ export function clearAllMarks(markdown: string): string {
 			);
 		// Create a string of escaped date/completion symbols for the lookahead
 		const escapedOtherSymbols = symbolsToRemove
-			.map((s) => s!.replace(/[.*+?^${}()|[\\\]]/g, "\\$&"))
+			.map((s) => s.replace(/[.*+?^${}()|[\\\]]/g, "\\$&"))
 			.join("");
 
 		// Add escaped non-date symbols to lookahead

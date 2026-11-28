@@ -12,10 +12,7 @@ import { KanbanComponent } from "@/components/features/kanban/kanban";
 import { GanttComponent } from "@/components/features/gantt/gantt";
 import { ViewComponentManager } from "@/components/ui/behavior/ViewComponentManager";
 import { TaskPropertyTwoColumnView } from "@/components/features/task/view/TaskPropertyTwoColumnView";
-import {
-	getViewSettingOrDefault,
-	TwoColumnSpecificConfig,
-} from "@/common/setting-definition";
+import { getViewSettingOrDefault } from "@/common/setting-definition";
 import { filterTasks } from "@/utils/task/task-filter-utils";
 import { RootFilterState } from "@/components/features/task/filter/ViewTaskFilter";
 import { QuickCaptureModal } from "@/components/features/quick-capture/modals/QuickCaptureModalWithSwitch";
@@ -514,7 +511,7 @@ export class FluentComponentManager extends Component {
 		}
 
 		// Get view configuration
-		const viewConfig = getViewSettingOrDefault(this.plugin, viewId as any);
+		const viewConfig = getViewSettingOrDefault(this.plugin, viewId);
 
 		let targetComponent: ManagedViewComponent | null = null;
 		let modeForComponent: string = viewId;
@@ -522,8 +519,7 @@ export class FluentComponentManager extends Component {
 		// Handle TwoColumn views
 		if (viewConfig.specificConfig?.viewType === "twocolumn") {
 			if (!this.twoColumnViewComponents.has(viewId)) {
-				const twoColumnConfig =
-					viewConfig.specificConfig as TwoColumnSpecificConfig;
+				const twoColumnConfig = viewConfig.specificConfig;
 				const twoColumnComponent = new TaskPropertyTwoColumnView(
 					this.contentArea,
 					this.app,
@@ -558,9 +554,8 @@ export class FluentComponentManager extends Component {
 
 			// Check if it's a special view managed by ViewComponentManager
 			if (this.viewComponentManager.isSpecialView(viewId)) {
-				targetComponent = this.viewComponentManager.showComponent(
-					viewId
-				) as ManagedViewComponent | null;
+				targetComponent =
+					this.viewComponentManager.showComponent(viewId);
 			} else if (
 				specificViewType === "forecast" ||
 				viewId === "forecast"
@@ -705,12 +700,7 @@ export class FluentComponentManager extends Component {
 				}
 
 				targetComponent.updateTasks(
-					filterTasks(
-						tasks,
-						viewId as any,
-						this.plugin,
-						filterOptions
-					)
+					filterTasks(tasks, viewId, this.plugin, filterOptions)
 				);
 			}
 
@@ -766,7 +756,7 @@ export class FluentComponentManager extends Component {
 					this.contentComponent.setTopNavigation(this.topNavigation);
 				}
 
-				this.contentComponent.setViewMode(viewId as any);
+				this.contentComponent.setViewMode(viewId);
 				this.contentComponent.setIsTreeView(viewMode === "tree");
 
 				console.log(
@@ -1204,10 +1194,7 @@ export class FluentComponentManager extends Component {
 		selectedProject?: string | null
 	): ViewMode[] {
 		// Check for special two-column views
-		const viewConfig = getViewSettingOrDefault(
-			this.plugin,
-			viewId as ViewMode
-		);
+		const viewConfig = getViewSettingOrDefault(this.plugin, viewId);
 		if (viewConfig?.specificConfig?.viewType === "twocolumn") {
 			return [];
 		}

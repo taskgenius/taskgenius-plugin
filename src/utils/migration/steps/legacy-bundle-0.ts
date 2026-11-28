@@ -104,14 +104,14 @@ export function applyLegacyBundle(
 	// Note: this is byte-equivalent to FluentIntegration.ts:176-205 minus the
 	// final saveSettings() call (registry handles persistence).
 	if (!settings.fluentView) {
-		settings.fluentView = { enableFluent: false } as any;
+		settings.fluentView = { enableFluent: false };
 		details.push("Initialized fluentView with default { enableFluent: false }");
 		changed = true;
 	}
-	if (!settings.fluentView!.workspaces) {
-		settings.fluentView!.workspaces = [
+	if (!settings.fluentView.workspaces) {
+		settings.fluentView.workspaces = [
 			{ id: "default", name: "Default", color: "#3498db" },
-		] as any;
+		];
 		details.push("Added default fluentView workspace");
 		changed = true;
 	}

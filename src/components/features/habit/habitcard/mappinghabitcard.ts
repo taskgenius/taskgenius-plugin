@@ -32,7 +32,7 @@ export class MappingHabitCard extends HabitCard {
 		const header = card.createDiv({ cls: "card-header" });
 		const titleDiv = header.createDiv({ cls: "card-title" });
 		const iconEl = titleDiv.createSpan({ cls: "habit-icon" });
-		setIcon(iconEl, (this.habit.icon as string) || "smile-plus"); // Better default icon
+		setIcon(iconEl, this.habit.icon || "smile-plus"); // Better default icon
 		titleDiv.createSpan({ text: this.habit.name, cls: "habit-name" });
 
 		const contentWrapper = card.createDiv({ cls: "card-content-wrapper" });

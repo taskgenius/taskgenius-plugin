@@ -322,7 +322,7 @@ export class GanttComponent extends Component {
 		const view = this.plugin.settings.viewConfiguration.find(v => v.id === this.viewId);
 		let base: Partial<GanttSpecificConfig> = {};
 		if (view && view.specificConfig && view.specificConfig.viewType === "gantt") {
-			base = view.specificConfig as GanttSpecificConfig;
+			base = view.specificConfig;
 		} else {
 			const def = this.plugin.settings.viewConfiguration.find(v => v.id === "gantt");
 			base = (def?.specificConfig as GanttSpecificConfig) || ({} as any);
@@ -596,7 +596,7 @@ export class GanttComponent extends Component {
 			} else if (taskStart && !taskDue) {
 				if (startX !== undefined) {
 					endX = this.dateHelper.dateToX(
-						this.dateHelper.addDays(new Date(taskStart!), 1),
+						this.dateHelper.addDays(new Date(taskStart), 1),
 						this.startDate!,
 						this.dayWidth
 					);
@@ -633,8 +633,8 @@ export class GanttComponent extends Component {
 			MIN_ROWS_DISPLAY * ROW_HEIGHT
 		);
 		const totalDays = this.dateHelper.daysBetween(
-			this.startDate!,
-			this.endDate!
+			this.startDate,
+			this.endDate
 		);
 		this.totalWidth = totalDays * this.dayWidth;
 	}
@@ -980,7 +980,7 @@ export class GanttComponent extends Component {
 		// Update visible start date based on scroll
 		const daysScrolled = scrollLeft / Math.max(1, this.dayWidth);
 		this.visibleStartDate = this.dateHelper.addDays(
-			this.startDate!,
+			this.startDate,
 			daysScrolled
 		);
 
@@ -1014,7 +1014,7 @@ export class GanttComponent extends Component {
 		// Date under the cursor before zoom
 		const timeAtCursor = this.dateHelper.xToDate(
 			scrollLeftBeforeZoom + cursorX,
-			this.startDate!,
+			this.startDate,
 			this.dayWidth
 		);
 
@@ -1028,7 +1028,7 @@ export class GanttComponent extends Component {
 		if (timeAtCursor) {
 			const xAtCursorNew = this.dateHelper.dateToX(
 				timeAtCursor,
-				this.startDate!,
+				this.startDate,
 				this.dayWidth
 			);
 			newScrollLeft = xAtCursorNew - cursorX;
@@ -1096,7 +1096,7 @@ export class GanttComponent extends Component {
 		// Update visible dates based on the scroll *target*
 		const daysScrolled = targetScrollLeft / Math.max(1, this.dayWidth);
 		this.visibleStartDate = this.dateHelper.addDays(
-			this.startDate!, // Use non-null assertion as startDate should exist
+			this.startDate,
 			daysScrolled
 		);
 		this.visibleEndDate = this.calculateVisibleEndDate(); // Recalculate based on new start

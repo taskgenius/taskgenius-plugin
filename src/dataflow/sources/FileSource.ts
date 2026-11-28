@@ -139,7 +139,7 @@ export class FileSource {
 		this.eventRefs.push(
 			on(
 				this.app,
-				"task-genius:file-metadata-changed" as any,
+				"task-genius:file-metadata-changed",
 				(payload) => {
 					if (payload?.path) {
 						this.handleFileMetadataChange(payload.path);
@@ -151,7 +151,7 @@ export class FileSource {
 		this.eventRefs.push(
 			on(
 				this.app,
-				"task-genius:file-content-changed" as any,
+				"task-genius:file-content-changed",
 				(payload) => {
 					if (payload?.path) {
 						this.handleFileContentChange(payload.path);

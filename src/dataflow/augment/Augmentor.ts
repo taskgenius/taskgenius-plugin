@@ -203,7 +203,7 @@ export class Augmentor {
 		return {
 			...task,
 			metadata: enhancedMetadata,
-		} as Task;
+		};
 	}
 
 	/**

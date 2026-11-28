@@ -564,10 +564,7 @@ export class ViewConfigModal extends Modal {
 						this.viewConfig.specificConfig?.viewType === "calendar"
 					) {
 						initialValue =
-							(
-								this.viewConfig
-									.specificConfig as CalendarSpecificConfig
-							).firstDayOfWeek ?? -1;
+							this.viewConfig.specificConfig.firstDayOfWeek ?? -1;
 					}
 					dropdown.setValue(String(initialValue));
 
@@ -586,10 +583,8 @@ export class ViewConfigModal extends Modal {
 								firstDayOfWeek: newFirstDayOfWeek,
 							};
 						} else {
-							(
-								this.viewConfig
-									.specificConfig as CalendarSpecificConfig
-							).firstDayOfWeek = newFirstDayOfWeek;
+							this.viewConfig.specificConfig.firstDayOfWeek =
+								newFirstDayOfWeek;
 						}
 						this.checkForChanges();
 					});
@@ -622,10 +617,7 @@ export class ViewConfigModal extends Modal {
 								hideWeekends: value,
 							};
 						} else {
-							(
-								this.viewConfig
-									.specificConfig as CalendarSpecificConfig
-							).hideWeekends = value;
+							this.viewConfig.specificConfig.hideWeekends = value;
 						}
 						this.checkForChanges();
 					});
@@ -668,10 +660,8 @@ export class ViewConfigModal extends Modal {
 									groupBy: value as any,
 								};
 							} else {
-								(
-									this.viewConfig
-										.specificConfig as KanbanSpecificConfig
-								).groupBy = value as any;
+								this.viewConfig.specificConfig.groupBy =
+									value as any;
 							}
 							this.checkForChanges();
 							// Refresh the modal to show/hide custom columns settings
@@ -685,7 +675,7 @@ export class ViewConfigModal extends Modal {
 				.addToggle((toggle) => {
 					toggle.setValue(
 						(this.viewConfig.specificConfig as KanbanSpecificConfig)
-							?.showCheckbox as boolean,
+							?.showCheckbox,
 					);
 					toggle.onChange((value) => {
 						if (
@@ -701,10 +691,7 @@ export class ViewConfigModal extends Modal {
 								groupBy: "status",
 							};
 						} else {
-							(
-								this.viewConfig
-									.specificConfig as KanbanSpecificConfig
-							).showCheckbox = value;
+							this.viewConfig.specificConfig.showCheckbox = value;
 						}
 						this.checkForChanges();
 					});
@@ -716,7 +703,7 @@ export class ViewConfigModal extends Modal {
 				.addToggle((toggle) => {
 					toggle.setValue(
 						(this.viewConfig.specificConfig as KanbanSpecificConfig)
-							?.hideEmptyColumns as boolean,
+							?.hideEmptyColumns,
 					);
 					toggle.onChange((value) => {
 						if (
@@ -732,10 +719,8 @@ export class ViewConfigModal extends Modal {
 								groupBy: "status",
 							};
 						} else {
-							(
-								this.viewConfig
-									.specificConfig as KanbanSpecificConfig
-							).hideEmptyColumns = value;
+							this.viewConfig.specificConfig.hideEmptyColumns =
+								value;
 						}
 						this.checkForChanges();
 					});
@@ -774,10 +759,8 @@ export class ViewConfigModal extends Modal {
 									groupBy: "status",
 								};
 							} else {
-								(
-									this.viewConfig
-										.specificConfig as KanbanSpecificConfig
-								).defaultSortField = value as any;
+								this.viewConfig.specificConfig.defaultSortField =
+									value as any;
 							}
 							this.checkForChanges();
 						});
@@ -811,10 +794,8 @@ export class ViewConfigModal extends Modal {
 									groupBy: "status",
 								};
 							} else {
-								(
-									this.viewConfig
-										.specificConfig as KanbanSpecificConfig
-								).defaultSortOrder = value as any;
+								this.viewConfig.specificConfig.defaultSortOrder =
+									value as any;
 							}
 							this.checkForChanges();
 						});
@@ -1072,10 +1053,7 @@ export class ViewConfigModal extends Modal {
 						this.viewConfig.specificConfig?.viewType === "forecast"
 					) {
 						initialValue =
-							(
-								this.viewConfig
-									.specificConfig as ForecastSpecificConfig
-							).firstDayOfWeek ?? -1;
+							this.viewConfig.specificConfig.firstDayOfWeek ?? -1;
 					}
 					dropdown.setValue(String(initialValue));
 
@@ -1094,10 +1072,8 @@ export class ViewConfigModal extends Modal {
 								firstDayOfWeek: newFirstDayOfWeek,
 							};
 						} else {
-							(
-								this.viewConfig
-									.specificConfig as ForecastSpecificConfig
-							).firstDayOfWeek = newFirstDayOfWeek;
+							this.viewConfig.specificConfig.firstDayOfWeek =
+								newFirstDayOfWeek;
 						}
 						this.checkForChanges();
 					});
@@ -1130,10 +1106,7 @@ export class ViewConfigModal extends Modal {
 								hideWeekends: value,
 							};
 						} else {
-							(
-								this.viewConfig
-									.specificConfig as ForecastSpecificConfig
-							).hideWeekends = value;
+							this.viewConfig.specificConfig.hideWeekends = value;
 						}
 						this.checkForChanges();
 					});
@@ -1178,10 +1151,8 @@ export class ViewConfigModal extends Modal {
 								},
 							};
 						} else {
-							(
-								this.viewConfig
-									.specificConfig as QuadrantSpecificConfig
-							).usePriorityForClassification = value;
+							this.viewConfig.specificConfig.usePriorityForClassification =
+								value;
 						}
 						this.checkForChanges();
 						// Refresh the modal to show/hide relevant settings
@@ -1215,10 +1186,8 @@ export class ViewConfigModal extends Modal {
 									this.viewConfig.specificConfig?.viewType ===
 									"quadrant"
 								) {
-									(
-										this.viewConfig
-											.specificConfig as QuadrantSpecificConfig
-									).urgentPriorityThreshold = value;
+									this.viewConfig.specificConfig.urgentPriorityThreshold =
+										value;
 									this.checkForChanges();
 								}
 							});
@@ -1243,10 +1212,8 @@ export class ViewConfigModal extends Modal {
 									this.viewConfig.specificConfig?.viewType ===
 									"quadrant"
 								) {
-									(
-										this.viewConfig
-											.specificConfig as QuadrantSpecificConfig
-									).importantPriorityThreshold = value;
+									this.viewConfig.specificConfig.importantPriorityThreshold =
+										value;
 									this.checkForChanges();
 								}
 							});
@@ -1268,10 +1235,8 @@ export class ViewConfigModal extends Modal {
 									this.viewConfig.specificConfig?.viewType ===
 									"quadrant"
 								) {
-									(
-										this.viewConfig
-											.specificConfig as QuadrantSpecificConfig
-									).urgentTag = value;
+									this.viewConfig.specificConfig.urgentTag =
+										value;
 									this.checkForChanges();
 								}
 							});
@@ -1294,10 +1259,8 @@ export class ViewConfigModal extends Modal {
 									this.viewConfig.specificConfig?.viewType ===
 									"quadrant"
 								) {
-									(
-										this.viewConfig
-											.specificConfig as QuadrantSpecificConfig
-									).importantTag = value;
+									this.viewConfig.specificConfig.importantTag =
+										value;
 									this.checkForChanges();
 								}
 							});
@@ -1320,10 +1283,8 @@ export class ViewConfigModal extends Modal {
 									this.viewConfig.specificConfig?.viewType ===
 									"quadrant"
 								) {
-									(
-										this.viewConfig
-											.specificConfig as QuadrantSpecificConfig
-									).urgentThresholdDays = value;
+									this.viewConfig.specificConfig.urgentThresholdDays =
+										value;
 									this.checkForChanges();
 								}
 							});
@@ -1346,10 +1307,8 @@ export class ViewConfigModal extends Modal {
 								this.viewConfig.specificConfig?.viewType ===
 								"quadrant"
 							) {
-								(
-									this.viewConfig
-										.specificConfig as QuadrantSpecificConfig
-								).autoUpdatePriority = value;
+								this.viewConfig.specificConfig.autoUpdatePriority =
+									value;
 								this.checkForChanges();
 							}
 						});
@@ -1370,10 +1329,8 @@ export class ViewConfigModal extends Modal {
 								this.viewConfig.specificConfig?.viewType ===
 								"quadrant"
 							) {
-								(
-									this.viewConfig
-										.specificConfig as QuadrantSpecificConfig
-								).autoUpdateTags = value;
+								this.viewConfig.specificConfig.autoUpdateTags =
+									value;
 								this.checkForChanges();
 							}
 						});
@@ -1390,10 +1347,8 @@ export class ViewConfigModal extends Modal {
 								this.viewConfig.specificConfig?.viewType ===
 								"quadrant"
 							) {
-								(
-									this.viewConfig
-										.specificConfig as QuadrantSpecificConfig
-								).hideEmptyQuadrants = value;
+								this.viewConfig.specificConfig.hideEmptyQuadrants =
+									value;
 								this.checkForChanges();
 							}
 						});
@@ -1484,10 +1439,8 @@ export class ViewConfigModal extends Modal {
 									this.viewConfig.specificConfig?.viewType ===
 									"twocolumn"
 								) {
-									(
-										this.viewConfig
-											.specificConfig as TwoColumnSpecificConfig
-									).taskPropertyKey = value;
+									this.viewConfig.specificConfig.taskPropertyKey =
+										value;
 
 									// Set appropriate default titles based on the selected property
 									if (!this.leftColumnTitleInput.getValue()) {
@@ -1524,10 +1477,8 @@ export class ViewConfigModal extends Modal {
 										this.leftColumnTitleInput.setValue(
 											title,
 										);
-										(
-											this.viewConfig
-												.specificConfig as TwoColumnSpecificConfig
-										).leftColumnTitle = title;
+										this.viewConfig.specificConfig.leftColumnTitle =
+											title;
 									}
 
 									this.checkForChanges();
@@ -1552,10 +1503,8 @@ export class ViewConfigModal extends Modal {
 								this.viewConfig.specificConfig?.viewType ===
 								"twocolumn"
 							) {
-								(
-									this.viewConfig
-										.specificConfig as TwoColumnSpecificConfig
-								).leftColumnTitle = value;
+								this.viewConfig.specificConfig.leftColumnTitle =
+									value;
 								this.checkForChanges();
 							}
 						});
@@ -1580,10 +1529,8 @@ export class ViewConfigModal extends Modal {
 								this.viewConfig.specificConfig?.viewType ===
 								"twocolumn"
 							) {
-								(
-									this.viewConfig
-										.specificConfig as TwoColumnSpecificConfig
-								).rightColumnDefaultTitle = value;
+								this.viewConfig.specificConfig.rightColumnDefaultTitle =
+									value;
 								this.checkForChanges();
 							}
 						});
@@ -1606,10 +1553,8 @@ export class ViewConfigModal extends Modal {
 								this.viewConfig.specificConfig?.viewType ===
 								"twocolumn"
 							) {
-								(
-									this.viewConfig
-										.specificConfig as TwoColumnSpecificConfig
-								).multiSelectText = value;
+								this.viewConfig.specificConfig.multiSelectText =
+									value;
 								this.checkForChanges();
 							}
 						});
@@ -1632,10 +1577,8 @@ export class ViewConfigModal extends Modal {
 								this.viewConfig.specificConfig?.viewType ===
 								"twocolumn"
 							) {
-								(
-									this.viewConfig
-										.specificConfig as TwoColumnSpecificConfig
-								).emptyStateText = value;
+								this.viewConfig.specificConfig.emptyStateText =
+									value;
 								this.checkForChanges();
 							}
 						});

@@ -101,7 +101,7 @@ export class ScheduledHabitCard extends HabitCard {
 		const header = card.createDiv({ cls: "card-header" });
 		const titleDiv = header.createDiv({ cls: "card-title" });
 		const iconEl = titleDiv.createSpan({ cls: "habit-icon" });
-		setIcon(iconEl, (this.habit.icon as string) || "calendar-clock"); // Better default icon
+		setIcon(iconEl, this.habit.icon || "calendar-clock"); // Better default icon
 		titleDiv
 			.createSpan({ text: this.habit.name, cls: "habit-name" })
 			.onClickEvent(() => {

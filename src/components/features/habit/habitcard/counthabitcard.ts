@@ -30,7 +30,7 @@ export class CountHabitCard extends HabitCard {
 
 		new ButtonComponent(contentWrapper)
 			.setClass("habit-icon-button")
-			.setIcon((this.habit.icon as string) || "plus-circle")
+			.setIcon(this.habit.icon || "plus-circle")
 			.onClick(() => {
 				this.toggleHabitCompletion(this.habit.id);
 				if (this.habit.max && countToday + 1 === this.habit.max) {

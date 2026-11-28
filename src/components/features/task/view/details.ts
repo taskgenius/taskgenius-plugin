@@ -1065,7 +1065,7 @@ export class TaskDetailsComponent extends Component {
 
 	private async editTask(task: Task | FileTask) {
 		if (typeof task === "object" && "isFileTask" in task) {
-			const fileTask = task as FileTask;
+			const fileTask = task;
 			const file = this.app.vault.getFileByPath(
 				fileTask.sourceEntry.file.path
 			);

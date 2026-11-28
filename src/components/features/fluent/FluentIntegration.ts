@@ -153,7 +153,7 @@ export class FluentIntegration {
 			}
 		}
 
-		const ws = this.plugin.app.workspace as Workspace;
+		const ws = this.plugin.app.workspace;
 		// Left sidebar
 		await ws.ensureSideLeaf(TG_LEFT_SIDEBAR_VIEW_TYPE, "left", {
 			active: false,

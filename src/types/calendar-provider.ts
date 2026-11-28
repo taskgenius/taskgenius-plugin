@@ -608,19 +608,19 @@ export function normalizeCalendarSource(
 ): CalendarSource {
 	// If already a proper CalendarSource with type, return as-is (with defaults for optional fields)
 	if (source.type && !isLegacySource(source)) {
-		return source as CalendarSource;
+		return source;
 	}
 
 	// Migrate legacy source to UrlIcsSourceConfig
 	const now = Date.now();
-	const legacySource = source as LegacyIcsSource;
+	const legacySource = source;
 	return {
 		...legacySource,
 		type: "url-ics",
 		createdAt: legacySource.lastFetched || now,
 		updatedAt: now,
 		lastSynced: legacySource.lastFetched,
-	} as UrlIcsSourceConfig;
+	};
 }
 
 /**

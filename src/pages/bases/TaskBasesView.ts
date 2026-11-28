@@ -296,7 +296,7 @@ export class TaskBasesView extends BasesView {
 		if (this.forcedViewMode) {
 			this.currentViewId = this.forcedViewMode;
 		} else if (viewMode && typeof viewMode === "string") {
-			this.currentViewId = viewMode as ViewMode;
+			this.currentViewId = viewMode;
 		}
 
 		// Load view-specific configurations
@@ -1121,7 +1121,7 @@ export class TaskBasesView extends BasesView {
 			const specialComponent =
 				this.viewComponentManager.getOrCreateComponent(viewId);
 			if (specialComponent) {
-				targetComponent = specialComponent as ViewComponentInstance;
+				targetComponent = specialComponent;
 				componentKey = `special:${viewId}`;
 
 				// Inject Bases-derived per-view config override into the component (if supported)
@@ -1323,10 +1323,7 @@ export class TaskBasesView extends BasesView {
 								if (realTask) {
 									this.handleTaskContextMenu(ev, realTask);
 								} else {
-									this.handleTaskContextMenu(
-										ev,
-										event as unknown as Task,
-									);
+									this.handleTaskContextMenu(ev, event);
 								}
 							},
 						},
@@ -1686,7 +1683,7 @@ export class TaskBasesView extends BasesView {
 			// Find the corresponding BasesEntry and update via processFrontMatter
 			const index = this.tasks.findIndex((t) => t.id === task.id);
 			if (index !== -1 && this.data.data[index]) {
-				const entry = this.data.data[index] as BasesEntry;
+				const entry = this.data.data[index];
 				const file = this.app.vault.getAbstractFileByPath(
 					entry.file.path,
 				);
@@ -1770,7 +1767,7 @@ export class TaskBasesView extends BasesView {
 			// Find the corresponding BasesEntry and update via processFrontMatter
 			const index = this.tasks.findIndex((t) => t.id === originalTask.id);
 			if (index !== -1 && this.data.data[index]) {
-				const entry = this.data.data[index] as BasesEntry;
+				const entry = this.data.data[index];
 				const file = this.app.vault.getAbstractFileByPath(
 					entry.file.path,
 				);

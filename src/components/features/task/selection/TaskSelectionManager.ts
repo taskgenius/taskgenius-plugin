@@ -3,7 +3,7 @@
  * Manages multi-selection state for tasks and coordinates bulk operations
  */
 
-import { App, Component, ItemView, Workspace } from "obsidian";
+import { App, Component, ItemView } from "obsidian";
 import { Task } from "@/types/task";
 import {
 	SelectionState,
@@ -195,10 +195,7 @@ export class TaskSelectionManager extends Component {
 			count: this.getSelectedCount(),
 		};
 
-		(this.app.workspace as Workspace).trigger(
-			"task-genius:selection-changed",
-			eventData,
-		);
+		this.app.workspace.trigger("task-genius:selection-changed", eventData);
 	}
 
 	/**
@@ -212,7 +209,7 @@ export class TaskSelectionManager extends Component {
 			reason,
 		};
 
-		(this.app.workspace as Workspace).trigger(
+		this.app.workspace.trigger(
 			"task-genius:selection-mode-changed",
 			eventData,
 		);

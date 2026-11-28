@@ -8,7 +8,6 @@ import { Task } from "../../types/task";
 import {
 	IndexerCommand,
 	TaskParseResult,
-	ErrorResult,
 	BatchIndexResult,
 	TaskWorkerSettings,
 } from "./task-index-message";
@@ -517,7 +516,7 @@ self.onmessage = async (event) => {
 					error:
 						error instanceof Error ? error.message : String(error),
 					filePath: message.filePath,
-				} as ErrorResult);
+				});
 			}
 		} else if (message.type === "batchIndex") {
 			const result = processBatch(message.files, settings);
@@ -530,13 +529,13 @@ self.onmessage = async (event) => {
 			self.postMessage({
 				type: "error",
 				error: `Unknown command type: ${(message as any).type}`,
-			} as ErrorResult);
+			});
 		}
 	} catch (error) {
 		console.error("Worker: General error in onmessage handler:", error);
 		self.postMessage({
 			type: "error",
 			error: error instanceof Error ? error.message : String(error),
-		} as ErrorResult);
+		});
 	}
 };

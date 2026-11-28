@@ -122,7 +122,7 @@ export class CompleteActionExecutor extends BaseActionExecutor {
 			return false;
 		}
 
-		const completeConfig = config as OnCompletionCompleteConfig;
+		const completeConfig = config;
 		return (
 			Array.isArray(completeConfig.taskIds) &&
 			completeConfig.taskIds.length > 0

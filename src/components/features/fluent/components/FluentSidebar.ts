@@ -1,12 +1,4 @@
-import {
-	App,
-	Component,
-	setIcon,
-	Menu,
-	Notice,
-	Modal,
-	Platform,
-} from "obsidian";
+import { Component, setIcon, Menu, Notice, Modal, Platform } from "obsidian";
 import { WorkspaceSelector } from "./WorkspaceSelector";
 import {
 	Project,
@@ -281,9 +273,7 @@ export class FluentSidebar extends Component {
 				);
 				// Update project list view mode
 				if (this.projectList) {
-					(this.projectList as ProjectList).setViewMode?.(
-						this.isTreeView,
-					);
+					this.projectList.setViewMode?.(this.isTreeView);
 				}
 			});
 
@@ -296,9 +286,7 @@ export class FluentSidebar extends Component {
 
 			// Pass sort button to project list for menu handling
 			this.registerDomEvent(sortProjectBtn, "click", () => {
-				(this.projectList as ProjectList).showSortMenu?.(
-					sortProjectBtn,
-				);
+				this.projectList.showSortMenu?.(sortProjectBtn);
 			});
 
 			const projectListEl = projectsSection.createDiv();
@@ -443,7 +431,7 @@ export class FluentSidebar extends Component {
 			this.onNavigate(item.id);
 		});
 		this.registerDomEvent(btn, "contextmenu", (e) => {
-			this.showViewContextMenu(e as MouseEvent, item.id);
+			this.showViewContextMenu(e, item.id);
 		});
 	}
 
@@ -478,7 +466,7 @@ export class FluentSidebar extends Component {
 				this.onNavigate(item.id);
 			});
 			this.registerDomEvent(itemEl, "contextmenu", (e) => {
-				this.showViewContextMenu(e as MouseEvent, item.id);
+				this.showViewContextMenu(e, item.id);
 			});
 		});
 
@@ -512,7 +500,7 @@ export class FluentSidebar extends Component {
 			if (!section) return [];
 			return Array.from(section.children)
 				.map((el) => el.getAttribute("data-view-id"))
-				.filter((id) => id !== null) as string[];
+				.filter((id): id is string => id !== null);
 		};
 
 		const topIds = getIds("top");
@@ -536,7 +524,7 @@ export class FluentSidebar extends Component {
 				if (cfg) cfg.region = "top";
 				return cfg;
 			})
-			.filter((v) => v !== undefined) as ViewConfig[];
+			.filter((v): v is ViewConfig => v !== undefined);
 
 		const systemViewIds = Object.keys(this.SYSTEM_VIEWS);
 		const newBottomConfigs = bottomIds
@@ -548,7 +536,7 @@ export class FluentSidebar extends Component {
 				}
 				return cfg;
 			})
-			.filter((v) => v !== undefined) as ViewConfig[];
+			.filter((v): v is ViewConfig => v !== undefined);
 
 		// Separate system views (always top) from bottom configs
 		const systemViewsInBottom = newBottomConfigs.filter((v) =>
@@ -752,7 +740,7 @@ export class FluentSidebar extends Component {
 	private showProjectMenu(event: MouseEvent) {
 		// Try to use existing project list data; if missing, build a temporary one
 		let projects: Project[] = [];
-		const anyList: ProjectList = this.projectList as ProjectList;
+		const anyList: ProjectList = this.projectList;
 		if (anyList && typeof anyList.getProjects === "function") {
 			projects = anyList.getProjects();
 		} else {
@@ -828,8 +816,8 @@ export class FluentSidebar extends Component {
 				.onClick(async () => {
 					// Special handling for habit view
 					if (viewId === "habit") {
-						(this.plugin.app as App).setting.open();
-						(this.plugin.app as App).setting.openTabById(
+						this.plugin.app.setting.open();
+						this.plugin.app.setting.openTabById(
 							this.plugin.manifest.id,
 						);
 						window.setTimeout(() => {

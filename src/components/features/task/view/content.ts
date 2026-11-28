@@ -1542,9 +1542,9 @@ export class ContentComponent extends Component {
 					(c) => c.getTask().id === updatedTask.id,
 				);
 				if (comp) {
-					comp.updateTask(taskFromFiltered!);
+					comp.updateTask(taskFromFiltered);
 				} else {
-					insertListItem(taskFromFiltered!);
+					insertListItem(taskFromFiltered);
 				}
 			} else {
 				// Tree view: update existing subtree or insert to parent/root
@@ -1552,19 +1552,19 @@ export class ContentComponent extends Component {
 					(c) => c.getTask().id === updatedTask.id,
 				);
 				if (comp) {
-					comp.updateTask(taskFromFiltered!);
+					comp.updateTask(taskFromFiltered);
 				} else {
 					// Not a root comp; try update within children
 					let updated = false;
 					for (const rootComp of this.treeComponents) {
-						if (rootComp.updateTaskRecursively(taskFromFiltered!)) {
+						if (rootComp.updateTaskRecursively(taskFromFiltered)) {
 							updated = true;
 							break;
 						}
 					}
 					if (!updated) {
 						// Insert new visible task
-						const parentId = taskFromFiltered!.metadata.parent;
+						const parentId = taskFromFiltered.metadata.parent;
 						if (parentId) {
 							// Find parent comp and rebuild its children list incrementally
 							for (const rootComp of this.treeComponents) {
@@ -1589,10 +1589,10 @@ export class ContentComponent extends Component {
 							);
 							const childTasks = this.notFilteredTasks.filter(
 								(t) =>
-									t.metadata.parent === taskFromFiltered!.id,
+									t.metadata.parent === taskFromFiltered.id,
 							);
 							const newRoot = new TaskTreeItemComponent(
-								taskFromFiltered!,
+								taskFromFiltered,
 								this.currentViewId,
 								this.app,
 								0,
@@ -1623,7 +1623,7 @@ export class ContentComponent extends Component {
 							) {
 								if (
 									rootComparator(
-										taskFromFiltered!,
+										taskFromFiltered,
 										this.treeComponents[i].getTask(),
 									) < 0
 								) {

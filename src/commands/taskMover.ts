@@ -105,7 +105,7 @@ export class FileSelectionModal extends FuzzySuggestModal<TFile | string> {
 				suggestions.push({
 					item: query,
 					match: { score: 1, matches: [] },
-				} as FuzzyMatch<string>);
+				});
 			}
 		}
 

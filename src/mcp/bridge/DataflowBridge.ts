@@ -6,7 +6,7 @@
 import { QueryAPI } from "@/dataflow/api/QueryAPI";
 import { WriteAPI } from "@/dataflow/api/WriteAPI";
 import TaskProgressBarPlugin from "@/index";
-import { StandardTaskMetadata, Task } from "@/types/task";
+import { Task } from "@/types/task";
 import { moment } from "obsidian";
 import {
 	UpdateTaskArgs,
@@ -246,8 +246,7 @@ export class DataflowBridge {
 						case "project": {
 							const p =
 								task.metadata?.project ||
-								(task.metadata as StandardTaskMetadata)
-									?.tgProject?.name;
+								task.metadata?.tgProject?.name;
 							if (p?.toLowerCase().includes(query)) return true;
 							break;
 						}

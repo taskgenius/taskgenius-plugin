@@ -6,7 +6,6 @@ import {
 } from "@/components/features/fluent/events/ui-event";
 import { TaskDetailsComponent } from "@/components/features/task/view/details";
 import { t } from "@/translations/helper";
-import { Repository } from "@/dataflow/indexer/Repository";
 
 export const TG_RIGHT_DETAIL_VIEW_TYPE = "tg-right-detail" as const;
 
@@ -93,10 +92,7 @@ export class RightDetailView extends ItemView {
 					const repo =
 						this.plugin.dataflowOrchestrator?.getRepository();
 					const task =
-						repo &&
-						(await (repo as Repository).getTaskById(
-							payload.taskId,
-						));
+						repo && (await repo.getTaskById(payload.taskId));
 
 					console.log(task);
 					if (task) this.details.showTaskDetails(task);

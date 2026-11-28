@@ -7,10 +7,7 @@
 
 import { Setting, Notice } from "obsidian";
 import type TaskProgressBarPlugin from "@/index";
-import type {
-	FileSourceConfiguration,
-	MetadataMappingConfig,
-} from "@/types/file-source";
+import type { FileSourceConfiguration } from "@/types/file-source";
 import { t } from "@/translations/helper";
 import { ListConfigModal } from "@/components/ui/modals/ListConfigModal";
 
@@ -505,8 +502,7 @@ function createMetadataMappingsSection(
 		metadataMappingsContainer.empty();
 		ensureMappingsArray();
 
-		const mappings = plugin.settings.fileSource
-			.metadataMappings as MetadataMappingConfig[];
+		const mappings = plugin.settings.fileSource.metadataMappings;
 
 		if (mappings.length === 0) {
 			metadataMappingsContainer.createDiv({

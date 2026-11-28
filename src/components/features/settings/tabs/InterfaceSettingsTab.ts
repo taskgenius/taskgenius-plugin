@@ -1,7 +1,6 @@
 import { Setting, Notice } from "obsidian";
 import { TaskProgressBarSettingTab } from "@/setting";
 import { t } from "@/translations/helper";
-import { FluentViewSettings } from "@/common/setting-definition";
 
 export function renderInterfaceSettingsTab(
 	settingTab: TaskProgressBarSettingTab,
@@ -43,9 +42,8 @@ export function renderInterfaceSettingsTab(
 						defaultWorkspace: "default",
 					};
 				}
-				(
-					settingTab.plugin.settings.fluentView as FluentViewSettings
-				).useWorkspaceSideLeaves = value;
+				settingTab.plugin.settings.fluentView.useWorkspaceSideLeaves =
+					value;
 				await settingTab.plugin.saveSettings();
 				new Notice(t("Saved. Reopen the view to apply."));
 			});

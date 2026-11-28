@@ -6,7 +6,6 @@ import {
 	editorInfoField,
 	MarkdownPostProcessorContext,
 	TFile,
-	Vault,
 } from "obsidian";
 
 // Helper function to check if progress bars should be hidden
@@ -30,7 +29,7 @@ export function shouldHideProgressBarInPreview(
 		return false;
 	}
 
-	const file = abstractFile as TFile;
+	const file = abstractFile;
 
 	// Check folder paths
 	if (plugin.settings.hideProgressBarFolders) {
@@ -173,7 +172,7 @@ export function getTabSize(app: App): number {
  */
 export function buildIndentString(app: App): string {
 	try {
-		const vaultConfig = app.vault as Vault;
+		const vaultConfig = app.vault;
 		const useTab =
 			vaultConfig.getConfig?.("useTab") === undefined ||
 			vaultConfig.getConfig?.("useTab") === true;
