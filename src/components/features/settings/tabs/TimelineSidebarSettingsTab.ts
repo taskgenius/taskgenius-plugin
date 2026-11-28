@@ -27,7 +27,7 @@ export function renderTimelineSidebarSettingsTab(
 					settingTab.applySettingsUpdate();
 
 					if (value) {
-						settingTab.plugin.activateTimelineSidebarView();
+						void settingTab.plugin.activateTimelineSidebarView();
 					} else {
 						settingTab.plugin.closeTimelineSidebarView();
 					}

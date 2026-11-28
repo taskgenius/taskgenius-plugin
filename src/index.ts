@@ -508,7 +508,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 					return false;
 				}
 				if (!checking) {
-					this.activateTimelineSidebarView();
+					void this.activateTimelineSidebarView();
 				}
 				return true;
 			},
