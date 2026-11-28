@@ -1,16 +1,23 @@
 import type TaskProgressBarPlugin from "@/index";
 import type { Task } from "@/types/task";
+import type { IcsTask } from "@/types/ics";
+import type {
+	ElectronHost,
+	ElectronMenuItemTemplate,
+	ElectronModule,
+	ElectronTray,
+} from "./electron-types";
 
 export class TrayMenuBuilder {
 	constructor(private plugin: TaskProgressBarPlugin) {}
 
-	private getElectron(): any {
+	private getElectron(): ElectronModule | null {
 		try {
 			const injected =
-				(window as any).electron;
+				(window as ElectronHost).electron;
 			if (injected) return injected;
-			const req = (window as any).require;
-			return req ? req("electron") : null;
+			const req = (window as ElectronHost).require;
+			return req ? (req("electron") as ElectronModule | null) : null;
 		} catch {
 			return null;
 		}
@@ -19,12 +26,12 @@ export class TrayMenuBuilder {
 	private isIcsBadge(task: Task): boolean {
 		try {
 			const srcType =
-				(task as any)?.metadata?.source?.type ??
-				(task as any)?.source?.type;
+				(task as IcsTask)?.metadata?.source?.type ??
+				(task as IcsTask)?.source?.type;
 			const isIcs = srcType === "ics";
 			const isBadge =
-				(task as any)?.badge === true ||
-				(task as any)?.icsEvent?.source?.showType === "badge";
+				(task as IcsTask)?.badge === true ||
+				(task as IcsTask)?.icsEvent?.source?.showType === "badge";
 			return !!(isIcs && isBadge);
 		} catch {
 			return false;
@@ -32,12 +39,12 @@ export class TrayMenuBuilder {
 	}
 
 	private async buildDueTasks(limit = 5): Promise<Task[]> {
-		const df = this.plugin.dataflowOrchestrator as any;
+		const df = this.plugin.dataflowOrchestrator;
 		const queryAPI = df?.getQueryAPI?.();
 		if (!queryAPI) return [];
 
 		// Get all tasks with due dates (including overdue), exclude ICS badge only
-		const allTasks = (await queryAPI.getAllTasks()) as Task[];
+		const allTasks = await queryAPI.getAllTasks();
 		const today = new Date();
 		today.setHours(23, 59, 59, 999); // End of today
 
@@ -57,7 +64,7 @@ export class TrayMenuBuilder {
 	}
 
 	async applyToTray(
-		tray: any,
+		tray: ElectronTray,
 		actions: {
 			openVault: () => void;
 			openTaskView: () => void;
@@ -74,7 +81,7 @@ export class TrayMenuBuilder {
 		const Menu = electron?.Menu || electron?.remote?.Menu;
 		if (!Menu || !tray) return;
 		const tasks = await this.buildDueTasks(7);
-		const template: any[] = [];
+		const template: ElectronMenuItemTemplate[] = [];
 		template.push({
 			label: `Vault: ${this.plugin.app.vault.getName()}`,
 			enabled: false,

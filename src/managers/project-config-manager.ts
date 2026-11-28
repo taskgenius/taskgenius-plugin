@@ -5,14 +5,14 @@
  * This runs in the main thread, not in workers due to file system access limitations
  */
 
-import { TFile, Vault, MetadataCache } from "obsidian";
+import { TFile, Vault, MetadataCache, FrontMatterCache } from "obsidian";
 import { TgProject } from "../types/task";
 import { ProjectDetectionMethod } from "../common/setting-definition";
 import { parseLocalDate } from "@/utils/date/date-formatter";
 
 export interface ProjectConfigData {
 	project?: string;
-	[key: string]: any;
+	[key: string]: unknown;
 }
 
 export interface MetadataMapping {
@@ -70,11 +70,11 @@ export class ProjectConfigManager {
 	private lastModifiedCache = new Map<string, number>();
 
 	// Cache for file metadata (frontmatter)
-	private fileMetadataCache = new Map<string, Record<string, any>>();
+	private fileMetadataCache = new Map<string, FrontMatterCache>();
 	private fileMetadataTimestampCache = new Map<string, number>();
 
 	// Cache for enhanced metadata (merged frontmatter + config + mappings)
-	private enhancedMetadataCache = new Map<string, Record<string, any>>();
+	private enhancedMetadataCache = new Map<string, Record<string, unknown>>();
 	private enhancedMetadataTimestampCache = new Map<string, string>(); // Composite key: fileTime_configTime
 
 	constructor(options: ProjectConfigManagerOptions) {
@@ -181,7 +181,7 @@ export class ProjectConfigManager {
 	/**
 	 * Get file metadata (frontmatter) for a given file with timestamp caching
 	 */
-	getFileMetadata(filePath: string): Record<string, any> | null {
+	getFileMetadata(filePath: string): FrontMatterCache | null {
 		// Early return if enhanced project features are disabled
 		if (!this.enhancedProjectEnabled) {
 			return null;
@@ -328,7 +328,7 @@ export class ProjectConfigManager {
 									: fmTagsRaw !== undefined
 										? [fmTagsRaw]
 										: [];
-								const fmTagsNorm = fmTagsArr.map((t: any) => {
+								const fmTagsNorm = fmTagsArr.map((t) => {
 									const s = String(t || "");
 									return s.startsWith("#") ? s : `#${s}`;
 								});
@@ -567,7 +567,7 @@ export class ProjectConfigManager {
 	/**
 	 * Get enhanced metadata for a file (combines frontmatter and config) with composite caching
 	 */
-	async getEnhancedMetadata(filePath: string): Promise<Record<string, any>> {
+	async getEnhancedMetadata(filePath: string): Promise<Record<string, unknown>> {
 		// Early return if enhanced project features are disabled
 		if (!this.enhancedProjectEnabled) {
 			return {};
@@ -795,8 +795,8 @@ export class ProjectConfigManager {
 	 * Apply metadata mappings to transform source metadata keys to target keys
 	 */
 	private applyMetadataMappings(
-		metadata: Record<string, any>,
-	): Record<string, any> {
+		metadata: Record<string, unknown>,
+	): Record<string, unknown> {
 		const result = { ...metadata };
 
 		for (const mapping of this.metadataMappings) {
@@ -818,7 +818,7 @@ export class ProjectConfigManager {
 	/**
 	 * Convert metadata value based on target key type
 	 */
-	private convertMetadataValue(targetKey: string, value: any): any {
+	private convertMetadataValue(targetKey: string, value: unknown): unknown {
 		// Date field detection patterns
 		const dateFieldPatterns = [
 			"due",
@@ -894,8 +894,8 @@ export class ProjectConfigManager {
 	 * Public method to apply metadata mappings to any metadata object
 	 */
 	public applyMappingsToMetadata(
-		metadata: Record<string, any>,
-	): Record<string, any> {
+		metadata: Record<string, unknown>,
+	): Record<string, unknown> {
 		return this.applyMetadataMappings(metadata);
 	}
 

@@ -341,10 +341,10 @@ export class OnboardingConfigManager {
 		if (!newSettings.onboarding) {
 			newSettings.onboarding = DEFAULT_SETTINGS.onboarding;
 		}
-		newSettings.onboarding.configMode = mode;
+		newSettings.onboarding!.configMode = mode;
 
 		// Apply new settings
-		this.plugin.settings = newSettings as TaskProgressBarSettings;
+		this.plugin.settings = newSettings;
 		await this.plugin.saveSettings();
 
 		console.log(`Applied ${mode} configuration template with ${userCustomViews.length} user custom views preserved`);
@@ -481,19 +481,25 @@ export class OnboardingConfigManager {
 	/**
 	 * Deep merge utility function
 	 */
-	private deepMerge(target: any, source: any): any {
-		const result = { ...target };
+	private deepMerge<T extends object>(
+		target: T,
+		source: Record<string, unknown>,
+	): T {
+		const result = { ...target } as Record<string, unknown>;
 		
 		for (const key in source) {
 			if (Object.prototype.hasOwnProperty.call(source, key)) {
 				if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
-					result[key] = this.deepMerge(result[key] || {}, source[key]);
+					result[key] = this.deepMerge(
+						(result[key] || {}) as Record<string, unknown>,
+						source[key] as Record<string, unknown>,
+					);
 				} else {
 					result[key] = source[key];
 				}
 			}
 		}
 		
-		return result;
+		return result as T;
 	}
 }

@@ -10,47 +10,62 @@ import {
 	FileTaskManager,
 	FileTaskPropertyMapping,
 } from "../types/file-task";
+import { TFolder } from "obsidian";
 import { FileSourceConfiguration } from "../types/file-source";
 import { TimeParsingService } from "../services/time-parsing-service";
 import { TimeComponent } from "../types/time-parsing";
 
+/**
+ * Raw property value read from a Bases entry. Values come from frontmatter,
+ * so they can be YAML scalars, lists, dates or nested objects.
+ */
+type BasesPropertyValue =
+	| string
+	| number
+	| boolean
+	| Date
+	| null
+	| undefined
+	| BasesPropertyValue[]
+	| { toString(): string };
+
 // BasesEntry interface (copied from types to avoid import issues)
 interface BasesEntry {
 	ctx: {
-		_local: any;
+		_local: unknown;
 		app: App;
-		filter: any;
-		formulas: any;
+		filter: unknown;
+		formulas: unknown;
 		localUsed: boolean;
 	};
 	file: {
-		parent: any;
+		parent: TFolder | null;
 		deleted: boolean;
-		vault: any;
+		vault: unknown;
 		path: string;
 		name: string;
 		extension: string;
 		getShortName(): string;
 	};
-	formulas: Record<string, any>;
+	formulas: Record<string, unknown>;
 	implicit: {
-		file: any;
+		file: unknown;
 		name: string;
 		path: string;
 		folder: string;
 		ext: string;
 	};
-	lazyEvalCache: Record<string, any>;
-	properties: Record<string, any>;
+	lazyEvalCache: Record<string, unknown>;
+	properties: Record<string, BasesPropertyValue>;
 
 	getValue(prop: {
 		type: "property" | "file" | "formula";
 		name: string;
-	}): any;
+	}): BasesPropertyValue;
 
-	updateProperty(key: string, value: any): void;
+	updateProperty(key: string, value: unknown): void;
 
-	getFormulaValue(formula: string): any;
+	getFormulaValue(formula: string): unknown;
 
 	getPropertyKeys(): string[];
 }
@@ -221,8 +236,8 @@ export class FileTaskManagerImpl implements FileTaskManager {
 		task: FileTask,
 		mapping: FileTaskPropertyMapping = DEFAULT_FILE_TASK_MAPPING,
 		excludeContent = false,
-	): Record<string, any> {
-		const updates: Record<string, any> = {};
+	): Record<string, unknown> {
+		const updates: Record<string, unknown> = {};
 
 		// Update content property based on configuration
 		// Skip content if it was already handled separately (e.g., in handleContentUpdate)
@@ -397,7 +412,9 @@ export class FileTaskManagerImpl implements FileTaskManager {
 	/**
 	 * Determine if content should be updated via property update vs file operations
 	 */
-	private shouldUpdateContentProperty(config: any): boolean {
+	private shouldUpdateContentProperty(
+		config: FileSourceConfiguration["fileTaskProperties"],
+	): boolean {
 		switch (config.contentSource) {
 			case "title":
 				// Only update property if preferFrontmatterTitle is enabled
@@ -650,21 +667,21 @@ export class FileTaskManagerImpl implements FileTaskManager {
 		// Filter out non-markdown files with robust extension detection
 		const markdownEntries = entries.filter((entry) => {
 			try {
-				let ext: string | undefined = (entry as any)?.file?.extension;
+				let ext: string | undefined = entry?.file?.extension;
 				if (!ext || typeof ext !== "string") {
 					// Try implicit.ext from Bases
-					ext = (entry as any)?.implicit?.ext;
+					ext = entry?.implicit?.ext;
 				}
 				if (!ext || typeof ext !== "string") {
 					// Derive from path
-					const path: string | undefined = (entry as any)?.file?.path;
+					const path: string | undefined = entry?.file?.path;
 					if (path && path.includes(".")) {
 						ext = path.split(".").pop();
 					}
 				}
 				if (!ext || typeof ext !== "string") {
 					// Derive from file name
-					const name: string | undefined = (entry as any)?.file?.name;
+					const name: string | undefined = entry?.file?.name;
 					if (name && name.includes(".")) {
 						ext = name.split(".").pop();
 					}
@@ -687,7 +704,7 @@ export class FileTaskManagerImpl implements FileTaskManager {
 	/**
 	 * Filter file tasks based on criteria
 	 */
-	filterFileTasks(tasks: FileTask[], filters: any): FileTask[] {
+	filterFileTasks(tasks: FileTask[], filters: unknown): FileTask[] {
 		// This is a simplified implementation - you can extend this based on your filtering needs
 		return tasks.filter((task) => {
 			// Add your filtering logic here
@@ -714,7 +731,10 @@ export class FileTaskManagerImpl implements FileTaskManager {
 		}
 		// 2) Fallback: direct properties/frontmatter/note.data
 		try {
-			const anyEntry: any = entry as any;
+			const anyEntry = entry as BasesEntry & {
+				frontmatter?: Record<string, BasesPropertyValue>;
+				note?: { data?: Record<string, BasesPropertyValue> };
+			};
 			if (
 				anyEntry?.properties &&
 				anyEntry.properties[propertyName] !== undefined
@@ -796,7 +816,7 @@ export class FileTaskManagerImpl implements FileTaskManager {
 				...(fallbackNames[propertyName] || []),
 			];
 
-			let value: any = undefined;
+			let value: BasesPropertyValue = undefined;
 			for (const name of candidateNames) {
 				try {
 					value = entry.getValue({

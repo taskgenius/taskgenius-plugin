@@ -2,17 +2,45 @@ import { App, Notice, moment } from "obsidian";
 import TaskProgressBarPlugin from "../index";
 import { t } from "../translations/helper";
 import { formatDate as formatDateSmart } from "@/utils/date/date-utils";
+import type { Task } from "@/types/task";
+import type { CreateTaskArgs } from "@/dataflow/api/WriteAPI";
+import type {
+	ElectronBrowserWindow,
+	ElectronBrowserWindowStatic,
+	ElectronHost,
+	ElectronIpcMain,
+	ElectronIpcMainEvent,
+	ElectronModule,
+} from "./electron-types";
+
+/** Payload posted by the quick capture window on save */
+interface QuickCaptureSaveData {
+	content?: string;
+	project?: string;
+	context?: string;
+	startDate?: string;
+	dueDate?: string;
+	scheduledDate?: string;
+	priority?: number | null;
+	tags?: string[];
+}
+
+type CreateTaskResult = { success: boolean; task?: Task; error?: string };
 
 export class ElectronQuickCapture {
-	private captureWindow: any = null;
+	private captureWindow: ElectronBrowserWindow | null = null;
 	private plugin: TaskProgressBarPlugin;
 	private app: App;
-	private ipcRenderer: any = null;
-	private ipcMain: any = null;
-	private BrowserWindow: any = null;
+	private ipcRenderer: unknown = null;
+	private ipcMain: ElectronIpcMain | null | undefined = null;
+	private BrowserWindow: ElectronBrowserWindowStatic | null | undefined =
+		null;
 	// private ownerWindow: any = null; // Removed - no longer using parent window
-	private captureResolve: ((value: any) => void) | null = null;
-	private captureReject: ((reason?: any) => void) | null = null;
+	private captureResolve:
+		| ((value: Task | null | undefined) => void)
+		| null = null;
+	private captureReject: ((reason?: unknown) => void) | null = null;
+	private _ipcHandlers?: { ipcMain: ElectronIpcMain; registered: boolean };
 	private isClosingNormally = false;
 
 	constructor(plugin: TaskProgressBarPlugin) {
@@ -21,13 +49,13 @@ export class ElectronQuickCapture {
 		this.initializeElectron();
 	}
 
-	private getElectron(): any {
+	private getElectron(): ElectronModule | null {
 		try {
 			const injected =
-				(window as any).electron;
+				(window as ElectronHost).electron;
 			if (injected) return injected;
-			const req = (window as any).require;
-			return req ? req("electron") : null;
+			const req = (window as ElectronHost).require;
+			return req ? (req("electron") as ElectronModule | null) : null;
 		} catch {
 			return null;
 		}
@@ -47,7 +75,7 @@ export class ElectronQuickCapture {
 		return !!(this.BrowserWindow && this.ipcRenderer);
 	}
 
-	public async openCaptureWindow(): Promise<any> {
+	public async openCaptureWindow(): Promise<Task | null | undefined> {
 		if (!this.BrowserWindow) {
 			new Notice(t("Electron not available for quick capture"));
 			return null;
@@ -66,7 +94,7 @@ export class ElectronQuickCapture {
 
 			try {
 				// Create window with optimal settings for quick capture
-				this.captureWindow = new this.BrowserWindow({
+				this.captureWindow = new this.BrowserWindow!({
 					width: 600,
 					height: 400,
 					useContentSize: true, // Use content size for dimensions
@@ -94,7 +122,7 @@ export class ElectronQuickCapture {
 
 				// Generate and load the HTML content
 				const html = this.generateCaptureHTML();
-				this.captureWindow.loadURL(
+				void this.captureWindow.loadURL(
 					`data:text/html;charset=utf-8,${encodeURIComponent(html)}`,
 				);
 
@@ -117,7 +145,7 @@ export class ElectronQuickCapture {
 						this.captureWindow?.focus();
 					}, 100);
 					// Send initial data to window
-					this.captureWindow.webContents.executeJavaScript(`
+					void this.captureWindow!.webContents.executeJavaScript(`
 						window.postMessage({
 							type: 'init',
 							settings: ${JSON.stringify(this.getQuickCaptureSettings())}
@@ -131,9 +159,9 @@ export class ElectronQuickCapture {
 					async () => {
 						try {
 							const size =
-								await this.captureWindow?.webContents.executeJavaScript(
+								(await this.captureWindow?.webContents.executeJavaScript(
 									`({w:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight})`,
-								);
+								)) as { w: number; h: number } | undefined;
 							if (
 								size &&
 								this.captureWindow &&
@@ -197,12 +225,12 @@ export class ElectronQuickCapture {
 				// Handle save
 				ipcMain.handle(
 					"quick-capture-save",
-					async (event: any, data: any) => {
+					async (event: ElectronIpcMainEvent, data: unknown) => {
 						console.log(
 							"[ElectronQuickCapture] IPC received save:",
 							data,
 						);
-						await this.handleSaveTask(data);
+						await this.handleSaveTask(data as QuickCaptureSaveData);
 					},
 				);
 
@@ -215,16 +243,16 @@ export class ElectronQuickCapture {
 				// Handle data requests
 				ipcMain.handle(
 					"quick-capture-request-data",
-					async (event: any, type: string) => {
+					async (event: ElectronIpcMainEvent, type: unknown) => {
 						console.log(
 							"[ElectronQuickCapture] IPC requesting data:",
 							type,
 						);
-						return await this.getDataForWindow(type);
+						return await this.getDataForWindow(type as string);
 					},
 				);
 
-				(this as any)._ipcHandlers = { ipcMain, registered: true };
+				this._ipcHandlers = { ipcMain, registered: true };
 				console.log(
 					"[ElectronQuickCapture] IPC handlers registered with ipcMain.handle",
 				);
@@ -239,21 +267,21 @@ export class ElectronQuickCapture {
 		// Fallback: Listen for regular IPC messages
 		this.captureWindow.webContents.on(
 			"ipc-message",
-			async (_event: any, channel: string, ...args: any[]) => {
+			async (_event: unknown, channel: string, ...args: unknown[]) => {
 				console.log(
 					"[ElectronQuickCapture] Received ipc-message:",
 					channel,
 					args,
 				);
 				if (channel === "quick-capture-save") {
-					await this.handleSaveTask(args[0]);
+					await this.handleSaveTask(args[0] as QuickCaptureSaveData);
 				} else if (channel === "quick-capture-cancel") {
 					this.closeCaptureWindow();
 				} else if (channel === "quick-capture-request-data") {
-					const data = await this.getDataForWindow(args[0]);
+					const data = await this.getDataForWindow(args[0] as string);
 					// Send data back to window
-					this.captureWindow?.webContents?.executeJavaScript(`
-					window.receiveSuggestions('${args[0]}', ${JSON.stringify(data)});
+					void this.captureWindow?.webContents?.executeJavaScript(`
+					window.receiveSuggestions('${args[0] as string}', ${JSON.stringify(data)});
 				`);
 				}
 			},
@@ -261,12 +289,12 @@ export class ElectronQuickCapture {
 
 		// Also listen for direct channel messages (for newer Electron versions)
 		if (ipcMain) {
-			ipcMain.on("quick-capture-save", async (event: any, data: any) => {
+			ipcMain.on("quick-capture-save", async (event: ElectronIpcMainEvent, data: unknown) => {
 				console.log(
 					"[ElectronQuickCapture] Direct IPC received save:",
 					data,
 				);
-				await this.handleSaveTask(data);
+				await this.handleSaveTask(data as QuickCaptureSaveData);
 			});
 
 			ipcMain.on("quick-capture-cancel", () => {
@@ -278,17 +306,17 @@ export class ElectronQuickCapture {
 
 			ipcMain.on(
 				"quick-capture-request-data",
-				async (event: any, type: string) => {
+				async (event: ElectronIpcMainEvent, type: unknown) => {
 					console.log(
 						"[ElectronQuickCapture] Direct IPC requesting data:",
 						type,
 					);
-					const data = await this.getDataForWindow(type);
+					const data = await this.getDataForWindow(type as string);
 					event.reply("quick-capture-data-response", type, data);
 				},
 			);
 
-			(this as any)._ipcHandlers = { ipcMain, registered: true };
+			this._ipcHandlers = { ipcMain, registered: true };
 		}
 	}
 
@@ -309,15 +337,15 @@ export class ElectronQuickCapture {
 			};
 		`;
 
-		this.captureWindow.webContents.executeJavaScript(handleSave);
-		this.captureWindow.webContents.executeJavaScript(handleCancel);
+		void this.captureWindow.webContents.executeJavaScript(handleSave);
+		void this.captureWindow.webContents.executeJavaScript(handleCancel);
 
 		// Set up message passing through window.postMessage
 		this.captureWindow.webContents.on(
 			"ipc-message",
-			async (_event: any, channel: string, ...args: any[]) => {
+			async (_event: unknown, channel: string, ...args: unknown[]) => {
 				if (channel === "quick-capture-save") {
-					await this.handleSaveTask(args[0]);
+					await this.handleSaveTask(args[0] as QuickCaptureSaveData);
 				} else if (channel === "quick-capture-cancel") {
 					this.closeCaptureWindow();
 				}
@@ -326,9 +354,9 @@ export class ElectronQuickCapture {
 	}
 
 	private cleanupIPCHandlers(): void {
-		if (!(this as any)._ipcHandlers) return;
+		if (!this._ipcHandlers) return;
 
-		const { ipcMain } = (this as any)._ipcHandlers;
+		const { ipcMain } = this._ipcHandlers;
 		if (ipcMain) {
 			// Remove IPC handlers
 			try {
@@ -346,10 +374,10 @@ export class ElectronQuickCapture {
 			}
 		}
 
-		delete (this as any)._ipcHandlers;
+		delete this._ipcHandlers;
 	}
 
-	private async handleSaveTask(data: any): Promise<void> {
+	private async handleSaveTask(data: QuickCaptureSaveData): Promise<void> {
 		try {
 			console.log(
 				"[ElectronQuickCapture] handleSaveTask called with data:",
@@ -359,14 +387,14 @@ export class ElectronQuickCapture {
 			const { content, project, context, dueDate, priority, tags } = data;
 
 			if (!content?.trim()) {
-				this.captureWindow?.webContents?.executeJavaScript(`
+				void this.captureWindow?.webContents?.executeJavaScript(`
 					showError('Task content cannot be empty');
 				`);
 				return;
 			}
 
 			// Prepare task creation arguments
-			const taskArgs: any = {
+			const taskArgs: CreateTaskArgs = {
 				content: content.trim(),
 			};
 
@@ -404,16 +432,16 @@ export class ElectronQuickCapture {
 			} else {
 				throw new Error(result.error || "Failed to create task");
 			}
-		} catch (error: any) {
+		} catch (error: unknown) {
 			console.error("Failed to save task:", error);
-			const errorMsg = error.message || "Failed to save task";
-			this.captureWindow?.webContents?.executeJavaScript(`
+			const errorMsg = (error as Error).message || "Failed to save task";
+			void this.captureWindow?.webContents?.executeJavaScript(`
 				showError('${errorMsg.replace(/'/g, "\\'")}');
 			`);
 		}
 	}
 
-	private async createTask(args: any): Promise<any> {
+	private async createTask(args: CreateTaskArgs): Promise<CreateTaskResult> {
 		// Use the plugin's write API to create the task
 		if (!this.plugin.writeAPI) {
 			console.error("[ElectronQuickCapture] WriteAPI not available");
@@ -513,7 +541,7 @@ export class ElectronQuickCapture {
 		}
 	}
 
-	private async getDataForWindow(type: string): Promise<any> {
+	private async getDataForWindow(type: string): Promise<string[]> {
 		switch (type) {
 			case "projects":
 				return await this.getProjects();
@@ -528,9 +556,7 @@ export class ElectronQuickCapture {
 
 	private async getProjects(): Promise<string[]> {
 		try {
-			const queryAPI = (
-				this.plugin as any
-			).dataflowOrchestrator?.getQueryAPI?.();
+			const queryAPI = this.plugin.dataflowOrchestrator?.getQueryAPI?.();
 			if (!queryAPI) return [];
 			const allTasks = await queryAPI.getAllTasks();
 			const projects = new Set<string>();
@@ -547,9 +573,7 @@ export class ElectronQuickCapture {
 
 	private async getContexts(): Promise<string[]> {
 		try {
-			const queryAPI = (
-				this.plugin as any
-			).dataflowOrchestrator?.getQueryAPI?.();
+			const queryAPI = this.plugin.dataflowOrchestrator?.getQueryAPI?.();
 			if (!queryAPI) return [];
 			const allTasks = await queryAPI.getAllTasks();
 			const contexts = new Set<string>();
@@ -566,9 +590,7 @@ export class ElectronQuickCapture {
 
 	private async getTags(): Promise<string[]> {
 		try {
-			const queryAPI = (
-				this.plugin as any
-			).dataflowOrchestrator?.getQueryAPI?.();
+			const queryAPI = this.plugin.dataflowOrchestrator?.getQueryAPI?.();
 			if (!queryAPI) return [];
 			const allTasks = await queryAPI.getAllTasks();
 			const tags = new Set<string>();
@@ -620,7 +642,7 @@ export class ElectronQuickCapture {
 		}
 	}
 
-	private getQuickCaptureSettings(): any {
+	private getQuickCaptureSettings(): Record<string, unknown> {
 		const qc = this.plugin.settings.quickCapture || {};
 		// Return all metadata fields as visible by default
 		// since there are no specific show/hide settings for them
