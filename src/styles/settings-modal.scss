@@ -18,6 +18,26 @@
 
 /* Vertical tabs container */
 
+/*
+ * Sidebar: the search box stays on top and the groups scroll below it.
+ * Obsidian 1.15 gives .vertical-tab-header no padding and overflow: hidden,
+ * and pads and scrolls .vertical-tab-header-group-container instead; the same
+ * rules here keep the layout identical on older Obsidian versions.
+ */
+body:not(.is-phone) .modal.tg-settings-modal .vertical-tab-header {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	padding: 0;
+}
+
+body:not(.is-phone) .modal.tg-settings-modal .vertical-tab-header-group-container {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 0 var(--size-4-3) var(--size-4-3);
+}
+
 /* Vertical tab header (sidebar) */
 /* .modal.mod-settings-modal .vertical-tab-header {
 	width: 240px;
