@@ -25,7 +25,7 @@ export class McpServerManager {
 		return new Promise((resolve) => {
 			const tester = net
 				.createServer()
-				.once("error", (err: any) => {
+				.once("error", (err: NodeJS.ErrnoException) => {
 					if (err && (err.code === "EADDRINUSE" || err.code === "EACCES")) {
 						resolve(false);
 					} else {
@@ -108,7 +108,8 @@ export class McpServerManager {
 			new Notice(
 				`MCP Server started on ${this.config.host}:${status.port}`
 			);
-		} catch (error: any) {
+		} catch (caught: unknown) {
+			const error = caught as NodeJS.ErrnoException;
 			console.error("Failed to start MCP Server:", error);
 			if (error?.code === "EADDRINUSE" || /EADDRINUSE/.test(error?.message || "")) {
 				new Notice(
@@ -138,9 +139,11 @@ export class McpServerManager {
 			await this.server.stop();
 			this.server = undefined;
 			new Notice("MCP Server stopped");
-		} catch (error: any) {
+		} catch (error: unknown) {
 			console.error("Failed to stop MCP Server:", error);
-			new Notice(`Failed to stop MCP Server: ${error.message}`);
+			new Notice(
+				`Failed to stop MCP Server: ${(error as Error).message}`,
+			);
 		}
 	}
 

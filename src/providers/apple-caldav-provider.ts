@@ -24,7 +24,7 @@ import {
 	formatDateForCaldav,
 } from "./calendar-provider-base";
 import { AppleCaldavSourceConfig } from "../types/calendar-provider";
-import { IcsEvent } from "../types/ics";
+import { IcsEvent, IcsSource } from "../types/ics";
 import { IcsParser } from "../parsers/ics-parser";
 
 // ============================================================================
@@ -334,7 +334,7 @@ export class AppleCaldavProvider extends CalendarProviderBase<AppleCaldavSourceC
 				// Use existing IcsParser to parse the ICS content
 				const parsed = IcsParser.parse(
 					eventData.icsContent,
-					this.config as any,
+					this.config as unknown as IcsSource,
 				);
 
 				// Enhance events with CalDAV metadata for write operations

@@ -2,12 +2,30 @@ import type TaskProgressBarPlugin from "@/index";
 import { around, dedupe } from "monkey-around";
 import { Workspace } from "obsidian";
 
+/** Minimal shape of the (internal) leaf passed to Workspace#onDragLeaf */
+interface DraggedLeafLike {
+	view?: { getViewType?: () => string };
+}
+
+/** Minimal shape of the (internal) target returned by Workspace#getDropLocation */
+interface DropTargetLike {
+	getRoot?: () => unknown;
+}
+
+/** Obsidian-internal Workspace methods wrapped by this patch */
+interface WorkspaceDragInternals {
+	onDragLeaf(e: DragEvent, leaf: DraggedLeafLike): unknown;
+	getDropLocation(...args: unknown[]): DropTargetLike | null | undefined;
+}
+
+type PatchedWorkspace = Workspace & WorkspaceDragInternals;
+
 // Use WeakMap to avoid attaching arbitrary properties to Workspace instances
-const RESTRICT_DND_STATE: WeakMap<any, boolean> = new WeakMap();
-const setRestrictState = (ws: any, val: boolean) => {
+const RESTRICT_DND_STATE: WeakMap<object, boolean> = new WeakMap();
+const setRestrictState = (ws: object | null | undefined, val: boolean) => {
 	if (ws) RESTRICT_DND_STATE.set(ws, !!val);
 };
-const getRestrictState = (ws: any): boolean => {
+const getRestrictState = (ws: object | null | undefined): boolean => {
 	return !!(ws && RESTRICT_DND_STATE.get(ws));
 };
 
@@ -23,7 +41,7 @@ export function registerRestrictedDnDViewTypes(...types: string[]) {
 	for (const t of types) if (t) RESTRICTED_VIEW_TYPES.add(t);
 }
 
-function isRestrictedLeaf(leaf: any): boolean {
+function isRestrictedLeaf(leaf: DraggedLeafLike | null | undefined): boolean {
 	try {
 		const vt = leaf?.view?.getViewType?.();
 		return typeof vt === "string" && RESTRICTED_VIEW_TYPES.has(vt);
@@ -36,10 +54,6 @@ function isRestrictedLeaf(leaf: any): boolean {
 const KEY_ON_DRAG = "task-genius/workspace-dnd:onDragLeaf";
 const KEY_GET_DROP = "task-genius/workspace-dnd:getDropLocation";
 
-/** Signatures of the patched (internal, untyped) Workspace methods */
-type OnDragLeafFn = (this: unknown, e: DragEvent, leaf: unknown) => unknown;
-type GetDropLocationFn = (this: unknown, ...args: unknown[]) => unknown;
-
 /**
  * Install a runtime monkey-patch for Obsidian's internal drag handling,
  * using monkey-around for co-operative, removable patches.
@@ -47,12 +61,16 @@ type GetDropLocationFn = (this: unknown, ...args: unknown[]) => unknown;
 export function installWorkspaceDragMonitor(
 	plugin: TaskProgressBarPlugin,
 ): void {
-	const unpatch = around(Workspace.prototype as any, {
-		onDragLeaf(old: OnDragLeafFn | undefined) {
+	const unpatch = around(Workspace.prototype as PatchedWorkspace, {
+		onDragLeaf(old: WorkspaceDragInternals["onDragLeaf"] | undefined) {
 			return dedupe(
 				KEY_ON_DRAG,
-				old as OnDragLeafFn,
-				function (this: any, e: DragEvent, leaf: any) {
+				old as WorkspaceDragInternals["onDragLeaf"],
+				function (
+					this: PatchedWorkspace,
+					e: DragEvent,
+					leaf: DraggedLeafLike,
+				) {
 					const restricted = isRestrictedLeaf(leaf);
 					// Mark workspace as currently dragging a restricted leaf until drop/dragend
 					if (restricted) setRestrictState(this, true);
@@ -84,11 +102,13 @@ export function installWorkspaceDragMonitor(
 			);
 		},
 
-		getDropLocation(old: GetDropLocationFn | undefined) {
+		getDropLocation(
+			old: WorkspaceDragInternals["getDropLocation"] | undefined,
+		) {
 			return dedupe(
 				KEY_GET_DROP,
-				old as GetDropLocationFn,
-				function (this: any, ...args: any[]) {
+				old as WorkspaceDragInternals["getDropLocation"],
+				function (this: PatchedWorkspace, ...args: unknown[]) {
 					const target = old && old.apply(this, args);
 
 					try {

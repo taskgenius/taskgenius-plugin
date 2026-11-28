@@ -203,7 +203,7 @@ export class WidgetCodeBlockProcessor {
 				default:
 					this.renderError(
 						el,
-						`Unknown widget type: ${(config as any).type}`,
+						`Unknown widget type: ${(config as CodeBlockConfig).type}`,
 					);
 			}
 		} catch (error) {

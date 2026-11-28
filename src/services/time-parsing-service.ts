@@ -8,6 +8,19 @@ import type {
 	TimeParsingError,
 } from "../types/time-parsing";
 
+/**
+ * Minimal chrono-compatible parse result produced by the custom Chinese
+ * date expression parser
+ */
+interface ChineseDateParseResult {
+	text: string;
+	index: number;
+	length: number;
+	start: {
+		date: () => Date;
+	};
+}
+
 export interface ParsedTimeResult {
 	startDate?: Date;
 	dueDate?: Date;
@@ -628,7 +641,7 @@ export class TimeParsingService {
 			// Parse all date expressions using chrono-node
 			// For better Chinese support, we can use specific locale parsers
 			const chronoModule = chrono;
-			let parseResults;
+			let parseResults: Array<chrono.ParsedResult | ChineseDateParseResult>;
 			try {
 				parseResults = chronoModule.parse(safeText);
 			} catch (chronoError) {
@@ -1138,8 +1151,10 @@ export class TimeParsingService {
 	 * @param text - Text containing Chinese time expressions
 	 * @returns Array of parse results
 	 */
-	private parseChineseTimeExpressions(text: string): any[] {
-		const results: any[] = [];
+	private parseChineseTimeExpressions(
+		text: string,
+	): ChineseDateParseResult[] {
+		const results: ChineseDateParseResult[] = [];
 		const usedIndices = new Set<number>(); // Track used positions to avoid conflicts
 
 		// Common Chinese date patterns - ordered from most specific to most general

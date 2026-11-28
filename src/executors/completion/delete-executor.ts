@@ -6,6 +6,11 @@ import {
 	OnCompletionActionType,
 } from "../../types/onCompletion";
 
+/** Tasks from older index versions may carry `lineNumber` instead of `line` */
+type TaskWithLegacyLineNumber = OnCompletionExecutionContext["task"] & {
+	lineNumber?: number;
+};
+
 /**
  * Executor for delete action - removes the completed task from the file
  */
@@ -83,10 +88,10 @@ export class DeleteActionExecutor extends BaseActionExecutor {
 			// If still not found, try by lineNumber property (for backward compatibility)
 			if (
 				taskLineIndex === -1 &&
-				(task as any).lineNumber !== undefined &&
-				(task as any).lineNumber < lines.length
+				(task as TaskWithLegacyLineNumber).lineNumber !== undefined &&
+				(task as TaskWithLegacyLineNumber).lineNumber! < lines.length
 			) {
-				taskLineIndex = (task as any).lineNumber;
+				taskLineIndex = (task as TaskWithLegacyLineNumber).lineNumber!;
 			}
 
 			if (taskLineIndex !== -1) {

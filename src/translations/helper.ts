@@ -1,4 +1,5 @@
 import { moment, requestUrl } from "obsidian";
+import type { Plugin } from "obsidian";
 import { translationManager, type SupportedLocale, type TranslationLoader } from "./manager";
 import type { Translation } from "./types";
 export type { TranslationKey } from "./types";
@@ -6,8 +7,13 @@ export type { TranslationKey } from "./types";
 const REMOTE_BASE_URL =
 	"https://raw.githubusercontent.com/Quorafind/Obsidian-Task-Progress-Bar/master/i18n";
 
-function getPluginInstance() {
-	return (window as any).app?.plugins?.plugins?.[
+/** Obsidian-internal plugin registry reachable from window.app */
+interface WindowWithPluginRegistry {
+	app?: { plugins?: { plugins?: Record<string, Plugin | undefined> } };
+}
+
+function getPluginInstance(): Plugin | undefined {
+	return (window as WindowWithPluginRegistry).app?.plugins?.plugins?.[
 		"obsidian-task-progress-bar"
 	];
 }

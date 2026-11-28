@@ -1,4 +1,8 @@
+import type { App } from "obsidian";
 import { TaskTimerManager, TimerState } from "../managers/timer-manager";
+
+/** Obsidian exposes the App instance on window (not declared in obsidian.d.ts) */
+type WindowWithApp = typeof window & { app: App };
 
 /**
  * Data structure for timer export/import
@@ -115,7 +119,7 @@ export class TaskTimerExporter {
 
 			// Get current active list or create empty array
 			const activeListKey = "taskTimer_activeList";
-			const existingListRaw = (window as any).app.loadLocalStorage(
+			const existingListRaw = (window as WindowWithApp).app.loadLocalStorage(
 				activeListKey
 			);
 			let activeList: string[] = [];
@@ -161,7 +165,7 @@ export class TaskTimerExporter {
 				};
 
 				// Save timer to storage
-				(window as any).app.saveLocalStorage(
+				(window as WindowWithApp).app.saveLocalStorage(
 					timerData.taskId,
 					JSON.stringify(restoredTimer)
 				);
@@ -173,7 +177,7 @@ export class TaskTimerExporter {
 			}
 
 			// Save updated active list
-			(window as any).app.saveLocalStorage(
+			(window as WindowWithApp).app.saveLocalStorage(
 				activeListKey,
 				JSON.stringify(activeList)
 			);
@@ -292,7 +296,7 @@ export class TaskTimerExporter {
 
 		// Get current active list or create empty array
 		const activeListKey = "taskTimer_activeList";
-		const existingListRaw = (window as any).app.loadLocalStorage(
+		const existingListRaw = (window as WindowWithApp).app.loadLocalStorage(
 			activeListKey
 		);
 		let activeList: string[] = [];
@@ -340,7 +344,7 @@ export class TaskTimerExporter {
 					};
 
 					// Save timer to storage
-					(window as any).app.saveLocalStorage(
+					(window as WindowWithApp).app.saveLocalStorage(
 						timerData.taskId,
 						JSON.stringify(restoredTimer)
 					);
@@ -355,7 +359,7 @@ export class TaskTimerExporter {
 				} else if (timerData.status === "idle" || timerData.endTime) {
 					// Store completed timers as historical data
 					const historyKey = `taskTimer_history_${timerData.blockId}_${timerData.startTime}`;
-					(window as any).app.saveLocalStorage(
+					(window as WindowWithApp).app.saveLocalStorage(
 						historyKey,
 						JSON.stringify({
 							...timerData,
@@ -374,7 +378,7 @@ export class TaskTimerExporter {
 		}
 
 		// Save updated active list
-		(window as any).app.saveLocalStorage(
+		(window as WindowWithApp).app.saveLocalStorage(
 			activeListKey,
 			JSON.stringify(activeList)
 		);
@@ -390,17 +394,22 @@ export class TaskTimerExporter {
 	 * @param data Data to validate
 	 * @returns true if data is valid
 	 */
-	private validateImportData(data: any): data is TimerExportData {
+	private validateImportData(data: unknown): data is TimerExportData {
 		if (!data || typeof data !== "object") {
 			return false;
 		}
 
-		if (!data.version || !data.exportDate || !Array.isArray(data.timers)) {
+		const candidate = data as Partial<TimerExportData>;
+		if (
+			!candidate.version ||
+			!candidate.exportDate ||
+			!Array.isArray(candidate.timers)
+		) {
 			return false;
 		}
 
 		// Validate each timer entry
-		for (const timer of data.timers) {
+		for (const timer of candidate.timers) {
 			if (
 				!timer.taskId ||
 				!timer.filePath ||
@@ -420,7 +429,7 @@ export class TaskTimerExporter {
 	 * @param obj Object to convert
 	 * @returns YAML string
 	 */
-	private convertToYAML(obj: any, indent = 0): string {
+	private convertToYAML(obj: unknown, indent = 0): string {
 		const spaces = "  ".repeat(indent);
 		let yaml = "";
 
@@ -455,11 +464,11 @@ export class TaskTimerExporter {
 	 * @param yamlString YAML string to parse
 	 * @returns Parsed object
 	 */
-	private parseYAML(yamlString: string): any {
+	private parseYAML(yamlString: string): unknown {
 		// This is a very basic YAML parser for our specific use case
 		// For production use, consider using a proper YAML library
 		const lines = yamlString.split("\n");
-		const result: any = {};
+		const result: Record<string, unknown> = {};
 		const currentObject = result;
 		let currentKey = "";
 
@@ -489,7 +498,7 @@ export class TaskTimerExporter {
 					currentObject[currentKey] = [];
 				}
 				const item = this.parseYAMLValue(trimmedLine.substring(2));
-				currentObject[currentKey].push(item);
+				(currentObject[currentKey] as unknown[]).push(item);
 			}
 		}
 
@@ -501,7 +510,7 @@ export class TaskTimerExporter {
 	 * @param value String value to parse
 	 * @returns Parsed value
 	 */
-	private parseYAMLValue(value: string): any {
+	private parseYAMLValue(value: string): string | number | boolean | null {
 		value = value.trim();
 
 		if (value === "true") return true;
@@ -530,7 +539,7 @@ export class TaskTimerExporter {
 	 * @param value Value to escape
 	 * @returns Escaped string
 	 */
-	private yamlEscape(value: any): string {
+	private yamlEscape(value: unknown): string {
 		if (typeof value === "string") {
 			// Quote strings that contain special characters
 			if (

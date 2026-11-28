@@ -9,8 +9,23 @@
  */
 
 import { App, TFile, Vault, MetadataCache } from "obsidian";
-import { TimeComponent } from "../types/time-parsing";
+import {
+	EnhancedStandardTaskMetadata,
+	TimeComponent,
+} from "../types/time-parsing";
 import type { Task } from "../types/task";
+
+/**
+ * Nested plugin-provided frontmatter objects inspected for dates
+ * (Dataview `file.*`, Templater `tp.*`)
+ */
+interface NestedDateFrontmatter {
+	file?: Record<string, unknown>;
+	tp?: {
+		date?: unknown;
+		file?: Record<string, unknown>;
+	};
+}
 
 /**
  * Context information for date resolution
@@ -516,7 +531,7 @@ export class DateInheritanceService {
 	/**
 	 * Extract dates from nested metadata properties
 	 */
-	private extractNestedMetadataDate(frontmatter: Record<string, any>): Date | null {
+	private extractNestedMetadataDate(frontmatter: NestedDateFrontmatter): Date | null {
 		// Check for Dataview file properties
 		if (frontmatter.file) {
 			const fileProps = frontmatter.file;
@@ -563,7 +578,7 @@ export class DateInheritanceService {
 	/**
 	 * Parse various metadata date formats with enhanced support
 	 */
-	private parseMetadataDate(value: any, propertyName?: string): Date | null {
+	private parseMetadataDate(value: unknown, propertyName?: string): Date | null {
 		if (!value) return null;
 
 		// Handle different value types
@@ -778,7 +793,8 @@ export class DateInheritanceService {
 		}
 
 		// Priority 2: Enhanced datetime objects (if available)
-		const enhancedMetadata = parentTask.metadata as any;
+		const enhancedMetadata =
+			parentTask.metadata as EnhancedStandardTaskMetadata;
 		if (enhancedMetadata.enhancedDates) {
 			if (enhancedMetadata.enhancedDates.startDateTime) {
 				return new Date(enhancedMetadata.enhancedDates.startDateTime);
