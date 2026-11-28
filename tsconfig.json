@@ -15,7 +15,8 @@
 		"isolatedModules": true,
 		"strictNullChecks": true,
 		"lib": ["DOM", "ES5", "ES6", "ES7"],
-		"allowSyntheticDefaultImports": true
+		"allowSyntheticDefaultImports": true,
+		"types": ["node", "jest"]
 	},
 	"include": ["src/**/*.ts", "src/**/*.tsx", "src/utils/workers/**/*.ts"]
 }
