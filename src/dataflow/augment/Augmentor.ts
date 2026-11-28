@@ -2,6 +2,7 @@ import type { Task, TgProject } from "@/types/task";
 import { DateInheritanceAugmentor } from "./DateInheritanceAugmentor";
 import { App, Vault, MetadataCache } from "obsidian";
 import { ProjectConfiguration } from "../../common/setting-definition";
+import { toProjectTagValue } from "@/utils/task/project-name";
 
 export interface AugmentContext {
 	filePath: string;
@@ -190,7 +191,7 @@ export class Augmentor {
 		this.applyScalarInheritance(enhancedMetadata, ctx);
 		this.applyArrayInheritance(enhancedMetadata, ctx);
 		this.applySpecialFieldRules(enhancedMetadata, ctx);
-		this.applyProjectReference(enhancedMetadata, ctx);
+		this.applyProjectReference(enhancedMetadata, ctx, task.originalMarkdown);
 
 		// Handle subtask inheritance if this is a parent task
 		if (
@@ -424,6 +425,7 @@ export class Augmentor {
 	private applyProjectReference(
 		metadata: Record<string, any>,
 		ctx: AugmentContext,
+		originalMarkdown?: string,
 	): void {
 		// Helper function to get filename without extension from path
 		const getFilenameFromPath = (filePath: string): string => {
@@ -489,6 +491,20 @@ export class Augmentor {
 			}
 		}
 
+		// A `#project/...` tag cannot hold spaces, so the tasks-format write path
+		// stores "My Project" as `#project/My-Project`. When a task's tag is just
+		// that tag form of the project detected for its file, keep the detected
+		// name so both resolve to the same project.
+		if (
+			effectiveProjectName &&
+			typeof metadata.project === "string" &&
+			metadata.project !== effectiveProjectName &&
+			metadata.project === toProjectTagValue(effectiveProjectName) &&
+			this.hasProjectTag(originalMarkdown, metadata.project)
+		) {
+			metadata.project = effectiveProjectName;
+		}
+
 		// Set project name if not already set
 		if (!metadata.project && effectiveProjectName) {
 			metadata.project = effectiveProjectName;
@@ -543,6 +559,19 @@ export class Augmentor {
 				readonly: true,
 			} as TgProject;
 		}
+	}
+
+	/**
+	 * Whether the task line carries `value` as a `#<prefix>/<value>` tag
+	 * (as opposed to e.g. a `[project:: value]` field, which keeps spaces).
+	 */
+	private hasProjectTag(
+		originalMarkdown: string | undefined,
+		value: string,
+	): boolean {
+		if (!originalMarkdown) return false;
+		const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+		return new RegExp(`#[^\\s#]*/${escaped}(?!\\S)`).test(originalMarkdown);
 	}
 
 	/**
