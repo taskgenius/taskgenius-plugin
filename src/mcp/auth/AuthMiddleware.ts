@@ -2,7 +2,7 @@
  * Authentication Middleware for MCP Server
  */
 
-import { IncomingMessage, ServerResponse } from "http";
+import type { IncomingMessage, ServerResponse } from "http";
 
 export class AuthMiddleware {
 	constructor(private authToken: string) {}

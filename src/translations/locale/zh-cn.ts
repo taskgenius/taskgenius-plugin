@@ -458,8 +458,6 @@ const translations = {
 	"Preset Templates": "预设模板",
 	"Quick setup for common filtering scenarios": "常见过滤场景的快速设置",
 	"Exclude System Folders": "排除系统文件夹",
-	"Automatically exclude common system folders (.obsidian, .trash, .git) and temporary files":
-		"自动排除常见系统文件夹（.obsidian、.trash、.git）和临时文件",
 	"Apply System Exclusions": "应用系统排除规则",
 	"This will enable file filtering and add system folder exclusion rules":
 		"这将启用文件过滤并添加系统文件夹排除规则",

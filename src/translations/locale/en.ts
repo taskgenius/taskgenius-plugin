@@ -581,8 +581,6 @@ const translations = {
 	"Quick setup for common filtering scenarios":
 		"Quick setup for common filtering scenarios",
 	"Exclude System Folders": "Exclude System Folders",
-	"Automatically exclude common system folders (.obsidian, .trash, .git) and temporary files":
-		"Automatically exclude common system folders (.obsidian, .trash, .git) and temporary files",
 	"Apply System Exclusions": "Apply System Exclusions",
 	"This will enable file filtering and add system folder exclusion rules":
 		"This will enable file filtering and add system folder exclusion rules",
