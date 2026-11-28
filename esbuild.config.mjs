@@ -1,15 +1,16 @@
 import esbuild from "esbuild";
 import process from "process";
-import builtins from "builtin-modules";
+import { builtinModules } from "module";
 import fs from "fs";
 import path from "path";
-import dotenv from "dotenv";
 
 import inlineWorkerPlugin from "esbuild-plugin-inline-worker";
 import { sassPlugin } from "esbuild-sass-plugin";
 
-// Load environment variables from .env file
-dotenv.config();
+// Load environment variables from .env file (variables already set win)
+if (fs.existsSync(".env")) {
+	process.loadEnvFile(".env");
+}
 
 // Respect release-it dry-run: skip writing build artifacts entirely
 const __D_RY__ =
@@ -159,7 +160,7 @@ const buildOptions = {
 		"@lezer/lr",
 		"@lezer/highlight",
 		"obsidian-typings",
-		...builtins,
+		...builtinModules,
 	],
 	format: "cjs",
 	target: "es2018",

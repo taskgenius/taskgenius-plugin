@@ -1,9 +1,8 @@
 import {createReadStream, createWriteStream, readFileSync} from "fs";
-import {rm} from "fs/promises";
+import {readdir, rm} from "fs/promises";
 import JSZip from "jszip";
 import {join} from "path";
 import {pipeline} from "stream/promises";
-import {globby} from "globby"
 
 const assets = ["main.js", "styles.css", "manifest.json"];
 
@@ -14,7 +13,9 @@ if (isDryRun) {
 	process.exit(0);
 }
 
-await globby("dist/*.zip").then(files => Promise.all(files.map(f => rm(f))))
+const oldZips = (await readdir("dist", {withFileTypes: true}).catch(() => []))
+	.filter(entry => entry.isFile() && !entry.name.startsWith(".") && entry.name.endsWith(".zip"))
+await Promise.all(oldZips.map(entry => rm(join("dist", entry.name))))
 
 const zip = new JSZip();
 for (const filename of assets) {
