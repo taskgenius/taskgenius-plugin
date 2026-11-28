@@ -289,6 +289,26 @@ export function renderQuickCaptureSettingsTab(
 			);
 	}
 
+	new Setting(containerEl)
+		.setName(t("Default tags"))
+		.setDesc(
+			t(
+				"Tags added to the end of every task line saved by quick capture, e.g. #todo. Separate multiple tags with spaces. Not applied in file mode. Leave empty to add none.",
+			),
+		)
+		.addText((text) =>
+			text
+				.setPlaceholder("#todo")
+				.setValue(
+					settingTab.plugin.settings.quickCapture.defaultTags ?? "",
+				)
+				.onChange((value) => {
+					settingTab.plugin.settings.quickCapture.defaultTags =
+						value.trim();
+					settingTab.applySettingsUpdate();
+				}),
+		);
+
 	new Setting(containerEl).setName(t("Enhanced")).setHeading();
 
 	// Keep open after capture

@@ -637,6 +637,11 @@ export abstract class BaseQuickCaptureModal extends Modal {
 				this.currentMode === "file"
 					? ("replace" as const)
 					: this.plugin.settings.quickCapture.appendToFile,
+			// Default tags go on captured task lines, not into file-mode notes
+			defaultTags:
+				this.currentMode === "file"
+					? ""
+					: this.plugin.settings.quickCapture.defaultTags,
 		};
 
 		await saveCapture(

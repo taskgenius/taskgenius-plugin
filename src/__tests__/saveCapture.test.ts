@@ -1,5 +1,8 @@
 import { moment, normalizePath, TFile } from "obsidian";
-import { saveCapture } from "@/utils/file/file-operations";
+import {
+	addDefaultTagsToTaskLines,
+	saveCapture,
+} from "@/utils/file/file-operations";
 
 jest.mock("obsidian", () => ({
 	...jest.requireActual("obsidian"),
@@ -100,5 +103,76 @@ describe("saveCapture target path", () => {
 		expect(files.get("Inbox/Quick Capture.md")?.data).toBe(
 			"- [ ] existing\n- [ ] new",
 		);
+	});
+});
+
+describe("quick capture default tags", () => {
+	test("appends the tags to every task line", () => {
+		expect(
+			addDefaultTagsToTaskLines(
+				"- [ ] Buy milk 📅 2025-01-01\n    - [x] Sub task\n1. [ ] Numbered",
+				"#todo",
+			),
+		).toBe(
+			"- [ ] Buy milk 📅 2025-01-01 #todo\n    - [x] Sub task #todo\n1. [ ] Numbered #todo",
+		);
+	});
+
+	test("leaves non-task lines alone", () => {
+		expect(
+			addDefaultTagsToTaskLines("Just a note\n- list item\n\n", "#todo"),
+		).toBe("Just a note\n- list item\n\n");
+	});
+
+	test("accepts several tags with or without # and skips tags already present", () => {
+		expect(
+			addDefaultTagsToTaskLines("- [ ] Task #todo", "todo, #inbox  work"),
+		).toBe("- [ ] Task #todo #inbox #work");
+	});
+
+	test("does not treat a nested tag as the configured tag", () => {
+		expect(addDefaultTagsToTaskLines("- [ ] Task #todo/later", "#todo")).toBe(
+			"- [ ] Task #todo/later #todo",
+		);
+	});
+
+	test("keeps a trailing block id at the end of the line", () => {
+		expect(addDefaultTagsToTaskLines("- [ ] Task ^abc-123", "#todo")).toBe(
+			"- [ ] Task #todo ^abc-123",
+		);
+	});
+
+	test("returns the content unchanged when no tags are configured", () => {
+		expect(addDefaultTagsToTaskLines("- [ ] Task", "")).toBe("- [ ] Task");
+		expect(addDefaultTagsToTaskLines("- [ ] Task", undefined)).toBe(
+			"- [ ] Task",
+		);
+	});
+
+	test("saveCapture writes the default tags on captured tasks", async () => {
+		const { app, files } = createVault({ "Inbox.md": "# Inbox\n" });
+
+		await saveCapture(app, "- [ ] new task\nplain note", {
+			targetType: "fixed",
+			targetFile: "Inbox.md",
+			appendToFile: "append",
+			defaultTags: "#todo",
+		});
+
+		expect(files.get("Inbox.md")?.data).toBe(
+			"# Inbox\n- [ ] new task #todo\nplain note",
+		);
+	});
+
+	test("saveCapture adds no tags by default", async () => {
+		const { app, files } = createVault({ "Inbox.md": "# Inbox\n" });
+
+		await saveCapture(app, "- [ ] new task", {
+			targetType: "fixed",
+			targetFile: "Inbox.md",
+			appendToFile: "append",
+		});
+
+		expect(files.get("Inbox.md")?.data).toBe("# Inbox\n- [ ] new task");
 	});
 });

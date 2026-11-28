@@ -143,6 +143,48 @@ export function formatCaptureContent(
 }
 
 /**
+ * Append the quick capture "Default tags" to every task line of the captured
+ * content (lines that are not tasks are left unchanged). Tags may be written
+ * with or without "#" and separated by spaces or commas; tags a line already
+ * has are not added again, and a trailing block id (^id) stays last.
+ */
+export function addDefaultTagsToTaskLines(
+	content: string,
+	defaultTags?: string
+): string {
+	const tags = (defaultTags ?? "")
+		.split(/[\s,]+/)
+		.filter(Boolean)
+		.map((tag) => (tag.startsWith("#") ? tag : `#${tag}`));
+	if (tags.length === 0) {
+		return content;
+	}
+
+	const taskLineRegex = /^\s*(?:[-*+]|\d+[.)])\s+\[.\]/;
+	return content
+		.split("\n")
+		.map((line) => {
+			if (!taskLineRegex.test(line)) {
+				return line;
+			}
+			const missing = tags.filter(
+				(tag) =>
+					!new RegExp(
+						`(^|\\s)${tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=\\s|$)`
+					).test(line)
+			);
+			if (missing.length === 0) {
+				return line;
+			}
+			const blockIdMatch = line.match(/\s+\^[A-Za-z0-9-]+\s*$/);
+			const end = blockIdMatch?.index ?? line.length;
+			const body = line.slice(0, end).replace(/\s+$/, "");
+			return `${body} ${missing.join(" ")}${line.slice(end)}`;
+		})
+		.join("\n");
+}
+
+/**
  * Save the captured content to the target file
  * @param date - Day whose daily note receives a daily-note capture
  * (defaults to today), e.g. the day picked in the calendar
@@ -153,6 +195,8 @@ export async function saveCapture(
 	options: QuickCaptureOptions,
 	date?: Date
 ): Promise<void> {
+	content = addDefaultTagsToTaskLines(content, options.defaultTags);
+
 	const {
 		targetFile,
 		appendToFile,
