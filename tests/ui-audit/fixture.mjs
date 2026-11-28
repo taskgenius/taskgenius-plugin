@@ -62,7 +62,7 @@ export class Menu {
  constructor(){this.items=[];Menu.last=this;}
  addItem(callback){const item={titleEl:document.createElement('div'),setTitle(value){this.title=value;return this;},setIcon(){return this;},setChecked(){return this;},setDisabled(){return this;},setWarning(){return this;},onClick(callback){this.callback=callback;return this;},setSubmenu(){return new Menu();}};callback(item);this.items.push(item);return this;}
  addSeparator(){return this;}
- showAtMouseEvent(){return this;}
+ showAtMouseEvent(event){Menu.shown=this;this.event=event;return this;}
  showAtPosition(){return this;}
 }
 

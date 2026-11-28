@@ -77,7 +77,9 @@ class ViewComponentFactory {
 					{
 						onTaskSelected: handlers.onTaskSelected,
 						onTaskCompleted: handlers.onTaskCompleted,
-						onEventContextMenu: handlers.onEventContextMenu,
+						// Task pages and legacy calendar pages use different callback names.
+						onEventContextMenu:
+							handlers.onEventContextMenu ?? handlers.onTaskContextMenu,
 					},
 					viewId,
 				);

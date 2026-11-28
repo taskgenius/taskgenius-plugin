@@ -25,7 +25,7 @@ const owned=[
   'components/features/fluent/components/FluentTopNavigation.ts', 'components/features/fluent/components/ProjectList.ts', 'components/features/fluent/components/FluentSidebar.ts',
   'components/features/fluent/managers/FluentLayoutManager.ts',
  'components/features/fluent/managers/FluentDataManager.ts',
-  'components/features/fluent/managers/FluentComponentManager.ts',
+  'components/features/fluent/managers/FluentComponentManager.ts', 'components/features/fluent/managers/FluentActionHandlers.ts', 'utils/dateOperations.ts',
   'components/features/calendar/index.ts',
   'components/features/calendar/views/tg-year-view.ts',
   'components/features/calendar/views/tg-agenda-view.ts',
@@ -70,6 +70,7 @@ await build({stdin:{contents:`
  export {FluentLayoutManager} from './src/components/features/fluent/managers/FluentLayoutManager';
  export {FluentDataManager} from './src/components/features/fluent/managers/FluentDataManager';
  export {FluentComponentManager} from './src/components/features/fluent/managers/FluentComponentManager';
+ export {FluentActionHandlers} from './src/components/features/fluent/managers/FluentActionHandlers';
  export {CalendarComponent} from './src/components/features/calendar';
  export {ViewComponentManager} from './src/components/ui/behavior/ViewComponentManager';
  export {FluentTaskView} from './src/pages/FluentTaskView';
@@ -106,7 +107,7 @@ export function createEmbeddableMarkdownEditor(app,root,options){const input=roo
    });
  }}],
 });
-const {ForecastComponent,getTaskStatusGroup,getNextTaskStatusMark,getPausedTaskMarks,Component,Platform,FluentLayoutManager,TaskGeniusIconManager,calendarWeekNumber,projectFolderContainer,getStatusIcon,ProjectFileManager,ProjectEditModal,ProjectCreateModal,openPeriodNote,attachDateTimePicker,QuickCaptureModal,getStatusText,DataflowOrchestrator,TaskPlanner,GanttComponent,TaskDetailsModal,TaskMetadataEditor,KanbanComponent,QuadrantComponent,QUADRANT_DEFINITIONS,TableView,TableRenderer,FluentSidebar,Menu,QuadrantColumnComponent,registerGanttPan,MarkdownStatusSync,TaskRendererComponent,SavedTaskFilterModal,ContentComponent,TopNavigation,FluentDataManager,FluentComponentManager,CalendarComponent,ViewComponentManager,FluentTaskView,HabitModal,PointsDashboard,snapshotViewSettings,AuthMiddleware,ProjectList,vaultFixture,moment}=await import(pathToFileURL(path.join(directory,'ui.mjs')));
+const {ForecastComponent,getTaskStatusGroup,getNextTaskStatusMark,getPausedTaskMarks,Component,Platform,FluentLayoutManager,TaskGeniusIconManager,calendarWeekNumber,projectFolderContainer,getStatusIcon,ProjectFileManager,ProjectEditModal,ProjectCreateModal,openPeriodNote,attachDateTimePicker,QuickCaptureModal,getStatusText,DataflowOrchestrator,TaskPlanner,GanttComponent,TaskDetailsModal,TaskMetadataEditor,KanbanComponent,QuadrantComponent,QUADRANT_DEFINITIONS,TableView,TableRenderer,FluentSidebar,Menu,QuadrantColumnComponent,registerGanttPan,MarkdownStatusSync,TaskRendererComponent,SavedTaskFilterModal,ContentComponent,TopNavigation,FluentDataManager,FluentComponentManager,FluentActionHandlers,CalendarComponent,ViewComponentManager,FluentTaskView,HabitModal,PointsDashboard,snapshotViewSettings,AuthMiddleware,ProjectList,vaultFixture,moment}=await import(pathToFileURL(path.join(directory,'ui.mjs')));
 function environment(){
  const dom=new JSDOM('<body></body>',{url:'https://obsidian.invalid',pretendToBeVisual:true});installObsidianDom(dom.window);
  globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.HTMLElement=dom.window.HTMLElement;globalThis.Window=dom.window.Window;globalThis.Event=dom.window.Event;globalThis.Document=dom.window.Document;
@@ -917,4 +918,41 @@ test('real month, week and day calendar engines route task right-clicks to the m
   assert.equal(calls.length,before+1,mode);assert.equal(calls.at(-1).filePath,'Tasks.md');assert.equal(calls.at(-1).line,3);
  }
  page.unload();e.close();
+});
+
+
+test('managed calendars connect the task context-menu handler through the actual page factory', () => {
+ const e=environment(),owner=new Component(),selected=[];
+ const actionHandlers=new FluentActionHandlers(e.app,e.plugin,()=>'',()=>false);
+ actionHandlers.setCallbacks({onTaskSelectionChanged:task=>selected.push(task)});
+ const calls=[],handlers={onTaskContextMenu:(event,task)=>{calls.push(task);actionHandlers.handleTaskContextMenu(event,task);}};
+ e.plugin.settings.viewConfiguration.push({id:'custom-calendar',name:'Custom calendar',specificConfig:{viewType:'calendar'}});
+ const manager=new ViewComponentManager(owner,e.app,e.plugin,document.body.createDiv(),handlers);
+ const current={...task('context-menu-task'),line:12,filePath:'Projects/Current.md',metadata:{scheduledDate:new Date(2026,10,28,9).getTime()}};
+ for (const id of ['calendar','custom-calendar']) {
+  const calendar=manager.getOrCreateComponent(id);calendar.tasks=[current];calendar.currentDate=moment('2026-11-28');
+  for (const mode of ['month','week','day']) {
+   calendar.currentViewMode=mode;calendar.render();
+   const card=calendar.containerEl.querySelector('.tg-event-bar,.tg-event-block');assert.ok(card,`${id} ${mode}`);
+   for (const target of [card,card.querySelector('input')]) {
+    Menu.shown=null;const before=calls.length;
+    const event=new window.MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:120,clientY:160});target.dispatchEvent(event);
+    assert.equal(calls.length,before+1,`${id} ${mode}: menu callback connected`);
+    assert.equal(calls.at(-1),current);assert.ok(Menu.shown,`${id} ${mode}: actual menu shown`);
+    assert.equal(Menu.shown.event,event);
+    const edit=Menu.shown.items.find(item=>item.title==='Edit');assert.ok(edit);edit.callback();assert.equal(selected.at(-1),current);
+    assert.ok(Menu.shown.items.some(item=>item.title==='Delete Task'));assert.ok(Menu.shown.items.some(item=>item.title==='Switch status'));
+   }
+  }
+  calendar.unload();
+ }
+ manager.unload();e.close();
+});
+
+test('managed calendars retain an explicitly supplied calendar context-menu callback', () => {
+ const e=environment(),calls=[],owner=new Component();
+ const manager=new ViewComponentManager(owner,e.app,e.plugin,document.body.createDiv(),{onTaskContextMenu:()=>calls.push('task'),onEventContextMenu:()=>calls.push('calendar')});
+ const calendar=manager.getOrCreateComponent('calendar'),original=task('explicit-handler');calendar.tasks=[original];
+ calendar.onEventContextMenu(new window.MouseEvent('contextmenu'),original);
+ assert.deepEqual(calls,['calendar']);calendar.unload();manager.unload();e.close();
 });
