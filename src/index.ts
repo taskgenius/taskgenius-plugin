@@ -49,7 +49,7 @@ import {
 } from "./components/features/timeline-sidebar/TimelineSidebarView";
 import { getStatusIcon, getTaskGeniusIcon } from "./icon";
 import { RewardManager } from "./managers/reward-manager";
-import { HabitManager } from "./managers/habit-manager";
+import { HabitManager, refreshHabits } from "./managers/habit-manager";
 import { TaskGeniusIconManager } from "./managers/icon-manager";
 import { McpServerManager } from "./mcp/McpServerManager";
 import { ChangelogManager } from "./managers/changelog-manager";
@@ -972,7 +972,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 			name: t("Reindex habits"),
 			callback: async () => {
 				try {
-					await this.habitManager?.initializeHabits();
+					await refreshHabits(this);
 					new Notice(t("Habit index refreshed"));
 				} catch (e) {
 					console.error("Failed to reindex habits", e);

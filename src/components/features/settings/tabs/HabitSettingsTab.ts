@@ -2,6 +2,7 @@ import { Setting } from "obsidian";
 import { TaskProgressBarSettingTab } from "@/setting";
 import { t } from "@/translations/helper";
 import { HabitList } from "@/components/features/habit/components/HabitSettingList";
+import { refreshHabits } from "@/managers/habit-manager";
 
 export function renderHabitSettingsTab(
 	settingTab: TaskProgressBarSettingTab,
@@ -22,6 +23,9 @@ export function renderHabitSettingsTab(
 			.onChange(async (value) => {
 				settingTab.plugin.settings.habit.enableHabits = value;
 				settingTab.applySettingsUpdate();
+				if (value) {
+					await refreshHabits(settingTab.plugin);
+				}
 			});
 	});
 

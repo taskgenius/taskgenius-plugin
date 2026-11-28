@@ -18,6 +18,7 @@ import {
 import { t } from "@/translations/helper";
 import "@/styles/habit.scss";
 import { HabitEditDialog } from "@/components/features/habit/components/HabitEditDialog";
+import { refreshHabits } from "@/managers/habit-manager";
 
 export class Habit extends Component {
 	plugin: TaskProgressBarPlugin;
@@ -128,9 +129,7 @@ export class Habit extends Component {
 				await this.plugin.saveSettings();
 
 				// Reload habits
-				if (this.plugin.habitManager) {
-					await this.plugin.habitManager.initializeHabits();
-				}
+				await refreshHabits(this.plugin);
 
 				new Notice(t("Habit created successfully"));
 				this.redraw();
