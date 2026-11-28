@@ -1016,7 +1016,7 @@ export class SettingsModal extends Modal {
 			".vertical-tab-header-group",
 		);
 		groups.forEach((group: HTMLElement) => {
-			group.style.display = "";
+			group.show();
 		});
 	}
 
