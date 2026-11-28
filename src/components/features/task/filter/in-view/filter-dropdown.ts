@@ -24,6 +24,16 @@ export class FilterDropdown extends Component {
 		this.onClose = options.onClose; // Parent calls this to trigger unload
 	}
 
+	// The view can live in a pop-out window, so use the anchor's document
+	// and window instead of the main window's globals
+	private get ownerDoc(): Document {
+		return this.anchorElement.ownerDocument;
+	}
+
+	private get ownerWin(): Window {
+		return this.ownerDoc.defaultView ?? window;
+	}
+
 	override onload(): void {
 		this.element = this.createDropdownElement();
 		this.searchInput = this.element.querySelector(
@@ -37,8 +47,8 @@ export class FilterDropdown extends Component {
 
 		this.setupEventListeners();
 
-		// Append to body
-		document.body.appendChild(this.element);
+		// Append to the body of the window that holds the view
+		this.ownerDoc.body.appendChild(this.element);
 
 		// Add animation class after a short delay
 		setTimeout(() => {
@@ -82,7 +92,7 @@ export class FilterDropdown extends Component {
 
 	private positionDropdown(): void {
 		const rect = this.anchorElement.getBoundingClientRect();
-		const { innerHeight, innerWidth } = window;
+		const { innerHeight, innerWidth } = this.ownerWin;
 
 		// Recalculate dropdown dimensions *after* potential content changes
 		this.element.style.visibility = "hidden"; // Temporarily hide to measure
@@ -278,7 +288,7 @@ export class FilterDropdown extends Component {
 		this.registerDomEvent(this.searchInput, "input", debouncedSearch);
 
 		// Close dropdown when clicking outside of it
-		this.registerDomEvent(document, "click", (e: MouseEvent) => {
+		this.registerDomEvent(this.ownerDoc, "click", (e: MouseEvent) => {
 			if (!e.composedPath().includes(this.element)) {
 				this.onClose(); // Request parent to close
 			}
@@ -294,7 +304,7 @@ export class FilterDropdown extends Component {
 				// If focus is on search input and user presses down, focus first item
 				if (
 					e.key === "ArrowDown" &&
-					document.activeElement === this.searchInput
+					this.ownerDoc.activeElement === this.searchInput
 				) {
 					this.focusFirstItem();
 				} else {
@@ -302,7 +312,7 @@ export class FilterDropdown extends Component {
 				}
 			} else if (
 				e.key === "Enter" &&
-				document.activeElement === this.searchInput
+				this.ownerDoc.activeElement === this.searchInput
 			) {
 				// Handle enter on search input - maybe select first visible item?
 				// Or do nothing, requiring explicit selection. Let's stick to explicit for now.
@@ -410,8 +420,8 @@ export class FilterDropdown extends Component {
 		).filter(
 			(el) =>
 				el.offsetParent !== null &&
-				window.getComputedStyle(el).visibility !== "hidden" &&
-				window.getComputedStyle(el).display !== "none"
+				this.ownerWin.getComputedStyle(el).visibility !== "hidden" &&
+				this.ownerWin.getComputedStyle(el).display !== "none"
 		);
 	}
 
@@ -430,7 +440,7 @@ export class FilterDropdown extends Component {
 		const items = this.getVisibleFocusableItems();
 		if (items.length === 0) return;
 
-		const currentFocus = document.activeElement as HTMLElement;
+		const currentFocus = this.ownerDoc.activeElement as HTMLElement;
 		let currentIndex = -1;
 
 		// Check if the currently focused element is one of our items
