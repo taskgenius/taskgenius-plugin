@@ -22,6 +22,10 @@ import {
 import { emit, Events } from "@/dataflow/events/Events";
 import { t } from "@/translations/helper";
 import type TaskProgressBarPlugin from "@/index";
+import type { TaskProgressBarSettings } from "@/common/setting-definition";
+
+/** Global settings viewed as a key/value bag for workspace-scoped key access */
+type SettingsRecord = TaskProgressBarSettings & Record<string, unknown>;
 
 export class WorkspaceManager {
 	private app: App;
@@ -65,7 +69,7 @@ export class WorkspaceManager {
 
 	// Check if a key is workspace-only (never merged into global settings)
 	private isWorkspaceOnlyKey(key: string): boolean {
-		return WORKSPACE_ONLY_KEYS.includes(key as any);
+		return (WORKSPACE_ONLY_KEYS as readonly string[]).includes(key);
 	}
 
 	// Ensure default workspace invariants
@@ -140,10 +144,10 @@ export class WorkspaceManager {
 	private mergeIntoGlobal(overrides: WorkspaceOverrides): void {
 		for (const key of Object.keys(overrides)) {
 			if (
-				WORKSPACE_SCOPED_KEYS.includes(key as any) &&
+				(WORKSPACE_SCOPED_KEYS as readonly string[]).includes(key) &&
 				!this.isWorkspaceOnlyKey(key)
 			) {
-				(this.plugin.settings as any)[key] = structuredClone(
+				(this.plugin.settings as SettingsRecord)[key] = structuredClone(
 					overrides[key as keyof WorkspaceOverrides],
 				);
 			}
@@ -182,8 +186,8 @@ export class WorkspaceManager {
 		// Start with global settings, but DO NOT inherit fluentFilterState from global (workspace-scoped)
 		const effective: EffectiveSettings = { ...this.plugin.settings };
 		// Explicitly drop any global fluentFilterState to avoid cross-workspace leakage
-		(effective as any).fluentFilterState = undefined;
-		(effective as any).fluentActiveViewId = undefined;
+		effective.fluentFilterState = undefined;
+		effective.fluentActiveViewId = undefined;
 
 		// Apply workspace overrides if not default
 		if (id !== config.defaultWorkspaceId && workspace.settings) {
@@ -222,8 +226,8 @@ export class WorkspaceManager {
 		const overrides: WorkspaceOverrides = {};
 
 		for (const key of WORKSPACE_SCOPED_KEYS) {
-			const effValue = (effective as any)[key];
-			const globalValue = (this.plugin.settings as any)[key];
+			const effValue = effective[key];
+			const globalValue = (this.plugin.settings as SettingsRecord)[key];
 
 			// Workspace-only keys: always persist when defined
 			if (this.isWorkspaceOnlyKey(key)) {
@@ -253,7 +257,7 @@ export class WorkspaceManager {
 
 			for (const key of WORKSPACE_SCOPED_KEYS) {
 				if (workspace.settings[key] !== undefined) {
-					const globalValue = (this.plugin.settings as any)[key];
+					const globalValue = (this.plugin.settings as SettingsRecord)[key];
 					if (
 						JSON.stringify(workspace.settings[key]) ===
 						JSON.stringify(globalValue)
@@ -485,7 +489,7 @@ export class WorkspaceManager {
 						effective[key] !== undefined &&
 						!this.isWorkspaceOnlyKey(key)
 					) {
-						(this.plugin.settings as any)[key] = structuredClone(
+						(this.plugin.settings as SettingsRecord)[key] = structuredClone(
 							effective[key],
 						);
 						changedKeys.push(key);
@@ -495,7 +499,7 @@ export class WorkspaceManager {
 				if (effective.fluentFilterState !== undefined) {
 					const ws = config.byId[workspaceId];
 					ws.settings = ws.settings || {};
-					(ws.settings as any).fluentFilterState = structuredClone(
+					ws.settings.fluentFilterState = structuredClone(
 						effective.fluentFilterState,
 					);
 					ws.updatedAt = Date.now();
@@ -504,7 +508,7 @@ export class WorkspaceManager {
 				if (effective.fluentActiveViewId !== undefined) {
 					const ws = config.byId[workspaceId];
 					ws.settings = ws.settings || {};
-					(ws.settings as any).fluentActiveViewId = structuredClone(
+					ws.settings.fluentActiveViewId = structuredClone(
 						effective.fluentActiveViewId,
 					);
 					ws.updatedAt = Date.now();
@@ -567,7 +571,7 @@ export class WorkspaceManager {
 					effective[key] !== undefined &&
 					!this.isWorkspaceOnlyKey(key)
 				) {
-					(this.plugin.settings as any)[key] = structuredClone(
+					(this.plugin.settings as SettingsRecord)[key] = structuredClone(
 						effective[key],
 					);
 				}
@@ -576,7 +580,7 @@ export class WorkspaceManager {
 			if (effective.fluentFilterState !== undefined) {
 				const ws = config.byId[workspaceId];
 				ws.settings = ws.settings || {};
-				(ws.settings as any).fluentFilterState = structuredClone(
+				ws.settings.fluentFilterState = structuredClone(
 					effective.fluentFilterState,
 				);
 				ws.updatedAt = Date.now();
@@ -584,7 +588,7 @@ export class WorkspaceManager {
 			if (effective.fluentActiveViewId !== undefined) {
 				const ws = config.byId[workspaceId];
 				ws.settings = ws.settings || {};
-				(ws.settings as any).fluentActiveViewId = structuredClone(
+				ws.settings.fluentActiveViewId = structuredClone(
 					effective.fluentActiveViewId,
 				);
 				ws.updatedAt = Date.now();
@@ -592,7 +596,7 @@ export class WorkspaceManager {
 			console.log("[TG-WORKSPACE] saveOverridesQuietly(default)", {
 				workspaceId,
 				keys: WORKSPACE_SCOPED_KEYS.filter(
-					(k) => (effective as any)[k] !== undefined,
+					(k) => effective[k] !== undefined,
 				),
 			});
 			this.clearCache();
@@ -666,7 +670,7 @@ export class WorkspaceManager {
 		// Save current global as overrides for old default
 		const currentGlobalAsOverrides: WorkspaceOverrides = {};
 		for (const key of WORKSPACE_SCOPED_KEYS) {
-			const globalValue = (this.plugin.settings as any)[key];
+			const globalValue = (this.plugin.settings as SettingsRecord)[key];
 			if (globalValue !== undefined) {
 				currentGlobalAsOverrides[key] = structuredClone(globalValue);
 			}

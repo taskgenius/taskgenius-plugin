@@ -1064,7 +1064,9 @@ export class FluentActionHandlers extends Component {
 			}
 		} catch (error) {
 			console.error("Error deleting task:", error);
-			new Notice(t("Failed to delete task") + ": " + error.message);
+			new Notice(
+				t("Failed to delete task") + ": " + (error as Error).message
+			);
 		}
 	}
 
@@ -1176,7 +1178,7 @@ export class FluentActionHandlers extends Component {
 		}
 
 		if (hasMetadataChanges) {
-			changes.metadata = metadataChanges as any;
+			changes.metadata = metadataChanges as StandardTaskMetadata;
 		}
 
 		return changes;

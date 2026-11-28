@@ -2,9 +2,10 @@ import { App, Component, Notice, debounce } from "obsidian";
 import TaskProgressBarPlugin from "@/index";
 import { RootFilterState } from "@/components/features/task/filter/ViewTaskFilter";
 import { ViewMode } from "../components/FluentTopNavigation";
+import type { FluentViewFilters } from "./FluentDataManager";
 
 export interface WorkspaceFilterSnapshot {
-	filters: any;
+	filters: FluentViewFilters;
 	selectedProject: string | undefined;
 	advancedFilter: RootFilterState | null;
 	liveFilterState: RootFilterState | null;
@@ -17,7 +18,7 @@ export interface FilterSyncHandlers {
 	setLiveFilterState: (state: RootFilterState | null) => void;
 	setCurrentFilterState: (state: RootFilterState | null) => void;
 	setViewPreferences: (payload: {
-		filters: any;
+		filters: FluentViewFilters;
 		selectedProject: string | undefined;
 		viewMode: ViewMode;
 		clearSearch: boolean;
@@ -29,7 +30,7 @@ interface FilterStatePersistPayload {
 	workspaceId: string;
 	viewId: string;
 	activeViewId: string;
-	filters: any;
+	filters: FluentViewFilters;
 	selectedProject: string | undefined;
 	viewMode: ViewMode;
 	searchQuery: string;
@@ -55,7 +56,7 @@ export class FluentWorkspaceStateManager extends Component {
 		private getWorkspaceId: () => string,
 		private getCurrentViewId: () => string,
 		private getViewState: () => {
-			filters: any;
+			filters: FluentViewFilters;
 			selectedProject: string | undefined;
 			searchQuery: string;
 			viewMode: ViewMode;
@@ -159,7 +160,7 @@ export class FluentWorkspaceStateManager extends Component {
 
 		const effective =
 			this.plugin.workspaceManager.getEffectiveSettings(workspaceId);
-		const active = (effective as any)?.fluentActiveViewId;
+		const active = effective?.fluentActiveViewId;
 		return typeof active === "string" ? active : null;
 	}
 
@@ -207,7 +208,7 @@ export class FluentWorkspaceStateManager extends Component {
 				searchQuery,
 				selectedProject,
 				hasAdvanced: !!advancedFilter,
-				groups: (advancedFilter as any)?.filterGroups?.length ?? 0,
+				groups: advancedFilter?.filterGroups?.length ?? 0,
 			});
 
 			this.plugin.workspaceManager
@@ -316,7 +317,7 @@ export class FluentWorkspaceStateManager extends Component {
 		const effectiveSettings =
 			this.plugin.workspaceManager.getEffectiveSettings(workspaceId);
 		const activeViewId =
-			((effectiveSettings as any)?.fluentActiveViewId as
+			(effectiveSettings?.fluentActiveViewId as
 				| string
 				| undefined) ?? this.getCurrentViewId();
 		const viewId = activeViewId || this.getCurrentViewId();

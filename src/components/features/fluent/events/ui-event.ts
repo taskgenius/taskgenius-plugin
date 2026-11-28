@@ -72,7 +72,7 @@ export const emitWorkspaceCreated = (
 export interface SidebarSelectionPayload {
 	selectionType: string; // e.g. "project" | "tag" | "filter" | "view"
 	selectionId?: string;
-	selectionData?: any;
+	selectionData?: unknown;
 	source?: string; // e.g. "left", "timeline"
 	workspaceId?: string;
 	seq: number;
@@ -82,7 +82,7 @@ export interface TaskSelectionPayload {
 	taskId: string | null; // null to clear selection
 	origin?: string; // e.g. "main", "sidebar"
 	workspaceId?: string;
-	metadata?: any;
+	metadata?: unknown;
 	seq: number;
 }
 

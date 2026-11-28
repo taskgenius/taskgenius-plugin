@@ -642,12 +642,12 @@ export class FluentLayoutManager extends Component {
 	 * Clean up mobile event listeners
 	 */
 	onunload(): void {
-		if (Platform.isPhone && (this as any).mobileDetailsOverlayHandler) {
+		if (Platform.isPhone && this.mobileDetailsOverlayHandler) {
 			this.rootContainerEl.doc.removeEventListener(
 				"click",
-				(this as any).mobileDetailsOverlayHandler,
+				this.mobileDetailsOverlayHandler,
 			);
-			delete (this as any).mobileDetailsOverlayHandler;
+			delete this.mobileDetailsOverlayHandler;
 		}
 		super.onunload();
 	}
