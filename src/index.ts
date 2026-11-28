@@ -97,7 +97,7 @@ import {
 	installWorkspaceDragMonitor,
 	registerRestrictedDnDViewTypes,
 } from "./patches/workspace-dnd-patch";
-import { FLUENT_TASK_VIEW } from "./pages/FluentTaskView";
+import { FLUENT_TASK_VIEW, FluentTaskView } from "./pages/FluentTaskView";
 import { QuickCaptureSuggest } from "@/editor-extensions/autocomplete/task-metadata-suggest";
 import { WorkspaceManager } from "@/components/features/fluent/managers/WorkspaceManager";
 import {
@@ -110,6 +110,7 @@ import { registerEditorTaskModule } from "./modules/editor-tasks/EditorTaskModul
 import { registerWorkflowBridgeCommands } from "./modules/editor-tasks/registerWorkflowBridgeCommands";
 import { registerQuickCaptureCommands } from "./modules/editor-tasks/registerQuickCaptureCommands";
 import { registerTaskTimerCommands } from "./modules/editor-tasks/registerTaskTimerCommands";
+import { registerViewSwitchCommands } from "./modules/view-tasks/registerViewSwitchCommands";
 import {
 	removePriorityAtCursor,
 	setPriorityAtCursor,
@@ -595,6 +596,8 @@ export default class TaskProgressBarPlugin extends Plugin {
 				this.openSettingsModal();
 			},
 		});
+
+		registerViewSwitchCommands(this);
 
 		try {
 			registerWidgetCommands(this);
@@ -1294,6 +1297,19 @@ export default class TaskProgressBarPlugin extends Plugin {
 			await workspace.revealLeaf(leaf);
 		} finally {
 			this.isActivatingView = false;
+		}
+	}
+
+	/** Open the Task Genius view on the given view (Inbox, Forecast, ...). */
+	async openTaskViewAt(viewId: string): Promise<void> {
+		await this.activateTaskView();
+		const leaf = this.app.workspace.getLeavesOfType(FLUENT_TASK_VIEW)[0];
+		if (!leaf) {
+			return;
+		}
+		await leaf.loadIfDeferred();
+		if (leaf.view instanceof FluentTaskView) {
+			leaf.view.navigateToView(viewId);
 		}
 	}
 
