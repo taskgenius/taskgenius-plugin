@@ -896,7 +896,12 @@ export class InlineEditor extends Component {
 			const updateCallback = (target as any)._updateCallback;
 			if (updateCallback) {
 				updateCallback(target.value);
-				this.debouncedSave?.();
+				// Typed text is saved on Enter or blur, not on a timer, so a
+				// pause while typing doesn't save a partial value. A select
+				// change is a finished choice and keeps the delayed save.
+				if ((target as HTMLElement).tagName === "SELECT") {
+					this.debouncedSave?.();
+				}
 			}
 		}
 	}
