@@ -1528,6 +1528,7 @@ const translations = {
 	"ends with": "ends with",
 	"is empty": "is empty",
 	"is not empty": "is not empty",
+	"YYYY-MM-DD, today, in 3 days": "YYYY-MM-DD, today, in 3 days",
 	"is true": "is true",
 	"is false": "is false",
 	"is set": "is set",

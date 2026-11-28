@@ -1141,6 +1141,7 @@ const translations = {
 	"ends with": "结束于",
 	"is empty": "为空",
 	"is not empty": "不为空",
+	"YYYY-MM-DD, today, in 3 days": "YYYY-MM-DD、today、in 3 days",
 	"is true": "为真",
 	"is false": "为假",
 	"is set": "已设置",
