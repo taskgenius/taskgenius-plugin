@@ -65,7 +65,7 @@ export async function getCachedData(
 				projects.push(...custom);
 				// Path mappings
 				const mapped = (cfg.pathMappings || [])
-					.filter((m) => (m as any).enabled !== false)
+					.filter((m) => m.enabled !== false)
 					.map((m) => m.projectName)
 					.filter(Boolean);
 				projects.push(...mapped);

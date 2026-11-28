@@ -7,12 +7,20 @@ import {
 } from "obsidian";
 import type TaskProgressBarPlugin from "@/index";
 import {
+	CustomCalendarConfig,
 	CustomCalendarViewConfig,
 	DayFilterConfig,
 	TimeFilterConfig,
 } from "@/common/setting-definition";
 import { t } from "@/translations/helper";
 import { attachIconMenu } from "@/components/ui/menus/IconMenu";
+
+/** Agenda-only options stored alongside the shared calendar config. */
+type AgendaCalendarConfig = CustomCalendarConfig & {
+	daysToShow?: number;
+	showEmptyDays?: boolean;
+	dayHeaderFormat?: string;
+};
 
 /**
  * Days of the week for custom day filter
@@ -240,11 +248,11 @@ export class CalendarViewConfigModal extends Modal {
 					slider
 						.setLimits(1, 30, 1)
 						.setValue(
-							(this.view.calendarConfig as any).daysToShow ?? 7,
+							(this.view.calendarConfig as AgendaCalendarConfig).daysToShow ?? 7,
 						)
 						.setDynamicTooltip()
 						.onChange((value) => {
-							(this.view.calendarConfig as any).daysToShow =
+							(this.view.calendarConfig as AgendaCalendarConfig).daysToShow =
 								value;
 						});
 				});
@@ -255,11 +263,11 @@ export class CalendarViewConfigModal extends Modal {
 				.addToggle((toggle) => {
 					toggle
 						.setValue(
-							(this.view.calendarConfig as any).showEmptyDays ??
+							(this.view.calendarConfig as AgendaCalendarConfig).showEmptyDays ??
 								false,
 						)
 						.onChange((value) => {
-							(this.view.calendarConfig as any).showEmptyDays =
+							(this.view.calendarConfig as AgendaCalendarConfig).showEmptyDays =
 								value;
 						});
 				});
@@ -530,11 +538,11 @@ export class CalendarViewConfigModal extends Modal {
 				.addText((text) => {
 					text.setPlaceholder("dddd, MMMM D")
 						.setValue(
-							(this.view.calendarConfig as any).dayHeaderFormat ??
+							(this.view.calendarConfig as AgendaCalendarConfig).dayHeaderFormat ??
 								"",
 						)
 						.onChange((value) => {
-							(this.view.calendarConfig as any).dayHeaderFormat =
+							(this.view.calendarConfig as AgendaCalendarConfig).dayHeaderFormat =
 								value || undefined;
 						});
 				});

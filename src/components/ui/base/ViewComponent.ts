@@ -10,7 +10,7 @@ import { ViewMode } from "@/common/setting-definition";
  * Note: Intentionally minimal and non-invasive so existing components can
  * progressively migrate to extend this class without large refactors.
  */
-export abstract class ViewComponent<TOverride = any> extends Component {
+export abstract class ViewComponent<TOverride = Record<string, unknown>> extends Component {
   protected app: App;
   protected plugin: TaskProgressBarPlugin;
   protected currentViewId: string;

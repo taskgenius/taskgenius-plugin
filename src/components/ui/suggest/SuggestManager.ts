@@ -1,6 +1,11 @@
-import { App, Editor, EditorSuggest, TFile } from "obsidian";
+import { App, Editor, EditorSuggest, TFile, Workspace } from "obsidian";
 import TaskProgressBarPlugin from "@/index";
 import { UniversalEditorSuggest, UniversalSuggestConfig } from "./UniversalEditorSuggest";
+
+/** Workspace with Obsidian's undocumented editor-suggest registry. */
+interface WorkspaceWithEditorSuggest extends Workspace {
+	editorSuggest: { suggests: EditorSuggest<unknown>[] };
+}
 
 export interface SuggestManagerConfig {
 	enableDynamicPriority: boolean;
@@ -17,8 +22,8 @@ export class SuggestManager {
 	private app: App;
 	private plugin: TaskProgressBarPlugin;
 	private config: SuggestManagerConfig;
-	private activeSuggests: Map<string, EditorSuggest<any>> = new Map();
-	private originalSuggestsOrder: EditorSuggest<any>[] = [];
+	private activeSuggests: Map<string, EditorSuggest<unknown>> = new Map();
+	private originalSuggestsOrder: EditorSuggest<unknown>[] = [];
 	private isManaging = false;
 
 	constructor(app: App, plugin: TaskProgressBarPlugin, config?: Partial<SuggestManagerConfig>) {
@@ -40,7 +45,7 @@ export class SuggestManager {
 
 		this.isManaging = true;
 		// Store original order for restoration
-		this.originalSuggestsOrder = [...(this.app.workspace as any).editorSuggest.suggests];
+		this.originalSuggestsOrder = [...(this.app.workspace as WorkspaceWithEditorSuggest).editorSuggest.suggests];
 	}
 
 	/**
@@ -54,7 +59,7 @@ export class SuggestManager {
 
 		// Restore original order if needed
 		if (this.originalSuggestsOrder.length > 0) {
-			(this.app.workspace as any).editorSuggest.suggests = [...this.originalSuggestsOrder];
+			(this.app.workspace as WorkspaceWithEditorSuggest).editorSuggest.suggests = [...this.originalSuggestsOrder];
 		}
 
 		this.isManaging = false;
@@ -64,7 +69,7 @@ export class SuggestManager {
 	/**
 	 * Add a suggest with high priority (insert at beginning)
 	 */
-	addSuggestWithPriority(suggest: EditorSuggest<any>, id: string): void {
+	addSuggestWithPriority(suggest: EditorSuggest<unknown>, id: string): void {
 		if (!this.isManaging) {
 			console.warn("SuggestManager: Not managing, call startManaging() first");
 			return;
@@ -77,7 +82,7 @@ export class SuggestManager {
 		this.activeSuggests.set(id, suggest);
 
 		// Insert at the beginning for high priority
-		(this.app.workspace as any).editorSuggest.suggests.unshift(suggest);
+		(this.app.workspace as WorkspaceWithEditorSuggest).editorSuggest.suggests.unshift(suggest);
 	}
 
 	/**
@@ -88,9 +93,9 @@ export class SuggestManager {
 		if (!suggest) return;
 
 		// Remove from workspace
-		const index = (this.app.workspace as any).editorSuggest.suggests.indexOf(suggest);
+		const index = (this.app.workspace as WorkspaceWithEditorSuggest).editorSuggest.suggests.indexOf(suggest);
 		if (index !== -1) {
-			(this.app.workspace as any).editorSuggest.suggests.splice(index, 1);
+			(this.app.workspace as WorkspaceWithEditorSuggest).editorSuggest.suggests.splice(index, 1);
 		}
 
 		// Remove from our tracking
@@ -154,7 +159,7 @@ export class SuggestManager {
 		return this.createUniversalSuggest("minimal-modal", {
 			contextFilter: (ed, file) => {
 				// Check if we're in a minimal quick capture context
-				const editorEl = (ed as any).cm?.dom as HTMLElement;
+				const editorEl = ed.cm?.dom;
 				return editorEl?.closest(".quick-capture-modal.minimal") !== null;
 			},
 		});
@@ -167,7 +172,7 @@ export class SuggestManager {
 		return this.createUniversalSuggest("quick-capture-modal", {
 			contextFilter: (ed, file) => {
 				// Check if we're in a quick capture context
-				const editorEl = (ed as any).cm?.dom as HTMLElement;
+				const editorEl = ed.cm?.dom;
 				return editorEl?.closest(".quick-capture-modal") !== null;
 			},
 		});
@@ -193,7 +198,7 @@ export class SuggestManager {
 	/**
 	 * Get all active suggests
 	 */
-	getActiveSuggests(): Map<string, EditorSuggest<any>> {
+	getActiveSuggests(): Map<string, EditorSuggest<unknown>> {
 		return new Map(this.activeSuggests);
 	}
 
@@ -222,7 +227,7 @@ export class SuggestManager {
 	 * Debug: Log current suggest order
 	 */
 	debugLogSuggestOrder(): void {
-		console.log("Current suggest order:", (this.app.workspace as any).editorSuggest.suggests);
+		console.log("Current suggest order:", (this.app.workspace as WorkspaceWithEditorSuggest).editorSuggest.suggests);
 		console.log("Managed suggests:", Array.from(this.activeSuggests.keys()));
 	}
 

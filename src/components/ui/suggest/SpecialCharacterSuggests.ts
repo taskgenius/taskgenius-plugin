@@ -4,6 +4,34 @@ import { SuggestOption } from "./UniversalEditorSuggest";
 import { t } from "@/translations/helper";
 
 /**
+ * Members of the minimal quick capture modal used by the suggest actions.
+ * The modal exposes itself on its element as `__minimalQuickCaptureModal`
+ * (see MinimalQuickCaptureModal).
+ */
+interface QuickCaptureModalHandle {
+	taskMetadata: {
+		dueDate?: Date;
+		scheduledDate?: Date;
+		priority?: number;
+		tags?: string[];
+		location?: string;
+		targetFile?: string;
+	};
+	dateButton: HTMLButtonElement | null;
+	priorityButton: HTMLButtonElement | null;
+	locationButton: HTMLButtonElement | null;
+	tagButton: HTMLButtonElement | null;
+	updateButtonState(button: HTMLButtonElement | null, isActive: boolean): void;
+	showDatePicker(): void;
+	showLocationMenu(): void;
+	showTagSelector(): void;
+}
+
+interface QuickCaptureModalElement extends Element {
+	__minimalQuickCaptureModal?: QuickCaptureModalHandle;
+}
+
+/**
  * Priority suggest options based on existing priority system
  */
 export function createPrioritySuggestOptions(): SuggestOption[] {
@@ -17,9 +45,9 @@ export function createPrioritySuggestOptions(): SuggestOption[] {
 			trigger: "!",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.taskMetadata.priority = 5;
 					modal.updateButtonState(modal.priorityButton, true);
@@ -36,9 +64,9 @@ export function createPrioritySuggestOptions(): SuggestOption[] {
 			trigger: "!",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.taskMetadata.priority = 4;
 					modal.updateButtonState(modal.priorityButton, true);
@@ -55,9 +83,9 @@ export function createPrioritySuggestOptions(): SuggestOption[] {
 			trigger: "!",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.taskMetadata.priority = 3;
 					modal.updateButtonState(modal.priorityButton, true);
@@ -74,9 +102,9 @@ export function createPrioritySuggestOptions(): SuggestOption[] {
 			trigger: "!",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.taskMetadata.priority = 2;
 					modal.updateButtonState(modal.priorityButton, true);
@@ -93,9 +121,9 @@ export function createPrioritySuggestOptions(): SuggestOption[] {
 			trigger: "!",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.taskMetadata.priority = 1;
 					modal.updateButtonState(modal.priorityButton, true);
@@ -124,9 +152,9 @@ export function createDateSuggestOptions(): SuggestOption[] {
 			trigger: "~",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.taskMetadata.dueDate = today;
 					modal.updateButtonState(modal.dateButton, true);
@@ -143,9 +171,9 @@ export function createDateSuggestOptions(): SuggestOption[] {
 			trigger: "~",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.taskMetadata.dueDate = tomorrow;
 					modal.updateButtonState(modal.dateButton, true);
@@ -162,9 +190,9 @@ export function createDateSuggestOptions(): SuggestOption[] {
 			trigger: "~",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Trigger the date picker modal
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.showDatePicker();
 				}
@@ -179,9 +207,9 @@ export function createDateSuggestOptions(): SuggestOption[] {
 			trigger: "~",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata for scheduled date
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.taskMetadata.scheduledDate = today;
 					modal.updateButtonState(modal.dateButton, true);
@@ -208,9 +236,9 @@ export function createTargetSuggestOptions(
 			trigger: "*",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.taskMetadata.location = "fixed";
 					modal.taskMetadata.targetFile = plugin.settings.quickCapture.targetFile;
@@ -228,9 +256,9 @@ export function createTargetSuggestOptions(
 			trigger: "*",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.taskMetadata.location = "daily";
 					modal.updateButtonState(modal.locationButton, true);
@@ -247,9 +275,9 @@ export function createTargetSuggestOptions(
 			trigger: "*",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.taskMetadata.location = "current";
 					modal.updateButtonState(modal.locationButton, true);
@@ -266,9 +294,9 @@ export function createTargetSuggestOptions(
 			trigger: "*",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Trigger the location menu
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.showLocationMenu();
 				}
@@ -290,9 +318,9 @@ export function createTargetSuggestOptions(
 			trigger: "*",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.taskMetadata.location = "fixed";
 					modal.taskMetadata.targetFile = filePath;
@@ -322,9 +350,9 @@ export function createTagSuggestOptions(
 			trigger: "#",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					if (!modal.taskMetadata.tags) modal.taskMetadata.tags = [];
 					if (!modal.taskMetadata.tags.includes("important")) {
@@ -344,9 +372,9 @@ export function createTagSuggestOptions(
 			trigger: "#",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					if (!modal.taskMetadata.tags) modal.taskMetadata.tags = [];
 					if (!modal.taskMetadata.tags.includes("urgent")) {
@@ -366,9 +394,9 @@ export function createTagSuggestOptions(
 			trigger: "#",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					if (!modal.taskMetadata.tags) modal.taskMetadata.tags = [];
 					if (!modal.taskMetadata.tags.includes("work")) {
@@ -388,9 +416,9 @@ export function createTagSuggestOptions(
 			trigger: "#",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Update modal metadata instead of inserting text
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					if (!modal.taskMetadata.tags) modal.taskMetadata.tags = [];
 					if (!modal.taskMetadata.tags.includes("personal")) {
@@ -410,9 +438,9 @@ export function createTagSuggestOptions(
 			trigger: "#",
 			action: (editor: Editor, cursor: EditorPosition) => {
 				// Trigger the tag selector modal
-				const editorEl = (editor as any).cm?.dom as HTMLElement;
-				const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-				const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+				const editorEl = editor.cm?.dom;
+				const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+				const modal = modalEl?.__minimalQuickCaptureModal;
 				if (modal) {
 					modal.showTagSelector();
 				}
@@ -441,9 +469,9 @@ export function createTagSuggestOptions(
 				trigger: "#",
 				action: (editor: Editor, cursor: EditorPosition) => {
 					// Update modal metadata instead of inserting text
-					const editorEl = (editor as any).cm?.dom as HTMLElement;
-					const modalEl = editorEl?.closest(".quick-capture-modal.minimal");
-					const modal = (modalEl as any)?.__minimalQuickCaptureModal;
+					const editorEl = editor.cm?.dom;
+					const modalEl = editorEl?.closest<QuickCaptureModalElement>(".quick-capture-modal.minimal");
+					const modal = modalEl?.__minimalQuickCaptureModal;
 					if (modal) {
 						if (!modal.taskMetadata.tags) modal.taskMetadata.tags = [];
 						if (!modal.taskMetadata.tags.includes(tagName)) {
