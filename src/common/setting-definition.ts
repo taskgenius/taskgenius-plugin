@@ -219,6 +219,7 @@ export interface ForecastSpecificConfig {
 	viewType: "forecast"; // Discriminator
 	firstDayOfWeek?: number; // 0=Sun, 1=Mon, ..., 6=Sat; undefined=locale default
 	hideWeekends?: boolean; // Whether to hide weekend columns/cells in forecast calendar
+	showCompletedOnCompletionDate?: boolean; // Place completed tasks on their completion date instead of scheduled/due date
 }
 
 export interface TwoColumnSpecificConfig {
@@ -1404,6 +1405,7 @@ export const DEFAULT_SETTINGS: TaskProgressBarSettings = {
 				viewType: "forecast",
 				firstDayOfWeek: undefined, // Use locale default initially
 				hideWeekends: false, // Show weekends by default
+				showCompletedOnCompletionDate: false,
 			},
 		},
 		{

@@ -2733,6 +2733,10 @@ const translations = {
 	"Remove file extension": "Remove file extension",
 	"Remove the file extension (.md) from the filename when using as project name":
 		"Remove the file extension (.md) from the filename when using as project name",
+	"Show completed tasks on their completion date":
+		"Show completed tasks on their completion date",
+	"Completed tasks appear on the day they were completed instead of their scheduled or due date. Only works when 'Hide completed and abandoned tasks' is off.":
+		"Completed tasks appear on the day they were completed instead of their scheduled or due date. Only works when 'Hide completed and abandoned tasks' is off.",
 };
 
 export default translations;
