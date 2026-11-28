@@ -1,6 +1,6 @@
 import { App, Component, Platform, DropdownComponent, Notice } from "obsidian";
 import TaskProgressBarPlugin from "@/index";
-import { Task } from "@/types/task";
+import { ExtendedMetadata, Task } from "@/types/task";
 import { QuadrantColumnComponent } from "./quadrant-column";
 import Sortable from "sortablejs";
 import "@/styles/quadrant/quadrant.scss";
@@ -529,12 +529,12 @@ export class QuadrantComponent extends Component {
 			}
 
 			// Store quadrant information in metadata using custom fields
-			if (!updatedTask.metadata.customFields) {
-				updatedTask.metadata.customFields = {};
+			const metadata = updatedTask.metadata as ExtendedMetadata;
+			if (!metadata.customFields) {
+				metadata.customFields = {};
 			}
-			updatedTask.metadata.customFields.quadrant = quadrant.id;
-			updatedTask.metadata.customFields.lastQuadrantUpdate =
-				Date.now();
+			metadata.customFields.quadrant = quadrant.id;
+			metadata.customFields.lastQuadrantUpdate = Date.now();
 
 			// Call the onTaskUpdated callback if provided
 			if (this.params.onTaskUpdated) {

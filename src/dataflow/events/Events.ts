@@ -1,4 +1,4 @@
-import type { App, EventRef } from "obsidian";
+import type { App, EventRef, Events as ObsidianEvents } from "obsidian";
 
 // Keep names simple and consistent
 export const Events = {
@@ -41,7 +41,7 @@ export const Seq: SeqClock = {
 };
 
 // Emit helpers (payload kept as any to maintain compatibility with existing trigger signatures)
-export function emit(app: App, name: string, payload?: any): void {
+export function emit(app: App, name: string, payload?: unknown): void {
 	// @ts-expect-error keep compatibility with existing Obsidian typing overloads
 	app.workspace.trigger(name, payload);
 }
@@ -49,16 +49,16 @@ export function emit(app: App, name: string, payload?: any): void {
 export function on(
 	app: App,
 	name: string,
-	handler: (...args: any[]) => void,
+	handler: (...args: unknown[]) => void,
 ): EventRef {
 	// Consumers should use component.registerEvent(on(...)) to auto-unsub
-	return app.workspace.on(name as any, handler);
+	return (app.workspace as ObsidianEvents).on(name, handler);
 }
 
 // Convenience
-export const onTaskCacheUpdated = (app: App, handler: (payload: any) => void) =>
+export const onTaskCacheUpdated = (app: App, handler: (payload: unknown) => void) =>
 	on(app, Events.TASK_CACHE_UPDATED, handler);
-export const emitTaskCacheUpdated = (app: App, payload: any) =>
+export const emitTaskCacheUpdated = (app: App, payload: unknown) =>
 	emit(app, Events.TASK_CACHE_UPDATED, payload);
 
 export const emitBatchOperationStart = (

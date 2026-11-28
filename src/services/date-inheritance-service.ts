@@ -9,10 +9,7 @@
  */
 
 import { App, TFile, Vault, MetadataCache } from "obsidian";
-import {
-	EnhancedStandardTaskMetadata,
-	TimeComponent,
-} from "../types/time-parsing";
+import { TimeComponent } from "../types/time-parsing";
 import type { Task } from "../types/task";
 
 /**
@@ -793,8 +790,7 @@ export class DateInheritanceService {
 		}
 
 		// Priority 2: Enhanced datetime objects (if available)
-		const enhancedMetadata =
-			parentTask.metadata as EnhancedStandardTaskMetadata;
+		const enhancedMetadata = parentTask.metadata;
 		if (enhancedMetadata.enhancedDates) {
 			if (enhancedMetadata.enhancedDates.startDateTime) {
 				return new Date(enhancedMetadata.enhancedDates.startDateTime);

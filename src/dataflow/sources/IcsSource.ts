@@ -8,7 +8,7 @@
 import { App, EventRef } from "obsidian";
 import { Events, emit, Seq } from "../events/Events";
 import type { IcsManager } from "@/managers/ics-manager";
-import type { Task } from "@/types/task";
+import type { StandardTaskMetadata, Task } from "@/types/task";
 
 export class IcsSource {
 	private eventRefs: EventRef[] = [];
@@ -123,7 +123,12 @@ export class IcsSource {
 		const stats: Record<string, number> = {};
 
 		for (const event of events) {
-			const sourceId = event.metadata?.source?.id || "unknown";
+			const sourceId =
+				(
+					event.metadata as StandardTaskMetadata & {
+						source?: { id?: string };
+					}
+				)?.source?.id || "unknown";
 			stats[sourceId] = (stats[sourceId] || 0) + 1;
 		}
 

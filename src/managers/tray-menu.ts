@@ -1,5 +1,5 @@
 import type TaskProgressBarPlugin from "@/index";
-import type { Task } from "@/types/task";
+import type { StandardTaskMetadata, Task } from "@/types/task";
 import type { IcsTask } from "@/types/ics";
 import type {
 	ElectronHost,
@@ -7,6 +7,9 @@ import type {
 	ElectronModule,
 	ElectronTray,
 } from "./electron-types";
+
+/** ICS-derived tasks may record their source in metadata */
+type MetadataWithSource = StandardTaskMetadata & { source?: { type?: string } };
 
 export class TrayMenuBuilder {
 	constructor(private plugin: TaskProgressBarPlugin) {}
@@ -26,7 +29,7 @@ export class TrayMenuBuilder {
 	private isIcsBadge(task: Task): boolean {
 		try {
 			const srcType =
-				(task as IcsTask)?.metadata?.source?.type ??
+				((task as IcsTask)?.metadata as MetadataWithSource | undefined)?.source?.type ??
 				(task as IcsTask)?.source?.type;
 			const isIcs = srcType === "ics";
 			const isBadge =

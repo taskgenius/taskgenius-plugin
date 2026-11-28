@@ -9,10 +9,7 @@ import {
 } from "obsidian";
 import { CanvasTaskMetadata, Task } from "@/types/task";
 import { IcsTask } from "@/types/ics";
-import {
-	EnhancedStandardTaskMetadata,
-	TimeComponent,
-} from "@/types/time-parsing";
+import { TimeComponent } from "@/types/time-parsing";
 import { t } from "@/translations/helper";
 import TaskProgressBarPlugin from "@/index";
 import { QuickCaptureModal } from "@/components/features/quick-capture/modals/QuickCaptureModalWithSwitch";
@@ -432,7 +429,7 @@ export class TimelineSidebarView extends ItemView {
 		type: string
 	): EnhancedTimelineEvent["timeInfo"] {
 		// Check if task has enhanced metadata with time components
-		const enhancedMetadata = task.metadata as EnhancedStandardTaskMetadata;
+		const enhancedMetadata = task.metadata;
 		const timeComponents = enhancedMetadata?.timeComponents;
 		const enhancedDates = enhancedMetadata?.enhancedDates;
 
@@ -534,7 +531,7 @@ export class TimelineSidebarView extends ItemView {
 		// Task-level deduplication: ensure each task appears only once in timeline
 
 		// Check if task has enhanced metadata with time components
-		const enhancedMetadata = task.metadata as EnhancedStandardTaskMetadata;
+		const enhancedMetadata = task.metadata;
 		const enhancedDates = enhancedMetadata?.enhancedDates;
 
 		// For completed tasks: prioritize due date, fallback to completed date
