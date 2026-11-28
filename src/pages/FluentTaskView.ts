@@ -1,4 +1,11 @@
-import { debounce, ItemView, Scope, WorkspaceLeaf, setIcon } from "obsidian";
+import {
+	debounce,
+	ItemView,
+	requireApiVersion,
+	Scope,
+	WorkspaceLeaf,
+	setIcon,
+} from "obsidian";
 import TaskProgressBarPlugin from "@/index";
 import { Task } from "@/types/task";
 import "@/styles/fluent/fluent-main.scss";
@@ -1254,7 +1261,10 @@ export class FluentTaskView extends ItemView {
 		this.liveFilterState = filterState;
 		this.currentFilterState = filterState;
 		this.viewState.selectedProject = selectedProject;
-		this.app.saveLocalStorage("task-genius-view-filter", filterState);
+		// App.saveLocalStorage is public API since Obsidian 1.8.7
+		if (requireApiVersion("1.8.7")) {
+			this.app.saveLocalStorage("task-genius-view-filter", filterState);
+		}
 		if (!selectedProject) {
 			this.layoutManager?.setActiveProject(null);
 		}
