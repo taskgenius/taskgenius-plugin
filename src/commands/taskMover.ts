@@ -367,7 +367,6 @@ export class BlockSelectionModal extends SuggestModal<{
 			const lines = fileContent.split("\n");
 
 			let insertPosition: number;
-			let indentLevel = 0;
 
 			if (block.id === "beginning") {
 				insertPosition = 0;
@@ -376,8 +375,6 @@ export class BlockSelectionModal extends SuggestModal<{
 			} else if (block.id.startsWith("heading-start-")) {
 				// Insert after the heading
 				insertPosition = block.line + 1;
-				// Add one level of indentation for content under a heading
-				indentLevel = buildIndentString(this.app).length;
 			} else if (block.id.startsWith("heading-end-")) {
 				// Find the end of this section (next heading of same or lower level)
 				insertPosition = this.findSectionEnd(
@@ -385,8 +382,6 @@ export class BlockSelectionModal extends SuggestModal<{
 					block.line,
 					block.level
 				);
-				// Add one level of indentation for content under a heading
-				indentLevel = buildIndentString(this.app).length;
 			} else {
 				throw new Error("Invalid block ID");
 			}

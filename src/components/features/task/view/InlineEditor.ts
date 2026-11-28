@@ -599,7 +599,7 @@ export class InlineEditor extends Component {
 		];
 
 		options.forEach((option) => {
-			const optionEl = select.createEl("option", {
+			select.createEl("option", {
 				value: option.value,
 				text: option.text,
 			});
@@ -1348,7 +1348,7 @@ export class InlineEditor extends Component {
 					this.task.metadata.tags
 						.filter((tag) => !tag.startsWith("#project"))
 						.forEach((tag) => {
-							const tagEl = targetEl.createSpan({
+							targetEl.createSpan({
 								cls: "task-tag",
 								text: tag.startsWith("#") ? tag : `#${tag}`,
 							});

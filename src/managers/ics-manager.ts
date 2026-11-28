@@ -12,14 +12,12 @@ import {
 	IcsManagerConfig,
 	IcsSyncStatus,
 	IcsTask,
-	IcsTextReplacement,
 	IcsEventWithHoliday,
 } from "../types/ics";
 import {
 	AnyCalendarSource,
 	LegacyIcsSource,
 	UrlIcsSourceConfig,
-	isUrlIcsSource,
 	isGoogleSource,
 	isOutlookSource,
 	isAppleSource,
@@ -1578,7 +1576,7 @@ export class IcsManager extends Component {
 	 * Stop background refresh
 	 */
 	private stopBackgroundRefresh(): void {
-		for (const [sourceId, intervalId] of this.refreshIntervals) {
+		for (const [, intervalId] of this.refreshIntervals) {
 			window.clearInterval(intervalId);
 		}
 		this.refreshIntervals.clear();

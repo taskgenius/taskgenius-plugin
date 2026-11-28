@@ -116,5 +116,3 @@ class FlattenedDoc {
 		return new FlattenedDoc(from, text.slice(from - cachedFrom, to - cachedFrom))
 	}
 }
-
-const enum Chunk { Base = 5000 }

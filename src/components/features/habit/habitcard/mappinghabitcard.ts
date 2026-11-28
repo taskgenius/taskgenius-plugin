@@ -1,9 +1,7 @@
 import {
 	ButtonComponent,
-	Component,
 	Notice,
 	setIcon,
-	Setting,
 	SliderComponent,
 } from "obsidian";
 import { MappingHabitProps } from "@/types/habit-card";

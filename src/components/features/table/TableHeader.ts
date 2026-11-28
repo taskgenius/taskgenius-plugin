@@ -136,7 +136,7 @@ export class TableHeader extends Component {
 			"table-control-btn tree-mode-btn"
 		);
 
-		const treeModeIcon = this.treeModeBtn.createSpan("tree-mode-icon");
+		this.treeModeBtn.createSpan("tree-mode-icon");
 
 		this.updateTreeModeButton();
 

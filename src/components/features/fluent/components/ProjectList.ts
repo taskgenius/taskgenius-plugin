@@ -620,12 +620,12 @@ export class ProjectList extends Component {
 			displayText = project.displayName || project.name;
 		}
 
-		const projectName = projectItem.createSpan({
+		projectItem.createSpan({
 			cls: "fluent-project-name",
 			text: displayText,
 		});
 
-		const projectCount = projectItem.createSpan({
+		projectItem.createSpan({
 			cls: "fluent-project-count",
 			text: String(project.taskCount),
 		});

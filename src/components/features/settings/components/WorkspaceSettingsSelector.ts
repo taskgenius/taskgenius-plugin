@@ -1,6 +1,5 @@
 import { Menu, setIcon } from "obsidian";
 import type TaskProgressBarPlugin from "@/index";
-import { WorkspaceData } from "@/types/workspace";
 import { t } from "@/translations/helper";
 import { TaskProgressBarSettingTab } from "@/setting";
 
@@ -47,7 +46,7 @@ export class WorkspaceSettingsSelector {
 		setIcon(workspaceIcon, currentWorkspace.icon || "layers");
 
 		// Workspace name
-		const workspaceName = this.buttonEl.createSpan({
+		this.buttonEl.createSpan({
 			cls: "workspace-name",
 			text: currentWorkspace.name,
 		});

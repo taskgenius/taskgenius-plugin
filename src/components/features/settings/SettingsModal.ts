@@ -26,7 +26,6 @@ import {
 	renderRewardSettingsTab,
 	renderTimelineSidebarSettingsTab,
 	renderIndexSettingsTab,
-	IcsSettingsComponent,
 	CalendarSettingsComponent,
 	renderDesktopIntegrationSettingsTab,
 	renderCalendarViewSettingsTab,
@@ -52,12 +51,6 @@ interface SettingsTab {
 	name: string;
 	icon: string;
 	category: string;
-}
-
-interface SettingsCategory {
-	id: string;
-	name: string;
-	tabs: SettingsTab[];
 }
 
 export class SettingsModal extends Modal {

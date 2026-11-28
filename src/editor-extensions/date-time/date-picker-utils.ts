@@ -110,42 +110,6 @@ export function findTaskLineAt(
 }
 
 /**
- * Validate if a date string is in correct format
- * Prevents malformed dates like "2024-12-25-25" from being matched
- * @param dateStr Date string to validate
- * @returns true if valid
- */
-function isValidDateFormat(dateStr: string): boolean {
-	// Must match YYYY-MM-DD or YYYY-MM-DD HH:MM or YYYY-MM-DD HH:MM:SS
-	const validDateRegex = /^\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2}(?::\d{2})?)?$/;
-
-	if (!validDateRegex.test(dateStr)) {
-		return false;
-	}
-
-	// Additional validation: ensure there are no extra dashes or numbers after the date
-	const parts = dateStr.split(/[\s:]/);
-	const datePart = parts[0];
-	const dateComponents = datePart.split("-");
-
-	// Must have exactly 3 components for date (year, month, day)
-	if (dateComponents.length !== 3) {
-		return false;
-	}
-
-	// Validate ranges
-	const year = parseInt(dateComponents[0], 10);
-	const month = parseInt(dateComponents[1], 10);
-	const day = parseInt(dateComponents[2], 10);
-
-	if (year < 1900 || year > 2100) return false;
-	if (month < 1 || month > 12) return false;
-	if (day < 1 || day > 31) return false;
-
-	return true;
-}
-
-/**
  * Find all dates in a task line
  * @param lineText Task line text
  * @param lineStart Absolute start position of the line
@@ -270,7 +234,7 @@ export function isValidPosition(
 		}
 
 		return true;
-	} catch (e) {
+	} catch {
 		return false;
 	}
 }
@@ -287,7 +251,7 @@ export function safeGetLine(doc: Text, lineNumber: number): Line | null {
 			return null;
 		}
 		return doc.line(lineNumber);
-	} catch (e) {
+	} catch {
 		return null;
 	}
 }
@@ -329,7 +293,7 @@ export function getAffectedLineNumbers(
 				for (let i = startLine; i <= endLine; i++) {
 					lines.add(i);
 				}
-			} catch (e) {
+			} catch {
 				// Ignore errors for individual ranges
 			}
 		});
@@ -383,7 +347,7 @@ export function shouldSkipRendering(
 		}
 
 		return false;
-	} catch (e) {
+	} catch {
 		// On error, default to rendering (better than breaking)
 		return false;
 	}

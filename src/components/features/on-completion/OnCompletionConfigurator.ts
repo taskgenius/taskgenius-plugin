@@ -8,14 +8,12 @@ import {
 import {
 	OnCompletionConfig,
 	OnCompletionActionType,
-	OnCompletionParseResult,
 } from "@/types/onCompletion";
 import TaskProgressBarPlugin from "@/index";
 import { t } from "@/translations/helper";
 import {
 	TaskIdSuggest,
 	FileLocationSuggest,
-	ActionTypeSuggest,
 } from "./OnCompletionSuggesters";
 import "@/styles/onCompletion.scss";
 
@@ -626,7 +624,7 @@ export class OnCompletionConfigurator extends Component {
 				this.actionTypeDropdown.setValue("");
 				this.configContainer.empty();
 			}
-		} catch (e) {
+		} catch {
 			this.currentConfig = null;
 			this.actionTypeDropdown.setValue("");
 			this.configContainer.empty();
@@ -692,7 +690,7 @@ export class OnCompletionConfigurator extends Component {
 			if (parsed && parsed.type) {
 				return parsed;
 			}
-		} catch (e) {
+		} catch {
 			// Not JSON, ignore
 		}
 		

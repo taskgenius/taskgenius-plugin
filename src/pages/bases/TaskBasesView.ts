@@ -7,7 +7,6 @@ import {
 	DateValue,
 	debounce,
 	ListValue,
-	MarkdownEditView,
 	MarkdownView,
 	Menu,
 	NumberValue,
@@ -846,7 +845,7 @@ export class TaskBasesView extends BasesView {
 				const strValue = value.toString();
 				return strValue;
 			}
-		} catch (error) {
+		} catch {
 			// Property not found or invalid
 		}
 
@@ -876,7 +875,7 @@ export class TaskBasesView extends BasesView {
 					str === "completed"
 				);
 			}
-		} catch (error) {
+		} catch {
 			// Property not found or invalid
 		}
 
@@ -903,7 +902,7 @@ export class TaskBasesView extends BasesView {
 				const num = parseInt(strValue);
 				return isNaN(num) ? undefined : num;
 			}
-		} catch (error) {
+		} catch {
 			// Property not found or invalid
 		}
 
@@ -933,7 +932,7 @@ export class TaskBasesView extends BasesView {
 				const date = new Date(dateStr);
 				return isNaN(date.getTime()) ? undefined : date.getTime();
 			}
-		} catch (error) {
+		} catch {
 			// Property not found or invalid
 		}
 
@@ -970,7 +969,7 @@ export class TaskBasesView extends BasesView {
 					.map((s) => s.trim())
 					.filter((s) => s.length > 0);
 			}
-		} catch (error) {
+		} catch {
 			// Property not found or invalid
 		}
 

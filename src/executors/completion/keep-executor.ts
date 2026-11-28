@@ -4,7 +4,6 @@ import {
 	OnCompletionExecutionContext,
 	OnCompletionExecutionResult,
 	OnCompletionActionType,
-	OnCompletionKeepConfig,
 } from "../../types/onCompletion";
 
 /**

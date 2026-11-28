@@ -3,7 +3,7 @@
  * Extracts tasks from file metadata and tags
  */
 
-import { TFile, CachedMetadata } from "obsidian";
+import { CachedMetadata } from "obsidian";
 import { StandardFileTaskMetadata, Task } from "../types/task";
 import { FileParsingConfiguration, ProjectDetectionMethod } from "../common/setting-definition";
 import {

@@ -5,7 +5,6 @@ import {
 	TFile,
 	Notice,
 	Platform,
-	MarkdownRenderer,
 	moment,
 } from "obsidian";
 import {
@@ -15,7 +14,6 @@ import {
 import TaskProgressBarPlugin from "@/index";
 import {
 	saveCapture,
-	processDateTemplates,
 } from "@/utils/file/file-operations";
 import { FileSuggest } from "@/components/ui/inputs/AutoComplete";
 import { t } from "@/translations/helper";
@@ -29,7 +27,6 @@ import {
 import {
 	TimeParsingService,
 	DEFAULT_TIME_PARSING_CONFIG,
-	ParsedTimeResult,
 	LineParseResult,
 } from "@/services/time-parsing-service";
 import {

@@ -4,15 +4,10 @@ import {
 	Notice,
 	MarkdownView,
 	WorkspaceLeaf,
-	Scope,
-	AbstractInputSuggest,
-	prepareFuzzySearch,
-	getFrontMatterInfo,
 	editorInfoField,
 	moment,
 	Menu,
 	setIcon,
-	EditorPosition,
 } from "obsidian";
 import { StateField, StateEffect, Facet } from "@codemirror/state";
 import { EditorView, showPanel, ViewUpdate, Panel } from "@codemirror/view";

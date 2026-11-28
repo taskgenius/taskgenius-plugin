@@ -2,7 +2,6 @@ import {
 	ItemView,
 	WorkspaceLeaf,
 	TFile,
-	Plugin,
 	setIcon,
 	ExtraButtonComponent,
 	ButtonComponent,
@@ -31,7 +30,6 @@ import { t } from "@/translations/helper";
 import {
 	getViewSettingOrDefault,
 	ViewMode,
-	DEFAULT_SETTINGS,
 	TwoColumnSpecificConfig,
 } from "@/common/setting-definition";
 import { filterTasks } from "@/utils/task/task-filter-utils";
@@ -50,8 +48,6 @@ import {
 	ViewTaskFilterModal,
 } from "@/components/features/task/filter";
 import {
-	Filter,
-	FilterGroup,
 	RootFilterState,
 } from "@/components/features/task/filter/ViewTaskFilter";
 import { FilterConfigModal } from "@/components/features/task/filter/FilterConfigModal";
@@ -1803,7 +1799,6 @@ export class TaskView extends ItemView {
 
 		if (hasChildren) {
 			// Show confirmation dialog with options for tasks with children
-			const childrenCount = task.metadata.children.length;
 			// Create a custom modal for three-button scenario
 			const menu = new Menu();
 			menu.addItem((item) => {

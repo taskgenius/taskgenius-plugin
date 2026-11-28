@@ -20,7 +20,6 @@ import {
 	ExtraButtonComponent,
 	TextComponent,
 	ToggleComponent,
-	DropdownComponent,
 } from "obsidian";
 import TaskProgressBarPlugin from "@/index";
 import { t } from "@/translations/helper";
@@ -33,20 +32,13 @@ import {
 	isOutlookSource,
 	isAppleSource,
 	isUrlIcsSource,
-	createUrlIcsSource,
-	createGoogleSource,
-	createOutlookSource,
-	createAppleSource,
 	GoogleCalendarSourceConfig,
 	OutlookCalendarSourceConfig,
 	AppleCaldavSourceConfig,
 	UrlIcsSourceConfig,
-	OAuthTokenData,
-	normalizeCalendarSource,
 	normalizeCalendarSources,
-	AnyCalendarSource,
 } from "@/types/calendar-provider";
-import { IcsTextReplacement, IcsHolidayConfig } from "@/types/ics";
+import { IcsTextReplacement } from "@/types/ics";
 import { HolidayDetector } from "@/parsers/holiday-detector";
 import {
 	ProviderFactory,
@@ -54,7 +46,6 @@ import {
 	CalendarSourceManager,
 } from "@/providers";
 import {
-	CalendarAuthManager,
 	AuthManagerEvent,
 } from "@/managers/calendar-auth-manager";
 import "@/styles/calendar-settings.scss";
@@ -99,11 +90,11 @@ export class CalendarSettingsComponent {
 	 * Render the header with back button
 	 */
 	private renderHeader(): void {
-		const headerSection = this.containerEl.createDiv(
+		this.containerEl.createDiv(
 			"settings-tab-section-header",
 		);
 
-		const headerContainer = this.containerEl.createDiv(
+		this.containerEl.createDiv(
 			"calendar-header-container",
 		);
 	}
@@ -1554,7 +1545,7 @@ class CalendarSourceModal extends Modal {
 				text: t("Not connected"),
 			});
 
-			const connectBtn = new ButtonComponent(authStatus)
+			new ButtonComponent(authStatus)
 				.setButtonText(
 					t(
 						`Connect ${provider === "google" ? "Google" : "Microsoft"} Account`,
@@ -2164,7 +2155,7 @@ class TextReplacementModal extends Modal {
 						resultSpan.style.color = "#666";
 					}
 				}
-			} catch (error) {
+			} catch {
 				const resultSpan = testOutput.querySelector(
 					".test-result",
 				) as HTMLElement;
@@ -2320,7 +2311,7 @@ class TextReplacementModal extends Modal {
 		// Test if the regex pattern is valid
 		try {
 			new RegExp(this.rule.pattern, this.rule.flags || "g");
-		} catch (error) {
+		} catch {
 			new Notice(t("Invalid regular expression pattern"));
 			return false;
 		}

@@ -122,7 +122,7 @@ export abstract class TwoColumnViewBase<T extends string> extends Component {
 			cls: `${this.config.classNamePrefix}-sidebar-header`,
 		});
 
-		const headerTitle = this.leftHeaderEl.createDiv({
+		this.leftHeaderEl.createDiv({
 			cls: `${this.config.classNamePrefix}-sidebar-title`,
 			text: t(this.config.leftColumnTitle),
 		});

@@ -3,7 +3,6 @@ import TaskProgressBarPlugin from "../index";
 import {
 	getNextStatusPrimary,
 	getPreviousStatusPrimary,
-	findPrimaryCycle,
 	getTaskStatusConfig,
 } from "@/utils/status-cycle-resolver";
 

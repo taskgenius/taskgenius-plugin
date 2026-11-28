@@ -8,7 +8,6 @@
 import {
 	App,
 	Component,
-	FileStats,
 	MetadataCache,
 	TFile,
 	Vault,

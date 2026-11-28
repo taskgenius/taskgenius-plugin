@@ -75,7 +75,7 @@ export class WorkflowDefinitionModal extends Modal {
 		const stagesSection = contentEl.createDiv({
 			cls: "workflow-stages-section",
 		});
-		const stagesHeading = stagesSection.createEl("h2", {
+		stagesSection.createEl("h2", {
 			text: t("Workflow Stages"),
 		});
 

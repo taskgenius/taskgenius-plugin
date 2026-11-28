@@ -1,4 +1,4 @@
-import { Component, Notice, setIcon } from "obsidian";
+import { Notice, setIcon } from "obsidian";
 import { DailyHabitProps } from "@/types/habit-card";
 import { HabitCard } from "./habitcard";
 import { t } from "@/translations/helper";

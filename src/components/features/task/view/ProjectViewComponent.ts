@@ -10,7 +10,6 @@ import { ProjectTreeComponent } from "./ProjectTreeComponent";
 import { TreeNode, ProjectNodeData } from "@/types/tree";
 import {
 	buildProjectTreeFromTasks,
-	findNodeByPath,
 } from "@/core/project-tree-builder";
 import { filterTasksByProjectPaths } from "@/core/project-filter";
 import { getEffectiveProject } from "@/utils/task/task-operations";

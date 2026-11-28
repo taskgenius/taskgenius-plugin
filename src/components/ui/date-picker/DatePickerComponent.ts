@@ -1,12 +1,8 @@
 import {
 	Component,
-	ExtraButtonComponent,
 	setIcon,
-	DropdownComponent,
-	ButtonComponent,
 	App,
 	moment,
-	setTooltip,
 } from "obsidian";
 import { t } from "@/translations/helper";
 import "@/styles/date-picker.scss";
@@ -190,7 +186,7 @@ export class DatePickerComponent extends Component {
 		});
 
 		// Month/Year display
-		const monthYear = header.createDiv({
+		header.createDiv({
 			cls: "calendar-month-year",
 			text: currentDate.format("MMMM YYYY"),
 		});

@@ -843,12 +843,12 @@ export class TaskDetailsComponent extends Component {
 					}
 
 					if (error) {
-						const messageEl = onCompletionField.createDiv({
+						onCompletionField.createDiv({
 							cls: "oncompletion-validation-message error",
 							text: error,
 						});
 					} else if (isValid) {
-						const messageEl = onCompletionField.createDiv({
+						onCompletionField.createDiv({
 							cls: "oncompletion-validation-message success",
 							text: t("Configuration is valid"),
 						});

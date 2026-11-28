@@ -756,6 +756,7 @@ declare module "obsidian" {
 		showPreview(show?: boolean): void;
 	}
 
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars -- T must match obsidian's AbstractInputSuggest<T> for declaration merging (TS2428)
 	interface AbstractInputSuggest<T> {
 		suggestEl: HTMLElement;
 	}

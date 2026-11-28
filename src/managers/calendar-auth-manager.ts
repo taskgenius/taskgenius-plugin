@@ -16,9 +16,7 @@
 import { Component, requestUrl, Notice, Plugin } from "obsidian";
 import type { Server, IncomingMessage, ServerResponse } from "http";
 import {
-	CalendarProviderType,
 	OAuthTokenData,
-	OAuthEndpoints,
 	PKCEData,
 	OAuthConnectionState,
 } from "../types/calendar-provider";

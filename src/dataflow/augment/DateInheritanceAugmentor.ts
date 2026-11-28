@@ -5,7 +5,7 @@
  * for time-only expressions using the DateInheritanceService with optimized caching.
  */
 
-import { App, TFile, Vault, MetadataCache } from "obsidian";
+import { App, Vault, MetadataCache } from "obsidian";
 import { DateInheritanceService, DateResolutionContext, DateResolutionResult } from "@/services/date-inheritance-service";
 import { TimeComponent } from "../../types/time-parsing";
 import type { Task, EnhancedStandardTaskMetadata } from "../../types/task";

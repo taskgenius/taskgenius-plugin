@@ -24,19 +24,14 @@ import {
 } from "obsidian";
 import {
 	Calendar,
-	type DateAdapter,
 	DateFnsAdapter,
 	hideWeekends,
 	workingHours,
-	onlyDays,
 	hideDays,
 	ViewRegistry,
 } from "@taskgenius/calendar";
 import type {
 	CalendarConfig,
-	CalendarEvent as TGCalendarEvent,
-	DayFilterContext,
-	TimeSlotConfig,
 	ViewClass,
 	ExtendedCalendarConfig,
 	EventRenderContext,
@@ -444,9 +439,6 @@ export class CalendarComponent extends Component {
 			"calendar-segmented-control",
 		);
 
-		// Track the active button for initial indicator positioning
-		let activeButton: HTMLElement | null = null;
-
 		// Render built-in view buttons
 		builtinModes.forEach((mode, index) => {
 			const btn = segmentedControl.createEl("button", {
@@ -468,7 +460,6 @@ export class CalendarComponent extends Component {
 
 			if (mode.id === this.currentViewMode) {
 				btn.addClass("is-active");
-				activeButton = btn;
 			}
 
 			btn.onclick = () => {
@@ -503,7 +494,6 @@ export class CalendarComponent extends Component {
 
 				if (customView.id === this.currentViewMode) {
 					btn.addClass("is-active");
-					activeButton = btn;
 				}
 
 				btn.onclick = () => {

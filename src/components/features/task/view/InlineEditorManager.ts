@@ -208,7 +208,6 @@ export class InlineEditorManager extends Component {
 		this.lastCleanupTime = now;
 
 		// Clean up any editors that might be stuck in editing state
-		const stuckEditors: string[] = [];
 		for (const [taskId, editor] of this.activeEditors) {
 			// If an editor has been editing for too long, consider it stuck
 			if (editor.isCurrentlyEditing()) {

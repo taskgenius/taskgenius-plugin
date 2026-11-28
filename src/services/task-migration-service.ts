@@ -198,7 +198,7 @@ export class TaskMigrationService {
 		// Validate time components if they exist
 		if (hasTimeComponents(migratedMeta)) {
 			const timeComponents = migratedMeta.timeComponents!;
-			for (const [key, component] of Object.entries(timeComponents)) {
+			for (const [, component] of Object.entries(timeComponents)) {
 				if (component && !validateTimeComponent(component as TimeComponent)) {
 					return false;
 				}

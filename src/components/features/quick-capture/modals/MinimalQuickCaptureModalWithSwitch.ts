@@ -1,4 +1,4 @@
-import { App, Notice, Menu, setIcon, EditorPosition } from "obsidian";
+import { App, Menu, setIcon, EditorPosition } from "obsidian";
 import { createEmbeddableMarkdownEditor } from "@/editor-extensions/core/markdown-editor";
 import TaskProgressBarPlugin from "@/index";
 import { t } from "@/translations/helper";
@@ -8,7 +8,6 @@ import { ConfigurableTaskParser } from "@/dataflow/core/ConfigurableTaskParser";
 import { clearAllMarks } from "@/components/ui/renderers/MarkdownRenderer";
 import {
 	BaseQuickCaptureModal,
-	QuickCaptureMode,
 	TaskMetadata,
 } from "./BaseQuickCaptureModal";
 import { moment } from "obsidian";
@@ -148,7 +147,7 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 
 		if (this.currentMode === "checkbox") {
 			// Show editable target file for checkbox mode
-			const label = this.targetIndicator.createSpan({
+			this.targetIndicator.createSpan({
 				cls: "quick-capture-target-label",
 				text: t("To: "),
 			});
@@ -194,7 +193,7 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 			}
 		} else {
 			// Show file name input for file mode with resolved path
-			const label = this.targetIndicator.createSpan({
+			this.targetIndicator.createSpan({
 				cls: "quick-capture-target-label",
 				text: t("Save as: "),
 			});
@@ -720,7 +719,7 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 			const parser = new ConfigurableTaskParser({});
 
 			// Extract metadata and tags
-			const [cleanedContent, metadata, tags] =
+			const [, metadata, tags] =
 				parser.extractMetadataAndTags(content);
 
 			// Update taskMetadata based on parsed content

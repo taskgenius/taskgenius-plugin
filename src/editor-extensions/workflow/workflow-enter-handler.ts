@@ -470,69 +470,6 @@ function moveToNextStageWithSubStage(
 }
 
 /**
- * Move to the next stage in workflow
- * @param view The editor view
- * @param app The Obsidian app instance
- * @param plugin The plugin instance
- * @param lineNumber The current line number
- * @param nextStage The next stage to move to
- * @param isRootTask Whether this is a root task
- */
-function moveToNextStage(
-	view: EditorView,
-	app: App,
-	plugin: TaskProgressBarPlugin,
-	lineNumber: number,
-	nextStage: WorkflowStage,
-	isRootTask: boolean,
-): void {
-	const doc = view.state.doc;
-	if (lineNumber < 1 || lineNumber > doc.lines) {
-		return;
-	}
-	const line = doc.line(lineNumber);
-	const lineText = line.text;
-
-	const editor = getEditorFromView(view);
-	if (!editor) {
-		return;
-	}
-
-	const changes = createWorkflowStageTransition(
-		plugin,
-		editor,
-		lineText,
-		lineNumber - 1, // Convert to 0-based line number for the function
-		nextStage,
-		isRootTask,
-		undefined, // nextSubStage
-		undefined, // currentSubStage
-	);
-
-	const indentation = getIndentation(lineText);
-	const defaultIndentation = buildIndentString(app);
-	const newTaskIndentation = isRootTask
-		? indentation + defaultIndentation
-		: indentation;
-	const insertedTask = changes.some(
-		(change) => change.insert && change.insert.includes(TASK_PREFIX),
-	);
-	const cursorPosition = insertedTask
-		? cursorAfterTaskPrefix(line.to, newTaskIndentation)
-		: line.to;
-
-	view.dispatch({
-		changes,
-		selection: {
-			anchor: cursorPosition,
-		},
-		annotations: taskStatusChangeAnnotation.of("workflowChange"),
-	});
-
-	view.focus();
-}
-
-/**
  * Complete the workflow
  * @param view The editor view
  * @param plugin The plugin instance

@@ -11,7 +11,6 @@ import { taskStatusChangeAnnotation } from "@/editor-extensions/task-operations/
 import { priorityChangeAnnotation } from "@/editor-extensions/ui-widgets/priority-picker";
 import { buildIndentString } from "@/utils";
 // @ts-ignore
-import { foldable } from "@codemirror/language";
 import { t } from "@/translations/helper";
 import { WorkflowDefinition, WorkflowStage } from "@/common/setting-definition";
 import {
@@ -102,32 +101,6 @@ function safelyFindStageMarker(lineText: string): StageMarkerMatch | null {
 	return match && typeof match.index === "number"
 		? (match as StageMarkerMatch)
 		: null;
-}
-
-// Define a simple TextRange interface to match the provided code
-interface TextRange {
-	from: number;
-	to: number;
-}
-
-/**
- * Calculate the foldable range for a position
- * @param state The editor state
- * @param pos The position to calculate the range for
- * @returns The text range or null if no foldable range is found
- */
-function calculateRangeForTransform(
-	state: EditorState,
-	pos: number
-): TextRange | null {
-	const line = state.doc.lineAt(pos);
-	const foldRange = foldable(state, line.from, line.to);
-
-	if (!foldRange) {
-		return null;
-	}
-
-	return { from: line.from, to: foldRange.to };
 }
 
 /**
@@ -857,11 +830,9 @@ export function updateWorkflowContextMenu(
 	}
 
 	const {
-		workflowType,
 		currentStage,
 		currentSubStage,
 		workflow,
-		isRootTask,
 	} = resolvedInfo;
 
 	menu.addItem((item: any) => {

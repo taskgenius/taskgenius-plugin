@@ -265,7 +265,7 @@ function findTaskStatusChange(tr: Transaction): {
 										}
 									}
 								}
-							} catch (e) {
+							} catch {
 								// Ignore errors when trying to get deleted text
 							}
 						}
@@ -299,7 +299,7 @@ function findTaskStatusChange(tr: Transaction): {
 								}
 							}
 						}
-					} catch (e) {
+					} catch {
 						// Line might not exist in old document
 					}
 				}
@@ -905,12 +905,10 @@ function findMetadataInsertPosition(
 			plugin.settings.preferMetadataFormat === "dataview";
 
 		// Look for existing start date
-		let startDateFound = false;
 		if (useDataviewFormat) {
 			const startDateMatch = lineText.match(/\[start::[^\]]*\]/);
 			if (startDateMatch && startDateMatch.index !== undefined) {
 				position = startDateMatch.index + startDateMatch[0].length;
-				startDateFound = true;
 			}
 		} else {
 			// First try with the configured start marker
@@ -940,7 +938,6 @@ function findMetadataInsertPosition(
 
 			if (startDateMatch && startDateMatch.index !== undefined) {
 				position = startDateMatch.index + startDateMatch[0].length;
-				startDateFound = true;
 			}
 		}
 
@@ -1022,25 +1019,6 @@ function findCompletedDateInsertPosition(
  */
 function escapeRegex(string: string): string {
 	return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/**
- * Removes block reference from text temporarily
- * @param text The text containing block reference
- * @returns Object with cleaned text and block reference info
- */
-function extractBlockReference(text: string): {
-	cleanedText: string;
-	blockRef: ReturnType<typeof detectBlockReference>;
-} {
-	const blockRef = detectBlockReference(text);
-
-	if (blockRef) {
-		const cleanedText = text.substring(0, blockRef.index).trimEnd();
-		return { cleanedText, blockRef };
-	}
-
-	return { cleanedText: text, blockRef: null };
 }
 
 /**

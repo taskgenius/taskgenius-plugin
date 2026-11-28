@@ -190,12 +190,12 @@ export class TaskPropertyTwoColumnView extends TwoColumnViewBase<string> {
 			});
 			setIcon(iconEl, this.config.itemIcon);
 
-			const nameEl = itemEl.createSpan({
+			itemEl.createSpan({
 				cls: "task-property-name",
 				text: this.formatDisplayValue(value),
 			});
 
-			const countEl = itemEl.createSpan({
+			itemEl.createSpan({
 				cls: "task-property-count",
 				text: String(tasks.length),
 			});

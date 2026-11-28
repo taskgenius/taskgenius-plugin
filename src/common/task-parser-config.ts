@@ -1,7 +1,6 @@
 import {
 	MetadataParseMode,
 	TaskParserConfig,
-	createDefaultParserConfig,
 } from "../types/TaskParserConfig";
 import { MetadataFormat } from "../utils/task/task-operations";
 import type TaskProgressBarPlugin from "../index";

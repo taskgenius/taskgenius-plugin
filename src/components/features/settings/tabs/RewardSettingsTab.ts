@@ -96,7 +96,7 @@ export function renderRewardSettingsTab(
 
 	settingTab.plugin.settings.rewards.occurrenceLevels.forEach(
 		(level, index) => {
-			const levelSetting = new Setting(occurrenceLevelsContainer)
+			new Setting(occurrenceLevelsContainer)
 				.setClass("rewards-level-row")
 				.addText((text) =>
 					text
@@ -170,7 +170,7 @@ export function renderRewardSettingsTab(
 	if (levelNames.length === 0) levelNames.push(t("No levels defined"));
 
 	settingTab.plugin.settings.rewards.rewardItems.forEach((item, index) => {
-		const itemSetting = new Setting(rewardItemsContainer)
+		new Setting(rewardItemsContainer)
 			.setClass("rewards-item-row")
 			.addTextArea((text) =>
 				text // Use TextArea for potentially longer names

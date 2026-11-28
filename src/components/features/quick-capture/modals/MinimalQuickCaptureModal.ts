@@ -2,7 +2,6 @@ import {
 	App,
 	Modal,
 	Notice,
-	TFile,
 	moment,
 	EditorPosition,
 	Menu,
@@ -82,8 +81,6 @@ export class MinimalQuickCaptureModal extends Modal {
 		} catch {}
 
 		// Initialize default metadata with fallback
-		const minimalSettings =
-			this.plugin.settings.quickCapture.minimalModeSettings;
 		this.taskMetadata.location =
 			this.plugin.settings.quickCapture.targetType || "fixed";
 		this.taskMetadata.targetFile = this.getTargetFile();
@@ -324,8 +321,6 @@ export class MinimalQuickCaptureModal extends Modal {
 	}
 
 	private createQuickActionButtons(container: HTMLElement) {
-		const settings =
-			this.plugin.settings.quickCapture.minimalModeSettings || {};
 		const leftContainer = container.createDiv({
 			cls: "quick-actions-left",
 		});
@@ -820,7 +815,7 @@ export class MinimalQuickCaptureModal extends Modal {
 			});
 
 			// Extract metadata and tags
-			const [cleanedContent, metadata, tags] =
+			const [, metadata, tags] =
 				parser.extractMetadataAndTags(content);
 
 			// Only update taskMetadata if we found actual marks in the content

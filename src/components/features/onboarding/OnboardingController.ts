@@ -1,6 +1,5 @@
 import {
 	OnboardingConfig,
-	OnboardingConfigMode,
 } from "@/managers/onboarding-manager";
 import { Component } from "obsidian";
 

@@ -79,7 +79,7 @@ export class SelectableCard<T = string> {
 				cls: `${cardClass}-title-container`,
 			});
 
-			const titleEl = titleContainer.createEl("h3", {
+			titleContainer.createEl("h3", {
 				text: config.title,
 				cls: `${cardClass}-title`,
 			});
@@ -93,7 +93,7 @@ export class SelectableCard<T = string> {
 
 			// Badge (optional)
 			if (config.badge) {
-				const badge = header.createDiv({
+				header.createDiv({
 					cls: `${cardClass}-badge`,
 					text: config.badge,
 				});

@@ -6,7 +6,7 @@ import {
 	Platform,
 	Notice,
 } from "obsidian";
-import { Task, TgProject } from "@/types/task";
+import { Task } from "@/types/task";
 import { t } from "@/translations/helper";
 import "@/styles/project-view.scss";
 import "@/styles/project-tree.scss";
@@ -173,7 +173,7 @@ export class ProjectsComponent extends Component {
 			cls: "projects-sidebar-header",
 		});
 
-		const headerTitle = headerEl.createDiv({
+		headerEl.createDiv({
 			cls: "projects-sidebar-title",
 			text: t("Projects"),
 		});

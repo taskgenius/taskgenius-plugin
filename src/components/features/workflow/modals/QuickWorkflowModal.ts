@@ -4,7 +4,6 @@ import {
 	Setting,
 	Notice,
 	ButtonComponent,
-	DropdownComponent,
 } from "obsidian";
 import TaskProgressBarPlugin from '@/index';
 import { WorkflowDefinition, WorkflowStage } from '@/common/setting-definition';

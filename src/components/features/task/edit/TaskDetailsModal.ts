@@ -3,7 +3,7 @@
  * Used in mobile environments to display the full task details and editing interface.
  */
 
-import { App, Modal, TFile, MarkdownView, ButtonComponent } from "obsidian";
+import { App, Modal, ButtonComponent } from "obsidian";
 import { Task } from "@/types/task";
 import TaskProgressBarPlugin from "@/index";
 import { TaskMetadataEditor } from "./MetadataEditor";

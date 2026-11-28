@@ -1,5 +1,5 @@
 import { App, debounce, editorInfoField } from "obsidian";
-import { EditorState, Transaction, Text } from "@codemirror/state";
+import { EditorState, Transaction } from "@codemirror/state";
 import TaskProgressBarPlugin from "@/index"; // Adjust path if needed
 import { parseTaskLine } from "@/utils/task/task-operations"; // Adjust path if needed
 import { Task } from "@/types/task";
@@ -234,7 +234,7 @@ function handleMonitorTaskCompletionTransaction(
 										}
 									}
 								}
-							} catch (e) {
+							} catch {
 								// Ignore errors when trying to get deleted text
 							}
 						}
@@ -256,7 +256,7 @@ function handleMonitorTaskCompletionTransaction(
 							wasTaskBefore = anyTaskRegex.test(originalLineText);
 							foundCorrespondingTask = true;
 						}
-					} catch (e) {
+					} catch {
 						// Ignore errors if the line didn't exist or changed drastically
 						// console.warn("Could not get original line state for completion check:", e);
 					}

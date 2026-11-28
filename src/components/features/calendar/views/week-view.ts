@@ -1,4 +1,4 @@
-import { App, Component, debounce, moment } from "obsidian";
+import { App, debounce, moment } from "obsidian";
 import { CalendarEvent } from '@/components/features/calendar/index';
 import { renderCalendarEvent } from "../rendering/event-renderer"; // Use new renderer
 import {

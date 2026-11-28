@@ -1,9 +1,7 @@
 import type {
 	Task,
-	TaskCache,
 	TaskFilter,
 	SortingCriteria,
-	TaskIndexer as TaskIndexerInterface,
 } from "../../types/task";
 import type { App, Vault, MetadataCache, TFile } from "obsidian";
 import { TaskIndexer } from "@/core/task-indexer";

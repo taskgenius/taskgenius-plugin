@@ -1,11 +1,9 @@
-import { TFile } from "obsidian";
 import { BaseActionExecutor } from "./base-executor";
 import {
 	OnCompletionConfig,
 	OnCompletionExecutionContext,
 	OnCompletionExecutionResult,
 	OnCompletionActionType,
-	OnCompletionDeleteConfig,
 } from "../../types/onCompletion";
 
 /**

@@ -105,7 +105,7 @@ export class HabitList {
 				scheduled: t("Scheduled habit"),
 			};
 
-			const typeEl = infoEl.createDiv({
+			infoEl.createDiv({
 				cls: "habit-item-type",
 				text: typeLabels[habit.type] || habit.type,
 			});

@@ -554,7 +554,7 @@ export function renderMcpIntegrationSettingsTab(
 	let updateClientConfigs: () => void;
 	let updateExamples: () => void;
 
-	const authMethodSetting = new Setting(configContainer)
+	new Setting(configContainer)
 		.setName(t("Authentication Method"))
 		.setDesc(
 			t("Choose the authentication method for client configurations")
@@ -908,7 +908,7 @@ export function renderMcpIntegrationSettingsTab(
 					cls: "mcp-cursor-install-link",
 				});
 
-				const installBtn = installLink.createEl("img", {
+				installLink.createEl("img", {
 					attr: {
 						src: "https://cursor.com/deeplink/mcp-install-dark.svg",
 						alt: `Add ${toolName} MCP server to Cursor`,

@@ -4,7 +4,6 @@ import {
 	Menu,
 	Platform,
 	setIcon,
-	WorkspaceLeaf,
 } from "obsidian";
 import TaskProgressBarPlugin from "@/index"; // Adjust path as needed
 import { Task } from "@/types/task"; // Adjust path as needed

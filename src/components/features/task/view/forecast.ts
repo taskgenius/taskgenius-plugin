@@ -390,12 +390,12 @@ export class ForecastComponent extends Component {
 				cls: `stat-item tg-${id}`,
 			});
 
-			const countEl = statItem.createDiv({
+			statItem.createDiv({
 				cls: "stat-count",
 				text: count.toString(),
 			});
 
-			const labelEl = statItem.createDiv({
+			statItem.createDiv({
 				cls: "stat-label",
 				text: label,
 			});

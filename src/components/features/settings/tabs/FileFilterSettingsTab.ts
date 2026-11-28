@@ -1,4 +1,4 @@
-import { Setting, Notice, setIcon, DropdownComponent, debounce } from "obsidian";
+import { Setting, setIcon, DropdownComponent, debounce } from "obsidian";
 import { TaskProgressBarSettingTab } from "@/setting";
 import { t } from "@/translations/helper";
 import { FilterMode, FileFilterRule } from "@/common/setting-definition";

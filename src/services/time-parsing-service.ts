@@ -196,12 +196,6 @@ export class TimeParsingService {
 
 			// Handle ambiguous times (e.g., 3:00 could be AM or PM)
 			// Note: Only apply defaults when explicitly configured and for truly ambiguous times
-			const isEnhancedConfig = (
-				config: any,
-			): config is EnhancedTimeParsingConfig => {
-				return config && "timeDefaults" in config;
-			};
-
 			// Check if this is a user-configured scenario for ambiguous time handling
 			// For now, we'll keep 24-hour times as-is unless there's specific context
 

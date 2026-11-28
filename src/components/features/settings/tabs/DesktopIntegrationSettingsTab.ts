@@ -1,7 +1,6 @@
 import { Setting, Platform } from "obsidian";
 import { t } from "@/translations/helper";
 import { TaskProgressBarSettingTab } from "@/setting";
-import { DEFAULT_SETTINGS } from "@/common/setting-definition";
 
 export function renderDesktopIntegrationSettingsTab(
 	settingTab: TaskProgressBarSettingTab,

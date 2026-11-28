@@ -10,7 +10,7 @@
  * 3. scheduledDate → dueDate (lowest priority)
  */
 
-import { Task, StandardTaskMetadata } from "@/types/task";
+import { Task } from "@/types/task";
 import { IcsTask } from "@/types/ics";
 import { format } from "date-fns";
 import { isDateOnly } from "@/utils/date/date-utils";

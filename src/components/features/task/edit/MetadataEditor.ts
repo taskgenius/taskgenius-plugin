@@ -6,10 +6,8 @@
 import {
 	App,
 	Component,
-	setIcon,
 	TextComponent,
 	DropdownComponent,
-	TextAreaComponent,
 } from "obsidian";
 import { Task } from "@/types/task";
 import TaskProgressBarPlugin from "@/index";
@@ -418,7 +416,7 @@ export class TaskMetadataEditor extends Component {
 			(!this.task.metadata.project || typeof this.task.metadata.project !== 'string' || !this.task.metadata.project.trim())
 		) {
 			fieldContainer.addClass("project-readonly");
-			const indicator = fieldContainer.createDiv({
+			fieldContainer.createDiv({
 				cls: "project-source-indicator",
 				text: `From ${this.task.metadata.tgProject.type}: ${
 					this.task.metadata.tgProject.source || ""
@@ -552,12 +550,12 @@ export class TaskMetadataEditor extends Component {
 						}
 
 						if (error) {
-							const messageEl = fieldContainer.createDiv({
+							fieldContainer.createDiv({
 								cls: "oncompletion-validation-message error",
 								text: error,
 							});
 						} else if (isValid && this.task.metadata.onCompletion) {
-							const messageEl = fieldContainer.createDiv({
+							fieldContainer.createDiv({
 								cls: "oncompletion-validation-message success",
 								text: t("Configuration is valid"),
 							});

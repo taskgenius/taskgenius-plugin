@@ -5,7 +5,6 @@ import {
 	getViewSettingOrDefault,
 } from "../../common/setting-definition";
 import TaskProgressBarPlugin from "../../index";
-import { sortTasks } from "@/commands/sortTaskCommands";
 import {
 	Filter,
 	FilterGroup,

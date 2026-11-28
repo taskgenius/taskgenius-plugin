@@ -1,4 +1,4 @@
-import { ButtonComponent, Component, Notice, setIcon } from "obsidian";
+import { ButtonComponent, Notice } from "obsidian";
 import { CountHabitProps } from "@/types/habit-card";
 import { HabitCard } from "./habitcard";
 import { t } from "@/translations/helper";
@@ -28,7 +28,7 @@ export class CountHabitCard extends HabitCard {
 
 		const contentWrapper = card.createDiv({ cls: "card-content-wrapper" });
 
-		const button = new ButtonComponent(contentWrapper)
+		new ButtonComponent(contentWrapper)
 			.setClass("habit-icon-button")
 			.setIcon((this.habit.icon as string) || "plus-circle")
 			.onClick(() => {
@@ -43,7 +43,7 @@ export class CountHabitCard extends HabitCard {
 		const today = getTodayLocalDateString();
 		const countToday = this.habit.completions[today] ?? 0;
 
-		const infoDiv = contentWrapper.createDiv(
+		contentWrapper.createDiv(
 			{ cls: "habit-info" },
 			(el) => {
 				el.createDiv({

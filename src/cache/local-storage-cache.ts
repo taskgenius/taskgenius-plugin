@@ -405,7 +405,7 @@ export class LocalStorageCache {
 						await this.persister.removeItem(key);
 						clearedCount++;
 					}
-				} catch (error) {
+				} catch {
 					// If we can't read the data, remove it
 					await this.persister.removeItem(key);
 					clearedCount++;

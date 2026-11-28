@@ -5,7 +5,7 @@
  * This worker processes project mappings, path patterns, and metadata transformations.
  */
 
-import { WorkerMessage, ProjectDataMessage, ProjectDataResponse, WorkerResponse } from './task-index-message';
+import { WorkerMessage, ProjectDataMessage, ProjectDataResponse } from './task-index-message';
 
 // Interfaces for project data processing
 interface ProjectMapping {
@@ -184,45 +184,6 @@ function matchesPathPattern(filePath: string, pattern: string): boolean {
 
 	// Simple substring match
 	return normalizedPath.includes(normalizedPattern);
-}
-
-/**
- * Generate default project name based on strategy
- */
-function generateDefaultProjectName(filePath: string, fileMetadata: Record<string, any>): string | null {
-	if (!workerConfig || !workerConfig.defaultProjectNaming.enabled) {
-		return null;
-	}
-
-	switch (workerConfig.defaultProjectNaming.strategy) {
-		case "filename": {
-			const fileName = filePath.split("/").pop() || "";
-			if (workerConfig.defaultProjectNaming.stripExtension) {
-				return fileName.replace(/\.[^/.]+$/, "");
-			}
-			return fileName;
-		}
-		case "foldername": {
-			const pathParts = filePath.split("/");
-			if (pathParts.length > 1) {
-				return pathParts[pathParts.length - 2] || "";
-			}
-			return "";
-		}
-		case "metadata": {
-			const metadataKey = workerConfig.defaultProjectNaming.metadataKey;
-			if (!metadataKey) {
-				return null;
-			}
-			if (fileMetadata && fileMetadata[metadataKey]) {
-				const value = fileMetadata[metadataKey];
-				return typeof value === "string" ? value.trim() : String(value);
-			}
-			return null;
-		}
-		default:
-			return null;
-	}
 }
 
 /**

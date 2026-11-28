@@ -36,7 +36,6 @@ import { FluentGestureManager } from "@/components/features/fluent/managers/Flue
 import { FluentWorkspaceStateManager } from "@/components/features/fluent/managers/FluentWorkspaceStateManager";
 import { FluentActionHandlers } from "@/components/features/fluent/managers/FluentActionHandlers";
 import { TaskSelectionManager } from "@/components/features/task/selection/TaskSelectionManager";
-import { getViewSettingOrDefault } from "@/common/setting-definition";
 import {
 	clearProjectSelectionFilter,
 	PROJECT_SELECTION_GROUP_PREFIX,

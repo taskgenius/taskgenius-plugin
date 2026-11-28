@@ -2,8 +2,6 @@ import {
 	App,
 	Component,
 	debounce,
-	MarkdownRenderer as ObsidianMarkdownRenderer,
-	TFile,
 } from "obsidian";
 import { type Task } from "@/types/task";
 import "@/styles/gantt/gantt.scss";
@@ -18,7 +16,7 @@ import {
 	FilterComponent,
 	buildFilterOptionsFromTasks,
 } from "@/components/features/task/filter/in-view/filter";
-import { ActiveFilter, FilterCategory } from "@/components/features/task/filter/in-view/filter-type";
+import { ActiveFilter } from "@/components/features/task/filter/in-view/filter-type";
 import { ScrollToDateButton } from '@/components/features/task/filter/in-view/custom/scroll-to-date-button';
 import { PRIORITY_MAP } from "@/common/default-symbol";
 

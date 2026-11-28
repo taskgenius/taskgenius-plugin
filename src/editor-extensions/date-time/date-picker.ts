@@ -11,20 +11,15 @@ import {
 import {
 	App,
 	editorLivePreviewField,
-	Menu,
-	MenuItem,
-	moment,
 	Platform,
 } from "obsidian";
 import TaskProgressBarPlugin from "../../index";
 import { Annotation } from "@codemirror/state";
-import { t } from "../../translations/helper";
 import { DatePickerPopover } from "@/components/ui/date-picker/DatePickerPopover";
 import { DatePickerModal } from "@/components/ui/date-picker/DatePickerModal";
 import {
 	DateMatch,
 	WidgetInfo,
-	isInsideTaskLine,
 	findTaskLineAt,
 	findDatesInTaskLine,
 	generateWidgetId,
@@ -386,7 +381,7 @@ export function datePickerExtension(app: App, plugin: TaskProgressBarPlugin) {
 						offsetInLine: newFrom - newLine.from,
 						lastValidated: Date.now(),
 					});
-				} catch (e) {
+				} catch {
 					// Mapping failed, discard this widget
 					continue;
 				}
@@ -431,14 +426,6 @@ export function datePickerExtension(app: App, plugin: TaskProgressBarPlugin) {
 				// Create widgets for each date
 				for (const match of dates) {
 					const id = generateWidgetId(match, lineNum);
-					const widget = new DatePickerWidget(
-						app,
-						plugin,
-						view,
-						match,
-						id
-					);
-
 					widgets.set(id, {
 						id,
 						match,
@@ -580,7 +567,7 @@ export function datePickerExtension(app: App, plugin: TaskProgressBarPlugin) {
 		isLivePreview(state: EditorView["state"]): boolean {
 			try {
 				return state.field(editorLivePreviewField);
-			} catch (error) {
+			} catch {
 				return false;
 			}
 		}
@@ -602,7 +589,7 @@ export function datePickerExtension(app: App, plugin: TaskProgressBarPlugin) {
 					try {
 						const cursorLine = state.doc.lineAt(r.from);
 						return cursorLine.number === widgetLine.number;
-					} catch (e) {
+					} catch {
 						return false;
 					}
 				});
@@ -624,7 +611,7 @@ export function datePickerExtension(app: App, plugin: TaskProgressBarPlugin) {
 				}
 
 				return true;
-			} catch (e) {
+			} catch {
 				return false;
 			}
 		}

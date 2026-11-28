@@ -2,7 +2,6 @@ import {
 	Setting,
 	Notice,
 	setIcon,
-	ButtonComponent,
 	ExtraButtonComponent,
 } from "obsidian";
 import { TaskProgressBarSettingTab } from "@/setting";

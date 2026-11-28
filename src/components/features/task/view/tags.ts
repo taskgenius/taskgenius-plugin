@@ -123,7 +123,7 @@ export class TagsComponent extends Component {
 			cls: "tags-sidebar-header",
 		});
 
-		const headerTitle = headerEl.createDiv({
+		headerEl.createDiv({
 			cls: "tags-sidebar-title",
 			text: t("Tags"),
 		});

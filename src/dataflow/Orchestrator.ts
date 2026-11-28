@@ -21,7 +21,6 @@ import { CanvasParser } from "./core/CanvasParser";
 import { getConfig } from "../common/task-parser-config";
 import { parseFileMeta } from "./parsers/FileMetaEntry";
 import { ConfigurableTaskParser } from "./core/ConfigurableTaskParser";
-import { MetadataParseMode } from "../types/TaskParserConfig";
 import { TimeParsingService } from "../services/time-parsing-service";
 import type { EnhancedTimeParsingConfig } from "../types/time-parsing";
 import { scopesForFields } from "./cache/scope-map";
@@ -687,7 +686,6 @@ export class DataflowOrchestrator {
 			});
 
 			let augmentedTasks: Task[];
-			let needsProcessing = false;
 
 			// Check if we can use fully cached augmented tasks
 			// Force invalidation for WriteAPI operations to ensure fresh parsing
@@ -718,8 +716,6 @@ export class DataflowOrchestrator {
 				}
 			} else {
 				// Need to parse and/or augment
-				needsProcessing = true;
-
 				let rawTasks: Task[];
 				let projectData: any; // Type will be inferred from projectResolver.get
 

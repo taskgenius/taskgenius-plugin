@@ -114,10 +114,6 @@ export function createDateSuggestOptions(): SuggestOption[] {
 	const tomorrow = new Date(today);
 	tomorrow.setDate(tomorrow.getDate() + 1);
 
-	const formatDate = (date: Date) => {
-		return date.toISOString().split("T")[0];
-	};
-
 	return [
 		{
 			id: "date-today",

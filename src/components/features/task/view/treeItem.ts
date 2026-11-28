@@ -342,7 +342,7 @@ export class TaskTreeItemComponent extends Component {
 		}
 
 		// Checkbox
-		const checkboxEl = this.parentContainer.createDiv(
+		this.parentContainer.createDiv(
 			{
 				cls: "task-checkbox",
 			},

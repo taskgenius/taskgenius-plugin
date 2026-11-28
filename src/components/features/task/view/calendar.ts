@@ -304,7 +304,7 @@ export class CalendarComponent extends Component {
 		if (isPastDue) dayEl.addClass("past-due");
 
 		// Day number
-		const dayNumEl = dayEl.createDiv({
+		dayEl.createDiv({
 			cls: "calendar-day-number",
 			text: date.getDate().toString(),
 		});
@@ -405,7 +405,6 @@ export class CalendarComponent extends Component {
 		endOfDay.setHours(23, 59, 59, 999);
 
 		const startTimestamp = startOfDay.getTime();
-		const endTimestamp = endOfDay.getTime();
 
 		return this.tasks.filter((task) => {
 			if (task.metadata.dueDate) {

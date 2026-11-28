@@ -3,7 +3,7 @@
  * Handles custom URI scheme: obsidian://task-genius/...
  */
 
-import { App, Modal, Notice } from "obsidian";
+import { App, Notice } from "obsidian";
 import TaskProgressBarPlugin from "../index";
 import { t } from "../translations/helper";
 

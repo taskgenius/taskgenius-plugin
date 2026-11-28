@@ -1,7 +1,7 @@
 import { Setting, Notice, setIcon, DropdownComponent } from "obsidian";
 import { t } from "@/translations/helper";
 import { OnboardingController } from "../OnboardingController";
-import { FilterMode, FileFilterRule } from "@/common/setting-definition";
+import { FilterMode } from "@/common/setting-definition";
 import TaskProgressBarPlugin from "@/index";
 import {
 	FolderSuggest,

@@ -1,4 +1,4 @@
-import { App, ButtonComponent, Modal, MarkdownRenderer } from "obsidian";
+import { ButtonComponent, Modal, MarkdownRenderer } from "obsidian";
 import TaskProgressBarPlugin from "@/index";
 import "@/styles/modal.scss";
 

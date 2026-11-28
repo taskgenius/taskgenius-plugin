@@ -6,7 +6,6 @@ import {
 	ViewConfig,
 	ViewFilterRule,
 	ViewMode,
-	getViewSettingOrDefault,
 } from "@/common/setting-definition";
 import { TASK_SPECIFIC_VIEW_TYPE } from "@/pages/TaskSpecificView";
 import { ViewConfigModal } from "@/components/features/task/view/modals/ViewConfigModal";

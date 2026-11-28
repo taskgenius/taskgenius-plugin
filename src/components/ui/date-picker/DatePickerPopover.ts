@@ -1,6 +1,6 @@
 import { App, Component, CloseableComponent } from "obsidian";
 import { createPopper, Instance as PopperInstance } from "@popperjs/core";
-import { DatePickerComponent, DatePickerState } from "./DatePickerComponent";
+import { DatePickerComponent } from "./DatePickerComponent";
 import type TaskProgressBarPlugin from "@/index";
 
 export class DatePickerPopover extends Component implements CloseableComponent {

@@ -170,7 +170,7 @@ export class FilterComponent extends Component {
 					cls: "filter-add-icon",
 				});
 				setIcon(iconSpan, "plus");
-				const textSpan = el.createSpan({
+				el.createSpan({
 					text: t("Add filter"),
 				});
 			},

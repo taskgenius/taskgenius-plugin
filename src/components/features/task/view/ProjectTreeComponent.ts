@@ -5,7 +5,6 @@ import { Task } from "@/types/task";
 import {
 	buildProjectTreeFromTasks,
 	findNodeByPath,
-	getAllDescendants,
 } from "@/core/project-tree-builder";
 import TaskProgressBarPlugin from "@/index";
 
@@ -44,7 +43,7 @@ export class ProjectTreeComponent extends Component {
 
 				renderContent: (node, contentEl) => {
 					// Project name
-					const nameEl = contentEl.createSpan({
+					contentEl.createSpan({
 						cls: "project-tree-item-name",
 						text: node.name,
 					});

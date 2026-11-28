@@ -20,7 +20,7 @@ export class MoveActionExecutor extends BaseActionExecutor {
 		config: OnCompletionConfig
 	): Promise<OnCompletionExecutionResult> {
 		const moveConfig = config as OnCompletionMoveConfig;
-		const { task, app } = context;
+		const { task } = context;
 
 		try {
 			const canvasUpdater = this.getCanvasTaskUpdater(context);
@@ -99,7 +99,7 @@ export class MoveActionExecutor extends BaseActionExecutor {
 						moveConfig.targetFile,
 						""
 					);
-				} catch (error) {
+				} catch {
 					return this.createErrorResult(
 						`Failed to create target file: ${moveConfig.targetFile}`
 					);
@@ -209,7 +209,7 @@ export class MoveActionExecutor extends BaseActionExecutor {
 						moveConfig.targetFile,
 						""
 					);
-				} catch (error) {
+				} catch {
 					return this.createErrorResult(
 						`Failed to create target file: ${moveConfig.targetFile}`
 					);

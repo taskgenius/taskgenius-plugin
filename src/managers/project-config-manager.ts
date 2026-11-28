@@ -5,7 +5,7 @@
  * This runs in the main thread, not in workers due to file system access limitations
  */
 
-import { TFile, TFolder, Vault, MetadataCache, CachedMetadata } from "obsidian";
+import { TFile, Vault, MetadataCache } from "obsidian";
 import { TgProject } from "../types/task";
 import { ProjectDetectionMethod } from "../common/setting-definition";
 import { parseLocalDate } from "@/utils/date/date-formatter";

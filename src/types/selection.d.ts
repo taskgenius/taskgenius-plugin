@@ -2,8 +2,6 @@
  * Task selection and bulk operations type definitions
  */
 
-import { Task } from "./task";
-
 /**
  * Bulk operation types
  */

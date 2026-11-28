@@ -332,7 +332,7 @@ export class DateInheritanceService {
 							return date;
 						}
 					}
-				} catch (error) {
+				} catch {
 					// Continue to next pattern if parsing fails
 					continue;
 				}
@@ -618,7 +618,7 @@ export class DateInheritanceService {
 						if (date && this.isValidMetadataDate(date, propertyName)) {
 							return date;
 						}
-					} catch (error) {
+					} catch {
 						continue;
 					}
 				}
@@ -630,7 +630,7 @@ export class DateInheritanceService {
 				if (!isNaN(isoDate.getTime()) && this.isValidMetadataDate(isoDate, propertyName)) {
 					return isoDate;
 				}
-			} catch (error) {
+			} catch {
 				// Continue to next attempt
 			}
 
@@ -643,7 +643,7 @@ export class DateInheritanceService {
 						return date;
 					}
 				}
-			} catch (error) {
+			} catch {
 				// Final fallback failed
 			}
 		}
@@ -754,7 +754,7 @@ export class DateInheritanceService {
 					return date;
 				}
 			}
-		} catch (error) {
+		} catch {
 			// Continue if parsing fails
 		}
 

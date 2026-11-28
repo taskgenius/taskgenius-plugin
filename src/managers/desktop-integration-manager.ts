@@ -1,4 +1,4 @@
-import { App, Component, Notice, Platform, TFile, Menu } from "obsidian";
+import { Component, Notice, Platform, TFile, Menu } from "obsidian";
 import TaskProgressBarPlugin from "../index";
 import type { Task } from "../types/task";
 import { TrayMenuBuilder } from "./tray-menu";

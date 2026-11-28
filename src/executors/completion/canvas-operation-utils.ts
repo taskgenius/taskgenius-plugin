@@ -3,8 +3,8 @@
  * Provides common functionality for Canvas task manipulation across different executors
  */
 
-import { TFile, App } from "obsidian";
-import { Task, CanvasTaskMetadata } from "../../types/task";
+import { App } from "obsidian";
+import { Task } from "../../types/task";
 import { CanvasData, CanvasTextData } from "../../types/canvas";
 
 export interface CanvasOperationResult {

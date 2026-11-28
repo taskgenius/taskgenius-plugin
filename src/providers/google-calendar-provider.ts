@@ -34,11 +34,6 @@ const GOOGLE_CALENDAR_API_BASE = "https://www.googleapis.com/calendar/v3";
  */
 const DEFAULT_MAX_RESULTS = 2500;
 
-/**
- * Request timeout in milliseconds
- */
-const REQUEST_TIMEOUT_MS = 30000;
-
 // ============================================================================
 // Google API Response Types
 // ============================================================================

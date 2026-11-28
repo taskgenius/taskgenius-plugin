@@ -1,10 +1,8 @@
 import {
 	App,
 	TFile,
-	TFolder,
 	FuzzySuggestModal,
 	AbstractInputSuggest,
-	TextComponent,
 } from "obsidian";
 import TaskProgressBarPlugin from "@/index";
 

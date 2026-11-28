@@ -2,7 +2,6 @@ import {
 	App,
 	Modal,
 	Setting,
-	DropdownComponent,
 	TextComponent,
 	Notice,
 	setIcon,
@@ -110,7 +109,7 @@ export class HabitEditDialog extends Modal {
 				attr: { "data-type": type.id },
 			});
 
-			const iconDiv = typeBtn.createDiv(
+			typeBtn.createDiv(
 				{ cls: "habit-type-icon" },
 				(el) => {
 					setIcon(el, type.icon);
@@ -164,7 +163,6 @@ export class HabitEditDialog extends Modal {
 			});
 
 		// Icon selector
-		let iconSelector: TextComponent;
 		new Setting(commonForm).setName(t("Icon")).addButton((btn) => {
 			try {
 				btn.setIcon(this.iconInput || "circle-check");
@@ -202,7 +200,7 @@ export class HabitEditDialog extends Modal {
 		});
 
 		// Button container
-		const buttonContainer = contentEl.createDiv(
+		contentEl.createDiv(
 			{
 				cls: "habit-edit-buttons",
 			},
