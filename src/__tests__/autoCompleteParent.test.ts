@@ -425,8 +425,14 @@ describe("handleParentTaskUpdateTransaction (Integration)", () => {
 		});
 		const indent = buildIndentString(createMockApp());
 		const tr = createMockTransaction({
-			startStateDocContent: "- [x] Parent\n" + `${indent}- [x] Child`,
-			newDocContent: "- [x] Parent\n" + `${indent}- [ ] Child`, // Doc content *before* parent update
+			startStateDocContent:
+				"- [x] Parent\n" +
+				`${indent}- [x] Child\n` +
+				`${indent}- [x] Child 2`,
+			newDocContent:
+				"- [x] Parent\n" +
+				`${indent}- [ ] Child\n` +
+				`${indent}- [x] Child 2`, // Doc content *before* parent update
 			changes: [
 				{ fromA: 21, toA: 22, fromB: 21, toB: 22, insertedText: " " },
 			], // Child uncompleted - position adjusted for 4-space indent
@@ -815,6 +821,126 @@ describe("handleParentTaskUpdateTransaction (Integration)", () => {
 		// The function should identify and prevent such accidental parent status changes
 		expect(result).toBe(tr);
 		expect(result.changes).toEqual(tr.changes);
+	});
+});
+
+describe("handleParentTaskUpdateTransaction - children reset to not started (#327)", () => {
+	const mockApp = createMockApp();
+	const indent = buildIndentString(createMockApp());
+	const mockPlugin = createMockPlugin({
+		autoCompleteParent: true,
+		markParentInProgressWhenPartiallyComplete: true,
+	});
+
+	/** Sets the mark of the child on `childLine` (1-based, line 1 is the parent) */
+	function setChildMark(start: string, childLine: number, mark: string) {
+		const lines = start.split("\n");
+		const lineFrom = lines
+			.slice(0, childLine - 1)
+			.reduce((pos, line) => pos + line.length + 1, 0);
+		const markPos = lineFrom + lines[childLine - 1].indexOf("[") + 1;
+		lines[childLine - 1] =
+			lines[childLine - 1].slice(0, markPos - lineFrom) +
+			mark +
+			lines[childLine - 1].slice(markPos - lineFrom + 1);
+		return createMockTransaction({
+			startStateDocContent: start,
+			newDocContent: lines.join("\n"),
+			changes: [
+				{
+					fromA: markPos,
+					toA: markPos + 1,
+					fromB: markPos,
+					toB: markPos + 1,
+					insertedText: mark,
+				},
+			],
+		});
+	}
+
+	function parentChange(result: ReturnType<typeof handleParentTaskUpdateTransaction>) {
+		// @ts-ignore - Accessing internal structure for test validation
+		return result.changes[1];
+	}
+
+	it("resets an in-progress parent when the last started child is set back to not started", () => {
+		const tr = setChildMark(
+			"- [/] Parent\n" +
+				`${indent}- [x] Child 1\n` +
+				`${indent}- [ ] Child 2`,
+			2,
+			" "
+		);
+		const result = handleParentTaskUpdateTransaction(tr, mockApp, mockPlugin);
+
+		expect(result).not.toBe(tr);
+		expect(parentChange(result)).toEqual({ from: 3, to: 4, insert: " " });
+	});
+
+	it("resets a completed parent when its only child is unchecked", () => {
+		const tr = setChildMark("- [x] Parent\n" + `${indent}- [x] Child`, 2, " ");
+		const result = handleParentTaskUpdateTransaction(tr, mockApp, mockPlugin);
+
+		expect(result).not.toBe(tr);
+		expect(parentChange(result)).toEqual({ from: 3, to: 4, insert: " " });
+	});
+
+	it("keeps the parent in progress while another child still has a status", () => {
+		const tr = setChildMark(
+			"- [/] Parent\n" +
+				`${indent}- [x] Child 1\n` +
+				`${indent}- [/] Child 2`,
+			2,
+			" "
+		);
+		expect(handleParentTaskUpdateTransaction(tr, mockApp, mockPlugin)).toBe(
+			tr
+		);
+	});
+
+	it("leaves a parent mark the feature does not set", () => {
+		const tr = setChildMark(
+			"- [!] Parent\n" + `${indent}- [x] Child 1`,
+			2,
+			" "
+		);
+		expect(handleParentTaskUpdateTransaction(tr, mockApp, mockPlugin)).toBe(
+			tr
+		);
+	});
+
+	it("does not reset an in-progress parent when a new empty child is added", () => {
+		const start = "- [/] Parent\n" + `${indent}- [ ] Child 1`;
+		const inserted = `\n${indent}- [ ] Child 2`;
+		const tr = createMockTransaction({
+			startStateDocContent: start,
+			newDocContent: start + inserted,
+			changes: [
+				{
+					fromA: start.length,
+					toA: start.length,
+					fromB: start.length,
+					toB: start.length + inserted.length,
+					insertedText: inserted,
+				},
+			],
+		});
+		expect(handleParentTaskUpdateTransaction(tr, mockApp, mockPlugin)).toBe(
+			tr
+		);
+	});
+
+	it("does not reset the parent when the in-progress setting is off", () => {
+		const plugin = createMockPlugin({
+			autoCompleteParent: true,
+			markParentInProgressWhenPartiallyComplete: false,
+		});
+		const tr = setChildMark(
+			"- [/] Parent\n" + `${indent}- [x] Child 1`,
+			2,
+			" "
+		);
+		expect(handleParentTaskUpdateTransaction(tr, mockApp, plugin)).toBe(tr);
 	});
 });
 
