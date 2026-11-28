@@ -13,8 +13,14 @@ import { parseLocalDate } from "@/utils/date/date-formatter";
 import { TASK_REGEX } from "@/common/regex-define";
 import { ContextDetector } from "@/parsers/context-detector";
 import { TimeParsingService } from "@/services/time-parsing-service";
-import { TimeComponent } from "@/types/time-parsing";
+import { TimeComponent, TimeParsingError } from "@/types/time-parsing";
+import type { FrontMatterCache } from "obsidian";
 import { isCompletedStatusMark } from "@/modules/view-tasks/completedStatusPredicate";
+
+/** String() of an arbitrary metadata value, taken as `unknown` so it is not narrowed to `{}` */
+function stringifyValue(value: unknown): string {
+	return String(value);
+}
 
 export class MarkdownTaskParser {
 	private config: TaskParserConfig;
@@ -26,8 +32,8 @@ export class MarkdownTaskParser {
 	}> = [];
 	private currentHeading?: string;
 	private currentHeadingLevel?: number;
-	private fileMetadata?: Record<string, any>; // Store file frontmatter metadata
-	private projectConfigCache?: Record<string, any>; // Cache for project config files
+	private fileMetadata?: FrontMatterCache; // Store file frontmatter metadata
+	private projectConfigCache?: FrontMatterCache; // Cache for project config files
 	private customDateFormats?: string[]; // Store custom date formats from settings
 	private timeParsingService?: TimeParsingService; // Enhanced time parsing service
 
@@ -70,8 +76,8 @@ export class MarkdownTaskParser {
 	parse(
 		input: string,
 		filePath = "",
-		fileMetadata?: Record<string, any>,
-		projectConfigData?: Record<string, any>,
+		fileMetadata?: FrontMatterCache,
+		projectConfigData?: FrontMatterCache,
 		tgProject?: TgProject,
 	): EnhancedTask[] {
 		this.reset();
@@ -271,8 +277,8 @@ export class MarkdownTaskParser {
 	parseLegacy(
 		input: string,
 		filePath = "",
-		fileMetadata?: Record<string, any>,
-		projectConfigData?: Record<string, any>,
+		fileMetadata?: FrontMatterCache,
+		projectConfigData?: FrontMatterCache,
 		tgProject?: TgProject,
 	): Task[] {
 		const enhancedTasks = this.parse(
@@ -542,8 +548,8 @@ export class MarkdownTaskParser {
 		try {
 			// Parse time components from task content
 			let timeComponents: Record<string, TimeComponent> = {};
-			let errors: any[] = [];
-			let warnings: any[] = [];
+			let errors: TimeParsingError[] = [];
+			let warnings: string[] = [];
 			try {
 				const result =
 					this.timeParsingService.parseTimeComponents(taskContent);
@@ -1540,7 +1546,7 @@ export class MarkdownTaskParser {
 				parent: enhancedTask.parentId,
 				tgProject: enhancedTask.tgProject,
 			},
-		} as any;
+		} as unknown as Task;
 	}
 
 	/**
@@ -1699,7 +1705,7 @@ export class MarkdownTaskParser {
 	/**
 	 * Safely parse tags field from metadata which might be a JSON string or a plain string
 	 */
-	private safeParseTagsField(tagsField: any): string[] {
+	private safeParseTagsField(tagsField: unknown): string[] {
 		if (!tagsField) return [];
 		if (Array.isArray(tagsField)) return tagsField;
 		if (typeof tagsField === "string") {
@@ -1753,7 +1759,7 @@ export class MarkdownTaskParser {
 		isSubtask = false,
 	): Record<string, string> {
 		// Helper function to convert priority values to numbers
-		const convertPriorityValue = (value: any): string => {
+		const convertPriorityValue = (value: unknown): string => {
 			if (value === undefined || value === null) {
 				return String(value);
 			}
@@ -1765,7 +1771,7 @@ export class MarkdownTaskParser {
 
 			// If it's a string, try to convert priority values to numbers, but return as string
 			// since the metadata record expects string values that will later be processed by extractLegacyPriority
-			const strValue = String(value);
+			const strValue = stringifyValue(value);
 			const priorityMap: Record<string, number> = {
 				highest: 5,
 				high: 4,

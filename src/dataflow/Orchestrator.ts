@@ -1,5 +1,7 @@
 import { App, TFile, Vault, MetadataCache, EventRef, debounce } from "obsidian";
 import type { Task, TgProject } from "../types/task";
+import type TaskProgressBarPlugin from "../index";
+import type { TaskProgressBarSettings } from "../common/setting-definition";
 import type { ProjectConfigManagerOptions } from "../managers/project-config-manager";
 
 import { QueryAPI } from "./api/QueryAPI";
@@ -14,6 +16,7 @@ import { IcsSource } from "./sources/IcsSource";
 import { FileSource } from "./sources/FileSource";
 import { TaskWorkerManager } from "./workers/TaskWorkerManager";
 import { ProjectDataWorkerManager } from "./workers/ProjectDataWorkerManager";
+import type { ProjectData } from "./project/Resolver";
 import { FileFilterManager } from "../managers/file-filter-manager";
 
 // Parser imports
@@ -23,6 +26,20 @@ import { parseFileMeta } from "./parsers/FileMetaEntry";
 import { ConfigurableTaskParser } from "./core/ConfigurableTaskParser";
 import { TimeParsingService } from "../services/time-parsing-service";
 import { scopesForFields } from "./cache/scope-map";
+
+// Payloads of the workspace events this orchestrator subscribes to
+type IcsEventsUpdatedPayload = { events?: Task[]; seq?: number };
+type FileUpdatedPayload = { path: string; reason?: string };
+type TaskCacheUpdatedPayload = { changedFiles?: string[]; sourceSeq?: number };
+type WriteOperationCompletePayload = { path: string; taskId?: string };
+type TaskPayload = { task?: Task };
+type TaskDeletedPayload = {
+	taskId?: string;
+	filePath: string;
+	deletedTaskIds?: string[];
+	mode?: string;
+};
+type FileTaskRemovedPayload = { filePath?: string };
 
 /**
  * DataflowOrchestrator - Coordinates all dataflow components
@@ -68,7 +85,7 @@ export class DataflowOrchestrator {
 		private app: App,
 		private vault: Vault,
 		private metadataCache: MetadataCache,
-		private plugin: any, // Plugin instance for parser access
+		private plugin: TaskProgressBarPlugin, // Plugin instance for parser access
 		projectOptions?: Partial<ProjectConfigManagerOptions>,
 	) {
 		// Initialize components
@@ -115,7 +132,7 @@ export class DataflowOrchestrator {
 					this.fileFilterManager.getStats(),
 				);
 				// Provide to repository's indexer for inline filtering immediately
-				(this.repository as any).setFileFilterManager?.(
+				this.repository.setFileFilterManager?.(
 					this.fileFilterManager,
 				);
 				console.log(
@@ -294,7 +311,7 @@ export class DataflowOrchestrator {
 					);
 				}
 				// Provide to repository's indexer for inline filtering
-				(this.repository as any).setFileFilterManager?.(
+				this.repository.setFileFilterManager?.(
 					this.fileFilterManager,
 				);
 				console.log(
@@ -437,7 +454,7 @@ export class DataflowOrchestrator {
 	private subscribeToEvents(): void {
 		// Listen for ICS events updates
 		this.eventRefs.push(
-			on(this.app, Events.ICS_EVENTS_UPDATED, (payload: any) => void (async () => {
+			on(this.app, Events.ICS_EVENTS_UPDATED, (payload: IcsEventsUpdatedPayload) => void (async () => {
 				const { events, seq } = payload;
 				console.log(
 					`[DataflowOrchestrator] ICS_EVENTS_UPDATED: ${
@@ -454,7 +471,7 @@ export class DataflowOrchestrator {
 
 		// Listen for file updates from ObsidianSource
 		this.eventRefs.push(
-			on(this.app, Events.FILE_UPDATED, (payload: any) => void (async () => {
+			on(this.app, Events.FILE_UPDATED, (payload: FileUpdatedPayload) => void (async () => {
 				const { path, reason } = payload;
 				console.log(
 					`[DataflowOrchestrator] FILE_UPDATED event: ${path} (${reason})`,
@@ -476,7 +493,7 @@ export class DataflowOrchestrator {
 		// Listen for batch updates from Repository only
 		// ObsidianSource uses FILE_UPDATED events instead
 		this.eventRefs.push(
-			on(this.app, Events.TASK_CACHE_UPDATED, (payload: any) => void (async () => {
+			on(this.app, Events.TASK_CACHE_UPDATED, (payload: TaskCacheUpdatedPayload) => void (async () => {
 				const { changedFiles, sourceSeq } = payload;
 
 				// Skip if this is our own event (avoid infinite loop)
@@ -514,7 +531,7 @@ export class DataflowOrchestrator {
 			on(
 				this.app,
 				Events.WRITE_OPERATION_COMPLETE,
-				(payload: any) => void (async () => {
+				(payload: WriteOperationCompletePayload) => void (async () => {
 					const { path, taskId } = payload;
 					console.log(
 						`[DataflowOrchestrator] WRITE_OPERATION_COMPLETE: ${path}, taskId: ${taskId}`,
@@ -537,7 +554,7 @@ export class DataflowOrchestrator {
 
 		// Listen for direct task updates (from inline editing)
 		this.eventRefs.push(
-			on(this.app, Events.TASK_UPDATED, (payload: any) => void (async () => {
+			on(this.app, Events.TASK_UPDATED, (payload: TaskPayload) => void (async () => {
 				const { task } = payload;
 				if (task) {
 					console.log(
@@ -551,7 +568,7 @@ export class DataflowOrchestrator {
 
 		// Listen for task deletion events
 		this.eventRefs.push(
-			on(this.app, Events.TASK_DELETED, (payload: any) => void (async () => {
+			on(this.app, Events.TASK_DELETED, (payload: TaskDeletedPayload) => void (async () => {
 				const { taskId, filePath, deletedTaskIds, mode } = payload;
 				console.log(
 					`[DataflowOrchestrator] TASK_DELETED: ${taskId} in ${filePath}, mode: ${mode}, deleted: ${
@@ -577,21 +594,21 @@ export class DataflowOrchestrator {
 		// Listen for FileSource file task updates
 		if (this.fileSource) {
 			this.eventRefs.push(
-				on(this.app, Events.FILE_TASK_UPDATED, (payload: any) => void (async () => {
+				on(this.app, Events.FILE_TASK_UPDATED, (payload: TaskPayload) => void (async () => {
 					const { task } = payload;
 					console.log(
 						`[DataflowOrchestrator] FILE_TASK_UPDATED: ${task?.filePath}`,
 					);
 
 					if (task) {
-						await this.applyFileTaskProject(task as Task);
+						await this.applyFileTaskProject(task);
 						await this.repository.updateFileTask(task);
 					}
 				})()),
 			);
 
 			this.eventRefs.push(
-				on(this.app, Events.FILE_TASK_REMOVED, (payload: any) => void (async () => {
+				on(this.app, Events.FILE_TASK_REMOVED, (payload: FileTaskRemovedPayload) => void (async () => {
 					const { filePath } = payload;
 					console.log(
 						`[DataflowOrchestrator] FILE_TASK_REMOVED: ${filePath}`,
@@ -707,7 +724,7 @@ export class DataflowOrchestrator {
 			} else {
 				// Need to parse and/or augment
 				let rawTasks: Task[];
-				let projectData: any; // Type will be inferred from projectResolver.get
+				let projectData: ProjectData;
 
 				if (
 					!forceInvalidate &&
@@ -862,7 +879,7 @@ export class DataflowOrchestrator {
 	/**
 	 * Update settings and propagate to components
 	 */
-	updateSettings(settings: any): void {
+	updateSettings(settings: TaskProgressBarSettings): void {
 		// Update worker processing setting
 		const enableWorkerProcessing =
 			settings?.fileSource?.performance?.enableWorkerProcessing ??
@@ -1014,7 +1031,7 @@ export class DataflowOrchestrator {
 			} else {
 				this.fileFilterManager.updateConfig(settings.fileFilter);
 			}
-			(this.repository as any).setFileFilterManager?.(
+			this.repository.setFileFilterManager?.(
 				this.fileFilterManager,
 			);
 			fileFilterChanged = true;
@@ -1023,7 +1040,7 @@ export class DataflowOrchestrator {
 		if (fileFilterChanged) {
 			const newEnabled = Boolean(settings?.fileFilter?.enabled);
 			const rulesCount = Array.isArray(settings?.fileFilter?.rules)
-				? settings.fileFilter.rules.filter((r: any) => r?.enabled)
+				? settings.fileFilter.rules.filter((r) => r?.enabled)
 						.length
 				: 0;
 			console.log("[TG Index Filter] settingsChange", {
@@ -1096,11 +1113,11 @@ export class DataflowOrchestrator {
 			}
 			// Persist suppressed sets for cross-restart restore capability (after updates)
 			try {
-				await (this.storage as any).saveMeta?.(
+				await this.storage.saveMeta?.(
 					"filter:suppressedInline",
 					Array.from(this.suppressedInline),
 				);
-				await (this.storage as any).saveMeta?.(
+				await this.storage.saveMeta?.(
 					"filter:suppressedFileTasks",
 					Array.from(this.suppressedFileTasks),
 				);
@@ -1151,10 +1168,10 @@ export class DataflowOrchestrator {
 						await this.repository.getIndexedFilePaths(),
 					);
 					const augPaths =
-						(await (this.storage as any).listAugmentedPaths?.()) ||
+						(await this.storage.listAugmentedPaths?.()) ||
 						[];
 					const rawPaths =
-						(await (this.storage as any).listRawPaths?.()) || [];
+						(await this.storage.listRawPaths?.()) || [];
 					const union = new Set<string>([...augPaths, ...rawPaths]);
 					inlineCandidates = Array.from(union).filter(
 						(p) =>
@@ -1311,7 +1328,10 @@ export class DataflowOrchestrator {
 	/**
 	 * Get worker processing status and metrics
 	 */
-	getWorkerStatus(): { enabled: boolean; metrics?: any } {
+	getWorkerStatus(): {
+		enabled: boolean;
+		metrics?: ReturnType<WorkerOrchestrator["getMetrics"]>;
+	} {
 		if (!this.workerOrchestrator) {
 			return { enabled: false };
 		}
@@ -1439,7 +1459,10 @@ export class DataflowOrchestrator {
 				);
 
 				// Compute project data in parallel with storage operations
-				const projectDataPromises = new Map<string, Promise<any>>();
+				const projectDataPromises = new Map<
+					string,
+					Promise<ProjectData>
+				>();
 				for (const file of files) {
 					projectDataPromises.set(
 						file.path,
@@ -1864,11 +1887,11 @@ export class DataflowOrchestrator {
 	 * Get statistics about the dataflow system
 	 */
 	async getStats(): Promise<{
-		indexStats: any;
-		storageStats: any;
+		indexStats: Awaited<ReturnType<QueryAPI["getSummary"]>>;
+		storageStats: Awaited<ReturnType<Storage["getStats"]>>;
 		queueSize: number;
-		workerStats?: any;
-		sourceStats?: any;
+		workerStats?: ReturnType<WorkerOrchestrator["getMetrics"]>;
+		sourceStats?: ReturnType<ObsidianSource["getStats"]>;
 	}> {
 		const indexStats = await this.queryAPI.getSummary();
 		const storageStats = await this.storage.getStats();

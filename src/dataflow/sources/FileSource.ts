@@ -5,7 +5,12 @@
  * It follows the same patterns as ObsidianSource and IcsSource.
  */
 
-import type { App, EventRef, CachedMetadata } from "obsidian";
+import type {
+	App,
+	EventRef,
+	CachedMetadata,
+	FrontMatterCache,
+} from "obsidian";
 import type TaskProgressBarPlugin from "@/index";
 import type { Task } from "@/types/task";
 import type {
@@ -17,6 +22,8 @@ import type {
 	PathRecognitionConfig,
 	TemplateRecognitionConfig,
 	MetadataMappingConfig,
+	MetadataRecognitionConfig,
+	TagRecognitionConfig,
 } from "@/types/file-source";
 
 import { Events, emit, Seq, on } from "../events/Events";
@@ -24,6 +31,10 @@ import { FileSourceConfig } from "./FileSourceConfig";
 
 import { FileFilterManager } from "@/managers/file-filter-manager";
 import { isCompletedStatusMark } from "@/modules/view-tasks/completedStatusPredicate";
+
+/** Payloads of the file events FileSource subscribes to */
+type FileUpdatedPayload = { path?: string; reason: string };
+type FileChangePayload = { path?: string };
 
 /**
  * FileSource - Independent event source for file-based tasks
@@ -127,7 +138,7 @@ export class FileSource {
 	private subscribeToFileEvents(): void {
 		// Subscribe to FILE_UPDATED events from ObsidianSource
 		this.eventRefs.push(
-			on(this.app, Events.FILE_UPDATED, (payload) => {
+			on(this.app, Events.FILE_UPDATED, (payload?: FileUpdatedPayload) => {
 				if (payload?.path) {
 					this.handleFileUpdate(payload.path, payload.reason);
 				}
@@ -140,7 +151,7 @@ export class FileSource {
 			on(
 				this.app,
 				"task-genius:file-metadata-changed",
-				(payload) => {
+				(payload?: FileChangePayload) => {
 					if (payload?.path) {
 						this.handleFileMetadataChange(payload.path);
 					}
@@ -152,7 +163,7 @@ export class FileSource {
 			on(
 				this.app,
 				"task-genius:file-content-changed",
-				(payload) => {
+				(payload?: FileChangePayload) => {
 					if (payload?.path) {
 						this.handleFileContentChange(payload.path);
 					}
@@ -343,7 +354,7 @@ export class FileSource {
 		filePath: string,
 		fileContent: string,
 		fileCache: CachedMetadata | null,
-		config: any
+		config: MetadataRecognitionConfig
 	): boolean {
 		if (!fileCache?.frontmatter) return false;
 
@@ -370,7 +381,7 @@ export class FileSource {
 		filePath: string,
 		fileContent: string,
 		fileCache: CachedMetadata | null,
-		config: any
+		config: TagRecognitionConfig
 	): boolean {
 		if (!fileCache?.tags) return false;
 
@@ -1031,9 +1042,9 @@ export class FileSource {
 	 * Apply configured metadata mappings to normalize frontmatter keys
 	 */
 	private applyMetadataMappings(
-		frontmatter: Record<string, any>,
+		frontmatter: FrontMatterCache,
 		mappings: MetadataMappingConfig[]
-	): Record<string, any> {
+	): FrontMatterCache {
 		if (!Array.isArray(mappings) || mappings.length === 0) {
 			return { ...frontmatter };
 		}
@@ -1108,7 +1119,7 @@ export class FileSource {
 	/**
 	 * Parse date from various formats
 	 */
-	private parseDate(dateValue: any): number | undefined {
+	private parseDate(dateValue: unknown): number | undefined {
 		if (!dateValue) return undefined;
 
 		if (typeof dateValue === "number") {

@@ -6,7 +6,7 @@
  */
 
 import { App, Vault, MetadataCache } from "obsidian";
-import { DateInheritanceService, DateResolutionContext, DateResolutionResult } from "@/services/date-inheritance-service";
+import { DateInheritanceService, DateResolutionContext, DateResolutionResult, FileDateInfo } from "@/services/date-inheritance-service";
 import { TimeComponent } from "../../types/time-parsing";
 import type { Task, EnhancedStandardTaskMetadata } from "../../types/task";
 
@@ -21,7 +21,7 @@ export interface BatchDateResolutionContext {
 	/** All lines in the file for context analysis */
 	allLines: string[];
 	/** File metadata cache shared across all tasks in the file */
-	fileMetadataCache: Map<string, any>;
+	fileMetadataCache: Map<string, FileDateInfo>;
 	/** Parent-child relationship map for efficient lookup */
 	parentChildMap: Map<string, string>;
 }
@@ -105,7 +105,7 @@ export class DateInheritanceAugmentor {
 		}
 
 		// Create shared file metadata cache
-		const fileMetadataCache = new Map<string, any>();
+		const fileMetadataCache = new Map<string, FileDateInfo>();
 
 		return {
 			filePath,

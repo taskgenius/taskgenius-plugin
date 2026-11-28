@@ -49,6 +49,16 @@
  */
 
 import type { DataflowOrchestrator } from "../Orchestrator";
+import type { Storage } from "../persistence/Storage";
+
+/** Private orchestrator internals read by this diagnostic. */
+interface OrchestratorInternals {
+	storage?: Pick<
+		Storage,
+		"listRawPaths" | "listAugmentedPaths" | "loadRaw" | "getStats"
+	> & { currentVersion?: string };
+	repository?: { getIndexedFilePaths?: () => Promise<string[]> };
+}
 
 export interface CacheInvariantViolation {
 	id: string;
@@ -87,7 +97,7 @@ export async function checkCacheInvariants(
 		versionMismatches: 0,
 	};
 
-	const storage: any = (orch as any).storage;
+	const storage = (orch as unknown as OrchestratorInternals).storage;
 	if (!storage) {
 		violations.push({
 			id: "no-storage",
@@ -157,7 +167,7 @@ export async function checkCacheInvariants(
 	}
 
 	// I3: indexer file count vs augmented count (with tolerance)
-	const repository: any = (orch as any).repository;
+	const repository = (orch as unknown as OrchestratorInternals).repository;
 	if (repository && typeof repository.getIndexedFilePaths === "function") {
 		try {
 			const indexedPaths: string[] =

@@ -10,9 +10,8 @@ export async function parseFileMeta(
   plugin: TaskGeniusPlugin,
   filePath: string
 ): Promise<Task[]> {
-  const af = plugin.app.vault.getAbstractFileByPath(filePath);
-  if (!af) return [];
-  const file = af as any; // Narrow for test/runtime
+  const file = plugin.app.vault.getFileByPath(filePath);
+  if (!file) return [];
 
   const fileCache = plugin.app.metadataCache.getFileCache(file);
   if (!fileCache) return [];

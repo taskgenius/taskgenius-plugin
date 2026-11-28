@@ -405,7 +405,7 @@ export class FileSourceConfig {
    * @param obj2 Second object to compare
    * @returns True if objects are deeply equal
    */
-  private deepEqual(obj1: any, obj2: any): boolean {
+  private deepEqual(obj1: unknown, obj2: unknown): boolean {
     // Handle primitive types and null
     if (obj1 === obj2) return true;
     if (obj1 == null || obj2 == null) return false;
@@ -431,7 +431,13 @@ export class FileSourceConfig {
 
     for (const key of keys1) {
       if (!keys2.includes(key)) return false;
-      if (!this.deepEqual(obj1[key], obj2[key])) return false;
+      if (
+        !this.deepEqual(
+          (obj1 as Record<string, unknown>)[key],
+          (obj2 as Record<string, unknown>)[key]
+        )
+      )
+        return false;
     }
 
     return true;

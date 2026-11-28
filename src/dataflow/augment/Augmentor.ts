@@ -6,17 +6,25 @@ import { toProjectTagValue } from "@/utils/task/project-name";
 
 export interface AugmentContext {
 	filePath: string;
-	fileMeta?: Record<string, any>;
+	fileMeta?: Record<string, unknown>;
 	projectName?: string;
-	projectMeta?: Record<string, any>;
+	projectMeta?: Record<string, unknown>;
 	tasks: Task[];
 }
 
 export interface FileContext {
 	filePath: string;
-	fileMeta?: Record<string, any>;
-	project?: { name?: string; data?: Record<string, any> } | null;
+	fileMeta?: Record<string, unknown>;
+	project?: { name?: string; data?: Record<string, unknown> } | null;
 }
+
+/** String() of an arbitrary metadata value, taken as `unknown` so it is not narrowed to `{}` */
+function stringifyValue(value: unknown): string {
+	return String(value);
+}
+
+/** Parsed task that may still carry a legacy root-level priority */
+type LegacyPriorityTask = Task & { priority?: number };
 
 export interface InheritanceStrategy {
 	// Priority order: task > file > project > default
@@ -170,10 +178,10 @@ export class Augmentor {
 		if (
 			(enhancedMetadata.priority === undefined ||
 				enhancedMetadata.priority === null) &&
-			(task as any).priority !== undefined &&
-			(task as any).priority !== null
+			(task as LegacyPriorityTask).priority !== undefined &&
+			(task as LegacyPriorityTask).priority !== null
 		) {
-			enhancedMetadata.priority = (task as any).priority;
+			enhancedMetadata.priority = (task as LegacyPriorityTask).priority;
 		}
 
 		// Ensure priority is properly converted to numeric format if it exists
@@ -210,7 +218,7 @@ export class Augmentor {
 	 * Apply scalar field inheritance: task > file > project > default
 	 */
 	private applyScalarInheritance(
-		metadata: Record<string, any>,
+		metadata: Record<string, unknown>,
 		ctx: AugmentContext,
 	): void {
 		const scalarFields = [
@@ -234,7 +242,7 @@ export class Augmentor {
 			if (field === "priority") {
 				// Only check file and project sources, skip default
 				for (const source of ["file", "project"]) {
-					let value: any;
+					let value: unknown;
 
 					if (source === "file") {
 						value = ctx.fileMeta?.[field];
@@ -255,7 +263,7 @@ export class Augmentor {
 			// Apply inheritance priority for other fields: file > project > default
 			for (const source of this.strategy.scalarPriority.slice(1)) {
 				// Skip 'task' since we checked above
-				let value: any;
+				let value: unknown;
 
 				switch (source) {
 					case "file":
@@ -284,30 +292,30 @@ export class Augmentor {
 	 * Apply array field inheritance with merge and deduplication
 	 */
 	private applyArrayInheritance(
-		metadata: Record<string, any>,
+		metadata: Record<string, unknown>,
 		ctx: AugmentContext,
 	): void {
 		const arrayFields = ["tags", "dependsOn"];
 
 		for (const field of arrayFields) {
 			const taskArray = Array.isArray(metadata[field])
-				? metadata[field]
+				? (metadata[field] as unknown[])
 				: [];
 			const fileArrayRaw =
-				ctx.fileMeta && Array.isArray((ctx.fileMeta as any)[field])
-					? (ctx.fileMeta as any)[field]
+				ctx.fileMeta && Array.isArray(ctx.fileMeta[field])
+					? (ctx.fileMeta[field] as unknown[])
 					: [];
 			const fileArray = this.fileFrontmatterInheritanceEnabled
 				? fileArrayRaw
 				: [];
 			const projectArray =
 				ctx.projectMeta &&
-				Array.isArray((ctx.projectMeta as any)[field])
-					? (ctx.projectMeta as any)[field]
+				Array.isArray(ctx.projectMeta[field])
+					? (ctx.projectMeta[field] as unknown[])
 					: [];
 
 			// Normalize tags consistently (ensure leading #) before merging/dedup
-			const normalizeIfTags = (arr: any[]) => {
+			const normalizeIfTags = (arr: unknown[]) => {
 				if (field !== "tags") return arr;
 				return arr
 					.filter((t) => typeof t === "string" && t.trim().length > 0)
@@ -324,7 +332,7 @@ export class Augmentor {
 			const fileArrNorm = normalizeIfTags(fileArray);
 			const projectArrNorm = normalizeIfTags(projectArray);
 
-			let mergedArray: any[];
+			let mergedArray: unknown[];
 
 			// Merge based on strategy
 			switch (this.strategy.arrayMergeStrategy) {
@@ -364,7 +372,7 @@ export class Augmentor {
 	}
 
 	// Normalize a tag to include leading # and trim whitespace
-	private normalizeTag(tag: any): string {
+	private normalizeTag(tag: string): string {
 		if (typeof tag !== "string") return tag;
 		const trimmed = tag.trim();
 		if (!trimmed) return trimmed;
@@ -375,7 +383,7 @@ export class Augmentor {
 	 * Apply special field rules for status/completion and recurrence
 	 */
 	private applySpecialFieldRules(
-		metadata: Record<string, any>,
+		metadata: Record<string, unknown>,
 		ctx: AugmentContext,
 	): void {
 		// Status and completion: only from task level (never inherit)
@@ -422,7 +430,7 @@ export class Augmentor {
 	 * Apply TgProject reference
 	 */
 	private applyProjectReference(
-		metadata: Record<string, any>,
+		metadata: Record<string, unknown>,
 		ctx: AugmentContext,
 		originalMarkdown?: string,
 	): void {
@@ -511,12 +519,13 @@ export class Augmentor {
 
 		// If tgProject missing but metadataKey-derived value exists, synthesize tgProject now
 		if (!metadata.tgProject && projectFromMetadataKey) {
-			metadata.tgProject = {
+			const metadataKeyProject: TgProject = {
 				type: "metadata",
 				name: projectFromMetadataKey,
 				source: metadataKeyFromConfig || "metadata",
 				readonly: true,
-			} as TgProject;
+			};
+			metadata.tgProject = metadataKeyProject;
 		}
 
 		// Set TgProject if project metadata is available
@@ -531,15 +540,16 @@ export class Augmentor {
 					.configSource
 					? "config"
 					: "metadata";
-				metadata.tgProject = {
+				const inferredProject = {
 					type: inferredType,
 					name: effectiveProjectName,
 					source:
-						(ctx.projectMeta as any).source ||
+						ctx.projectMeta.source ||
 						ctx.projectMeta.configSource ||
 						"unknown",
-					readonly: (ctx.projectMeta as any).readonly || true,
+					readonly: ctx.projectMeta.readonly || true,
 				} as TgProject;
+				metadata.tgProject = inferredProject;
 			}
 		}
 
@@ -551,12 +561,13 @@ export class Augmentor {
 			projectFromFrontmatter
 		) {
 			metadata.project = projectFromFrontmatter;
-			metadata.tgProject = {
+			const frontmatterProject: TgProject = {
 				type: "metadata",
 				name: projectFromFrontmatter,
 				source: "frontmatter",
 				readonly: true,
-			} as TgProject;
+			};
+			metadata.tgProject = frontmatterProject;
 		}
 	}
 
@@ -578,7 +589,7 @@ export class Augmentor {
 	 */
 	private applySubtaskInheritance(
 		parentTask: Task,
-		parentMetadata: Record<string, any>,
+		parentMetadata: Record<string, unknown>,
 		ctx: AugmentContext,
 	): void {
 		// This would typically involve finding child tasks and applying inheritance
@@ -590,7 +601,7 @@ export class Augmentor {
 	/**
 	 * Convert priority value to consistent numeric format
 	 */
-	private convertPriorityValue(value: any): number | undefined {
+	private convertPriorityValue(value: unknown): number | undefined {
 		if (value === undefined || value === null || value === "") {
 			return undefined;
 		}
@@ -601,7 +612,7 @@ export class Augmentor {
 		}
 
 		// If it's a string, try to convert
-		const strValue = String(value);
+		const strValue = stringifyValue(value);
 
 		// Priority mapping for text and emoji values
 		const priorityMap: Record<string, number> = {
@@ -647,8 +658,8 @@ export class Augmentor {
 	/**
 	 * Get default value for a field
 	 */
-	private getDefaultValue(field: string): any {
-		const defaults: Record<string, any> = {
+	private getDefaultValue(field: string): unknown {
+		const defaults: Record<string, unknown> = {
 			// Don't set default priority for now - it should come from parser
 			// If we need to add it back, we should check if task already has priority elsewhere
 			tags: [],
@@ -680,10 +691,10 @@ export class Augmentor {
 	 */
 	processFieldInheritance(
 		field: string,
-		taskValue: any,
-		fileValue: any,
-		projectValue: any,
-	): any {
+		taskValue: unknown,
+		fileValue: unknown,
+		projectValue: unknown,
+	): unknown {
 		// Handle arrays specially
 		if (
 			Array.isArray(taskValue) ||
@@ -696,7 +707,7 @@ export class Augmentor {
 				? projectValue
 				: [];
 
-			let merged: any[];
+			let merged: unknown[];
 			switch (this.strategy.arrayMergeStrategy) {
 				case "task-first":
 					merged = [...taskArray, ...fileArray, ...projectArray];
@@ -716,7 +727,7 @@ export class Augmentor {
 
 		// Handle scalars with priority order
 		for (const source of this.strategy.scalarPriority) {
-			let value: any;
+			let value: unknown;
 			switch (source) {
 				case "task":
 					value = taskValue;
