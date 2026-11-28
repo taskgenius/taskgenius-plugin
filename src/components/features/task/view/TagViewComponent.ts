@@ -404,7 +404,11 @@ export class TagViewComponent extends TwoColumnViewBase<string> {
 					toggleEl,
 					section.isExpanded ? "chevron-down" : "chevron-right",
 				);
-				section.isExpanded ? taskListEl.show() : taskListEl.hide();
+				if (section.isExpanded) {
+					taskListEl.show();
+				} else {
+					taskListEl.hide();
+				}
 			});
 		});
 	}

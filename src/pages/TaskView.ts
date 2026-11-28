@@ -436,7 +436,6 @@ export class TaskView extends ItemView {
 		if (this.leaf.width < 768) {
 			this.isSidebarCollapsed = true;
 			this.sidebarComponent.setCollapsed(true);
-		} else {
 		}
 	}
 

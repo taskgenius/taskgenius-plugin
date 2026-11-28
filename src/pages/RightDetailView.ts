@@ -78,7 +78,9 @@ export class RightDetailView extends ItemView {
 						payload.workspaceId !== activeId
 					)
 						return;
-				} catch {}
+				} catch {
+					// Workspace lookup failed; show the selection anyway
+				}
 
 				// Reveal this leaf on selection
 				if (payload.taskId) this.app.workspace.revealLeaf(this.leaf);

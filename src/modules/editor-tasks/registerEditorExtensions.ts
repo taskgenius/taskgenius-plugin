@@ -50,14 +50,18 @@ export function registerEditorExtensions(plugin: TaskProgressBarPlugin): void {
 	}
 
 	// editor projection/global-data-backed: gutter markers read task metadata/state.
-	plugin.settings.taskGutter.enableTaskGutter &&
+	if (plugin.settings.taskGutter.enableTaskGutter) {
 		plugin.registerEditorExtension([taskGutterExtension(plugin.app, plugin)]);
+	}
 	// editor-only interaction/rendering: status switcher UI.
-	plugin.settings.enableTaskStatusSwitcher &&
-		plugin.settings.enableCustomTaskMarks &&
+	if (
+		plugin.settings.enableTaskStatusSwitcher &&
+		plugin.settings.enableCustomTaskMarks
+	) {
 		plugin.registerEditorExtension([
 			taskStatusSwitcherExtension(plugin.app, plugin),
 		]);
+	}
 
 	// editor-only interaction/rendering: priority picker UI.
 	if (plugin.settings.enablePriorityPicker) {

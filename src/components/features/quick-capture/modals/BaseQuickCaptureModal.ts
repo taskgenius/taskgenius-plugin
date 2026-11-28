@@ -424,7 +424,9 @@ export abstract class BaseQuickCaptureModal extends Modal {
 		// Persist last used mode to local storage
 		try {
 			this.app.saveLocalStorage(LAST_USED_MODE_KEY, mode);
-		} catch {}
+		} catch {
+			// Persisting the last-used mode is best-effort; ignore storage errors
+		}
 
 		// Update modal classes
 		this.modalEl.removeClass(

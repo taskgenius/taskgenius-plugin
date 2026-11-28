@@ -76,7 +76,9 @@ export class OnCompletionManager extends Component {
 		await this.autoStopTimerForCompletedTask(task);
 
 		// 检查是否存在 onCompletion 属性，但允许空值进入解析逻辑
-		if (!task.metadata.hasOwnProperty("onCompletion")) {
+		if (
+			!Object.prototype.hasOwnProperty.call(task.metadata, "onCompletion")
+		) {
 			return;
 		}
 

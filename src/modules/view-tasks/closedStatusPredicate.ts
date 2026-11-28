@@ -32,7 +32,9 @@ export function isAbandonedStatusMark(
 				}
 			}
 		}
-	} catch (_) {}
+	} catch (_) {
+		// Malformed status settings; treat the status as not abandoned
+	}
 
 	return false;
 }
@@ -68,7 +70,9 @@ export function isClosedStatusMark(
 				}
 			}
 		}
-	} catch (_) {}
+	} catch (_) {
+		// Malformed status settings; treat the status as not closed
+	}
 
 	return false;
 }

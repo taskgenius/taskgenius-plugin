@@ -580,7 +580,9 @@ export default class TaskProgressBarPlugin extends Plugin {
 		installWorkspaceDragMonitor(this);
 		try {
 			registerRestrictedDnDViewTypes(FLUENT_TASK_VIEW);
-		} catch {}
+		} catch {
+			// The drag-and-drop guard is optional; ignore if the workspace API is unavailable
+		}
 	}
 
 	private async initializeDataflowOrchestrator(): Promise<boolean> {
@@ -1012,7 +1014,9 @@ export default class TaskProgressBarPlugin extends Plugin {
 				"[Plugin][loadSettings] fileMetadataInheritance (effective):",
 				this.settings.fileMetadataInheritance,
 			);
-		} catch {}
+		} catch {
+			// Debug logging only; never let it break settings loading
+		}
 
 		// Run migrations through the version-keyed registry. Phase 0 W1.
 		// The legacy bundle step wraps the prior migrateSettings + inheritance
@@ -1091,7 +1095,9 @@ export default class TaskProgressBarPlugin extends Plugin {
 				"[Plugin][saveSettings] fileMetadataInheritance:",
 				this.settings?.fileMetadataInheritance,
 			);
-		} catch {}
+		} catch {
+			// Debug logging only; never let it break settings saving
+		}
 		await this.saveData(this.settings);
 	}
 

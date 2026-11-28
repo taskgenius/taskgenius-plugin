@@ -868,7 +868,11 @@ export class ForecastComponent extends Component {
 					toggleEl,
 					section.isExpanded ? "chevron-down" : "chevron-right"
 				);
-				section.isExpanded ? taskListEl.show() : taskListEl.hide();
+				if (section.isExpanded) {
+					taskListEl.show();
+				} else {
+					taskListEl.hide();
+				}
 			});
 
 			// Create and configure renderer for this section
@@ -879,14 +883,17 @@ export class ForecastComponent extends Component {
 				this.app,
 				"forecast"
 			);
-			this.params.onTaskSelected &&
-				(section.renderer.onTaskSelected = this.params.onTaskSelected);
-			this.params.onTaskCompleted &&
-				(section.renderer.onTaskCompleted =
-					this.params.onTaskCompleted);
-			this.params.onTaskContextMenu &&
-				(section.renderer.onTaskContextMenu =
-					this.params.onTaskContextMenu);
+			if (this.params.onTaskSelected) {
+				section.renderer.onTaskSelected = this.params.onTaskSelected;
+			}
+			if (this.params.onTaskCompleted) {
+				section.renderer.onTaskCompleted =
+					this.params.onTaskCompleted;
+			}
+			if (this.params.onTaskContextMenu) {
+				section.renderer.onTaskContextMenu =
+					this.params.onTaskContextMenu;
+			}
 
 			// Set up task update callback - use params callback if available, otherwise use internal updateTask
 			section.renderer.onTaskUpdate = async (

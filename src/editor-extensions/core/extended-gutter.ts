@@ -491,8 +491,10 @@ class GutterElement {
 			this.height = height;
 			this.dom.style.height = height + "px";
 		}
-		if (this.above != above)
-			this.dom.style.marginTop = (this.above = above) ? above + "px" : "";
+		if (this.above != above) {
+			this.above = above;
+			this.dom.style.marginTop = above ? above + "px" : "";
+		}
 		if (!sameMarkers(this.markers, markers)) this.setMarkers(view, markers);
 	}
 

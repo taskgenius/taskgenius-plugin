@@ -1500,7 +1500,9 @@ export class ProjectsComponent extends Component {
 						if (!Number.isNaN(n) && n > 1e10) {
 							try {
 								v = new Date(n).toLocaleString();
-							} catch {}
+							} catch {
+								// Keep the raw value if it can't be formatted as a date
+							}
 						}
 					}
 					entries.push([k, v]);

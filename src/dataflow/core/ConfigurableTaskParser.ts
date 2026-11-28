@@ -410,10 +410,7 @@ export class MarkdownTaskParser {
 					metadata[key] = value;
 
 					// Debug: Log dataview metadata extraction, especially priority
-					if (
-						(process.env.NODE_ENV === "development" || true) &&
-						key === "priority"
-					) {
+					if (key === "priority") {
 						// Always log for debugging
 						console.log("[Parser] Dataview priority found:", {
 							key,
@@ -1897,7 +1894,9 @@ export class MarkdownTaskParser {
 							).trim();
 						}
 					}
-				} catch {}
+				} catch {
+					// Project mapping from frontmatter is optional; keep the inherited values as they are
+				}
 			}
 
 			for (const [key, value] of Object.entries(this.fileMetadata)) {
