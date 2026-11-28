@@ -5,7 +5,7 @@
  * and batch processing capabilities to reduce main thread blocking.
  */
 
-import { TFile, Vault, MetadataCache } from "obsidian";
+import { TAbstractFile, TFile, Vault, MetadataCache } from "obsidian";
 import { TgProject } from "../types/task";
 import {
 	ProjectConfigData,
@@ -14,7 +14,7 @@ import {
 
 export interface CachedProjectData {
 	tgProject?: TgProject;
-	enhancedMetadata: Record<string, any>;
+	enhancedMetadata: Record<string, unknown>;
 	timestamp: number;
 	configSource?: string; // path to config file used
 }
@@ -159,7 +159,7 @@ export class ProjectDataCache {
 				});
 
 			// Get enhanced metadata efficiently using cached config data
-			let enhancedMetadata: Record<string, any> = {};
+			let enhancedMetadata: Record<string, unknown> = {};
 
 			// Get file metadata
 			const fileMetadata =
@@ -272,8 +272,10 @@ export class ProjectDataCache {
 		}
 
 		const configFileName = this.projectConfigManager.getConfigFileName();
-		const configFile = (file as any).children.find(
-			(child: any) =>
+		const configFile = (
+			file as unknown as { children: TAbstractFile[] }
+		).children.find(
+			(child) =>
 				child instanceof TFile && child.name === configFileName
 		) as TFile | undefined;
 

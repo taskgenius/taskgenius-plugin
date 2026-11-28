@@ -549,7 +549,7 @@ export class CanvasTaskUpdater {
 		}
 
 		// 4.5 Depends On (only if non-empty)
-		const dependsValue: any = (updatedTask.metadata as any).dependsOn;
+		const dependsValue: unknown = updatedTask.metadata.dependsOn;
 		let dependsList: string[] | undefined;
 		if (Array.isArray(dependsValue)) {
 			dependsList = dependsValue.filter(
@@ -1198,6 +1198,6 @@ export class CanvasTaskUpdater {
 	 * Check if a task is a Canvas task
 	 */
 	public static isCanvasTask(task: Task): task is Task<CanvasTaskMetadata> {
-		return (task.metadata as any).sourceType === "canvas";
+		return (task.metadata as CanvasTaskMetadata).sourceType === "canvas";
 	}
 }

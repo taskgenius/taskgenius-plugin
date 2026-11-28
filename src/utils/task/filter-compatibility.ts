@@ -1,7 +1,22 @@
 // Compatibility shim for advanced filter utilities removed in dataflow refactor
 // Provides minimal API used by editor-ext/filterTasks.ts and utils/RewardManager.ts
 
-export type FilterNode = any;
+export type FilterNode = unknown;
+
+// Task-like shape read by the evaluator (current Task or legacy flat task fields).
+interface FilterableTask {
+  content?: string;
+  tags?: string[];
+  project?: string;
+  context?: string;
+  tgProject?: string;
+  metadata?: {
+    tags?: string[];
+    project?: string;
+    context?: string;
+    tgProject?: { name?: string };
+  };
+}
 
 // Very minimal parser: returns the raw string; real implementation lives elsewhere in the codebase.
 // This keeps build passing without changing editor-ext consumers. You can replace later with full parser.
@@ -11,7 +26,7 @@ export function parseAdvancedFilterQuery(query: string): FilterNode {
 
 // Very permissive evaluator: if query is empty -> true; otherwise do a simple substring match on content/tags/project/context when possible.
 // This is a temporary shim to satisfy type-check; views already have rich filtering via TaskFilterUtils.
-export function evaluateFilterNode(node: FilterNode, task: any): boolean {
+export function evaluateFilterNode(node: FilterNode, task: FilterableTask): boolean {
   if (!node || (typeof node === 'string' && node.trim() === '')) return true;
   const q = typeof node === 'string' ? node.toLowerCase() : '';
   if (!q) return true;

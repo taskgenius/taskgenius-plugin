@@ -14,10 +14,11 @@ import {
 export function getTaskProperty<K extends TaskFieldName>(
 	task: Task | LegacyTask,
 	key: K
-): any {
+): unknown {
+	const record = task as unknown as Record<TaskFieldName, unknown>;
 	// Check if this is a BaseTask property
-	if (key in task && typeof (task as any)[key] !== "undefined") {
-		return (task as any)[key];
+	if (key in task && typeof record[key] !== "undefined") {
+		return record[key];
 	}
 
 	// Check if this is a metadata property on new structure
@@ -26,7 +27,7 @@ export function getTaskProperty<K extends TaskFieldName>(
 	}
 
 	// Fallback for legacy structure
-	return (task as any)[key];
+	return record[key];
 }
 
 /** Set a property value on a task, handling both old and new structures */
@@ -93,7 +94,7 @@ export function getMetadataProperty<K extends keyof StandardTaskMetadata>(
 	if (isNewTaskStructure(task)) {
 		return task.metadata?.[key];
 	}
-	return (task as any)[key];
+	return task[key];
 }
 
 /** Safely set metadata properties */
@@ -108,7 +109,7 @@ export function setMetadataProperty<K extends keyof StandardTaskMetadata>(
 		}
 		task.metadata[key] = value;
 	} else {
-		(task as any)[key] = value;
+		task[key] = value;
 	}
 }
 

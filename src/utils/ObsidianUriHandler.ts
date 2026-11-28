@@ -81,7 +81,7 @@ export class ObsidianUriHandler {
 		const { tab, section, search } = params;
 
 		// Open settings
-		const settings = (this.plugin.app as any).setting;
+		const settings = this.plugin.app.setting;
 		settings.open();
 		settings.openTabById(this.plugin.manifest.id);
 
@@ -138,7 +138,7 @@ export class ObsidianUriHandler {
 		}
 
 		// Fallback implementation
-		const modal = (this.plugin.app as any).setting.activeTab;
+		const modal = this.plugin.app.setting.activeTab;
 		if (!modal) return;
 
 		// Find and click the tab

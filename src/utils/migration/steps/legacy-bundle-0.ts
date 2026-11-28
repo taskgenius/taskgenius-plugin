@@ -39,9 +39,23 @@
  * inlined logic is byte-equivalent to FluentIntegration.ts:176-205.
  */
 
-import type { TaskProgressBarSettings } from "@/common/setting-definition";
+import type {
+	ProjectMetadataConfig,
+	TaskProgressBarSettings,
+} from "@/common/setting-definition";
 import { migrateToMultiCycle } from "@/utils/settings-migration";
 import type { MigrationStep, MigrationStepResult } from "../MigrationRegistry";
+
+/** Inheritance keys that older versions stored on projectConfig.metadataConfig. */
+interface LegacyInheritanceKeys {
+	inheritFromFrontmatter?: boolean;
+	inheritFromFrontmatterForSubtasks?: boolean;
+}
+
+/** The parts of the raw saved data (JSON from disk) this bundle inspects. */
+interface LegacySavedData {
+	projectConfig?: { metadataConfig?: LegacyInheritanceKeys };
+}
 
 /**
  * Apply the bundled legacy migrations.
@@ -51,7 +65,7 @@ import type { MigrationStep, MigrationStepResult } from "../MigrationRegistry";
  */
 export function applyLegacyBundle(
 	settings: TaskProgressBarSettings,
-	savedData?: any,
+	savedData?: LegacySavedData,
 ): MigrationStepResult {
 	const details: string[] = [];
 	const warnings: string[] = [];
@@ -76,7 +90,9 @@ export function applyLegacyBundle(
 	// can preserve that behavior. If savedData is omitted we fall back to settings.
 	const sourceConfig = savedData?.projectConfig?.metadataConfig
 		? savedData.projectConfig.metadataConfig
-		: (settings as any)?.projectConfig?.metadataConfig;
+		: (settings?.projectConfig?.metadataConfig as
+				| (ProjectMetadataConfig & LegacyInheritanceKeys)
+				| undefined);
 
 	if (sourceConfig && !settings.fileMetadataInheritance) {
 		settings.fileMetadataInheritance = {
@@ -89,10 +105,10 @@ export function applyLegacyBundle(
 		// Strip the old keys from projectConfig.metadataConfig — exactly what
 		// the legacy code did.
 		if (settings.projectConfig?.metadataConfig) {
-			delete (settings.projectConfig.metadataConfig as any)
-				.inheritFromFrontmatter;
-			delete (settings.projectConfig.metadataConfig as any)
-				.inheritFromFrontmatterForSubtasks;
+			const metadataConfig = settings.projectConfig
+				.metadataConfig as ProjectMetadataConfig & LegacyInheritanceKeys;
+			delete metadataConfig.inheritFromFrontmatter;
+			delete metadataConfig.inheritFromFrontmatterForSubtasks;
 		}
 		details.push(
 			"Migrated projectConfig.metadataConfig.* → fileMetadataInheritance.*",
@@ -115,8 +131,8 @@ export function applyLegacyBundle(
 		details.push("Added default fluentView workspace");
 		changed = true;
 	}
-	if ((settings.fluentView as any).fluentConfig === undefined) {
-		(settings.fluentView as any).fluentConfig = {
+	if (settings.fluentView.fluentConfig === undefined) {
+		settings.fluentView.fluentConfig = {
 			enableWorkspaces: true,
 			defaultWorkspace: "default",
 			maxOtherViewsBeforeOverflow: 5,
@@ -124,8 +140,8 @@ export function applyLegacyBundle(
 		details.push("Initialized default fluentView.fluentConfig");
 		changed = true;
 	}
-	if ((settings.fluentView as any).useWorkspaceSideLeaves === undefined) {
-		(settings.fluentView as any).useWorkspaceSideLeaves = false;
+	if (settings.fluentView.useWorkspaceSideLeaves === undefined) {
+		settings.fluentView.useWorkspaceSideLeaves = false;
 		// Cosmetic backfill, don't count as a "real" change so the registry
 		// doesn't churn `_meta.lastMigratedVersion` on every load for users
 		// who never touched fluent settings.
@@ -133,6 +149,11 @@ export function applyLegacyBundle(
 
 	return { changed, details, warnings };
 }
+
+/** Settings carrying the raw saved data stashed by loadSettings. */
+type TransientSettings = TaskProgressBarSettings & {
+	__transient_savedData__?: LegacySavedData;
+};
 
 export const legacyBundleStep: MigrationStep = {
 	id: "v0.0.1-legacy-bundle",
@@ -146,13 +167,14 @@ export const legacyBundleStep: MigrationStep = {
 		// transient field so this step can detect old projectConfig.metadataConfig.*
 		// keys that got dropped by the merge. The transient field is removed
 		// by loadSettings after the registry returns.
-		const savedData = (settings as any).__transient_savedData__;
+		const savedData = (settings as TransientSettings)
+			.__transient_savedData__;
 		const result = applyLegacyBundle(settings, savedData);
 		// Strip the transient field from the registry's working copy so it
 		// doesn't end up persisted. (loadSettings also strips it from the
 		// caller's reference, but the registry commits via key-by-key copy
 		// and would carry over the transient field otherwise.)
-		delete (settings as any).__transient_savedData__;
+		delete (settings as TransientSettings).__transient_savedData__;
 		return result;
 	},
 };

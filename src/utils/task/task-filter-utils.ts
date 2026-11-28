@@ -1,5 +1,5 @@
 import { moment } from "obsidian";
-import { Task } from "../../types/task";
+import { StandardTaskMetadata, Task } from "../../types/task";
 import {
 	ViewMode,
 	getViewSettingOrDefault,
@@ -31,6 +31,9 @@ interface FilterOptions {
 	// 添加高级过滤器选项
 	advancedFilter?: RootFilterState;
 }
+
+/** Optional `source.type` carried by ICS tasks (on metadata or legacy top level) */
+type WithSourceType = { source?: { type?: unknown } };
 
 /**
  * Parses a date filter string (e.g., 'today', 'next week', '2024-12-31')
@@ -514,8 +517,9 @@ export function filterTasks(
 		filtered = filtered.filter((task) => {
 			// 识别 ICS 事件任务（优先从 metadata.source 读取，兼容 legacy source 字段）
 			const metaSourceType =
-				(task as any).metadata?.source?.type ??
-				(task as any).source?.type;
+				(task.metadata as StandardTaskMetadata & WithSourceType)
+					?.source?.type ??
+				(task as Task & WithSourceType).source?.type;
 			const isIcsTask = metaSourceType === "ics";
 			// 非 ICS 保留；ICS 在此类视图中过滤掉
 			return !isIcsTask;

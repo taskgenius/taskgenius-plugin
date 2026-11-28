@@ -1027,18 +1027,21 @@ export class TaskIndexer extends Component implements TaskIndexerInterface {
 			});
 		}
 
+		// Field values are untyped here; the fallback compares their String() forms
+		const toSortString = (value: unknown): string => String(value);
+
 		return [...tasks].sort((a, b) => {
 			for (const { field, direction } of sortBy) {
-				let valueA: any;
-				let valueB: any;
+				let valueA: unknown;
+				let valueB: unknown;
 
 				// Check if field is in base task or metadata
 				if (field in a) {
-					valueA = (a as any)[field];
-					valueB = (b as any)[field];
+					valueA = (a as unknown as Record<string, unknown>)[field];
+					valueB = (b as unknown as Record<string, unknown>)[field];
 				} else {
-					valueA = (a.metadata as any)[field];
-					valueB = (b.metadata as any)[field];
+					valueA = a.metadata[field];
+					valueB = b.metadata[field];
 				}
 
 				// Handle undefined values
@@ -1074,8 +1077,9 @@ export class TaskIndexer extends Component implements TaskIndexerInterface {
 					} else {
 						// Convert to string and compare as fallback
 						return (
-							String(valueA).localeCompare(String(valueB)) *
-							multiplier
+							toSortString(valueA).localeCompare(
+								toSortString(valueB),
+							) * multiplier
 						);
 					}
 				}
