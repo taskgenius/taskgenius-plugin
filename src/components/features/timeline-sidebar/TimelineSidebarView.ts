@@ -18,7 +18,7 @@ import {
 	createEmbeddableMarkdownEditor,
 	EmbeddableMarkdownEditor,
 } from "../../../editor-extensions/core/markdown-editor";
-import { saveCapture } from "@/utils/file/file-operations";
+import { formatCaptureContent, saveCapture } from "@/utils/file/file-operations";
 import "@/styles/timeline-sidebar.scss";
 import { createTaskCheckbox } from "@/components/features/task/view/details";
 import { MarkdownRendererComponent } from "@/components/ui/renderers/MarkdownRenderer";
@@ -1165,7 +1165,11 @@ export class TimelineSidebarView extends ItemView {
 		try {
 			// Use the plugin's quick capture settings
 			const captureOptions = this.plugin.settings.quickCapture;
-			await saveCapture(this.app, content, captureOptions);
+			await saveCapture(
+				this.app,
+				formatCaptureContent(content, captureOptions),
+				captureOptions,
+			);
 
 			// Clear the input
 			this.markdownEditor.set("", false);

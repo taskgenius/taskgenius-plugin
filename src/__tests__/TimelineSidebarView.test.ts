@@ -50,6 +50,8 @@ jest.mock('../editor-extensions/core/markdown-editor', () => ({
 
 jest.mock('../utils/file/file-operations', () => ({
 	saveCapture: jest.fn(),
+	formatCaptureContent: jest.requireActual('../utils/file/file-operations')
+		.formatCaptureContent,
 }));
 
 jest.mock('../components/features/task/view/details', () => ({
@@ -382,6 +384,48 @@ describe('TimelineSidebarView Date Deduplication', () => {
 			const events = (view as any).events;
 			expect(events).toHaveLength(1);
 			expect(events[0].task?.content).toBe('Active task');
+		});
+	});
+
+	describe('handleQuickCapture', () => {
+		const { saveCapture } = jest.requireMock('../utils/file/file-operations');
+
+		const captureFromSidebar = async (text: string) => {
+			const view = new TimelineSidebarView(mockLeaf as any, mockPlugin as any);
+			(view as any).app = mockPlugin.app;
+			(view as any).markdownEditor = {
+				value: text,
+				set: jest.fn(),
+				editor: { focus: jest.fn() },
+			};
+			(view as any).loadEvents = jest.fn();
+			(view as any).renderTimeline = jest.fn();
+			await (view as any).handleQuickCapture();
+		};
+
+		it('saves captured text as task lines like the other quick capture entry points', async () => {
+			await captureFromSidebar('Buy milk\nCall mom');
+
+			expect(saveCapture).toHaveBeenCalledWith(
+				mockPlugin.app,
+				'- [ ] Buy milk\n- [ ] Call mom',
+				mockPlugin.settings.quickCapture,
+			);
+		});
+
+		it('keeps raw text when auto-add task prefix is disabled', async () => {
+			(mockPlugin.settings.quickCapture as any).autoAddTaskPrefix = false;
+			try {
+				await captureFromSidebar('Just a note');
+			} finally {
+				delete (mockPlugin.settings.quickCapture as any).autoAddTaskPrefix;
+			}
+
+			expect(saveCapture).toHaveBeenCalledWith(
+				mockPlugin.app,
+				'Just a note',
+				mockPlugin.settings.quickCapture,
+			);
 		});
 	});
 });

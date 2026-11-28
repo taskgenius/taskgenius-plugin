@@ -113,6 +113,35 @@ export function processDateTemplates(filePath: string): string {
 	return sanitizedPath;
 }
 
+/**
+ * Format plain captured text as task lines using the quick capture
+ * "Auto-add task prefix" / "Task prefix format" settings.
+ * Content that already starts with a task or list marker is left unchanged.
+ */
+export function formatCaptureContent(
+	content: string,
+	options: Pick<QuickCaptureOptions, "autoAddTaskPrefix" | "taskPrefix">
+): string {
+	// Default to true
+	if (options.autoAddTaskPrefix === false) {
+		return content;
+	}
+
+	const prefix = options.taskPrefix || "- [ ]";
+	// Check if content doesn't already start with a task or list prefix
+	const taskPrefixes = ["- [ ]", "- [x]", "- [X]", "- [/]", "- [-]", "- [>]", "- ", "* ", "+ "];
+	const hasPrefix = taskPrefixes.some((p) => content.trimStart().startsWith(p));
+	if (hasPrefix) {
+		return content;
+	}
+
+	// Handle multi-line content: only add prefix to non-empty lines
+	return content
+		.split("\n")
+		.map((line) => (line.trim() ? `${prefix} ${line.trim()}` : line))
+		.join("\n");
+}
+
 // Save the captured content to the target file
 export async function saveCapture(
 	app: App,
