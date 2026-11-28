@@ -96,7 +96,7 @@ export class VirtualScrollManager extends Component {
 	 */
 	private initializeHeightStabilizer() {
 		// Create a transparent element that maintains consistent height
-		this.heightStabilizer = document.createElement("div");
+		this.heightStabilizer = createDiv();
 		this.heightStabilizer.style.cssText = `
 			position: absolute;
 			top: 0;

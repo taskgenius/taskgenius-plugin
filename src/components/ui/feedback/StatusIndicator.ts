@@ -31,7 +31,7 @@ export class StatusComponent extends Component {
 		this.containerEl.createDiv({ cls: "details-status-selector" }, (el) => {
 			let containerEl = el;
 			if (this.params.type === "quick-capture") {
-				el.createEl("div", {
+				el.createDiv({
 					cls: "quick-capture-status-selector-label",
 					text: t("Status"),
 				});
@@ -56,7 +56,7 @@ export class StatusComponent extends Component {
 
 			// Create five side-by-side status elements
 			allStatuses.forEach((status) => {
-				const statusEl = containerEl.createEl("div", {
+				const statusEl = containerEl.createDiv({
 					cls:
 						"status-option" +
 						(status.text === this.task.status ? " current" : ""),
@@ -120,7 +120,7 @@ export class StatusComponent extends Component {
 				});
 			});
 
-			const moreStatus = el.createEl("div", {
+			const moreStatus = el.createDiv({
 				cls: "more-status",
 			});
 			const moreStatusBtn = new ExtraButtonComponent(moreStatus)
@@ -154,8 +154,7 @@ export class StatusComponent extends Component {
 								iconName
 							) {
 								// Use icon in menu
-								item.titleEl.createEl(
-									"span",
+								item.titleEl.createSpan(
 									{
 										cls: "status-option-icon",
 									},
@@ -165,8 +164,7 @@ export class StatusComponent extends Component {
 								);
 							} else {
 								// Use checkbox in menu
-								item.titleEl.createEl(
-									"span",
+								item.titleEl.createSpan(
 									{
 										cls: "status-option-checkbox",
 									},
@@ -175,7 +173,7 @@ export class StatusComponent extends Component {
 									},
 								);
 							}
-							item.titleEl.createEl("span", {
+							item.titleEl.createSpan({
 								cls: "status-option",
 								text: status,
 							});

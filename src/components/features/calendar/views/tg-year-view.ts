@@ -451,7 +451,7 @@ export class TGYearView<T = unknown> extends BaseView<T> {
 				continue;
 			}
 
-			const cell = container.createEl("div", {
+			const cell = container.createDiv({
 				cls: "mini-day-cell",
 				attr: {
 					"data-date": currentDayIter.format("YYYY-MM-DD"),

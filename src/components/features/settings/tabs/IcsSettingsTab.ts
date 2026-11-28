@@ -220,7 +220,7 @@ export class IcsSettingsComponent {
 			const titleContainer = sourceHeader.createDiv("ics-source-title");
 			titleContainer.createEl("strong", { text: urlSource.name });
 
-			const statusEl = sourceHeader.createEl("span", {
+			const statusEl = sourceHeader.createSpan({
 				cls: "ics-source-status",
 			});
 			statusEl.setText(
@@ -233,17 +233,17 @@ export class IcsSettingsComponent {
 			// Source details
 			const sourceDetails =
 				sourceContainer.createDiv("ics-source-details");
-			sourceDetails.createEl("div", {
+			sourceDetails.createDiv({
 				text: `${t("URL")}: ${this.truncateUrl(urlSource.url)}`,
 				title: urlSource.url, // Show full URL on hover
 			});
-			sourceDetails.createEl("div", {
+			sourceDetails.createDiv({
 				text: `${t("Refresh")}: ${urlSource.refreshInterval}${t("min")}`,
 			});
 			if (urlSource.color) {
-				const colorDiv = sourceDetails.createEl("div");
+				const colorDiv = sourceDetails.createDiv();
 				colorDiv.createSpan({ text: `${t("Color")}: ` });
-				colorDiv.createEl("span", {
+				colorDiv.createSpan({
 					attr: {
 						style: `display: inline-block; width: 12px; height: 12px; background: ${urlSource.color}; border-radius: 2px; margin-left: 4px; vertical-align: middle;`,
 					},
@@ -675,7 +675,7 @@ class IcsSourceModal extends Modal {
 						text: rule.name || `Rule ${index + 1}`,
 					});
 
-					const statusEl = ruleHeader.createEl("span", {
+					const statusEl = ruleHeader.createSpan({
 						cls: `text-replacement-status ${
 							rule.enabled ? "enabled" : "disabled"
 						}`,
@@ -686,14 +686,14 @@ class IcsSourceModal extends Modal {
 					const ruleDetails = ruleContainer.createDiv(
 						"text-replacement-details",
 					);
-					ruleDetails.createEl("div", {
+					ruleDetails.createDiv({
 						text: `${t("Target")}: ${rule.target}`,
 					});
-					ruleDetails.createEl("div", {
+					ruleDetails.createDiv({
 						text: `${t("Pattern")}: ${rule.pattern}`,
 						cls: "text-replacement-pattern",
 					});
-					ruleDetails.createEl("div", {
+					ruleDetails.createDiv({
 						text: `${t("Replacement")}: ${rule.replacement}`,
 						cls: "text-replacement-replacement",
 					});
@@ -1500,7 +1500,7 @@ class TextReplacementModal extends Modal {
 		// Create test output first
 		testOutput = testContainer.createDiv("test-output");
 		testOutput.createEl("strong", { text: t("Output: ") });
-		const outputText = testOutput.createEl("span", { cls: "test-result" });
+		const outputText = testOutput.createSpan({ cls: "test-result" });
 
 		// Create test input
 		new Setting(testContainer)

@@ -44,7 +44,7 @@ class TaskGutterMarker extends GutterMarker {
 	}
 
 	toDOM() {
-		const markerEl = createEl("div");
+		const markerEl = createDiv();
 		const button = new ExtraButtonComponent(markerEl)
 			.setIcon("calendar-check")
 			.onClick(() => {

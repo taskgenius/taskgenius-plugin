@@ -201,7 +201,7 @@ export class QuickCaptureModal extends Modal {
 			text: t("Capture to"),
 		});
 
-		const targetFileEl = this.titleEl.createEl("div", {
+		const targetFileEl = this.titleEl.createDiv({
 			cls: "quick-capture-target",
 			attr: {
 				contenteditable:
@@ -279,7 +279,7 @@ export class QuickCaptureModal extends Modal {
 			cls: "quick-capture-section-title",
 		});
 
-		const targetFileEl = targetFileContainer.createEl("div", {
+		const targetFileEl = targetFileContainer.createDiv({
 			cls: "quick-capture-target",
 			attr: {
 				contenteditable:

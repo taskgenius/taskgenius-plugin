@@ -303,11 +303,11 @@ export function renderFileFilterSettingsTab(
 			const activeRulesStat = statsContainer.createDiv({
 				cls: "file-filter-stat",
 			});
-			activeRulesStat.createEl("span", {
+			activeRulesStat.createSpan({
 				cls: "stat-label",
 				text: `${t("Active Rules")}:`,
 			});
-			activeRulesStat.createEl("span", {
+			activeRulesStat.createSpan({
 				cls: "stat-value",
 				text: stats.rulesCount.toString(),
 			});
@@ -316,11 +316,11 @@ export function renderFileFilterSettingsTab(
 			const cacheSizeStat = statsContainer.createDiv({
 				cls: "file-filter-stat",
 			});
-			cacheSizeStat.createEl("span", {
+			cacheSizeStat.createSpan({
 				cls: "stat-label",
 				text: `${t("Cache Size")}:`,
 			});
-			cacheSizeStat.createEl("span", {
+			cacheSizeStat.createSpan({
 				cls: "stat-value",
 				text: stats.cacheSize.toString(),
 			});
@@ -329,11 +329,11 @@ export function renderFileFilterSettingsTab(
 			const statusStat = statsContainer.createDiv({
 				cls: "file-filter-stat",
 			});
-			statusStat.createEl("span", {
+			statusStat.createSpan({
 				cls: "stat-label",
 				text: `${t("Status")}:`,
 			});
-			statusStat.createEl("span", {
+			statusStat.createSpan({
 				cls: "stat-value",
 				text: settingTab.plugin.settings.fileFilter.enabled
 					? t("Enabled")
@@ -345,7 +345,7 @@ export function renderFileFilterSettingsTab(
 			const errorStat = statsContainer.createDiv({
 				cls: "file-filter-stat error",
 			});
-			errorStat.createEl("span", {
+			errorStat.createSpan({
 				cls: "stat-label",
 				text: t("Error loading statistics"),
 			});

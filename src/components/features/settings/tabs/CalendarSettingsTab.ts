@@ -263,19 +263,19 @@ export class CalendarSettingsComponent {
 
 		// Source info
 		const infoDiv = leftSection.createDiv("source-info");
-		infoDiv.createEl("div", {
+		infoDiv.createDiv({
 			cls: "source-name",
 			text: source.name,
 		});
 
 		const typeRow = infoDiv.createDiv("source-type-row");
-		typeRow.createEl("span", {
+		typeRow.createSpan({
 			cls: "source-type",
 			text: meta.displayName,
 		});
 
 		// Status badge
-		const statusBadge = typeRow.createEl("span", {
+		const statusBadge = typeRow.createSpan({
 			cls: `source-status ${source.enabled ? "enabled" : "disabled"}`,
 		});
 		statusBadge.setText(source.enabled ? t("Active") : t("Disabled"));
@@ -283,7 +283,7 @@ export class CalendarSettingsComponent {
 		// Last sync info (if available)
 		if (source.lastSynced) {
 			const lastSyncDate = new Date(source.lastSynced);
-			infoDiv.createEl("div", {
+			infoDiv.createDiv({
 				cls: "source-last-sync",
 				text: `${t("Last sync")}: ${lastSyncDate.toLocaleString()}`,
 			});
@@ -973,7 +973,7 @@ class CalendarSourceModal extends Modal {
 						text: rule.name || `Rule ${index + 1}`,
 					});
 
-					ruleHeader.createEl("span", {
+					ruleHeader.createSpan({
 						cls: `text-replacement-status ${
 							rule.enabled ? "enabled" : "disabled"
 						}`,
@@ -984,14 +984,14 @@ class CalendarSourceModal extends Modal {
 					const ruleDetails = ruleContainer.createDiv(
 						"text-replacement-details",
 					);
-					ruleDetails.createEl("div", {
+					ruleDetails.createDiv({
 						text: `${t("Target")}: ${rule.target}`,
 					});
-					ruleDetails.createEl("div", {
+					ruleDetails.createDiv({
 						text: `${t("Pattern")}: ${rule.pattern}`,
 						cls: "text-replacement-pattern",
 					});
-					ruleDetails.createEl("div", {
+					ruleDetails.createDiv({
 						text: `${t("Replacement")}: ${rule.replacement}`,
 						cls: "text-replacement-replacement",
 					});
@@ -2269,7 +2269,7 @@ class TextReplacementModal extends Modal {
 		// Create test output first
 		testOutput = testContainer.createDiv("test-output");
 		testOutput.createEl("strong", { text: t("Output: ") });
-		testOutput.createEl("span", { cls: "test-result" });
+		testOutput.createSpan({ cls: "test-result" });
 
 		// Create test input
 		new Setting(testContainer)

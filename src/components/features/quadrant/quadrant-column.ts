@@ -685,7 +685,7 @@ export class QuadrantColumnComponent extends Component {
 	 * Render a single task (used for adding new tasks)
 	 */
 	private async renderSingleTask(task: Task) {
-		const cardEl = document.createElement("div");
+		const cardEl = createDiv();
 		cardEl.className = "tg-quadrant-card";
 		cardEl.setAttribute("data-task-id", task.id);
 
@@ -743,7 +743,7 @@ export class QuadrantColumnComponent extends Component {
 	private async renderTaskBatch(tasks: Task[]) {
 		if (!tasks.length) return;
 
-		const fragment = document.createDocumentFragment();
+		const fragment = createFragment();
 
 		// Render tasks in smaller sub-batches to prevent UI blocking
 		const subBatchSize = 5;
@@ -751,7 +751,7 @@ export class QuadrantColumnComponent extends Component {
 			const subBatch = tasks.slice(i, i + subBatchSize);
 
 			subBatch.forEach((task) => {
-				const cardEl = document.createElement("div");
+				const cardEl = createDiv();
 				cardEl.className = "tg-quadrant-card";
 				cardEl.setAttribute("data-task-id", task.id);
 

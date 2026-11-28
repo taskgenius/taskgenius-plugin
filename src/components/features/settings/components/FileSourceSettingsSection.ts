@@ -889,7 +889,7 @@ function createStatusMappingSection(
 		);
 		mappingsContainer.createEl("h5", { text: t("Common Mappings") });
 
-		const mappingsList = mappingsContainer.createEl("div", {
+		const mappingsList = mappingsContainer.createDiv({
 			cls: "status-mapping-list",
 		});
 
@@ -978,7 +978,7 @@ function createStatusMappingSection(
 			"setting-item-description",
 		);
 		integrationNote.createEl("strong", { text: t("Note:") });
-		integrationNote.createEl("span", {
+		integrationNote.createSpan({
 			text:
 				" " +
 				t("Status mappings work with your Task Status Settings. ") +

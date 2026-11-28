@@ -361,8 +361,7 @@ export class TaskView extends ItemView {
 
 		this.tabActionButton = (
 			this.leaf.tabHeaderStatusContainerEl as HTMLElement
-		).createEl(
-			"span",
+		).createSpan(
 			{
 				cls: "task-genius-action-btn",
 			},
@@ -1304,8 +1303,7 @@ export class TaskView extends ItemView {
 							submenu.addItem((subItem) => {
 								const priorityIndicator =
 									cycle.priority === 0 ? "★ " : "";
-								subItem.titleEl.createEl(
-									"span",
+								subItem.titleEl.createSpan(
 									{
 										cls: "status-option-checkbox",
 									},
@@ -1317,7 +1315,7 @@ export class TaskView extends ItemView {
 										);
 									}
 								);
-								subItem.titleEl.createEl("span", {
+								subItem.titleEl.createSpan({
 									cls: "status-option",
 									text: `${priorityIndicator}${cycle.name}: → ${nextStatusResult.statusName}`,
 								});
@@ -1355,8 +1353,7 @@ export class TaskView extends ItemView {
 					}
 
 					submenu.addItem((subItem) => {
-						subItem.titleEl.createEl(
-							"span",
+						subItem.titleEl.createSpan(
 							{
 								cls: "status-option-checkbox",
 							},
@@ -1364,7 +1361,7 @@ export class TaskView extends ItemView {
 								createTaskCheckbox(mark, task, el);
 							}
 						);
-						subItem.titleEl.createEl("span", {
+						subItem.titleEl.createSpan({
 							cls: "status-option",
 							text: statusName,
 						});
@@ -1385,8 +1382,7 @@ export class TaskView extends ItemView {
 				// Create menu items from unique statuses (note: getAllStatusMarks returns mark -> status)
 				for (const [mark, status] of uniqueStatuses) {
 					submenu.addItem((subItem) => {
-						subItem.titleEl.createEl(
-							"span",
+						subItem.titleEl.createSpan(
 							{
 								cls: "status-option-checkbox",
 							},
@@ -1394,7 +1390,7 @@ export class TaskView extends ItemView {
 								createTaskCheckbox(mark, task, el);
 							}
 						);
-						subItem.titleEl.createEl("span", {
+						subItem.titleEl.createSpan({
 							cls: "status-option",
 							text: status,
 						});

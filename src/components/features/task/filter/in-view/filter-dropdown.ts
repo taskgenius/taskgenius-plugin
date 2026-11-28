@@ -74,9 +74,9 @@ export class FilterDropdown extends Component {
 	}
 
 	private createDropdownElement(): HTMLElement {
-		const dropdown = createEl("div", { cls: "filter-dropdown" });
+		const dropdown = createDiv({ cls: "filter-dropdown" });
 
-		const header = dropdown.createEl("div", {
+		const header = dropdown.createDiv({
 			cls: "filter-dropdown-header",
 		});
 		header.createEl("input", {
@@ -85,7 +85,7 @@ export class FilterDropdown extends Component {
 			attr: { placeholder: "Filter..." },
 		});
 
-		dropdown.createEl("div", { cls: "filter-dropdown-list" });
+		dropdown.createDiv({ cls: "filter-dropdown-list" });
 
 		return dropdown;
 	}
@@ -169,7 +169,7 @@ export class FilterDropdown extends Component {
 		this.listContainer.appendChild(backButton);
 
 		// Add separator
-		this.listContainer.createEl("div", {
+		this.listContainer.createDiv({
 			cls: "filter-dropdown-separator",
 		});
 
@@ -197,7 +197,7 @@ export class FilterDropdown extends Component {
 			: values;
 
 		if (filteredValues.length === 0) {
-			this.listContainer.createEl("div", {
+			this.listContainer.createDiv({
 				cls: "filter-dropdown-empty",
 				text: t("No matching options found"),
 			});
@@ -230,26 +230,26 @@ export class FilterDropdown extends Component {
 		isValueItem = false,
 		categoryId = ""
 	): HTMLElement {
-		const item = createEl("div", { cls: "filter-dropdown-item" });
+		const item = createDiv({ cls: "filter-dropdown-item" });
 		if (isBackButton) item.classList.add("filter-dropdown-back");
 		if (isValueItem) item.classList.add("filter-dropdown-value-item");
 
 		item.setAttr("tabindex", 0); // Make items focusable
 
 		if (isBackButton) {
-			const backArrow = item.createEl("span", {
+			const backArrow = item.createSpan({
 				cls: "filter-dropdown-item-arrow back",
 			});
 			setIcon(backArrow, "chevron-left");
 		}
 
-		item.createEl("span", {
+		item.createSpan({
 			cls: "filter-dropdown-item-label",
 			text: label,
 		});
 
 		if (hasArrow) {
-			const forwardArrow = item.createEl("span", {
+			const forwardArrow = item.createSpan({
 				cls: "filter-dropdown-item-arrow",
 			});
 			setIcon(forwardArrow, "chevron-right");
@@ -350,7 +350,7 @@ export class FilterDropdown extends Component {
 		);
 
 		if (filteredOptions.length === 0) {
-			this.listContainer.createEl("div", {
+			this.listContainer.createDiv({
 				cls: "filter-dropdown-empty",
 				text: t("No matching filters found"),
 			});
@@ -360,19 +360,19 @@ export class FilterDropdown extends Component {
 					option.toLowerCase().includes(lowerSearchTerm)
 				);
 
-				const itemContainer = this.listContainer.createEl("div", {
+				const itemContainer = this.listContainer.createDiv({
 					cls: "filter-dropdown-item-container",
 				}); // Wrapper for styling/focus
 
 				if (matchingValues.length > 0 && searchTerm) {
 					// Show category label and matching values directly
-					itemContainer.createEl("div", {
+					itemContainer.createDiv({
 						cls: "filter-dropdown-category-header",
 						text: category.label,
 					});
 
 					matchingValues.forEach((value) => {
-						const valuePreview = itemContainer.createEl("div", {
+						const valuePreview = itemContainer.createDiv({
 							cls: "filter-dropdown-value-preview",
 							text: value,
 							attr: {

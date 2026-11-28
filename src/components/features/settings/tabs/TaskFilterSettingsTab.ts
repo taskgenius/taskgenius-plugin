@@ -181,7 +181,7 @@ export function renderTaskFilterSettingsTab(
 			settingTab.plugin.settings.taskFilter.presetTaskFilters;
 
 		if (presetFilters.length === 0) {
-			presetFiltersContainer.createEl("div", {
+			presetFiltersContainer.createDiv({
 				cls: "no-presets-message",
 				text: t(
 					"No preset filters created yet. Click 'Add New Preset' to create one."

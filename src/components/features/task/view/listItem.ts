@@ -77,7 +77,7 @@ export class TaskListItemComponent extends Component {
 		// Store selection manager reference
 		this.selectionManager = selectionManager || null;
 
-		this.element = createEl("div", {
+		this.element = createDiv({
 			cls: "task-item",
 			attr: { "data-task-id": this.task.id },
 		});
@@ -248,8 +248,7 @@ export class TaskListItemComponent extends Component {
 		}
 
 		// Task checkbox for completion status
-		const checkboxEl = createEl(
-			"div",
+		const checkboxEl = createDiv(
 			{
 				cls: "task-checkbox",
 			},
@@ -406,7 +405,7 @@ export class TaskListItemComponent extends Component {
 
 			this.element.appendChild(priorityEl);
 		} else if (this.plugin.settings.enableInlineEditor) {
-			const addPriorityBtn = this.element.createEl("div", {
+			const addPriorityBtn = this.element.createDiv({
 				cls: "add-priority-btn",
 				attr: {
 					"aria-label": t("Click to set priority"),
@@ -677,7 +676,7 @@ export class TaskListItemComponent extends Component {
 			| "created",
 		dateValue: number
 	) {
-		const dateEl = this.metadataEl.createEl("div", {
+		const dateEl = this.metadataEl.createDiv({
 			cls: ["task-date", `task-${type}-date`],
 		});
 
@@ -783,7 +782,7 @@ export class TaskListItemComponent extends Component {
 
 		if (!projectName) return;
 
-		const projectEl = this.metadataEl.createEl("div", {
+		const projectEl = this.metadataEl.createDiv({
 			cls: "task-project",
 		});
 
@@ -813,14 +812,14 @@ export class TaskListItemComponent extends Component {
 	}
 
 	private renderTagsMetadata() {
-		const tagsContainer = this.metadataEl.createEl("div", {
+		const tagsContainer = this.metadataEl.createDiv({
 			cls: "task-tags-container",
 		});
 
 		this.task.metadata.tags
 			.filter((tag) => !tag.startsWith("#project"))
 			.forEach((tag) => {
-				const tagEl = tagsContainer.createEl("span", {
+				const tagEl = tagsContainer.createSpan({
 					cls: "task-tag",
 					text: tag.startsWith("#") ? tag : `#${tag}`,
 				});
@@ -844,7 +843,7 @@ export class TaskListItemComponent extends Component {
 	}
 
 	private renderRecurrenceMetadata() {
-		const recurrenceEl = this.metadataEl.createEl("div", {
+		const recurrenceEl = this.metadataEl.createDiv({
 			cls: "task-date task-recurrence",
 		});
 		recurrenceEl.textContent = this.task.metadata.recurrence || "";
@@ -865,7 +864,7 @@ export class TaskListItemComponent extends Component {
 	}
 
 	private renderOnCompletionMetadata() {
-		const onCompletionEl = this.metadataEl.createEl("div", {
+		const onCompletionEl = this.metadataEl.createDiv({
 			cls: "task-oncompletion",
 		});
 		onCompletionEl.textContent = `🏁 ${this.task.metadata.onCompletion}`;
@@ -886,7 +885,7 @@ export class TaskListItemComponent extends Component {
 	}
 
 	private renderDependsOnMetadata() {
-		const dependsOnEl = this.metadataEl.createEl("div", {
+		const dependsOnEl = this.metadataEl.createDiv({
 			cls: "task-dependson",
 		});
 		dependsOnEl.textContent = `⛔ ${this.task.metadata.dependsOn?.join(
@@ -909,7 +908,7 @@ export class TaskListItemComponent extends Component {
 	}
 
 	private renderIdMetadata() {
-		const idEl = this.metadataEl.createEl("div", {
+		const idEl = this.metadataEl.createDiv({
 			cls: "task-id",
 		});
 		idEl.textContent = `🆔 ${this.task.metadata.id}`;

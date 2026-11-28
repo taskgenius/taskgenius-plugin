@@ -513,8 +513,7 @@ export class CalendarComponent extends Component {
 		}
 
 		// Dropdown selector (for narrow screens)
-		viewGroup.createEl(
-			"div",
+		viewGroup.createDiv(
 			{ cls: "calendar-view-switcher-selector" },
 			(el) => {
 				const dropdown = new DropdownComponent(el);
@@ -1512,7 +1511,7 @@ export class CalendarComponent extends Component {
 					"calendar-badges-container",
 				);
 				badgeEvents.forEach((badgeEvent) => {
-					const badgeEl = badgesContainer.createEl("div", {
+					const badgeEl = badgesContainer.createDiv({
 						cls: "calendar-badge",
 					});
 

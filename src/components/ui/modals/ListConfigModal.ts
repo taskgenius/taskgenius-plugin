@@ -129,7 +129,7 @@ export class ListConfigModal extends Modal {
 					title: t("Delete this item"),
 				},
 			});
-			deleteBtn.createEl("span", {
+			deleteBtn.createSpan({
 				text: "×",
 				cls: "list-config-delete-icon",
 			});

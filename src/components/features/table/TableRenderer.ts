@@ -304,7 +304,7 @@ export class TableRenderer extends Component {
 
 		// Return unneeded rows to pool (batch operation)
 		if (rowsToRemove.length > 0) {
-			const fragment = document.createDocumentFragment();
+			const fragment = createFragment();
 			rowsToRemove.forEach((rowId) => {
 				const rowEl = this.activeRows.get(rowId);
 				if (rowEl && rowEl.parentNode) {
@@ -443,7 +443,7 @@ export class TableRenderer extends Component {
 	private getRowFromPool(): HTMLTableRowElement {
 		let rowEl = this.rowPool.pop();
 		if (!rowEl) {
-			rowEl = document.createElement("tr");
+			rowEl = createEl("tr");
 			rowEl.addClass("task-table-row");
 		}
 		return rowEl;
@@ -517,14 +517,14 @@ export class TableRenderer extends Component {
 		const subtaskOpacity = isSubtask ? "0.9" : "";
 
 		// Create document fragment for batch DOM operations
-		const fragment = document.createDocumentFragment();
+		const fragment = createFragment();
 
 		// Render cells
 		row.cells.forEach((cell, index) => {
 			const column = this.columns[index];
 			if (!column) return;
 
-			const td = document.createElement("td");
+			const td = createEl("td");
 			td.className = "task-table-cell";
 
 			// Batch dataset and style updates
@@ -576,10 +576,10 @@ export class TableRenderer extends Component {
 		}
 
 		// Create top spacer for rows above viewport
-		const topSpacer = document.createElement("tr");
+		const topSpacer = createEl("tr");
 		topSpacer.className = "virtual-scroll-spacer-top";
 
-		const topSpacerCell = document.createElement("td");
+		const topSpacerCell = createEl("td");
 		topSpacerCell.colSpan = this.columns.length;
 		topSpacerCell.style.cssText = `
 			height: ${startIndex * 40}px;
@@ -819,8 +819,7 @@ export class TableRenderer extends Component {
 		// Create menu items from unique statuses (getAllStatusMarks returns mark -> status)
 		for (const [mark, status] of uniqueStatuses) {
 			menu.addItem((item) => {
-				item.titleEl.createEl(
-					"span",
+				item.titleEl.createSpan(
 					{
 						cls: "status-option-checkbox",
 					},
@@ -835,7 +834,7 @@ export class TableRenderer extends Component {
 						}
 					},
 				);
-				item.titleEl.createEl("span", {
+				item.titleEl.createSpan({
 					cls: "status-option",
 					text: status,
 				});

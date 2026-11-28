@@ -140,7 +140,7 @@ export class TableEditor extends Component {
 	 * Create status select dropdown
 	 */
 	private createStatusSelect(currentValue: string): HTMLSelectElement {
-		const select = document.createElement("select");
+		const select = createEl("select");
 		select.className = "task-table-status-select";
 
 		const statusOptions = [
@@ -152,7 +152,7 @@ export class TableEditor extends Component {
 		];
 
 		statusOptions.forEach((option) => {
-			const optionEl = document.createElement("option");
+			const optionEl = createEl("option");
 			optionEl.value = option.value;
 			optionEl.textContent = option.label;
 			optionEl.selected = option.value === currentValue;
@@ -166,7 +166,7 @@ export class TableEditor extends Component {
 	 * Create priority select dropdown
 	 */
 	private createPrioritySelect(currentValue: number): HTMLSelectElement {
-		const select = document.createElement("select");
+		const select = createEl("select");
 		select.className = "task-table-priority-select";
 
 		const priorityOptions = [
@@ -177,7 +177,7 @@ export class TableEditor extends Component {
 		];
 
 		priorityOptions.forEach((option) => {
-			const optionEl = document.createElement("option");
+			const optionEl = createEl("option");
 			optionEl.value = option.value;
 			optionEl.textContent = option.label;
 			optionEl.selected = option.value === String(currentValue || "");
@@ -252,7 +252,7 @@ export class TableEditor extends Component {
 	 * Create tags input
 	 */
 	private createTagsInput(currentValue: string[]): HTMLInputElement {
-		const input = document.createElement("input");
+		const input = createEl("input");
 		input.type = "text";
 		input.className = "task-table-tags-input";
 		input.placeholder = t("Enter tags separated by commas");
@@ -274,7 +274,7 @@ export class TableEditor extends Component {
 		currentValue: string,
 		multiline = false
 	): HTMLInputElement {
-		const input = document.createElement("input");
+		const input = createEl("input");
 		input.type = "text";
 		input.className = "task-table-text-input";
 		input.value = currentValue || "";

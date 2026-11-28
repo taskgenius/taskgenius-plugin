@@ -325,7 +325,7 @@ export class QuickCaptureModal extends BaseQuickCaptureModal {
 			cls: "quick-capture-section-title",
 		});
 
-		const targetFileEl = targetFileContainer.createEl("div", {
+		const targetFileEl = targetFileContainer.createDiv({
 			cls: "quick-capture-target",
 			attr: {
 				contenteditable:

@@ -196,7 +196,7 @@ export class StageEditModal extends Modal {
 											subStageNameContainer.createDiv({
 												cls: "substage-next-container",
 											});
-										nextContainer.createEl("span", {
+										nextContainer.createSpan({
 											text: t("Next: "),
 										});
 
@@ -227,7 +227,7 @@ export class StageEditModal extends Modal {
 										});
 									}
 
-									subStageItem.createEl("div", {}, (el) => {
+									subStageItem.createDiv({}, (el) => {
 										const button = new ExtraButtonComponent(
 											el
 										)
@@ -393,8 +393,7 @@ export class StageEditModal extends Modal {
 
 						let dropdown: DropdownComponent;
 
-						addContainer.createEl(
-							"div",
+						addContainer.createDiv(
 							{
 								cls: "add-can-proceed-select",
 							},

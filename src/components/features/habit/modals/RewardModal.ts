@@ -69,7 +69,7 @@ export class RewardModal extends Modal {
 		}
 
 		// Add spacing before buttons
-		contentEl.createEl("div", { cls: "reward-spacer" });
+		contentEl.createDiv({ cls: "reward-spacer" });
 
 		// Add buttons
 		new Setting(contentEl)

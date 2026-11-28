@@ -20,7 +20,7 @@ export function renderBetaTestSettingsTab(
 		cls: "beta-test-warning-banner",
 	});
 
-	warningBanner.createEl("div", {
+	warningBanner.createDiv({
 		cls: "beta-warning-icon",
 		text: "⚠️",
 	});
@@ -29,12 +29,12 @@ export function renderBetaTestSettingsTab(
 		cls: "beta-warning-content",
 	});
 
-	warningContent.createEl("div", {
+	warningContent.createDiv({
 		cls: "beta-warning-title",
 		text: t("Beta Features Warning"),
 	});
 
-	const warningText = warningContent.createEl("div", {
+	const warningText = warningContent.createDiv({
 		cls: "beta-warning-text",
 		text: t(
 			"These features are experimental and may be unstable. They could change significantly or be removed in future updates due to Obsidian API changes or other factors. Please use with caution and provide feedback to help improve these features."

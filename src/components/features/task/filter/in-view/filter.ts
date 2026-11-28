@@ -166,11 +166,11 @@ export class FilterComponent extends Component {
 				cls: "filter-add-button",
 			},
 			(el) => {
-				const iconSpan = el.createEl("span", {
+				const iconSpan = el.createSpan({
 					cls: "filter-add-icon",
 				});
 				setIcon(iconSpan, "plus");
-				const textSpan = el.createEl("span", {
+				const textSpan = el.createSpan({
 					text: t("Add filter"),
 				});
 			},

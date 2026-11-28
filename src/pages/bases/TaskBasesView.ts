@@ -1581,8 +1581,7 @@ export class TaskBasesView extends BasesView {
 
 				for (const [status, mark] of uniqueStatuses) {
 					submenu.addItem((item) => {
-						item.titleEl.createEl(
-							"span",
+						item.titleEl.createSpan(
 							{
 								cls: "status-option-checkbox",
 							},
@@ -1590,7 +1589,7 @@ export class TaskBasesView extends BasesView {
 								createTaskCheckbox(mark, task, el);
 							},
 						);
-						item.titleEl.createEl("span", {
+						item.titleEl.createSpan({
 							cls: "status-option",
 							text: status,
 						});

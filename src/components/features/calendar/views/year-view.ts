@@ -279,7 +279,7 @@ export class YearView extends CalendarViewComponent {
 				continue;
 			}
 
-			const cell = container.createEl("div", {
+			const cell = container.createDiv({
 				cls: "mini-day-cell",
 				attr: {
 					"data-date": currentDayIter.format("YYYY-MM-DD"),

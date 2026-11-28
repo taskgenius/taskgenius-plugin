@@ -64,7 +64,7 @@ export class TaskStatusIndicator extends Component {
 			this.element.detach();
 		}
 
-		this.element = container.createEl("span", {
+		this.element = container.createSpan({
 			cls: "task-status-indicator",
 			attr: {
 				role: "button",

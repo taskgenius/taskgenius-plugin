@@ -211,8 +211,7 @@ export class ForecastComponent extends Component {
 		});
 
 		if (Platform.isPhone) {
-			this.forecastHeaderEl.createEl(
-				"div",
+			this.forecastHeaderEl.createDiv(
 				{
 					cls: "forecast-sidebar-toggle",
 				},

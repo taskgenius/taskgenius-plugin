@@ -9,6 +9,9 @@ class MockMenuItem {
 		createEl: (_tag: string, opts?: { text?: string }) => {
 			if (opts?.text) this.labels.push(opts.text);
 		},
+		createSpan: (opts?: { text?: string }) => {
+			if (opts?.text) this.labels.push(opts.text);
+		},
 	};
 
 	setTitle(title: string) {

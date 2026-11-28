@@ -59,7 +59,7 @@ export class CalendarEventComponent extends Component {
 
 		// Create the main element
 		// Include tg-event-block for @taskgenius/calendar InteractionController compatibility
-		this.eventEl = createEl("div", {
+		this.eventEl = createDiv({
 			cls: [
 				"calendar-event",
 				`calendar-event-${this.viewType}`,

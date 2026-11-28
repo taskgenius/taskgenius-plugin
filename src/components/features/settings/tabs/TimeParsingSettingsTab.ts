@@ -304,7 +304,7 @@ export function renderTimeParsingSettingsTab(
 		.setName(t("Examples"))
 		.setDesc(t("Examples of time expressions"))
 		.setHeading();
-	const examplesEl = containerEl.createEl("div", {
+	const examplesEl = containerEl.createDiv({
 		cls: "time-parsing-examples",
 	});
 
@@ -335,10 +335,10 @@ export function renderTimeParsingSettingsTab(
 	];
 
 	examples.forEach((example) => {
-		const exampleEl = examplesEl.createEl("div", {
+		const exampleEl = examplesEl.createDiv({
 			cls: "time-parsing-example",
 		});
-		exampleEl.createEl("span", {
+		exampleEl.createSpan({
 			text: "Input: ",
 			cls: "example-label",
 		});
@@ -347,7 +347,7 @@ export function renderTimeParsingSettingsTab(
 			cls: "example-input",
 		});
 		exampleEl.createEl("br");
-		exampleEl.createEl("span", {
+		exampleEl.createSpan({
 			text: "Output: ",
 			cls: "example-label",
 		});

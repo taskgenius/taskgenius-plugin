@@ -30,7 +30,7 @@ export function renderTaskStatusSettingsTab(
 			cls: "tasks-compatibility-warning",
 		});
 
-		warningBanner.createEl("div", {
+		warningBanner.createDiv({
 			cls: "tasks-warning-icon",
 			text: "⚠️",
 		});
@@ -39,16 +39,16 @@ export function renderTaskStatusSettingsTab(
 			cls: "tasks-warning-content",
 		});
 
-		warningContent.createEl("div", {
+		warningContent.createDiv({
 			cls: "tasks-warning-title",
 			text: t("Tasks Plugin Detected"),
 		});
 
-		const warningText = warningContent.createEl("div", {
+		const warningText = warningContent.createDiv({
 			cls: "tasks-warning-text",
 		});
 
-		warningText.createEl("span", {
+		warningText.createSpan({
 			text: t(
 				"Both plugins manage task statuses and dates, which may cause conflicts. To avoid issues: 1) Choose ONE plugin for status cycling, 2) Disable overlapping date features. See the ",
 			),
@@ -61,7 +61,7 @@ export function renderTaskStatusSettingsTab(
 		compatibilityLink.setAttribute("target", "_blank");
 		compatibilityLink.setAttribute("rel", "noopener noreferrer");
 
-		warningText.createEl("span", {
+		warningText.createSpan({
 			text: t(" for setup instructions."),
 		});
 	}
@@ -280,8 +280,7 @@ export function renderTaskStatusSettingsTab(
 	) => {
 		// Create icon fragment
 		const statusIcon = createFragment();
-		statusIcon.createEl(
-			"span",
+		statusIcon.createSpan(
 			{
 				cls: "tg-status-icon",
 			},
@@ -290,8 +289,7 @@ export function renderTaskStatusSettingsTab(
 			},
 		);
 
-		statusIcon.createEl(
-			"span",
+		statusIcon.createSpan(
 			{
 				cls: "tg-status-text",
 			},

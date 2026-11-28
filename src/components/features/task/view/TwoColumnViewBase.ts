@@ -167,8 +167,7 @@ export abstract class TwoColumnViewBase<T extends string> extends Component {
 
 		// 移动端添加侧边栏切换按钮
 		if (Platform.isPhone) {
-			this.rightHeaderEl.createEl(
-				"div",
+			this.rightHeaderEl.createDiv(
 				{
 					cls: `${this.config.classNamePrefix}-sidebar-toggle`,
 				},

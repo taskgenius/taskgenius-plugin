@@ -42,7 +42,7 @@ export function registerTaskTimerCommands(plugin: TaskProgressBarPlugin): void {
 						type: "application/json",
 					});
 					const url = URL.createObjectURL(blob);
-					const a = document.createElement("a");
+					const a = createEl("a");
 					a.href = url;
 					a.download = `task-timer-data-${
 						new Date().toISOString().split("T")[0]
@@ -66,7 +66,7 @@ export function registerTaskTimerCommands(plugin: TaskProgressBarPlugin): void {
 			callback: async () => {
 				try {
 					// Create file input for JSON import
-					const input = document.createElement("input");
+					const input = createEl("input");
 					input.type = "file";
 					input.accept = ".json";
 
@@ -118,7 +118,7 @@ export function registerTaskTimerCommands(plugin: TaskProgressBarPlugin): void {
 						type: "text/yaml",
 					});
 					const url = URL.createObjectURL(blob);
-					const a = document.createElement("a");
+					const a = createEl("a");
 					a.href = url;
 					a.download = `task-timer-data-${
 						new Date().toISOString().split("T")[0]
@@ -150,7 +150,7 @@ export function registerTaskTimerCommands(plugin: TaskProgressBarPlugin): void {
 						type: "application/json",
 					});
 					const url = URL.createObjectURL(blob);
-					const a = document.createElement("a");
+					const a = createEl("a");
 					a.href = url;
 					a.download = `task-timer-backup-${new Date()
 						.toISOString()

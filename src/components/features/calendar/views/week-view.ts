@@ -133,7 +133,7 @@ export class WeekView extends CalendarViewComponent {
 			}
 
 			const dateStr = currentDayIter.format("YYYY-MM-DD");
-			const dayCell = weekGrid.createEl("div", {
+			const dayCell = weekGrid.createDiv({
 				cls: "calendar-day-column",
 				attr: {
 					"data-date": dateStr,

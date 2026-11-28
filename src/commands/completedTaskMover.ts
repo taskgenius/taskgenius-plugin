@@ -1092,9 +1092,9 @@ export class CompletedTaskFileSelectionModal extends FuzzySuggestModal<
 	renderSuggestion(item: FuzzyMatch<TFile | string>, el: HTMLElement): void {
 		const match = item.item;
 		if (typeof match === "string") {
-			el.createEl("div", { text: `${t("Create new file:")} ${match}` });
+			el.createDiv({ text: `${t("Create new file:")} ${match}` });
 		} else {
-			el.createEl("div", { text: match.path });
+			el.createDiv({ text: match.path });
 		}
 	}
 
@@ -1306,9 +1306,9 @@ export class CompletedTaskBlockSelectionModal extends SuggestModal<{
 		const indent = "  ".repeat(block.level);
 
 		if (block.id === "beginning" || block.id === "end") {
-			el.createEl("div", { text: block.text });
+			el.createDiv({ text: block.text });
 		} else {
-			el.createEl("div", { text: `${indent}${block.text}` });
+			el.createDiv({ text: `${indent}${block.text}` });
 		}
 	}
 

@@ -156,7 +156,7 @@ export class MonthView extends CalendarViewComponent {
 				continue;
 			}
 
-			const cell = gridContainer.createEl("div", {
+			const cell = gridContainer.createDiv({
 				cls: "calendar-day-cell",
 				attr: {
 					"data-date": currentDayIter.format("YYYY-MM-DD"),
@@ -253,7 +253,7 @@ export class MonthView extends CalendarViewComponent {
 				);
 				if (badgesContainer) {
 					badgeEvents.forEach((badgeEvent) => {
-						const badgeEl = badgesContainer.createEl("div", {
+						const badgeEl = badgesContainer.createDiv({
 							cls: "calendar-badge",
 						});
 

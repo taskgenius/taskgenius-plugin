@@ -400,22 +400,22 @@ function filterPanelDisplay(
 	);
 
 	// Create header with title
-	const headerContainer = dom.createEl("div", {
+	const headerContainer = dom.createDiv({
 		cls: "task-filter-header-container",
 	});
 
-	headerContainer.createEl("span", {
+	headerContainer.createSpan({
 		cls: "task-filter-title",
 		text: t("Filter Tasks"),
 	});
 
 	// Create the filter options section
-	const filterOptionsDiv = dom.createEl("div", {
+	const filterOptionsDiv = dom.createDiv({
 		cls: "task-filter-options",
 	});
 
 	// Add preset filter selector
-	const presetContainer = filterOptionsDiv.createEl("div", {
+	const presetContainer = filterOptionsDiv.createDiv({
 		cls: "task-filter-preset-container",
 	});
 
@@ -477,7 +477,7 @@ function filterPanelDisplay(
 	}
 
 	// Add Advanced Filter Query Input
-	const advancedSection = filterOptionsDiv.createEl("div", {
+	const advancedSection = filterOptionsDiv.createDiv({
 		cls: "task-filter-section",
 	});
 
@@ -536,7 +536,7 @@ function filterPanelDisplay(
 		});
 
 	// Add Filter Mode selector
-	const filterModeSection = filterOptionsDiv.createEl("div", {
+	const filterModeSection = filterOptionsDiv.createDiv({
 		cls: "task-filter-section",
 	});
 
@@ -567,7 +567,7 @@ function filterPanelDisplay(
 		});
 
 	// Status filter checkboxes
-	const statusSection = filterOptionsDiv.createEl("div", {
+	const statusSection = filterOptionsDiv.createDiv({
 		cls: "task-filter-section",
 	});
 
@@ -603,7 +603,7 @@ function filterPanelDisplay(
 	}
 
 	// Advanced filter options
-	const relatedSection = filterOptionsDiv.createEl("div", {
+	const relatedSection = filterOptionsDiv.createDiv({
 		cls: "task-filter-section",
 	});
 

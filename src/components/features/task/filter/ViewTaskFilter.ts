@@ -170,7 +170,7 @@ export class TaskFilterComponent extends Component {
 
 		rootConditionDropdown.selectEl.toggleClass("compact-select", true);
 
-		rootConditionSection.createEl("span", {
+		rootConditionSection.createSpan({
 			cls: ["compact-text", "root-condition-span"],
 			text: t("filter group"),
 		});
@@ -186,14 +186,12 @@ export class TaskFilterComponent extends Component {
 			cls: "add-group-section",
 		});
 
-		addGroupSection.createEl(
-			"div",
+		addGroupSection.createDiv(
 			{
 				cls: ["add-filter-group-btn", "compact-btn"],
 			},
 			(el) => {
-				el.createEl(
-					"span",
+				el.createSpan(
 					{
 						cls: "add-filter-group-btn-icon",
 					},
@@ -201,7 +199,7 @@ export class TaskFilterComponent extends Component {
 						setIcon(iconEl, "plus");
 					},
 				);
-				el.createEl("span", {
+				el.createSpan({
 					cls: "add-filter-group-btn-text",
 					text: t("Add filter group"),
 				});
@@ -219,14 +217,12 @@ export class TaskFilterComponent extends Component {
 			});
 
 			// Save Configuration Button
-			configSection.createEl(
-				"div",
+			configSection.createDiv(
 				{
 					cls: ["save-filter-config-btn", "compact-btn"],
 				},
 				(el) => {
-					el.createEl(
-						"span",
+					el.createSpan(
 						{
 							cls: "save-filter-config-btn-icon",
 						},
@@ -243,14 +239,12 @@ export class TaskFilterComponent extends Component {
 			);
 
 			// Load Configuration Button
-			configSection.createEl(
-				"div",
+			configSection.createDiv(
 				{
 					cls: ["load-filter-config-btn", "compact-btn"],
 				},
 				(el) => {
-					el.createEl(
-						"span",
+					el.createSpan(
 						{
 							cls: "load-filter-config-btn-icon",
 						},
@@ -278,7 +272,7 @@ export class TaskFilterComponent extends Component {
 
 	// --- Filter Group Management ---
 	private createFilterGroupElement(groupData: FilterGroup): HTMLElement {
-		const newGroupEl = this.hostEl.createEl("div", {
+		const newGroupEl = this.hostEl.createDiv({
 			attr: { id: groupData.id },
 			cls: ["filter-group"],
 		});
@@ -297,8 +291,7 @@ export class TaskFilterComponent extends Component {
 				cls: "drag-handle-container",
 			},
 			(el) => {
-				el.createEl(
-					"span",
+				el.createSpan(
 					{
 						cls: "drag-handle",
 					},
@@ -335,7 +328,7 @@ export class TaskFilterComponent extends Component {
 			true,
 		);
 
-		groupHeaderLeft.createEl("span", {
+		groupHeaderLeft.createSpan({
 			cls: ["compact-text"],
 			text: t("filter in this group"),
 		});
@@ -431,14 +424,12 @@ export class TaskFilterComponent extends Component {
 			cls: ["group-footer"],
 		});
 
-		groupFooter.createEl(
-			"div",
+		groupFooter.createDiv(
 			{
 				cls: ["add-filter-btn", "compact-btn"],
 			},
 			(el) => {
-				el.createEl(
-					"span",
+				el.createSpan(
 					{
 						cls: "add-filter-btn-icon",
 					},
@@ -446,7 +437,7 @@ export class TaskFilterComponent extends Component {
 						setIcon(iconEl, "plus");
 					},
 				);
-				el.createEl("span", {
+				el.createSpan({
 					cls: "add-filter-btn-text",
 					text: t("Add filter"),
 				});
@@ -544,23 +535,23 @@ export class TaskFilterComponent extends Component {
 		filterData: Filter,
 		groupData: FilterGroup,
 	): HTMLElement {
-		const newFilterEl = this.hostEl.createEl("div", {
+		const newFilterEl = this.hostEl.createDiv({
 			attr: { id: filterData.id },
 			cls: ["filter-item"],
 		});
 
 		if (groupData.groupCondition === "any") {
-			newFilterEl.createEl("span", {
+			newFilterEl.createSpan({
 				cls: ["filter-conjunction"],
 				text: t("OR"),
 			});
 		} else if (groupData.groupCondition === "none") {
-			newFilterEl.createEl("span", {
+			newFilterEl.createSpan({
 				cls: ["filter-conjunction"],
 				text: t("AND NOT"),
 			});
 		} else {
-			newFilterEl.createEl("span", {
+			newFilterEl.createSpan({
 				cls: ["filter-conjunction"],
 				text: t("AND"),
 			});
@@ -1008,7 +999,7 @@ export class TaskFilterComponent extends Component {
 		if (groups.length > 1) {
 			groups.forEach((group, index) => {
 				if (index < groups.length - 1) {
-					const separatorContainer = createEl("div", {
+					const separatorContainer = createDiv({
 						cls: "filter-group-separator-container",
 					});
 					const separator = separatorContainer.createDiv({

@@ -56,7 +56,7 @@ export function renderMcpIntegrationSettingsTab(
 ): void {
 	// Only show on desktop
 	if (!Platform.isDesktopApp) {
-		containerEl.createEl("div", {
+		containerEl.createDiv({
 			text: t("MCP integration is only available on desktop"),
 			cls: "setting-item-description",
 		});
@@ -595,7 +595,7 @@ export function renderMcpIntegrationSettingsTab(
 
 	// Authentication Methods Documentation
 	const authMethodsContainer = configContainer.createDiv("mcp-auth-methods");
-	authMethodsContainer.createEl("div", {
+	authMethodsContainer.createDiv({
 		text: t("Supported Authentication Methods:"),
 		cls: "setting-item-description",
 	});
@@ -843,7 +843,7 @@ export function renderMcpIntegrationSettingsTab(
 			const arrow = header.createDiv("mcp-arrow");
 			setIcon(arrow, "chevron-right");
 
-			header.createEl("span", {
+			header.createSpan({
 				text: client.name,
 				cls: "mcp-client-name",
 			});
@@ -1164,7 +1164,7 @@ export function renderMcpIntegrationSettingsTab(
 		const curlExample = exampleCodeContainer.createDiv(
 			"mcp-example-block active"
 		);
-		curlExample.createEl("div", {
+		curlExample.createDiv({
 			text: "1) Initialize",
 			cls: "mcp-example-subtitle",
 		});
@@ -1189,7 +1189,7 @@ export function renderMcpIntegrationSettingsTab(
 			});
 		}
 
-		curlExample.createEl("div", {
+		curlExample.createDiv({
 			text: "2) Call tool with session id",
 			cls: "mcp-example-subtitle",
 		});
@@ -1218,7 +1218,7 @@ export function renderMcpIntegrationSettingsTab(
 
 		// JavaScript example (Init + Call)
 		const jsExample = exampleCodeContainer.createDiv("mcp-example-block");
-		jsExample.createEl("div", {
+		jsExample.createDiv({
 			text: "1) Initialize",
 			cls: "mcp-example-subtitle",
 		});
@@ -1236,7 +1236,7 @@ export function renderMcpIntegrationSettingsTab(
 			});
 		}
 
-		jsExample.createEl("div", {
+		jsExample.createDiv({
 			text: "2) Call tool with session id",
 			cls: "mcp-example-subtitle",
 		});
@@ -1257,7 +1257,7 @@ export function renderMcpIntegrationSettingsTab(
 		// Python example (Init + Call)
 		const pythonExample =
 			exampleCodeContainer.createDiv("mcp-example-block");
-		pythonExample.createEl("div", {
+		pythonExample.createDiv({
 			text: "1) Initialize",
 			cls: "mcp-example-subtitle",
 		});
@@ -1300,7 +1300,7 @@ print(f"Session ID: {session_id}")`,
 			});
 		}
 
-		pythonExample.createEl("div", {
+		pythonExample.createDiv({
 			text: "2) Call tool with session id",
 			cls: "mcp-example-subtitle",
 		});
@@ -1410,7 +1410,7 @@ function updateServerStatus(
 	container.empty();
 
 	if (!mcpManager) {
-		container.createEl("div", {
+		container.createDiv({
 			text: t("MCP Server not initialized"),
 			cls: "mcp-status-error",
 		});
@@ -1435,7 +1435,7 @@ function updateServerStatus(
 	// Status Details
 	if (status.running && status.port) {
 		const detailsEl = statusEl.createDiv("mcp-status-details");
-		detailsEl.createEl("div", {
+		detailsEl.createDiv({
 			text: `${t("Port")}: ${status.port}`,
 		});
 
@@ -1443,13 +1443,13 @@ function updateServerStatus(
 			const uptime = Date.now() - status.startTime.getTime();
 			const hours = Math.floor(uptime / 3600000);
 			const minutes = Math.floor((uptime % 3600000) / 60000);
-			detailsEl.createEl("div", {
+			detailsEl.createDiv({
 				text: `${t("Uptime")}: ${hours}h ${minutes}m`,
 			});
 		}
 
 		if (status.requestCount !== undefined) {
-			detailsEl.createEl("div", {
+			detailsEl.createDiv({
 				text: `${t("Requests")}: ${status.requestCount}`,
 			});
 		}

@@ -102,8 +102,7 @@ function addBulkStatusChangeMenu(
 		for (const [mark, status] of uniqueStatuses) {
 			submenu.addItem((subItem) => {
 				// Create checkbox indicator
-				subItem.titleEl.createEl(
-					"span",
+				subItem.titleEl.createSpan(
 					{
 						cls: "status-option-checkbox",
 					},
@@ -111,7 +110,7 @@ function addBulkStatusChangeMenu(
 						createTaskCheckbox(mark, {} as Task, el);
 					},
 				);
-				subItem.titleEl.createEl("span", {
+				subItem.titleEl.createSpan({
 					cls: "status-option",
 					text: status,
 				});
