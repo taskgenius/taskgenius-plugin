@@ -2472,6 +2472,9 @@ const translations = {
 	"Task prefix format": "Task prefix format",
 	"The prefix to add before captured content (e.g., '- [ ]' for task, '- ' for list item)":
 		"The prefix to add before captured content (e.g., '- [ ]' for task, '- ' for list item)",
+	"Default tags": "Default tags",
+	"Tags added to the end of every task line saved by quick capture, e.g. #todo. Separate multiple tags with spaces. Not applied in file mode. Leave empty to add none.":
+		"Tags added to the end of every task line saved by quick capture, e.g. #todo. Separate multiple tags with spaces. Not applied in file mode. Leave empty to add none.",
 	"Search settings": "Search settings",
 	"Search results": "Search results",
 	"Project Tree View Settings": "Project Tree View Settings",

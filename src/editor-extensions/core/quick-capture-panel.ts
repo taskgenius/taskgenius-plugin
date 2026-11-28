@@ -95,6 +95,8 @@ export interface QuickCaptureOptions {
 	// Task prefix settings
 	autoAddTaskPrefix?: boolean;
 	taskPrefix?: string;
+	// Tags appended to every captured task line (e.g. "#todo")
+	defaultTags?: string;
 }
 
 // Task metadata for quick capture
@@ -230,6 +232,7 @@ export const quickCaptureOptions = Facet.define<
 			autoAddTaskPrefix: values.find((v) => v.autoAddTaskPrefix !== undefined)
 				?.autoAddTaskPrefix ?? true,
 			taskPrefix: values.find((v) => v.taskPrefix)?.taskPrefix ?? "- [ ]",
+			defaultTags: values.find((v) => v.defaultTags)?.defaultTags ?? "",
 		};
 	},
 });
@@ -701,6 +704,7 @@ export function quickCaptureExtension(app: App, plugin: TaskProgressBarPlugin) {
 				plugin.settings.quickCapture?.autoAddTaskPrefix ?? true,
 			taskPrefix:
 				plugin.settings.quickCapture?.taskPrefix ?? "- [ ]",
+			defaultTags: plugin.settings.quickCapture?.defaultTags ?? "",
 		}),
 		appFacet.of(app),
 		pluginFacet.of(plugin),

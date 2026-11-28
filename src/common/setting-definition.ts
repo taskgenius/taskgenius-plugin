@@ -410,6 +410,7 @@ export interface QuickCaptureSettings {
 	// Task prefix settings
 	autoAddTaskPrefix?: boolean; // Whether to auto-add task prefix
 	taskPrefix?: string; // The prefix to add (e.g., "- [ ]")
+	defaultTags?: string; // Tags appended to every captured task line (e.g., "#todo"); empty = none
 	// Minimal mode settings
 	enableMinimalMode: boolean;
 	minimalModeSettings: {
@@ -1174,6 +1175,7 @@ export const DEFAULT_SETTINGS: TaskProgressBarSettings = {
 		minimalModeSettings: {
 			suggestTrigger: "/",
 		},
+		defaultTags: "",
 		// New enhanced settings defaults
 		keepOpenAfterCapture: false,
 		rememberLastMode: true,

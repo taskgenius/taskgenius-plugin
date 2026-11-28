@@ -2303,6 +2303,9 @@ const translations = {
 	"Task prefix format": "任务前缀格式",
 	"The prefix to add before captured content (e.g., '- [ ]' for task, '- ' for list item)":
 		"在捕获内容前添加的前缀（例如，'- [ ]' 用于任务，'- ' 用于列表项）",
+	"Default tags": "默认标签",
+	"Tags added to the end of every task line saved by quick capture, e.g. #todo. Separate multiple tags with spaces. Not applied in file mode. Leave empty to add none.":
+		"添加到快速捕获保存的每个任务行末尾的标签，例如 #todo。多个标签用空格分隔。文件模式下不添加。留空则不添加。",
 	"Search settings...": "搜索设置...",
 	"Search settings": "搜索设置",
 	"Clear search": "清除搜索",
