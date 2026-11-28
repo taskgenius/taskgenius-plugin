@@ -626,7 +626,7 @@ const lineNumberGutter = activeGutters.compute([lineNumberConfig], (state) => ({
 		return view.state.facet(lineNumberMarkers);
 	},
 	lineMarker(view, line, others) {
-		if (others.some((m) => m.toDOM)) return null;
+		if (others.some((m) => !!m.toDOM)) return null;
 		return new NumberMarker(
 			formatNumber(view, view.state.doc.lineAt(line.from).number)
 		);

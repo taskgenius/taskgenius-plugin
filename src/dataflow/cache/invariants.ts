@@ -188,7 +188,7 @@ export async function checkCacheInvariants(
 			if (typeof count !== "number" || count < 0) {
 				violations.push({
 					id: "I4-bad-namespace-count",
-					message: `storage.getStats().byNamespace[${ns}] is not a non-negative number: ${count}`,
+					message: `storage.getStats().byNamespace[${ns}] is not a non-negative number: ${String(count)}`,
 				});
 			}
 		}

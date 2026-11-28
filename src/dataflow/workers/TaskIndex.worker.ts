@@ -16,7 +16,10 @@ import { MarkdownTaskParser } from "../core/ConfigurableTaskParser";
 import { getConfig } from "../../common/task-parser-config";
 import { FileMetadataTaskParser } from "../../parsers/file-metadata-parser";
 import { CanvasParser } from "../core/CanvasParser";
-import { SupportedFileType } from "@/utils/file/file-type-detector";
+import {
+	isSupportedFileExtension,
+	SupportedFileType,
+} from "@/utils/file/file-type-detector";
 import { isCompletedStatusMark } from "../../modules/view-tasks/completedStatusPredicate";
 
 /**
@@ -303,15 +306,18 @@ function processFile(
 
 		// Use the appropriate parser based on file type
 		let tasks: Task[] = [];
+		const fileType = isSupportedFileExtension(fileExtension)
+			? fileExtension
+			: null;
 
-		if (fileExtension === SupportedFileType.CANVAS) {
+		if (fileType === SupportedFileType.CANVAS) {
 			// Use canvas parser for .canvas files
 			const mockPlugin = { settings };
 			const canvasParser = new CanvasParser(
 				getConfig(settings.preferMetadataFormat, mockPlugin),
 			);
 			tasks = canvasParser.parseCanvasFile(content, filePath);
-		} else if (fileExtension === SupportedFileType.MARKDOWN) {
+		} else if (fileType === SupportedFileType.MARKDOWN) {
 			// Use configurable parser for .md files
 			tasks = parseTasksWithConfigurableParser(
 				filePath,
@@ -331,7 +337,7 @@ function processFile(
 		// Only apply file metadata parsing to Markdown files, not Canvas files
 		// Also check if fileMetadataInheritance is enabled for task metadata inheritance
 		if (
-			fileExtension === SupportedFileType.MARKDOWN &&
+			fileType === SupportedFileType.MARKDOWN &&
 			settings.fileParsingConfig &&
 			(settings.fileParsingConfig.enableFileMetadataParsing ||
 				settings.fileParsingConfig.enableTagBasedTaskParsing ||

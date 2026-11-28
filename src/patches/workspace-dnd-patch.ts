@@ -36,6 +36,10 @@ function isRestrictedLeaf(leaf: any): boolean {
 const KEY_ON_DRAG = "task-genius/workspace-dnd:onDragLeaf";
 const KEY_GET_DROP = "task-genius/workspace-dnd:getDropLocation";
 
+/** Signatures of the patched (internal, untyped) Workspace methods */
+type OnDragLeafFn = (this: unknown, e: DragEvent, leaf: unknown) => unknown;
+type GetDropLocationFn = (this: unknown, ...args: unknown[]) => unknown;
+
 /**
  * Install a runtime monkey-patch for Obsidian's internal drag handling,
  * using monkey-around for co-operative, removable patches.
@@ -44,10 +48,10 @@ export function installWorkspaceDragMonitor(
 	plugin: TaskProgressBarPlugin,
 ): void {
 	const unpatch = around(Workspace.prototype as any, {
-		onDragLeaf(old: Function | undefined) {
+		onDragLeaf(old: OnDragLeafFn | undefined) {
 			return dedupe(
 				KEY_ON_DRAG,
-				old as Function,
+				old as OnDragLeafFn,
 				function (this: any, e: DragEvent, leaf: any) {
 					const restricted = isRestrictedLeaf(leaf);
 					// Mark workspace as currently dragging a restricted leaf until drop/dragend
@@ -62,10 +66,9 @@ export function installWorkspaceDragMonitor(
 						console.debug("[Task Genius] onDragLeaf");
 					}
 					// Install one-shot cleanup on drop/dragend
-					const ws = this;
 					if (restricted) {
 						const cleanup = () => {
-							setRestrictState(ws, false);
+							setRestrictState(this, false);
 							window.removeEventListener(
 								"dragend",
 								cleanup,
@@ -81,10 +84,10 @@ export function installWorkspaceDragMonitor(
 			);
 		},
 
-		getDropLocation(old: Function | undefined) {
+		getDropLocation(old: GetDropLocationFn | undefined) {
 			return dedupe(
 				KEY_GET_DROP,
-				old as Function,
+				old as GetDropLocationFn,
 				function (this: any, ...args: any[]) {
 					const target = old && old.apply(this, args);
 

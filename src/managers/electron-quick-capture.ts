@@ -21,7 +21,7 @@ export class ElectronQuickCapture {
 		this.initializeElectron();
 	}
 
-	private getElectron(): any | null {
+	private getElectron(): any {
 		try {
 			const injected =
 				(window as any).electron;
