@@ -90,7 +90,12 @@ export class TaskProgressBarSettingTab extends PluginSettingTab {
 		const titleTextContainer = titleContainer.createDiv({
 			cls: "settings-entry-title-text",
 		});
-		titleTextContainer.createEl("h2", { text: "Task Genius" });
+		// Product title in the page header, not a settings section heading
+		titleTextContainer.createDiv({
+			cls: "settings-entry-title",
+			text: "Task Genius",
+			attr: { role: "heading", "aria-level": "2" },
+		});
 		titleTextContainer.createSpan({
 			cls: "settings-entry-version",
 			text: `v${this.plugin.manifest.version}`,
@@ -129,7 +134,7 @@ export class TaskProgressBarSettingTab extends PluginSettingTab {
 		const linksContainer = containerEl.createDiv({
 			cls: "settings-entry-links",
 		});
-		linksContainer.createEl("h3", { text: t("Quick Links") });
+		new Setting(linksContainer).setName(t("Quick Links")).setHeading();
 
 		const linksGrid = linksContainer.createDiv({
 			cls: "settings-entry-links-grid",
@@ -176,7 +181,7 @@ export class TaskProgressBarSettingTab extends PluginSettingTab {
 		const featuresContainer = containerEl.createDiv({
 			cls: "settings-entry-features",
 		});
-		featuresContainer.createEl("h3", { text: t("Features") });
+		new Setting(featuresContainer).setName(t("Features")).setHeading();
 
 		const features = [
 			{
