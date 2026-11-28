@@ -366,13 +366,31 @@ export class MarkdownTaskParser {
 		return [content, " "];
 	}
 
+	/**
+	 * The auto date manager used to write start dates as `🚀 YYYY-MM-DD`.
+	 * Read that form as the canonical `🛫` start date. Only a rocket that is
+	 * followed by a date is treated as metadata, so a decorative 🚀 stays text.
+	 */
+	private normalizeLegacyStartDateMarker(content: string): string {
+		if (
+			!content.includes("🚀") ||
+			!this.config.parseMetadata ||
+			this.config.emojiMapping["🛫"] !== "startDate" ||
+			(this.config.metadataParseMode !== MetadataParseMode.EmojiOnly &&
+				this.config.metadataParseMode !== MetadataParseMode.Both)
+		) {
+			return content;
+		}
+		return content.replace(/🚀(?=\s*\d{4}-\d{2}-\d{2})/g, "🛫");
+	}
+
 	private extractMetadataAndTagsInternal(
 		content: string,
 	): [string, Record<string, string>, string[]] {
 		const metadata: Record<string, string> = {};
 		const tags: string[] = [];
 		let cleanedContent = "";
-		let remaining = content;
+		let remaining = this.normalizeLegacyStartDateMarker(content);
 
 		let metadataIteration = 0;
 		while (metadataIteration < this.config.maxMetadataIterations) {

@@ -14,6 +14,13 @@ describe("Task Mark Cleanup", () => {
 			expect(clearAllMarks(input)).toBe(expected);
 		});
 
+		test("should remove the legacy 🚀 start date but keep a decorative rocket", () => {
+			expect(clearAllMarks("ACC legacy rocket start 🚀 2026-11-25")).toBe(
+				"ACC legacy rocket start",
+			);
+			expect(clearAllMarks("Launch 🚀 the app")).toBe("Launch 🚀 the app");
+		});
+
 		test("should remove letter priority marks", () => {
 			const input = "High priority task [#A]";
 			const expected = "High priority task";

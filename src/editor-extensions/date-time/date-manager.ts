@@ -396,6 +396,20 @@ function determineDateOperations(
 }
 
 /**
+ * Emoji markers and dataview field names used for each managed date.
+ * 🛫 is the canonical start-date marker (Tasks plugin convention); 🚀 is the
+ * legacy marker this extension used to write by default.
+ */
+const KNOWN_DATE_MARKERS: Record<
+	string,
+	{ emojis: string[]; dataviewField: string }
+> = {
+	completed: { emojis: ["✅"], dataviewField: "completion" },
+	start: { emojis: ["🛫", "🚀"], dataviewField: "start" },
+	cancelled: { emojis: ["❌"], dataviewField: "cancelled" },
+};
+
+/**
  * Checks if a specific date type already exists in the line
  * @param lineText The task line text
  * @param dateType The type of date to check for
@@ -407,24 +421,29 @@ function hasExistingDate(
 	dateType: string,
 	plugin: TaskProgressBarPlugin,
 ): boolean {
-	const useDataviewFormat =
-		plugin.settings.preferMetadataFormat === "dataview";
+	const knownMarkers = KNOWN_DATE_MARKERS[dateType];
+	if (!knownMarkers) return false;
 
-	if (useDataviewFormat) {
-		const fieldName = dateType === "start" ? "start" : dateType;
-		const pattern = new RegExp(
-			`\\[${fieldName}::\\s*\\d{4}-\\d{2}-\\d{2}(?:\\s+\\d{2}:\\d{2}(?::\\d{2})?)?\\]`,
-		);
-		return pattern.test(lineText);
-	} else {
-		const dateMarker = getDateMarker(dateType, plugin);
-		const pattern = new RegExp(
-			`${escapeRegex(
-				dateMarker,
-			)}\\s*\\d{4}-\\d{2}-\\d{2}(?:\\s+\\d{2}:\\d{2}(?::\\d{2})?)?`,
-		);
-		return pattern.test(lineText);
-	}
+	// Accept every form the plugin writes or reads for this date (configured
+	// marker, canonical/legacy emojis, dataview field) regardless of the
+	// preferred format, so an existing date is never added a second time.
+	const settings = plugin.settings.autoDateManager;
+	const configuredMarker =
+		dateType === "completed"
+			? settings?.completedDateMarker
+			: dateType === "start"
+				? settings?.startDateMarker
+				: settings?.cancelledDateMarker;
+	const emojiMarkers = new Set(knownMarkers.emojis);
+	if (configuredMarker) emojiMarkers.add(configuredMarker);
+
+	const datePattern =
+		"\\d{4}-\\d{2}-\\d{2}(?:\\s+\\d{2}:\\d{2}(?::\\d{2})?)?";
+	const emojiPattern = Array.from(emojiMarkers).map(escapeRegex).join("|");
+	const pattern = new RegExp(
+		`(?:${emojiPattern})\\s*${datePattern}|\\[${knownMarkers.dataviewField}::\\s*${datePattern}\\]`,
+	);
+	return pattern.test(lineText);
 }
 
 /**
@@ -767,7 +786,7 @@ function getDateMarker(
 			if (useDataviewFormat) {
 				return "[start::";
 			}
-			return settings.startDateMarker || "🚀";
+			return settings.startDateMarker || "🛫";
 		case "cancelled":
 			if (useDataviewFormat) {
 				return "[cancelled::";
