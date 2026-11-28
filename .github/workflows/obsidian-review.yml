@@ -1,0 +1,46 @@
+name: Obsidian review checks
+
+# Obsidian's official checks for the community directory: manifest, README,
+# license, build, and the review scanner's ESLint (eslint-plugin-obsidianmd)
+# and Stylelint rulesets. Findings the scanner reports as errors get a release
+# hidden from the directory, so run the same checks on every change.
+on:
+    push:
+        branches: [master]
+    pull_request:
+        branches: [master]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    validate:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+
+            # The build needs the calendar workspace package; the docs
+            # submodule is not needed.
+            - name: Checkout calendar submodule
+              run: git submodule update --init packages/calendar
+
+            # Version comes from "packageManager" in package.json (see ci.yml).
+            # pnpm-lock.yaml makes the action install with pnpm.
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: "24"
+
+            - name: Obsidian review checks
+              uses: obsidianmd/obsidian-workflows@v1
+              with:
+                  scanner-lint: true
+                  # Advisory for now: the existing scanner warnings would fail
+                  # the job. Switch to `strict: true` once they are cleared so
+                  # no new finding can land.
+                  strict: false
