@@ -36,6 +36,9 @@ export interface SortableTask
 	> {
 	id: string; // Use generated ID like line-${lineNumber} or keep parsed one? Let's keep parsed one.
 	lineNumber: number; // 0-based, relative to document start
+	// 0-based last line of the task including everything nested under it
+	// (child tasks and plain list items or notes)
+	endLine?: number;
 	indentation: number;
 	children: SortableTask[];
 	parent?: SortableTask;
@@ -167,7 +170,32 @@ export function parseTasksForSorting(
 		}
 	});
 
+	assignEndLines(tasks, lines, lineOffset);
+
 	return tasks; // Return top-level tasks found within the block
+}
+
+// A task owns every following line indented deeper than itself (child tasks,
+// nested list items, notes). Blank lines count only when nested content
+// follows them.
+function assignEndLines(
+	tasks: SortableTask[],
+	lines: string[],
+	lineOffset: number,
+): void {
+	for (const task of tasks) {
+		assignEndLines(task.children, lines, lineOffset);
+		let endLine = task.lineNumber;
+		for (let i = task.lineNumber - lineOffset + 1; i < lines.length; i++) {
+			if (lines[i].trim() === "") continue;
+			if (getIndentationLevel(lines[i]) <= task.indentation) break;
+			endLine = lineOffset + i;
+		}
+		for (const child of task.children) {
+			endLine = Math.max(endLine, child.endLine ?? child.lineNumber);
+		}
+		task.endLine = endLine;
+	}
 }
 
 // --- 3. Sorting Logic ---
@@ -596,10 +624,10 @@ export function findContinuousTaskBlocks(
 
 	// Recursively find the maximum line number of a task and all its children
 	function getMaxLineNumberWithChildren(task: SortableTask): number {
-		if (!task.children || task.children.length === 0)
-			return task.lineNumber;
+		const ownEndLine = task.endLine ?? task.lineNumber;
+		if (!task.children || task.children.length === 0) return ownEndLine;
 
-		let maxLine = task.lineNumber;
+		let maxLine = ownEndLine;
 		for (const child of task.children) {
 			const childMaxLine = getMaxLineNumberWithChildren(child);
 			maxLine = Math.max(maxLine, childMaxLine);
@@ -838,101 +866,58 @@ export function sortTasksInDocument(
 		);
 	}
 
-	// 3. Update the original blockTasks to reflect sorting results
-	// Clear the original blockTasks
-	blockTasks.length = 0;
-
-	// Merge all sorted blocks back into blockTasks
-	for (const block of taskBlocks) {
-		for (const task of block) {
-			blockTasks.push(task);
-		}
-	}
-
-	// 4. Rebuild text directly from sorted blockTasks
+	// 3. Rebuild the text. Every task moves together with all the lines nested
+	// under it, so the result is a reordering of the original lines.
 	const originalBlockLines = originalBlockText.split("\n");
 	const newBlockLines: string[] = [...originalBlockLines]; // Copy original lines
-	const processedLineIndices = new Set<number>(); // Track processed line indices
+	const pushOriginalLines = (out: string[], from: number, to: number) => {
+		for (let line = from; line <= to; line++) {
+			out.push(originalBlockLines[line - startLine]);
+		}
+	};
 
-	// Find indices of all task lines
-	const taskLineIndices = new Set<number>();
-	for (const task of blockTasks) {
-		// Convert to index relative to block
-		const relativeIndex = task.lineNumber - startLine;
-		if (relativeIndex >= 0 && relativeIndex < originalBlockLines.length) {
-			taskLineIndices.add(relativeIndex);
+	function addSortedTaskContent(task: SortableTask, out: string[]) {
+		const endLine = task.endLine ?? task.lineNumber;
+		const children = [...task.children].sort(
+			(a, b) => a.lineNumber - b.lineNumber,
+		);
+		// Child tasks can only be reordered when the nested lines are leading
+		// notes followed by the children's own lines back to back. Otherwise a
+		// plain list item sits between child tasks: keep them in place.
+		const canReorderChildren = children.every(
+			(child, i) =>
+				(child.endLine ?? child.lineNumber) + 1 ===
+				(i + 1 < children.length
+					? children[i + 1].lineNumber
+					: endLine + 1),
+		);
+		if (children.length === 0 || !canReorderChildren) {
+			pushOriginalLines(out, task.lineNumber, endLine);
+			return;
+		}
+		pushOriginalLines(out, task.lineNumber, children[0].lineNumber - 1);
+		for (const child of task.children) {
+			addSortedTaskContent(child, out);
 		}
 	}
 
-	// For each task block, find its starting position and sort tasks at that position
+	// Replace each block, starting at its first line, with its sorted tasks
 	for (const block of taskBlocks) {
-		// Find the minimum line number (relative to block)
-		let minRelativeLineIndex = Number.MAX_SAFE_INTEGER;
-		for (const task of block) {
-			const relativeIndex = task.lineNumber - startLine;
-			if (
-				relativeIndex >= 0 &&
-				relativeIndex < originalBlockLines.length &&
-				relativeIndex < minRelativeLineIndex
-			) {
-				minRelativeLineIndex = relativeIndex;
-			}
-		}
-
-		if (minRelativeLineIndex === Number.MAX_SAFE_INTEGER) {
-			continue; // Skip invalid blocks
-		}
-
-		// Collect all task line content in this block
+		const firstLine = Math.min(...block.map((task) => task.lineNumber));
 		const blockContent: string[] = [];
-
-		// Recursively add tasks and their subtasks
-		function addSortedTaskContent(task: SortableTask) {
-			blockContent.push(task.originalMarkdown);
-
-			// Mark this line as processed
-			const relativeIndex = task.lineNumber - startLine;
-			if (
-				relativeIndex >= 0 &&
-				relativeIndex < originalBlockLines.length
-			) {
-				processedLineIndices.add(relativeIndex);
-			}
-
-			// Process subtasks
-			if (task.children && task.children.length > 0) {
-				for (const child of task.children) {
-					addSortedTaskContent(child);
-				}
-			}
-		}
-
-		// Only process top-level tasks
 		for (const task of block) {
-			if (!task.parent) {
-				// Only process top-level tasks
-				addSortedTaskContent(task);
-			}
+			addSortedTaskContent(task, blockContent);
 		}
-
-		// Replace content at original position
-		let currentLine = minRelativeLineIndex;
-		for (const line of blockContent) {
-			newBlockLines[currentLine++] = line;
-		}
+		newBlockLines.splice(
+			firstLine - startLine,
+			blockContent.length,
+			...blockContent,
+		);
 	}
 
-	// Remove processed lines (replaced task lines)
-	const finalLines: string[] = [];
-	for (let i = 0; i < newBlockLines.length; i++) {
-		if (!taskLineIndices.has(i) || processedLineIndices.has(i)) {
-			finalLines.push(newBlockLines[i]);
-		}
-	}
+	const newBlockText = newBlockLines.join("\n");
 
-	const newBlockText = finalLines.join("\n");
-
-	// 5. Only return new text if the block actually changed
+	// 4. Only return new text if the block actually changed
 	if (originalBlockText === newBlockText) {
 		const noticeMsg = `Sort Tasks: Tasks are already sorted in the ${scopeMessage} (Lines ${
 			startLine + 1

@@ -262,4 +262,86 @@ Just regular text content`;
 		// Verify sort result
 		expect(result).toEqual(expectedContent);
 	});
+
+	describe("nested plain list items (#417)", () => {
+		const statusSortPlugin = () =>
+			createMockPlugin({
+				sortTasks: true,
+				sortCriteria: [{ field: "status", order: "asc" }],
+			});
+
+		it("moves nested ordered and unordered list items with their task", () => {
+			const originalContent = `- [x] Task A
+  - note a1
+
+  - note a2
+  - [ ] sub A
+- [ ] Task B
+  1. step b1
+  2. step b2`;
+
+			const result = sortTasksInDocument(
+				createMockEditorView(originalContent),
+				statusSortPlugin(),
+				true
+			);
+
+			expect(result).toEqual(`- [ ] Task B
+  1. step b1
+  2. step b2
+- [x] Task A
+  - note a1
+
+  - note a2
+  - [ ] sub A`);
+		});
+
+		it("sorts top-level tasks whose children are only plain list items", () => {
+			const originalContent = `- [x] Task A
+  - note a1
+- [ ] Task B
+  - note b1
+
+Paragraph after the list`;
+
+			const result = sortTasksInDocument(
+				createMockEditorView(originalContent),
+				statusSortPlugin(),
+				true
+			);
+
+			expect(result).toEqual(`- [ ] Task B
+  - note b1
+- [x] Task A
+  - note a1
+
+Paragraph after the list`);
+		});
+
+		it("keeps child tasks in place when a plain list item sits between them", () => {
+			const originalContent = `- [x] Parent A
+  - [x] Child done
+    - detail of done
+  - [ ] Child open
+- [ ] Parent B
+  - [x] Child b1
+  - plain note
+  - [ ] Child b2`;
+
+			const result = sortTasksInDocument(
+				createMockEditorView(originalContent),
+				statusSortPlugin(),
+				true
+			);
+
+			expect(result).toEqual(`- [ ] Parent B
+  - [x] Child b1
+  - plain note
+  - [ ] Child b2
+- [x] Parent A
+  - [ ] Child open
+  - [x] Child done
+    - detail of done`);
+		});
+	});
 });
