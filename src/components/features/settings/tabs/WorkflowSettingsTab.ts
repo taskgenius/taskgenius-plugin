@@ -53,14 +53,14 @@ export function renderWorkflowSettingsTab(
 		});
 
 	if (settingTab.plugin.settings.workflow.autoAddTimestamp) {
-		const fragment = document.createDocumentFragment();
-		fragment.createEl("span", {
+		const fragment = createFragment();
+		fragment.createSpan({
 			text: t("Timestamp format:"),
 		});
-		fragment.createEl("span", {
+		fragment.createSpan({
 			text: "   ",
 		});
-		const span = fragment.createEl("span");
+		const span = fragment.createSpan();
 		new Setting(containerEl)
 			.setName(t("Timestamp format"))
 			.setDesc(fragment)
@@ -128,20 +128,20 @@ export function renderWorkflowSettingsTab(
 			});
 
 		if (settingTab.plugin.settings.workflow.calculateSpentTime) {
-			const fragment = document.createDocumentFragment();
-			fragment.createEl("span", {
+			const fragment = createFragment();
+			fragment.createSpan({
 				text: t("Format for spent time:"),
 			});
-			fragment.createEl("span", {
+			fragment.createSpan({
 				text: "   ",
 			});
-			const span = fragment.createEl("span", {
+			const span = fragment.createSpan({
 				text: "HH:mm:ss",
 			});
-			fragment.createEl("span", {
+			fragment.createSpan({
 				text: ".   ",
 			});
-			fragment.createEl("span", {
+			fragment.createSpan({
 				text: t("Calculate spent time when move to next stage."),
 			});
 			new Setting(containerEl)
@@ -245,7 +245,7 @@ export function renderWorkflowSettingsTab(
 		const workflows = settingTab.plugin.settings.workflow.definitions;
 
 		if (workflows.length === 0) {
-			workflowContainer.createEl("div", {
+			workflowContainer.createDiv({
 				cls: "no-workflows-message",
 				text: t(
 					"No workflow definitions created yet. Click 'Add New Workflow' to create one."

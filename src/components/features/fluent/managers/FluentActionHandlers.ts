@@ -307,8 +307,7 @@ export class FluentActionHandlers extends Component {
 							submenu.addItem((subItem) => {
 								const priorityIndicator =
 									cycle.priority === 0 ? "★ " : "";
-								subItem.titleEl.createEl(
-									"span",
+								subItem.titleEl.createSpan(
 									{
 										cls: "status-option-checkbox",
 									},
@@ -320,7 +319,7 @@ export class FluentActionHandlers extends Component {
 										);
 									}
 								);
-								subItem.titleEl.createEl("span", {
+								subItem.titleEl.createSpan({
 									cls: "status-option",
 									text: `${priorityIndicator}${cycle.name}: → ${nextStatusResult.statusName}`,
 								});
@@ -356,8 +355,7 @@ export class FluentActionHandlers extends Component {
 					}
 
 					submenu.addItem((subItem) => {
-						subItem.titleEl.createEl(
-							"span",
+						subItem.titleEl.createSpan(
 							{
 								cls: "status-option-checkbox",
 							},
@@ -365,7 +363,7 @@ export class FluentActionHandlers extends Component {
 								createTaskCheckbox(mark, task, el);
 							}
 						);
-						subItem.titleEl.createEl("span", {
+						subItem.titleEl.createSpan({
 							cls: "status-option",
 							text: statusName,
 						});
@@ -381,8 +379,7 @@ export class FluentActionHandlers extends Component {
 				// Create menu items from unique statuses (note: getAllStatusMarks returns mark -> status)
 				for (const [mark, status] of uniqueStatuses) {
 					submenu.addItem((subItem) => {
-						subItem.titleEl.createEl(
-							"span",
+						subItem.titleEl.createSpan(
 							{
 								cls: "status-option-checkbox",
 							},
@@ -390,7 +387,7 @@ export class FluentActionHandlers extends Component {
 								createTaskCheckbox(mark, task, el);
 							}
 						);
-						subItem.titleEl.createEl("span", {
+						subItem.titleEl.createSpan({
 							cls: "status-option",
 							text: status,
 						});

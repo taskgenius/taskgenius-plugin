@@ -83,7 +83,7 @@ export class TaskListRendererComponent extends Component {
 	}
 
 	private renderListView(tasks: Task[]) {
-		const fragment = document.createDocumentFragment();
+		const fragment = createFragment();
 		tasks.forEach((task) => {
 			const taskComponent = new TaskListItemComponent(
 				task,
@@ -142,7 +142,7 @@ export class TaskListRendererComponent extends Component {
 		sectionTasks: Task[],
 		allTasksMap: Map<string, Task>,
 	) {
-		const fragment = document.createDocumentFragment();
+		const fragment = createFragment();
 		const sectionTaskIds = new Set(sectionTasks.map((t) => t.id)); // IDs of tasks belonging to this section
 
 		// --- Determine Root Tasks for Rendering ---

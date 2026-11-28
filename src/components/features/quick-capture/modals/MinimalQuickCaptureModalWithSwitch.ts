@@ -154,7 +154,7 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 			});
 
 			// Create contenteditable element for target file path
-			this.targetFileEl = this.targetIndicator.createEl("div", {
+			this.targetFileEl = this.targetIndicator.createDiv({
 				cls: "quick-capture-target",
 				attr: {
 					contenteditable: "true",

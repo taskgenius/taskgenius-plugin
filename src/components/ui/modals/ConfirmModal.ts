@@ -37,7 +37,7 @@ export class ConfirmModal extends Modal {
 			this.contentEl.setText(this.params.message);
 		}
 
-		const buttonsContainer = this.contentEl.createEl("div", {
+		const buttonsContainer = this.contentEl.createDiv({
 			cls: "confirm-modal-buttons",
 		});
 

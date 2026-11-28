@@ -881,7 +881,7 @@ export class SettingsModal extends Modal {
 			}
 
 			// Create temporary container
-			const tabContainer = document.createElement("div");
+			const tabContainer = createDiv();
 
 			// Render tab content to extract settings
 			try {

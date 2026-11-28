@@ -63,11 +63,11 @@ export class OnboardingLayout extends Component {
 		this.createFooterButtons();
 
 		// Shadow element
-		this.container.createEl("div", {
+		this.container.createDiv({
 			cls: "onboarding-shadow",
 		});
 
-		this.container.createEl("div", {
+		this.container.createDiv({
 			cls: "tg-noise-layer",
 		});
 	}

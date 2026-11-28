@@ -696,7 +696,7 @@ export class DesktopIntegrationManager extends Component {
 		}
 		if (this.statusBarItem) {
 			this.statusBarItem.empty();
-			const btn = this.statusBarItem.createEl("span", {
+			const btn = this.statusBarItem.createSpan({
 				cls: "task-genius-tray",
 			});
 			btn.textContent =

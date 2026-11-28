@@ -58,7 +58,7 @@ export class ProjectPopover extends Component {
 	}
 
 	private createPopover() {
-		this.popoverEl = createEl("div");
+		this.popoverEl = createDiv();
 		this.popoverEl.addClass("fluent-project-popover-container");
 		document.body.appendChild(this.popoverEl);
 
@@ -344,7 +344,7 @@ export class EditProjectPopover extends Component {
 	}
 
 	private createPopover() {
-		this.popoverEl = createEl("div");
+		this.popoverEl = createDiv();
 		this.popoverEl.addClass("fluent-project-popover-container");
 		document.body.appendChild(this.popoverEl);
 

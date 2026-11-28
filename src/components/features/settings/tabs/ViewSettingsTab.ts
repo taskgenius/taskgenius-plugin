@@ -391,8 +391,8 @@ export function renderViewSettingsTab(
 
 			// View info
 			const infoEl = viewEl.createDiv({ cls: "view-item-info" });
-			infoEl.createEl("div", { cls: "view-item-name", text: view.name });
-			infoEl.createEl("div", {
+			infoEl.createDiv({ cls: "view-item-name", text: view.name });
+			infoEl.createDiv({
 				cls: "view-item-type",
 				text: `[${view.type}]`,
 			});

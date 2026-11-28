@@ -200,14 +200,13 @@ export class WorkflowDefinitionModal extends Modal {
 						stage.subStages &&
 						stage.subStages.length > 0
 					) {
-						const subStagesList = stageItem.createEl("div", {
+						const subStagesList = stageItem.createDiv({
 							cls: "workflow-substages-list",
 						});
 
 						stage.subStages.forEach(
 							(subStage: any, index: number) => {
-								const subStageItem = subStagesList.createEl(
-									"div",
+								const subStageItem = subStagesList.createDiv(
 									{
 										cls: "substage-item",
 									}

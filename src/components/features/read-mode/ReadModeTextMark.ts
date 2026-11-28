@@ -77,18 +77,18 @@ class TaskTextMark extends Component {
 
 		if (this.plugin.settings.enableCustomTaskMarks) {
 			// Create container for custom task mark
-			this.markContainerEl = createEl("span", {
+			this.markContainerEl = createSpan({
 				cls: "task-state-container",
 				attr: { "data-task-state": this.currentMark },
 			});
 
 			// Create bullet element
-			this.bulletEl = this.markContainerEl.createEl("span", {
+			this.bulletEl = this.markContainerEl.createSpan({
 				cls: "task-fake-bullet",
 			});
 
 			// Create custom mark element
-			this.markEl = this.markContainerEl.createEl("span", {
+			this.markEl = this.markContainerEl.createSpan({
 				cls: "task-state",
 				attr: { "data-task-state": this.currentMark },
 			});

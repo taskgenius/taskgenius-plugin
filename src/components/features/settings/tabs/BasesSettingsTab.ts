@@ -16,13 +16,13 @@ export function renderBasesSettingsTab(settingTab: TaskProgressBarSettingTab,
 		.setHeading();
 
 	const descFragment = new DocumentFragment();
-	descFragment.createEl("span", {
+	descFragment.createSpan({
 		text: t(
 			"Enable Base View functionality. This feature provides enhanced view management capabilities but may be affected by future Obsidian API changes. You may need to restart Obsidian to see the changes."
 		),
 	});
 
-	descFragment.createEl("div", {
+	descFragment.createDiv({
 		text: t(
 			"You need to close all bases view if you already create task view in them and remove unused view via edit them manually when disable this feature."
 		),

@@ -28,6 +28,12 @@ function installDomHelpers() {
 	proto.createEl = function (tag: string, o?: any) {
 		return create.call(this, tag, o);
 	};
+	proto.createDiv = function (o?: any) {
+		return create.call(this, "div", o);
+	};
+	proto.createSpan = function (o?: any) {
+		return create.call(this, "span", o);
+	};
 	proto.empty = function () {
 		this.innerHTML = "";
 	};
@@ -42,6 +48,7 @@ function installDomHelpers() {
 	};
 	(global as any).createEl = (tag: string, o?: any) =>
 		create.call(null, tag, o);
+	(global as any).createDiv = (o?: any) => create.call(null, "div", o);
 }
 
 describe("FilterDropdown in a pop-out window (#372)", () => {

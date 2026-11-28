@@ -629,7 +629,7 @@ export class TaskTreeItemComponent extends Component {
 			| "created",
 		dateValue: number
 	) {
-		const dateEl = metadataEl.createEl("div", {
+		const dateEl = metadataEl.createDiv({
 			cls: ["task-date", `task-${type}-date`],
 		});
 
@@ -734,7 +734,7 @@ export class TaskTreeItemComponent extends Component {
 
 		if (!projectName) return;
 
-		const projectEl = metadataEl.createEl("div", {
+		const projectEl = metadataEl.createDiv({
 			cls: "task-project",
 		});
 
@@ -765,7 +765,7 @@ export class TaskTreeItemComponent extends Component {
 	}
 
 	private renderTagsMetadata(metadataEl: HTMLElement) {
-		const tagsContainer = metadataEl.createEl("div", {
+		const tagsContainer = metadataEl.createDiv({
 			cls: "task-tags-container",
 		});
 
@@ -776,7 +776,7 @@ export class TaskTreeItemComponent extends Component {
 		this.task.metadata.tags
 			.filter((tag) => !tag.startsWith(`#${projectPrefix}`))
 			.forEach((tag) => {
-				const tagEl = tagsContainer.createEl("span", {
+				const tagEl = tagsContainer.createSpan({
 					cls: "task-tag",
 					text: tag.startsWith("#") ? tag : `#${tag}`,
 				});
@@ -801,7 +801,7 @@ export class TaskTreeItemComponent extends Component {
 	}
 
 	private renderRecurrenceMetadata(metadataEl: HTMLElement) {
-		const recurrenceEl = metadataEl.createEl("div", {
+		const recurrenceEl = metadataEl.createDiv({
 			cls: "task-date task-recurrence",
 		});
 		recurrenceEl.textContent = this.task.metadata.recurrence || "";
@@ -823,7 +823,7 @@ export class TaskTreeItemComponent extends Component {
 	}
 
 	private renderOnCompletionMetadata(metadataEl: HTMLElement) {
-		const onCompletionEl = metadataEl.createEl("div", {
+		const onCompletionEl = metadataEl.createDiv({
 			cls: "task-oncompletion",
 		});
 		onCompletionEl.textContent = `🏁 ${this.task.metadata.onCompletion}`;
@@ -845,7 +845,7 @@ export class TaskTreeItemComponent extends Component {
 	}
 
 	private renderDependsOnMetadata(metadataEl: HTMLElement) {
-		const dependsOnEl = metadataEl.createEl("div", {
+		const dependsOnEl = metadataEl.createDiv({
 			cls: "task-dependson",
 		});
 		dependsOnEl.textContent = `⛔ ${this.task.metadata.dependsOn?.join(
@@ -869,7 +869,7 @@ export class TaskTreeItemComponent extends Component {
 	}
 
 	private renderIdMetadata(metadataEl: HTMLElement) {
-		const idEl = metadataEl.createEl("div", {
+		const idEl = metadataEl.createDiv({
 			cls: "task-id",
 		});
 		idEl.textContent = `🆔 ${this.task.metadata.id}`;

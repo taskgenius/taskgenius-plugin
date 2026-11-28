@@ -161,7 +161,7 @@ const gutterView = ViewPlugin.fromClass(
 
 		constructor(readonly view: EditorView) {
 			this.prevViewport = view.viewport;
-			this.dom = document.createElement("div");
+			this.dom = createDiv();
 			this.dom.className = "cm-gutters task-gutter";
 			this.dom.setAttribute("aria-hidden", "true");
 			this.dom.style.minHeight =
@@ -408,7 +408,7 @@ class SingleGutterView {
 		public view: EditorView,
 		public config: Required<GutterConfig>
 	) {
-		this.dom = document.createElement("div");
+		this.dom = createDiv();
 		this.dom.className =
 			"cm-gutter" + (this.config.class ? " " + this.config.class : "");
 		for (const prop in config.domEventHandlers) {
@@ -476,7 +476,7 @@ class GutterElement {
 		above: number,
 		markers: readonly GutterMarker[]
 	) {
-		this.dom = document.createElement("div");
+		this.dom = createDiv();
 		this.dom.className = "cm-gutterElement";
 		this.update(view, height, above, markers);
 	}

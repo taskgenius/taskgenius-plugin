@@ -400,7 +400,7 @@ export class MarkdownRendererComponent extends Component {
 		// Create block elements for each content block
 		for (let i = 0; i < blocks.length; i++) {
 			const contentId = `content-${Date.now()}-${i}`;
-			const blockEl = this.container.createEl("div", {
+			const blockEl = this.container.createDiv({
 				cls: ["markdown-block", "markdown-renderer"],
 			});
 			blockEl.dataset.contentId = contentId;
@@ -515,7 +515,7 @@ export class MarkdownRendererComponent extends Component {
 	 */
 	public addBlock(markdown: string): string {
 		const contentId = `content-${Date.now()}-${this.blockElements.size}`;
-		const blockEl = this.container.createEl("div", {
+		const blockEl = this.container.createDiv({
 			cls: "markdown-block",
 		});
 		blockEl.dataset.contentId = contentId;

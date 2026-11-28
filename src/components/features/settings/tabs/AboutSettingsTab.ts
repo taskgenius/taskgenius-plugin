@@ -83,9 +83,8 @@ export function renderAboutSettingsTab(
 			});
 		});
 
-	const descFragment = document.createDocumentFragment();
-	descFragment.createEl(
-		"span",
+	const descFragment = createFragment();
+	descFragment.createSpan(
 		{
 			cls: "tg-icons-desc",
 		},

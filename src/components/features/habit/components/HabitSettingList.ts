@@ -86,13 +86,13 @@ export class HabitList {
 			setIcon(iconEl, habit.icon || "circle-check");
 
 			const infoEl = habitItem.createDiv({ cls: "habit-item-info" });
-			infoEl.createEl("div", {
+			infoEl.createDiv({
 				cls: "habit-item-name",
 				text: habit.name,
 			});
 
 			if (habit.description) {
-				infoEl.createEl("div", {
+				infoEl.createDiv({
 					cls: "habit-item-description",
 					text: habit.description,
 				});
@@ -105,7 +105,7 @@ export class HabitList {
 				scheduled: t("Scheduled habit"),
 			};
 
-			const typeEl = infoEl.createEl("div", {
+			const typeEl = infoEl.createDiv({
 				cls: "habit-item-type",
 				text: typeLabels[habit.type] || habit.type,
 			});

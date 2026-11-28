@@ -277,18 +277,18 @@ function createQuickCapturePanel(view: EditorView): Panel {
 	}
 
 	// Create header with title and target selection
-	const headerContainer = dom.createEl("div", {
+	const headerContainer = dom.createDiv({
 		cls: "quick-capture-header-container",
 	});
 
 	// "Capture to" label
-	headerContainer.createEl("span", {
+	headerContainer.createSpan({
 		cls: "quick-capture-title",
 		text: t("Capture to"),
 	});
 
 	// Create the target file element (always editable)
-	const targetFileEl = headerContainer.createEl("div", {
+	const targetFileEl = headerContainer.createDiv({
 		cls: "quick-capture-target",
 		attr: {
 			contenteditable: "true",
@@ -323,7 +323,7 @@ function createQuickCapturePanel(view: EditorView): Panel {
 	// Handle Enter key to confirm edit (will set up after editor is created)
 
 	// Quick action buttons container - add directly to header
-	const quickActionsContainer = headerContainer.createEl("div", {
+	const quickActionsContainer = headerContainer.createDiv({
 		cls: "quick-capture-actions",
 	});
 
@@ -360,7 +360,7 @@ function createQuickCapturePanel(view: EditorView): Panel {
 		}
 	};
 
-	const editorDiv = dom.createEl("div", {
+	const editorDiv = dom.createDiv({
 		cls: "quick-capture-editor",
 	});
 
@@ -488,7 +488,7 @@ function createQuickCapturePanel(view: EditorView): Panel {
 	}, 10); // Small delay to ensure the DOM is ready
 
 	// Button container for actions
-	const buttonContainer = dom.createEl("div", {
+	const buttonContainer = dom.createDiv({
 		cls: "quick-capture-buttons",
 	});
 

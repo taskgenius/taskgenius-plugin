@@ -20,7 +20,7 @@ export class Badge {
 	): HTMLElement {
 		const { variant = "default", className = "" } = options;
 
-		const badge = container.createEl("span", {
+		const badge = container.createSpan({
 			text,
 			cls: `onboarding-badge onboarding-badge-${variant} ${className}`,
 		});

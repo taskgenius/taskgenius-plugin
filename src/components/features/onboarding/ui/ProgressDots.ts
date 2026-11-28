@@ -49,7 +49,7 @@ export class ProgressDots {
 
 			// Add label if provided
 			if (showLabels && this.labels && this.labels[i]) {
-				dotWrapper.createEl("span", {
+				dotWrapper.createSpan({
 					text: this.labels[i],
 					cls: `${dotClass}-label`,
 				});

@@ -470,13 +470,13 @@ export function renderIndexSettingsTab(
 			});
 
 		if (settingTab.plugin.settings.useDailyNotePathAsDate) {
-			const descFragment = document.createDocumentFragment();
-			descFragment.createEl("div", {
+			const descFragment = createFragment();
+			descFragment.createDiv({
 				text: t(
 					"Task Genius will use moment.js and also this format to parse the daily note path.",
 				),
 			});
-			descFragment.createEl("div", {
+			descFragment.createDiv({
 				text: t(
 					"You need to set `yyyy` instead of `YYYY` in the format string. And `dd` instead of `DD`.",
 				),

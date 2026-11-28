@@ -65,9 +65,9 @@ export class FileSelectionModal extends FuzzySuggestModal<TFile | string> {
 	renderSuggestion(item: FuzzyMatch<TFile | string>, el: HTMLElement): void {
 		const match = item.item;
 		if (typeof match === "string") {
-			el.createEl("div", { text: `${t("Create new file:")} ${match}` });
+			el.createDiv({ text: `${t("Create new file:")} ${match}` });
 		} else {
-			el.createEl("div", { text: match.path });
+			el.createDiv({ text: match.path });
 		}
 	}
 
@@ -342,7 +342,7 @@ export class BlockSelectionModal extends SuggestModal<{
 		el: HTMLElement
 	) {
 		const indent = "  ".repeat(block.level);
-		el.createEl("div", { text: `${indent}${block.text}` });
+		el.createDiv({ text: `${indent}${block.text}` });
 	}
 
 	onChooseSuggestion(

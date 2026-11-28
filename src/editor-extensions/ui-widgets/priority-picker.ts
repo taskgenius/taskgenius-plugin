@@ -194,7 +194,7 @@ class PriorityWidget extends WidgetType {
 
 	toDOM(): HTMLElement {
 		try {
-			const wrapper = createEl("span", {
+			const wrapper = createSpan({
 				cls: "priority-widget",
 				attr: {
 					"aria-label": t("Task Priority"),
@@ -205,7 +205,7 @@ class PriorityWidget extends WidgetType {
 
 			if (this.mode === "letter") {
 				// Create spans for letter format priority [#A]
-				const leftBracket = document.createElement("span");
+				const leftBracket = createSpan();
 				leftBracket.classList.add(
 					"cm-formatting",
 					"cm-formatting-link",
@@ -216,7 +216,7 @@ class PriorityWidget extends WidgetType {
 				leftBracket.setAttribute("spellcheck", "false");
 				leftBracket.textContent = "[";
 
-				prioritySpan = document.createElement("span");
+				prioritySpan = createSpan();
 				prioritySpan.classList.add(
 					"cm-hmd-barelink",
 					"cm-link",
@@ -224,7 +224,7 @@ class PriorityWidget extends WidgetType {
 				);
 				prioritySpan.textContent = this.currentPriority.slice(1, -1); // Remove brackets
 
-				const rightBracket = document.createElement("span");
+				const rightBracket = createSpan();
 				rightBracket.classList.add(
 					"cm-formatting",
 					"cm-formatting-link",
@@ -239,12 +239,12 @@ class PriorityWidget extends WidgetType {
 				wrapper.appendChild(prioritySpan);
 				wrapper.appendChild(rightBracket);
 			} else if (this.mode === "dataview") {
-				prioritySpan = document.createElement("span");
+				prioritySpan = createSpan();
 				prioritySpan.classList.add("task-priority-dataview");
 				prioritySpan.textContent = this.currentPriority;
 				wrapper.appendChild(prioritySpan);
 			} else {
-				prioritySpan = document.createElement("span");
+				prioritySpan = createSpan();
 				prioritySpan.classList.add("task-priority");
 				prioritySpan.textContent = this.currentPriority;
 				wrapper.appendChild(prioritySpan);
@@ -261,7 +261,7 @@ class PriorityWidget extends WidgetType {
 		} catch (error) {
 			console.error("Error creating priority widget DOM:", error);
 			// Return a fallback element to prevent crashes
-			const fallback = createEl("span", {
+			const fallback = createSpan({
 				cls: "priority-widget-error",
 				text: this.currentPriority,
 			});

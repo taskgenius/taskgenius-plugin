@@ -57,7 +57,7 @@ class WorkflowStageWidget extends WidgetType {
 	}
 
 	toDOM(): HTMLElement {
-		const span = document.createElement("span");
+		const span = createSpan();
 		span.className = "cm-workflow-stage-indicator";
 
 		// Get stage icon and type

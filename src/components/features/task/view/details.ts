@@ -176,8 +176,7 @@ export class TaskDetailsComponent extends Component {
 			Platform.isPhone ||
 			this.contentContainerEl.closest(".tg-fluent-container")
 		) {
-			headerEl.createEl(
-				"div",
+			headerEl.createDiv(
 				{
 					cls: "details-close-btn",
 				},
@@ -398,11 +397,11 @@ export class TaskDetailsComponent extends Component {
 					indicatorIcon = "🔗";
 			}
 
-			indicator.createEl("span", {
+			indicator.createSpan({
 				cls: "indicator-icon",
 				text: indicatorIcon,
 			});
-			indicator.createEl("span", {
+			indicator.createSpan({
 				cls: "indicator-text",
 				text: indicatorText,
 			});

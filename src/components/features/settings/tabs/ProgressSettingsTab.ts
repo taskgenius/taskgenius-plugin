@@ -324,22 +324,22 @@ function displayNumberToProgressbar(
 
 	// Show custom format setting only when custom format is selected
 	if (settingTab.plugin.settings.displayMode === "custom") {
-		const fragment = document.createDocumentFragment();
-		fragment.createEl("div", {
+		const fragment = createFragment();
+		fragment.createDiv({
 			cls: "custom-format-placeholder-info",
 			text: t(
 				"Use placeholders like {{COMPLETED}}, {{TOTAL}}, {{PERCENT}}, etc."
 			),
 		});
 
-		fragment.createEl("div", {
+		fragment.createDiv({
 			cls: "custom-format-placeholder-info",
 			text: t(
 				"Available placeholders: {{COMPLETED}}, {{TOTAL}}, {{IN_PROGRESS}}, {{ABANDONED}}, {{PLANNED}}, {{NOT_STARTED}}, {{PERCENT}}, {{COMPLETED_SYMBOL}}, {{IN_PROGRESS_SYMBOL}}, {{ABANDONED_SYMBOL}}, {{PLANNED_SYMBOL}}"
 			),
 		});
 
-		fragment.createEl("div", {
+		fragment.createDiv({
 			cls: "custom-format-placeholder-info",
 			text: t(
 				"Support expression in format, like using data.percentages to get the percentage of completed tasks. And using math or even repeat functions to get the result."
@@ -369,8 +369,7 @@ function displayNumberToProgressbar(
 				"[{{COMPLETED}}/{{TOTAL}}]"
 		);
 
-		const textarea = containerEl.createEl(
-			"div",
+		const textarea = containerEl.createDiv(
 			{
 				cls: "custom-format-textarea-container",
 			},
@@ -403,7 +402,7 @@ function displayNumberToProgressbar(
 			.setDesc(t("Examples of advanced formats using expressions"))
 			.setHeading();
 
-		const exampleContainer = containerEl.createEl("div", {
+		const exampleContainer = containerEl.createDiv({
 			cls: "expression-examples",
 		});
 
@@ -427,11 +426,11 @@ function displayNumberToProgressbar(
 		];
 
 		examples.forEach((example) => {
-			const exampleItem = exampleContainer.createEl("div", {
+			const exampleItem = exampleContainer.createDiv({
 				cls: "expression-example-item",
 			});
 
-			exampleItem.createEl("div", {
+			exampleItem.createDiv({
 				cls: "expression-example-name",
 				text: example.name,
 			});
@@ -442,7 +441,7 @@ function displayNumberToProgressbar(
 			});
 
 			// 添加预览效果
-			const previewEl = exampleItem.createEl("div", {
+			const previewEl = exampleItem.createDiv({
 				cls: "expression-example-preview",
 			});
 

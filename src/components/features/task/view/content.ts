@@ -1013,7 +1013,7 @@ export class ContentComponent extends Component {
 				return;
 			}
 
-			const renderTarget = document.createDocumentFragment();
+			const renderTarget = createFragment();
 
 			if (this.isTreeView) {
 				const taskMap = new Map<string, Task>();
@@ -1156,7 +1156,7 @@ export class ContentComponent extends Component {
 	private loadTaskBatch(
 		target: DocumentFragment | HTMLElement = this.taskListEl,
 	): number {
-		const fragment = document.createDocumentFragment();
+		const fragment = createFragment();
 		const countToLoad = this.taskPageSize;
 		const start = this.nextTaskIndex;
 		const end = Math.min(start + countToLoad, this.filteredTasks.length);
@@ -1203,7 +1203,7 @@ export class ContentComponent extends Component {
 		taskMap: Map<string, Task>,
 		target: DocumentFragment | HTMLElement = this.taskListEl,
 	): number {
-		const fragment = document.createDocumentFragment();
+		const fragment = createFragment();
 		const countToLoad = this.taskPageSize;
 		const start = this.nextRootTaskIndex;
 		const end = Math.min(start + countToLoad, this.rootTasks.length);

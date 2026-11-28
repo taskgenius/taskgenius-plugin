@@ -178,7 +178,7 @@ export class KanbanCardComponent extends Component {
 	}
 
 	private renderDueDate() {
-		const dueEl = this.metadataEl.createEl("div", {
+		const dueEl = this.metadataEl.createDiv({
 			cls: ["task-date", "task-due-date"],
 		});
 		const metadata = this.task.metadata || {};
@@ -211,7 +211,7 @@ export class KanbanCardComponent extends Component {
 	}
 
 	private renderCompletionDate() {
-		const completedEl = this.metadataEl.createEl("div", {
+		const completedEl = this.metadataEl.createDiv({
 			cls: ["task-date", "task-done-date"],
 		});
 		const metadata = this.task.metadata || {};
@@ -230,7 +230,7 @@ export class KanbanCardComponent extends Component {
 		const effectiveProject = getEffectiveProject(this.task);
 		if (!effectiveProject) return;
 
-		const projectEl = this.metadataEl.createEl("div", {
+		const projectEl = this.metadataEl.createDiv({
 			cls: ["task-project", "clickable-metadata"],
 		});
 
@@ -256,7 +256,7 @@ export class KanbanCardComponent extends Component {
 	}
 
 	private renderTags() {
-		const tagsContainer = this.metadataEl.createEl("div", {
+		const tagsContainer = this.metadataEl.createDiv({
 			cls: "task-tags-container",
 		});
 		const metadata = this.task.metadata || {};
@@ -266,7 +266,7 @@ export class KanbanCardComponent extends Component {
 				return;
 			}
 
-			const tagEl = tagsContainer.createEl("span", {
+			const tagEl = tagsContainer.createSpan({
 				cls: ["task-tag", "clickable-metadata"],
 				text: tag.startsWith("#") ? tag : `#${tag}`,
 			});

@@ -54,14 +54,14 @@ export class Alert {
 
 		// Title (optional)
 		if (title) {
-			content.createEl("div", {
+			content.createDiv({
 				text: title,
 				cls: "onboarding-alert-title",
 			});
 		}
 
 		// Message
-		content.createEl("div", {
+		content.createDiv({
 			text: message,
 			cls: "onboarding-alert-message",
 		});

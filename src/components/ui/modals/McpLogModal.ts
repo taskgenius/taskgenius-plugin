@@ -182,7 +182,7 @@ export class McpLogModal extends Modal {
 				const argsSection = detailsEl.createDiv({
 					cls: "mcp-log-section",
 				});
-				argsSection.createEl("div", {
+				argsSection.createDiv({
 					cls: "mcp-log-section-title",
 					text: "Arguments:",
 				});
@@ -197,7 +197,7 @@ export class McpLogModal extends Modal {
 				const errorSection = detailsEl.createDiv({
 					cls: "mcp-log-section",
 				});
-				errorSection.createEl("div", {
+				errorSection.createDiv({
 					cls: "mcp-log-section-title mcp-log-error-title",
 					text: "Error:",
 				});
@@ -209,13 +209,13 @@ export class McpLogModal extends Modal {
 				const resultSection = detailsEl.createDiv({
 					cls: "mcp-log-section",
 				});
-				const resultTitle = resultSection.createEl("div", {
+				const resultTitle = resultSection.createDiv({
 					cls: "mcp-log-section-title",
 					text: "Result:",
 				});
 
 				if (log.truncated) {
-					resultTitle.createEl("span", {
+					resultTitle.createSpan({
 						cls: "mcp-log-truncated-badge",
 						text: " (truncated)",
 					});

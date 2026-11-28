@@ -73,7 +73,7 @@ class DatePickerWidget extends WidgetType {
 
 	toDOM(): HTMLElement {
 		try {
-			const wrapper = createEl("span", {
+			const wrapper = createSpan({
 				cls: "date-picker-widget",
 				attr: {
 					"aria-label": "Task Date",
@@ -98,7 +98,7 @@ class DatePickerWidget extends WidgetType {
 		} catch (error) {
 			console.error("Error creating date picker widget DOM:", error);
 			// Return a fallback element to prevent crashes
-			const fallback = createEl("span", {
+			const fallback = createSpan({
 				cls: "date-picker-widget-error",
 				text: this.match.fullMatch,
 			});

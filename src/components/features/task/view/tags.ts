@@ -168,8 +168,7 @@ export class TagsComponent extends Component {
 
 		// Add sidebar toggle button for mobile
 		if (Platform.isPhone) {
-			taskHeaderEl.createEl(
-				"div",
+			taskHeaderEl.createDiv(
 				{
 					cls: "tags-sidebar-toggle",
 				},

@@ -223,7 +223,7 @@ export class TaskCreationGuide {
 		feedbackEl.empty();
 
 		if (!input) {
-			feedbackEl.createEl("div", {
+			feedbackEl.createDiv({
 				text: t("Please enter a task to validate"),
 				cls: "validation-message validation-warning",
 			});
@@ -234,7 +234,7 @@ export class TaskCreationGuide {
 		const isValidTask = /^-\s*\[.\]\s*.+/.test(input);
 
 		if (!isValidTask) {
-			feedbackEl.createEl("div", {
+			feedbackEl.createDiv({
 				text: t(
 					"This doesn't look like a valid task. Tasks should start with '- [ ]'",
 				),
@@ -249,7 +249,7 @@ export class TaskCreationGuide {
 		const hasProjectTag = /#[\w\/]+/.test(input);
 		const hasContext = /@[\w]+/.test(input);
 
-		const successMessage = feedbackEl.createEl("div", {
+		const successMessage = feedbackEl.createDiv({
 			cls: "validation-message validation-success",
 		});
 		const checkIcon = successMessage.createSpan();
@@ -264,7 +264,7 @@ export class TaskCreationGuide {
 		if (hasContext) detectedFeatures.push(t("Context"));
 
 		if (detectedFeatures.length > 0) {
-			feedbackEl.createEl("div", {
+			feedbackEl.createDiv({
 				text: t("Detected features: ") + detectedFeatures.join(", "),
 				cls: "validation-message validation-info",
 			});

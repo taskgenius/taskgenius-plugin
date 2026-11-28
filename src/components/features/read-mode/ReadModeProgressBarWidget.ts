@@ -1314,7 +1314,7 @@ class ProgressBar extends Component {
 			);
 
 			if (!this.numberEl) {
-				this.numberEl = this.progressBarEl.createEl("div", {
+				this.numberEl = this.progressBarEl.createDiv({
 					cls: "progress-status",
 					text: text,
 				});
@@ -1331,30 +1331,30 @@ class ProgressBar extends Component {
 				? "cm-task-progress-bar with-number"
 				: "cm-task-progress-bar"
 		);
-		this.progressBackGroundEl = this.progressBarEl.createEl("div", {
+		this.progressBackGroundEl = this.progressBarEl.createDiv({
 			cls: "progress-bar-inline-background",
 		});
 
 		// Create elements for each status type
-		this.progressEl = this.progressBackGroundEl.createEl("div", {
+		this.progressEl = this.progressBackGroundEl.createDiv({
 			cls: "progress-bar-inline progress-completed",
 		});
 
 		// Only create these elements if we have tasks of these types
 		if (this.inProgress > 0) {
-			this.inProgressEl = this.progressBackGroundEl.createEl("div", {
+			this.inProgressEl = this.progressBackGroundEl.createDiv({
 				cls: "progress-bar-inline progress-in-progress",
 			});
 		}
 
 		if (this.abandoned > 0) {
-			this.abandonedEl = this.progressBackGroundEl.createEl("div", {
+			this.abandonedEl = this.progressBackGroundEl.createDiv({
 				cls: "progress-bar-inline progress-abandoned",
 			});
 		}
 
 		if (this.planned > 0) {
-			this.plannedEl = this.progressBackGroundEl.createEl("div", {
+			this.plannedEl = this.progressBackGroundEl.createDiv({
 				cls: "progress-bar-inline progress-planned",
 			});
 		}
@@ -1376,7 +1376,7 @@ class ProgressBar extends Component {
 				this.plugin
 			);
 
-			this.numberEl = this.progressBarEl.createEl("div", {
+			this.numberEl = this.progressBarEl.createDiv({
 				cls: "progress-status",
 				text: text,
 			});

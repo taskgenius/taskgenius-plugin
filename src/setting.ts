@@ -91,7 +91,7 @@ export class TaskProgressBarSettingTab extends PluginSettingTab {
 			cls: "settings-entry-title-text",
 		});
 		titleTextContainer.createEl("h2", { text: "Task Genius" });
-		titleTextContainer.createEl("span", {
+		titleTextContainer.createSpan({
 			cls: "settings-entry-version",
 			text: `v${this.plugin.manifest.version}`,
 		});
@@ -229,7 +229,7 @@ export class TaskProgressBarSettingTab extends PluginSettingTab {
 				cls: "settings-entry-feature-text",
 			});
 			textContainer.createEl("strong", { text: feature.title });
-			textContainer.createEl("span", { text: feature.desc });
+			textContainer.createSpan({ text: feature.desc });
 		});
 	}
 

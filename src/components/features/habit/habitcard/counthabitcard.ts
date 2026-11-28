@@ -46,7 +46,7 @@ export class CountHabitCard extends HabitCard {
 		const infoDiv = contentWrapper.createDiv(
 			{ cls: "habit-info" },
 			(el) => {
-				el.createEl("div", {
+				el.createDiv({
 					cls: "habit-card-name",
 					text: this.habit.name,
 				});
@@ -54,7 +54,7 @@ export class CountHabitCard extends HabitCard {
 				const unit = this.habit.countUnit
 					? ` ${this.habit.countUnit}`
 					: "";
-				el.createEl("span", {
+				el.createSpan({
 					cls: "habit-active-day",
 					text: `${t("Today")}: ${countToday}${unit}`,
 				});

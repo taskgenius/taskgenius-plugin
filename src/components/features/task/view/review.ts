@@ -95,7 +95,7 @@ class ReviewConfigureModal extends Modal {
 		});
 
 		// Description
-		frequencyContainer.createEl("div", {
+		frequencyContainer.createDiv({
 			text: t("How often should this project be reviewed"),
 			cls: "review-modal-description",
 		});
@@ -181,7 +181,7 @@ class ReviewConfigureModal extends Modal {
 			? new Date(this.existingSetting.lastReviewed).toLocaleString()
 			: "Never";
 
-		lastReviewedInfo.createEl("div", {
+		lastReviewedInfo.createDiv({
 			text: lastReviewedText,
 			cls: "review-modal-last-reviewed",
 		});
@@ -385,8 +385,7 @@ export class ReviewComponent extends Component {
 
 		// Add sidebar toggle button for mobile
 		if (Platform.isPhone) {
-			this.taskHeaderEl.createEl(
-				"div",
+			this.taskHeaderEl.createDiv(
 				{
 					cls: "review-sidebar-toggle",
 				},
@@ -1053,8 +1052,7 @@ export class ReviewComponent extends Component {
 	}
 
 	private renderMobileToggle() {
-		this.taskHeaderEl.createEl(
-			"div",
+		this.taskHeaderEl.createDiv(
 			{
 				cls: "review-sidebar-toggle",
 			},

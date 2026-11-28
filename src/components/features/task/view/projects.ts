@@ -231,8 +231,7 @@ export class ProjectsComponent extends Component {
 
 		// Add sidebar toggle button for mobile
 		if (Platform.isPhone) {
-			taskHeaderEl.createEl(
-				"div",
+			taskHeaderEl.createDiv(
 				{
 					cls: "projects-sidebar-toggle",
 				},
@@ -1242,7 +1241,7 @@ export class ProjectsComponent extends Component {
 					return;
 				}
 				// Create popover using createEl from document.body
-				this.projectPropsPopoverEl = document.body.createEl("div", {
+				this.projectPropsPopoverEl = document.body.createDiv({
 					cls: "tg-project-popover",
 					attr: {
 						style: "background: var(--background-secondary); border: 1px solid var(--background-modifier-border); border-radius: 8px; padding: 8px 10px; box-shadow: var(--shadow-s); max-width: 420px; z-index: 9999;",

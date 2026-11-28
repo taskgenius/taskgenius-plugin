@@ -85,7 +85,7 @@ export class SelectableCard<T = string> {
 			});
 
 			if (config.subtitle) {
-				titleContainer.createEl("span", {
+				titleContainer.createSpan({
 					text: config.subtitle,
 					cls: `${cardClass}-subtitle`,
 				});

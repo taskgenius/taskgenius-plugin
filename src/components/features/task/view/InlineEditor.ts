@@ -378,11 +378,11 @@ export class InlineEditor extends Component {
 					indicatorIcon = "🔗";
 			}
 
-			indicator.createEl("span", {
+			indicator.createSpan({
 				cls: "indicator-icon",
 				text: indicatorIcon,
 			});
-			indicator.createEl("span", {
+			indicator.createSpan({
 				cls: "indicator-text",
 				text: indicatorText,
 			});
@@ -1348,7 +1348,7 @@ export class InlineEditor extends Component {
 					this.task.metadata.tags
 						.filter((tag) => !tag.startsWith("#project"))
 						.forEach((tag) => {
-							const tagEl = targetEl.createEl("span", {
+							const tagEl = targetEl.createSpan({
 								cls: "task-tag",
 								text: tag.startsWith("#") ? tag : `#${tag}`,
 							});

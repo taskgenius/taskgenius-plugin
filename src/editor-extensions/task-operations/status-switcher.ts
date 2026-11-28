@@ -87,7 +87,7 @@ class TaskStatusWidget extends WidgetType {
 			nextState = remainingCycle[nextIndex];
 		}
 
-		const wrapper = createEl("span", {
+		const wrapper = createSpan({
 			cls: "task-status-widget",
 			attr: {
 				"aria-label": "Next status: " + nextState,
@@ -98,15 +98,14 @@ class TaskStatusWidget extends WidgetType {
 		if (this.isLivePreview) {
 			const isNumberedList = /^\d+[.)]$/.test(this.bulletText);
 
-			wrapper.createEl(
-				"span",
+			wrapper.createSpan(
 				{
 					cls: isNumberedList
 						? "cm-formatting cm-formatting-list cm-formatting-list-ol"
 						: "cm-formatting cm-formatting-list cm-formatting-list-ul",
 				},
 				(el) => {
-					el.createEl("span", {
+					el.createSpan({
 						cls: isNumberedList ? "list-number" : "list-bullet",
 						text: this.bulletText,
 					});
@@ -114,7 +113,7 @@ class TaskStatusWidget extends WidgetType {
 			);
 		}
 
-		const statusText = document.createElement("span");
+		const statusText = createSpan();
 		statusText.toggleClass(
 			[
 				"task-state",

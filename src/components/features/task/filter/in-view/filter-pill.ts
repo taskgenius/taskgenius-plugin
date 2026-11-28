@@ -18,7 +18,7 @@ export class FilterPill extends Component {
 
 	private createPillElement(): HTMLElement {
 		// Create the main pill container
-		const pill = document.createElement("div");
+		const pill = createDiv();
 		pill.className = "filter-pill";
 		pill.setAttribute("data-filter-id", this.filter.id);
 
@@ -35,7 +35,7 @@ export class FilterPill extends Component {
 		});
 
 		// Create the remove button
-		const removeButton = pill.createEl("span", {
+		const removeButton = pill.createSpan({
 			cls: "filter-pill-remove",
 			attr: { "aria-label": "Remove filter" },
 		});

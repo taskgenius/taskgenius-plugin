@@ -56,7 +56,7 @@ export class KanbanColumnComponent extends Component {
 		}
 
 		// Column Header
-		this.headerEl = this.element.createEl("div", {
+		this.headerEl = this.element.createDiv({
 			cls: "tg-kanban-column-header",
 		});
 
@@ -79,12 +79,12 @@ export class KanbanColumnComponent extends Component {
 			event.preventDefault();
 		});
 
-		this.titleEl = this.headerEl.createEl("span", {
+		this.titleEl = this.headerEl.createSpan({
 			cls: "tg-kanban-column-title",
 			text: this.statusName,
 		});
 
-		this.countEl = this.headerEl.createEl("span", {
+		this.countEl = this.headerEl.createSpan({
 			cls: "tg-kanban-column-count",
 			text: `(${this.tasks.length})`,
 		});
@@ -128,10 +128,10 @@ export class KanbanColumnComponent extends Component {
 				cls: "tg-kanban-add-card-button",
 			},
 			(el) => {
-				el.createEl("span", {}, (el) => {
+				el.createSpan({}, (el) => {
 					setIcon(el, "plus");
 				});
-				el.createEl("span", {
+				el.createSpan({
 					text: t("Add Card"),
 				});
 			},

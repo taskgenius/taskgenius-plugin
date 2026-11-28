@@ -910,8 +910,7 @@ export class TimelineSidebarView extends ItemView {
 			// Task checkbox if it's a task
 			if (event.task) {
 				const checkboxEl = contentEl.createDiv("timeline-event-checkbox");
-				checkboxEl.createEl(
-					"span",
+				checkboxEl.createSpan(
 					{
 						cls: "status-option-checkbox",
 					},
@@ -1037,8 +1036,7 @@ export class TimelineSidebarView extends ItemView {
 		// Task checkbox if it's a task
 		if (event.task) {
 			const checkboxEl = contentEl.createDiv("timeline-event-checkbox");
-			checkboxEl.createEl(
-				"span",
+			checkboxEl.createSpan(
 				{
 					cls: "status-option-checkbox",
 				},
