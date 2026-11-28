@@ -5,9 +5,26 @@ import {
 import { MetadataFormat } from "../utils/task/task-operations";
 import type TaskProgressBarPlugin from "../index";
 
+/** Settings fields read by getConfig (plugin settings or worker settings) */
+type ParserConfigSettings = {
+	projectTagPrefix?: Partial<Record<MetadataFormat, string>>;
+	contextTagPrefix?: Partial<Record<MetadataFormat, string>>;
+	areaTagPrefix?: Partial<Record<MetadataFormat, string>>;
+	taskStatuses?: TaskParserConfig["taskStatuses"];
+	projectConfig?: TaskParserConfig["projectConfig"];
+	fileMetadataInheritance?: TaskParserConfig["fileMetadataInheritance"];
+	enableCustomDateFormats?: boolean;
+	customDateFormats?: string[];
+};
+
+/** The plugin, or a plugin-like object, whose settings getConfig reads */
+export type ParserConfigSource =
+	| TaskProgressBarPlugin
+	| { settings: ParserConfigSettings };
+
 export const getConfig = (
 	format: MetadataFormat,
-	plugin?: TaskProgressBarPlugin | { settings: any }
+	plugin?: ParserConfigSource
 ): TaskParserConfig => {
 	// Get configurable prefixes from plugin settings, with fallback defaults
 	const projectPrefix =

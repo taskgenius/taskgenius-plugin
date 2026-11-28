@@ -32,6 +32,11 @@
 import type { TaskProgressBarSettings } from "@/common/setting-definition";
 import type { MigrationStep, MigrationStepResult } from "../MigrationRegistry";
 
+/** `_meta` as seen by this step, including the test-only sentinel marker. */
+type SentinelMeta = NonNullable<TaskProgressBarSettings["_meta"]> & {
+	_sentinelMarker?: unknown;
+};
+
 export function applySentinelTombstone(
 	settings: TaskProgressBarSettings,
 ): MigrationStepResult {
@@ -40,7 +45,7 @@ export function applySentinelTombstone(
 
 	// Synthetic marker — production never has it. Tests inject it to verify
 	// the tombstone path runs.
-	const meta: any = settings._meta;
+	const meta: SentinelMeta | undefined = settings._meta;
 	if (meta && "_sentinelMarker" in meta) {
 		delete meta._sentinelMarker;
 		details.push("Tombstoned settings._meta._sentinelMarker");

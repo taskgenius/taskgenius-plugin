@@ -110,7 +110,7 @@ export class FileMetadataTaskUpdater {
 				};
 			}
 
-			const frontmatterUpdates: Record<string, any> = {};
+			const frontmatterUpdates: Record<string, unknown> = {};
 
 			// Handle content changes (file renaming)
 			if (updatedTask.content !== originalTask.content) {
@@ -169,7 +169,7 @@ export class FileMetadataTaskUpdater {
 
 			// For tag-based tasks, we can update the frontmatter metadata
 			// but we don't modify the tags themselves as they might be used for other purposes
-			const frontmatterUpdates: Record<string, any> = {};
+			const frontmatterUpdates: Record<string, unknown> = {};
 
 			// Handle metadata changes
 			if (this.hasMetadataChanges(originalTask, updatedTask)) {
@@ -246,7 +246,7 @@ export class FileMetadataTaskUpdater {
 	 */
 	private async updateFrontmatter(
 		file: TFile,
-		updates: Record<string, any>
+		updates: Record<string, unknown>
 	): Promise<void> {
 		try {
 			await this.app.fileManager.processFrontMatter(
@@ -268,7 +268,7 @@ export class FileMetadataTaskUpdater {
 		fieldName: string,
 		status: string,
 		completed: boolean
-	): any {
+	): boolean | string {
 		// If field name suggests completion
 		if (
 			fieldName.toLowerCase().includes("complete") ||
@@ -304,8 +304,8 @@ export class FileMetadataTaskUpdater {
 		] as const;
 
 		return metadataFields.some((field) => {
-			const originalValue = (originalTask.metadata as any)[field];
-			const updatedValue = (updatedTask.metadata as any)[field];
+			const originalValue = originalTask.metadata[field];
+			const updatedValue = updatedTask.metadata[field];
 			return originalValue !== updatedValue;
 		});
 	}
@@ -316,8 +316,8 @@ export class FileMetadataTaskUpdater {
 	private extractMetadataUpdates(
 		originalTask: Task,
 		updatedTask: Task
-	): Record<string, any> {
-		const updates: Record<string, any> = {};
+	): Record<string, unknown> {
+		const updates: Record<string, unknown> = {};
 		const metadataFields = [
 			"dueDate",
 			"startDate",
@@ -329,8 +329,8 @@ export class FileMetadataTaskUpdater {
 		] as const;
 
 		metadataFields.forEach((field) => {
-			const originalValue = (originalTask.metadata as any)[field];
-			const updatedValue = (updatedTask.metadata as any)[field];
+			const originalValue = originalTask.metadata[field];
+			const updatedValue = updatedTask.metadata[field];
 
 			if (originalValue !== updatedValue) {
 				if (

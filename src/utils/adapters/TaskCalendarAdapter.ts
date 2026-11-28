@@ -10,7 +10,7 @@
  * 3. scheduledDate → dueDate (lowest priority)
  */
 
-import { Task } from "@/types/task";
+import { Task, EnhancedStandardTaskMetadata } from "@/types/task";
 import { IcsTask } from "@/types/ics";
 import { format } from "date-fns";
 import { isDateOnly } from "@/utils/date/date-utils";
@@ -45,7 +45,7 @@ interface TaskDateRange {
  */
 export function taskToCalendarEvent(task: Task): CalendarEvent | null {
 	// Check if this is an ICS task - use icsEvent times directly for accuracy
-	const isIcsTask = (task as any).source?.type === "ics";
+	const isIcsTask = (task as Partial<IcsTask>).source?.type === "ics";
 	const icsTask = isIcsTask ? (task as unknown as IcsTask) : null;
 
 	if (icsTask?.icsEvent) {
@@ -131,7 +131,8 @@ export function tasksToCalendarEvents(tasks: Task[]): CalendarEvent[] {
  * @returns Object with start and optional end timestamp
  */
 function calculateTaskDateRange(task: Task): TaskDateRange {
-	const enhancedDates = (task.metadata as any).enhancedDates;
+	const enhancedDates: EnhancedStandardTaskMetadata["enhancedDates"] =
+		task.metadata.enhancedDates;
 
 	// Use enhanced dates (with time) if available, otherwise fall back to standard dates
 	const startDate = enhancedDates?.startDateTime

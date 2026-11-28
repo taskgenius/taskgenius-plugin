@@ -551,7 +551,7 @@ export interface FluentViewSettings {
 		id: string;
 		name: string;
 		color: string;
-		settings?: any;
+		settings?: unknown;
 	}>;
 	useWorkspaceSideLeaves?: boolean;
 	fluentConfig?: {

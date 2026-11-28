@@ -154,13 +154,13 @@ export function shouldHideProgressBarInLivePriview(
  */
 export function getTabSize(app: App): number {
 	try {
-		const vaultConfig = app.vault as any;
+		const vaultConfig = app.vault;
 		const useTab =
 			vaultConfig.getConfig?.("useTab") === undefined ||
 			vaultConfig.getConfig?.("useTab") === true;
 		return useTab
-			? (vaultConfig.getConfig?.("tabSize") || 4) / 4
-			: vaultConfig.getConfig?.("tabSize") || 4;
+			? ((vaultConfig.getConfig?.("tabSize") as number) || 4) / 4
+			: (vaultConfig.getConfig?.("tabSize") as number) || 4;
 	} catch (e) {
 		console.error("Error getting tab size:", e);
 		return 4; // Default tab size
@@ -191,7 +191,10 @@ export interface TasksApiV1 {
 export function getTasksAPI(
 	plugin: TaskProgressBarPlugin,
 ): TasksApiV1 | null {
-	const tasksPlugin = ((plugin.app as any)?.plugins?.plugins ?? {})[
+	const app = plugin.app as unknown as {
+		plugins?: { plugins?: Record<string, unknown> };
+	} | null;
+	const tasksPlugin = (app?.plugins?.plugins ?? {})[
 		"obsidian-tasks-plugin"
 	] as undefined | { _loaded?: boolean; apiV1?: unknown };
 

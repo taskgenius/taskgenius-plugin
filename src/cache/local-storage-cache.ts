@@ -95,7 +95,7 @@ export class LocalStorageCache {
 	 * their own version validation, but the outer wrapper layer's was dead
 	 * code. On mismatch we now treat the entry as a cache miss and remove it.
 	 */
-	public async loadFile<T = any>(path: string): Promise<Cached<T> | null> {
+	public async loadFile<T = unknown>(path: string): Promise<Cached<T> | null> {
 		if (!this.initialized) await this.initialize();
 
 		try {
@@ -134,7 +134,7 @@ export class LocalStorageCache {
 	 * @param path File path to store
 	 * @param data Data to cache
 	 */
-	public async storeFile<T = any>(path: string, data: T): Promise<void> {
+	public async storeFile<T = unknown>(path: string, data: T): Promise<void> {
 		if (!this.initialized) await this.initialize();
 
 		try {
@@ -285,7 +285,7 @@ export class LocalStorageCache {
 	 * Store a consolidated cache of all tasks for faster loading
 	 * @param tasks A TaskCache object containing all task data
 	 */
-	public async storeConsolidatedCache<T = any>(
+	public async storeConsolidatedCache<T = unknown>(
 		key: string,
 		data: T
 	): Promise<void> {
@@ -310,7 +310,7 @@ export class LocalStorageCache {
 	 * Load the consolidated tasks cache
 	 * @returns The cached TaskCache object or null if not found
 	 */
-	public async loadConsolidatedCache<T = any>(
+	public async loadConsolidatedCache<T = unknown>(
 		key: string
 	): Promise<Cached<T> | null> {
 		if (!this.initialized) await this.initialize();
@@ -332,7 +332,7 @@ export class LocalStorageCache {
 	 * Get all cached files with their data
 	 * @returns Object with file paths as keys and cached data as values
 	 */
-	public async getAll<T = any>(): Promise<Record<string, Cached<T> | null>> {
+	public async getAll<T = unknown>(): Promise<Record<string, Cached<T> | null>> {
 		if (!this.initialized) await this.initialize();
 
 		try {
@@ -400,7 +400,7 @@ export class LocalStorageCache {
 
 			for (const key of keys) {
 				try {
-					const data = await this.persister.getItem<Cached<any>>(key);
+					const data = await this.persister.getItem<Cached<unknown>>(key);
 					if (data && !this.isVersionCompatible(data)) {
 						await this.persister.removeItem(key);
 						clearedCount++;

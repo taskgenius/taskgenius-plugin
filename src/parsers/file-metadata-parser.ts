@@ -3,7 +3,7 @@
  * Extracts tasks from file metadata and tags
  */
 
-import { CachedMetadata } from "obsidian";
+import { CachedMetadata, FrontMatterCache, TagCache } from "obsidian";
 import { Task } from "../types/task";
 import { FileParsingConfiguration, ProjectDetectionMethod } from "../common/setting-definition";
 import {
@@ -82,7 +82,7 @@ export class FileMetadataTaskParser {
 	 */
 	private parseMetadataTasks(
 		filePath: string,
-		frontmatter: Record<string, any>,
+		frontmatter: FrontMatterCache,
 		fileContent: string,
 		fileCache?: CachedMetadata
 	): FileTaskParsingResult {
@@ -119,8 +119,8 @@ export class FileMetadataTaskParser {
 	 */
 	private parseTagTasks(
 		filePath: string,
-		tags: Array<{ tag: string; position: any }>,
-		frontmatter: Record<string, any> | undefined,
+		tags: TagCache[],
+		frontmatter: FrontMatterCache | undefined,
 		fileContent: string,
 		fileCache?: CachedMetadata
 	): FileTaskParsingResult {
@@ -164,8 +164,8 @@ export class FileMetadataTaskParser {
 	private createTaskFromMetadata(
 		filePath: string,
 		fieldName: string,
-		fieldValue: any,
-		frontmatter: Record<string, any>,
+		fieldValue: unknown,
+		frontmatter: FrontMatterCache,
 		fileContent: string,
 		fileCache?: CachedMetadata
 	): Task | null {
@@ -219,7 +219,7 @@ export class FileMetadataTaskParser {
 	private createTaskFromTag(
 		filePath: string,
 		tag: string,
-		frontmatter: Record<string, any> | undefined,
+		frontmatter: FrontMatterCache | undefined,
 		fileContent: string,
 		fileCache?: CachedMetadata
 	): Task | null {
@@ -268,7 +268,7 @@ export class FileMetadataTaskParser {
 	 * Get task content from metadata or filename
 	 */
 	private getTaskContent(
-		frontmatter: Record<string, any> | undefined,
+		frontmatter: FrontMatterCache | undefined,
 		filePath: string
 	): string {
 		if (frontmatter && frontmatter[this.config.taskContentFromMetadata]) {
@@ -283,7 +283,7 @@ export class FileMetadataTaskParser {
 	/**
 	 * Determine task status based on field name and value
 	 */
-	private determineTaskStatus(fieldName: string, fieldValue: any): string {
+	private determineTaskStatus(fieldName: string, fieldValue: unknown): string {
 		// If field name suggests completion
 		if (
 			fieldName.toLowerCase().includes("complete") ||
@@ -325,12 +325,12 @@ export class FileMetadataTaskParser {
 	 */
 	private extractTaskMetadata(
 		filePath: string,
-		frontmatter: Record<string, any>,
+		frontmatter: FrontMatterCache,
 		sourceField: string,
-		sourceValue: any,
+		sourceValue: unknown,
 		fileCache?: CachedMetadata
-	): Record<string, any> {
-		const metadata: Record<string, any> = {};
+	): Record<string, unknown> {
+		const metadata: Record<string, unknown> = {};
 
 		// Extract common task metadata fields
 		if (frontmatter.dueDate) {
@@ -374,7 +374,7 @@ export class FileMetadataTaskParser {
 	 */
 	private detectProjectFromFile(
 		filePath: string,
-		frontmatter: Record<string, any>,
+		frontmatter: FrontMatterCache,
 		fileCache?: CachedMetadata
 	): string | undefined {
 		if (!this.projectDetectionMethods || this.projectDetectionMethods.length === 0) {
@@ -484,7 +484,7 @@ export class FileMetadataTaskParser {
 	 * Extract tags from frontmatter
 	 */
 	private extractTags(
-		frontmatter: Record<string, any> | undefined
+		frontmatter: FrontMatterCache | undefined
 	): string[] {
 		if (!frontmatter) return [];
 
@@ -514,7 +514,7 @@ export class FileMetadataTaskParser {
 	/**
 	 * Parse date from various formats
 	 */
-	private parseDate(dateValue: any): number | undefined {
+	private parseDate(dateValue: unknown): number | undefined {
 		if (!dateValue) return undefined;
 
 		if (typeof dateValue === "number") {
@@ -536,7 +536,7 @@ export class FileMetadataTaskParser {
 	/**
 	 * Parse priority from various formats
 	 */
-	private parsePriority(priorityValue: any): number | undefined {
+	private parsePriority(priorityValue: unknown): number | undefined {
 		if (typeof priorityValue === "number") {
 			return Math.max(1, Math.min(3, Math.round(priorityValue)));
 		}

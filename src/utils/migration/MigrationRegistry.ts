@@ -263,11 +263,13 @@ export class MigrationRegistry {
 				...Object.keys(settings),
 				...Object.keys(draft),
 			]);
+			const target = settings as unknown as Record<string, unknown>;
+			const source = draft as unknown as Record<string, unknown>;
 			for (const key of allKeys) {
 				if (key in draft) {
-					(settings as any)[key] = (draft as any)[key];
+					target[key] = source[key];
 				} else {
-					delete (settings as any)[key];
+					delete target[key];
 				}
 			}
 			// Stamp the new lastMigratedVersion so subsequent runs skip these steps.

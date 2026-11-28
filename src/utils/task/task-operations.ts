@@ -28,7 +28,10 @@ import {
 	EMOJI_TAG_REGEX,
 } from "../../common/regex-define";
 import { MarkdownTaskParser } from "../../dataflow/core/ConfigurableTaskParser";
-import { getConfig } from "../../common/task-parser-config";
+import {
+	getConfig,
+	ParserConfigSource,
+} from "../../common/task-parser-config";
 
 /**
  * Metadata format type for backward compatibility
@@ -39,13 +42,16 @@ export type MetadataFormat = "tasks" | "dataview";
  * Cached parser instance for performance
  */
 let cachedParser: MarkdownTaskParser | null = null;
-let cachedPlugin: any = null;
+let cachedPlugin: ParserConfigSource | null | undefined = null;
 let cachedFormat: MetadataFormat | null = null;
 
 /**
  * Get or create a parser instance with the given format and plugin
  */
-function getParser(format: MetadataFormat, plugin?: any): MarkdownTaskParser {
+function getParser(
+	format: MetadataFormat,
+	plugin?: ParserConfigSource
+): MarkdownTaskParser {
 	// Check if we need to recreate the parser due to format or plugin changes
 	if (!cachedParser || cachedFormat !== format || cachedPlugin !== plugin) {
 		cachedParser = new MarkdownTaskParser(getConfig(format, plugin));
@@ -74,7 +80,7 @@ export function parseTaskLine(
 	line: string,
 	lineNumber: number,
 	format: MetadataFormat,
-	plugin?: any
+	plugin?: ParserConfigSource
 ): Task | null {
 	const parser = getParser(format, plugin);
 
@@ -101,7 +107,7 @@ export function parseTasksFromContent(
 	path: string,
 	content: string,
 	format: MetadataFormat,
-	plugin?: any
+	plugin?: ParserConfigSource
 ): Task[] {
 	const parser = getParser(format, plugin);
 	return parser.parseLegacy(content, path);
@@ -272,7 +278,7 @@ export function extractProject(
 	task: Task,
 	content: string,
 	format: MetadataFormat,
-	plugin?: any
+	plugin?: ParserConfigSource
 ): string {
 	let remainingContent = content;
 	const useDataview = format === "dataview";
@@ -311,7 +317,7 @@ export function extractContext(
 	task: Task,
 	content: string,
 	format: MetadataFormat,
-	plugin?: any
+	plugin?: ParserConfigSource
 ): string {
 	let remainingContent = content;
 	const useDataview = format === "dataview";
@@ -375,7 +381,7 @@ export function extractTags(
 	task: Task,
 	content: string,
 	format: MetadataFormat,
-	plugin?: any
+	plugin?: ParserConfigSource
 ): string {
 	let remainingContent = content;
 	const useDataview = format === "dataview";
