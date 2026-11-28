@@ -23,9 +23,13 @@ import { ErrorContext } from "@/types/fluent-types";
 
 type ManagedViewComponent = {
 	containerEl: HTMLElement;
-	setViewMode?: (...args: any[]) => void;
-	setTasks?: (...args: any[]) => void;
-	updateTasks?: (...args: any[]) => void;
+	setViewMode?: (viewId: string, project?: string | null) => void;
+	setTasks?: (
+		tasks: Task[],
+		allTasks?: Task[],
+		forceRefresh?: boolean
+	) => void;
+	updateTasks?: (tasks: Task[]) => void;
 	refreshReviewSettings?: () => void;
 };
 
@@ -642,7 +646,7 @@ export class FluentComponentManager extends Component {
 				console.log(
 					`[FluentComponent] Setting view mode for ${viewId} to ${modeForComponent}`
 				);
-				targetComponent.setViewMode(modeForComponent as any, project);
+				targetComponent.setViewMode(modeForComponent, project);
 			}
 
 			// Set tasks on the component
@@ -675,7 +679,7 @@ export class FluentComponentManager extends Component {
 					// Forecast view: remove badge-only items
 					if (viewId === "forecast") {
 						filteredTasksLocal = filteredTasksLocal.filter(
-							(task) => !(task as any).badge
+							(task) => !(task as Task & { badge?: boolean }).badge
 						);
 					}
 					console.log(
@@ -690,7 +694,7 @@ export class FluentComponentManager extends Component {
 
 			// Handle updateTasks method for table view adapter
 			if (typeof targetComponent.updateTasks === "function") {
-				const filterOptions: any = {};
+				const filterOptions: { advancedFilter?: RootFilterState } = {};
 				if (
 					currentFilterState &&
 					currentFilterState.filterGroups &&
@@ -867,9 +871,8 @@ export class FluentComponentManager extends Component {
 
 		// Special/other views
 		if (this.viewComponentManager?.isSpecialView(viewId)) {
-			const comp: any = (
-				this.viewComponentManager as any
-			).getOrCreateComponent(viewId);
+			const comp =
+				this.viewComponentManager.getOrCreateComponent(viewId);
 			if (comp?.updateTasks) {
 				comp.updateTasks(filteredTasks);
 			} else if (comp?.setTasks) {
@@ -879,7 +882,7 @@ export class FluentComponentManager extends Component {
 		}
 
 		// Direct known components fallback
-		const mapping: Record<string, any> = {
+		const mapping: Record<string, ManagedViewComponent> = {
 			forecast: this.forecastComponent,
 			tags: this.tagsComponent,
 			projects: this.contentComponent,
@@ -890,7 +893,7 @@ export class FluentComponentManager extends Component {
 			calendar: this.calendarComponent,
 		};
 
-		const target: any = (mapping as any)[viewId];
+		const target: ManagedViewComponent | undefined = mapping[viewId];
 		if (target?.setTasks) {
 			if (viewId === "projects" || this.isContentBasedView(viewId)) {
 				target.setTasks(filteredTasks, tasks, true);

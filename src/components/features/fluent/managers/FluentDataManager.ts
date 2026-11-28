@@ -8,9 +8,23 @@ import { Events, on } from "@/dataflow/events/Events";
 import { sortTasks } from "@/commands/sortTaskCommands";
 import { TaskTimerManager } from "@/managers/timer-manager";
 import {
+	FluentStatusFilter,
 	shouldShowInFluentStatusFilter,
 	shouldShowInFluentWorkingOn,
 } from "@/modules/view-tasks/fluentTaskPredicates";
+
+/**
+ * Fluent-specific filters (from the filter panel / workspace state) applied
+ * on top of the view's own filter rules.
+ */
+export interface FluentViewFilters {
+	status?: FluentStatusFilter;
+	priority?: number | string;
+	project?: string;
+	tags?: string[];
+	dateRange?: { start?: Date; end?: Date };
+	assignee?: string;
+}
 
 /**
  * FluentDataManager - Stateless data loading, filtering, and sorting executor
@@ -40,7 +54,7 @@ export class FluentDataManager extends Component {
 		private getCurrentFilterState: () => {
 			liveFilterState: RootFilterState | null;
 			currentFilterState: RootFilterState | null;
-			viewStateFilters: any;
+			viewStateFilters: FluentViewFilters | undefined;
 			selectedProject: string | undefined;
 			searchQuery: string;
 			filterInputValue: string;
@@ -129,7 +143,11 @@ export class FluentDataManager extends Component {
 		console.log(`[FluentData] applyFilters called for viewId: ${viewId}, total tasks: ${tasks.length}`);
 
 		// Build filter options
-		const filterOptions: any = {
+		const filterOptions: {
+			textQuery: string;
+			advancedFilter?: RootFilterState;
+			v2Filters?: FluentViewFilters;
+		} = {
 			textQuery:
 				filterState.filterInputValue || filterState.searchQuery || "",
 		};
@@ -205,7 +223,7 @@ export class FluentDataManager extends Component {
 	 * @param filters - fluent filter configuration
 	 * @returns Filtered tasks
 	 */
-	private applyV2Filters(tasks: Task[], filters: any): Task[] {
+	private applyV2Filters(tasks: Task[], filters: FluentViewFilters): Task[] {
 		const viewId = this.getCurrentViewId();
 		let result = [...tasks]; // Copy array to avoid mutation
 
@@ -223,7 +241,7 @@ export class FluentDataManager extends Component {
 			result = result.filter((task) =>
 				shouldShowInFluentStatusFilter(
 					task,
-					filters.status,
+					filters.status!,
 					this.plugin.settings.taskStatuses,
 				),
 			);
@@ -263,7 +281,7 @@ export class FluentDataManager extends Component {
 		if (filters.tags && filters.tags.length > 0) {
 			result = result.filter((task) => {
 				if (!task.metadata?.tags) return false;
-				return filters.tags.some((tag: string) =>
+				return filters.tags!.some((tag: string) =>
 					task.metadata.tags.includes(tag),
 				);
 			});
@@ -276,7 +294,7 @@ export class FluentDataManager extends Component {
 					if (!task.metadata?.dueDate) return false;
 					return (
 						new Date(task.metadata.dueDate) >=
-						filters.dateRange.start
+						filters.dateRange!.start!
 					);
 				});
 			}
@@ -284,7 +302,7 @@ export class FluentDataManager extends Component {
 				result = result.filter((task) => {
 					if (!task.metadata?.dueDate) return false;
 					return (
-						new Date(task.metadata.dueDate) <= filters.dateRange.end
+						new Date(task.metadata.dueDate) <= filters.dateRange!.end!
 					);
 				});
 			}
