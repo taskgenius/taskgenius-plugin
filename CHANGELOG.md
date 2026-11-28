@@ -7,10 +7,6 @@ All notable changes to this project will be documented in this file.
 
 ### Features
 
-* **migration:** version-keyed MigrationRegistry with tombstones (Phase 0 W1) ([12481c1](https://github.com/Quorafind/Obsidian-Task-Genius/commit/12481c1))
-  - Replaces the ad-hoc settings migration calls in loadSettings with a
-* **dataflow:** typed cache scope map + invariants checker (Phase 0 W4) ([fe4c976](https://github.com/Quorafind/Obsidian-Task-Genius/commit/fe4c976))
-  - W4a — Typed cache scope map
 * **calendar:** add Apple CalDAV two-way sync with write operations ([97f28e7](https://github.com/Quorafind/Obsidian-Task-Genius/commit/97f28e7))
   - Implement createEvent, updateEvent, deleteEvent methods in AppleCaldavProvider
 * integrate calendar auth manager and update styles ([5610bc4](https://github.com/Quorafind/Obsidian-Task-Genius/commit/5610bc4))
@@ -52,14 +48,6 @@ All notable changes to this project will be documented in this file.
   - Obsidian's directory scanner reports innerHTML assignments as errors
 * **render:** hide the legacy 🚀 start date in task text ([5536ef9](https://github.com/Quorafind/Obsidian-Task-Genius/commit/5536ef9))
   - Task lists render content through clearAllMarks, which stripped 🛫
-* **fluent:** guard saving the cleared project filter by API version ([599db6c](https://github.com/Quorafind/Obsidian-Task-Genius/commit/599db6c))
-  - Obsidian's review scanner (no-unsupported-api) flags the new
-* **dataflow:** pass the file task to project detection as Task ([935e525](https://github.com/Quorafind/Obsidian-Task-Genius/commit/935e525))
-  - Obsidian's review scanner flags passing the untyped event payload task
-* **task-edit:** type previous date lookups without any ([6bc7b79](https://github.com/Quorafind/Obsidian-Task-Genius/commit/6bc7b79))
-  - Obsidian's review scanner flags the (metadata as any) / Record<string, any>
-* **timeline:** mark fire-and-forget sidebar activation as void ([e7cd3d9](https://github.com/Quorafind/Obsidian-Task-Genius/commit/e7cd3d9))
-  - Obsidian's review scanner (no-floating-promises) flags the unawaited
 * **kanban:** map the "Lowest" priority column to priority 1 ([1bbcb69](https://github.com/Quorafind/Obsidian-Task-Genius/commit/1bbcb69))
   - getColumnValueFromTitle checked title.includes("Low") before "Lowest",
 * **auto-date:** write canonical start date marker and read legacy one ([b22b9ad](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b22b9ad))
@@ -112,8 +100,6 @@ All notable changes to this project will be documented in this file.
   - The grid starts at startOf("week"), which follows the moment locale
 * **release:** honor changelog preset types; backfill beta.6 notes ([dff841d](https://github.com/Quorafind/Obsidian-Task-Genius/commit/dff841d))
   - @release-it/conventional-changelog 10.0.2 passed only preset.name to the
-* **dataflow:** close lifecycle and worker hazards (Phase 0 W2/W2-bis/W3) ([1de55f4](https://github.com/Quorafind/Obsidian-Task-Genius/commit/1de55f4))
-  - Three related stability fixes that the v10 deprecation work needs to
 * **release:** correct require path in beta-continue config ([c9971b8](https://github.com/Quorafind/Obsidian-Task-Genius/commit/c9971b8))
 
 ### Refactors
