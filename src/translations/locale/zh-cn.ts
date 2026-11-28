@@ -647,6 +647,8 @@ const translations = {
 	"Open in a tab": "在标签页中打开",
 	"Loading changelog...": "正在加载更新日志…",
 	"Failed to load changelog.": "加载更新日志失败。",
+	"No user-facing changes in this version.": "此版本没有面向用户的变更。",
+	"No user-facing changes in these versions.": "这些版本没有面向用户的变更。",
 	"Task capture with metadata": "带元数据的任务捕获",
 	"Refresh task index": "刷新任务索引",
 	"Refreshing task index...": "正在刷新任务索引...",

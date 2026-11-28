@@ -1,6 +1,7 @@
 import { ItemView, MarkdownRenderer, WorkspaceLeaf } from "obsidian";
 import type TaskProgressBarPlugin from "@/index";
 import { getCachedChangelog } from "@/utils/changelog-cache";
+import { toUserFacingChangelog } from "@/utils/changelog-filter";
 import { t } from "@/translations/helper";
 
 export const CHANGELOG_VIEW_TYPE = "task-genius-changelog";
@@ -143,9 +144,18 @@ export class ChangelogView extends ItemView {
 		}
 
 		if (this.content?.markdown) {
+			// Only features, bug fixes and breaking changes; no lint, refactor,
+			// test or release entries.
+			const markdown = toUserFacingChangelog(this.content.markdown);
+			if (!markdown) {
+				bodyEl.createEl("p", {
+					text: t("No user-facing changes in these versions."),
+				});
+				return;
+			}
 			await MarkdownRenderer.render(
 				this.plugin.app,
-				this.content.markdown,
+				markdown,
 				bodyEl,
 				"",
 				this,

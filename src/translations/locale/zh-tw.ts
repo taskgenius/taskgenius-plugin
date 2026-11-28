@@ -572,6 +572,8 @@ const translations = {
 	"Open in a tab": "在分頁中開啟",
 	"Loading changelog...": "正在載入更新日誌…",
 	"Failed to load changelog.": "載入更新日誌失敗。",
+	"No user-facing changes in this version.": "此版本沒有面向使用者的變更。",
+	"No user-facing changes in these versions.": "這些版本沒有面向使用者的變更。",
 	"Task capture with metadata": "帶元數據的任務捕獲",
 	"Refresh task index": "刷新任務索引",
 	"Refreshing task index...": "正在刷新任務索引...",
