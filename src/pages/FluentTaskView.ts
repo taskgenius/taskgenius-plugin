@@ -1,4 +1,10 @@
-import { debounce, ItemView, Scope, WorkspaceLeaf, setIcon } from "obsidian";
+import {
+	debounce,
+	ItemView,
+	requireApiVersion,
+	Scope,
+	WorkspaceLeaf,
+} from "obsidian";
 import TaskProgressBarPlugin from "@/index";
 import { Task } from "@/types/task";
 import "@/styles/fluent/fluent-main.scss";
@@ -31,6 +37,10 @@ import { FluentWorkspaceStateManager } from "@/components/features/fluent/manage
 import { FluentActionHandlers } from "@/components/features/fluent/managers/FluentActionHandlers";
 import { TaskSelectionManager } from "@/components/features/task/selection/TaskSelectionManager";
 import { getViewSettingOrDefault } from "@/common/setting-definition";
+import {
+	clearProjectSelectionFilter,
+	PROJECT_SELECTION_GROUP_PREFIX,
+} from "@/modules/view-tasks/projectSelectionFilter";
 
 export const FLUENT_TASK_VIEW = "fluent-task-genius-view";
 
@@ -623,6 +633,8 @@ export class FluentTaskView extends ItemView {
 							e
 						);
 					}
+				} else {
+					this.clearSidebarProjectSelection();
 				}
 
 				// Recompute filtered tasks for the newly selected view so all modes stay in sync
@@ -685,7 +697,7 @@ export class FluentTaskView extends ItemView {
 					if (projectId && projectId.trim() !== "") {
 						// Append a dedicated group for project filter to enforce AND semantics
 						nextState.filterGroups.push({
-							id: `fluent-proj-group-${timestamp}`,
+							id: `${PROJECT_SELECTION_GROUP_PREFIX}${timestamp}`,
 							groupCondition: "all",
 							filters: [
 								{
@@ -1114,6 +1126,9 @@ export class FluentTaskView extends ItemView {
 							payload.selectionId
 						) {
 							this.currentViewId = payload.selectionId;
+							if (payload.selectionId !== "projects") {
+								this.clearSidebarProjectSelection();
+							}
 							this.filteredTasks = this.dataManager.applyFilters(
 								this.tasks
 							);
@@ -1230,6 +1245,31 @@ export class FluentTaskView extends ItemView {
 			this.viewState.viewMode,
 			this.viewState.selectedProject
 		);
+	}
+
+	/**
+	 * Drop the filter added by a sidebar project selection when the user
+	 * navigates to another view, so it does not carry over into Inbox,
+	 * Today, Upcoming and other views.
+	 */
+	private clearSidebarProjectSelection(): void {
+		const { filterState, selectedProject, changed } =
+			clearProjectSelectionFilter(this.liveFilterState);
+		if (!changed || !filterState) return;
+
+		this.liveFilterState = filterState;
+		this.currentFilterState = filterState;
+		this.viewState.selectedProject = selectedProject;
+		// App.saveLocalStorage is public API since Obsidian 1.8.7
+		if (requireApiVersion("1.8.7")) {
+			this.app.saveLocalStorage("task-genius-view-filter", filterState);
+		}
+		if (!selectedProject) {
+			this.layoutManager?.setActiveProject(null);
+		}
+
+		// Let open filter UIs and the header reset button follow the change
+		this.app.workspace.trigger("task-genius:filter-changed", filterState);
 	}
 
 	/**
