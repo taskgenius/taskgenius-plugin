@@ -1,0 +1,113 @@
+// Task Genius icons (task status settings > Visual style > "Task Genius icons").
+//
+// While the option is on, TaskGeniusIconManager (src/managers/icon-manager.ts)
+// puts `task-genius-checkbox` on <body> and gives every task checkbox a
+// `data-tg-status` attribute naming the status category its task mark is
+// configured under (notStarted, inProgress, completed, abandoned, planned).
+// The icons are keyed by that category, so this stylesheet stays static
+// whatever marks the user configures.
+//
+// The data URIs are the SVGs of getStatusIcon() in src/icon.ts encoded for CSS,
+// and the colours are their fill or stroke colours;
+// src/__tests__/TaskGeniusIconManager.test.ts checks that they stay in sync.
+
+// The icon shows whether or not the checkbox is checked.
+@mixin tg-status-icon($status, $color, $icon) {
+	body.task-genius-checkbox input[type="checkbox"][data-tg-status="#{$status}"] {
+		--checkbox-color: #{$color};
+		--checkbox-color-hover: #{$color};
+
+		background-color: unset;
+		border: none;
+
+		&::after {
+			content: "";
+			top: -1px;
+			inset-inline-start: -1px;
+			position: absolute;
+			width: var(--checkbox-size);
+			height: var(--checkbox-size);
+			display: block;
+			-webkit-mask-position: 52% 52%;
+			-webkit-mask-repeat: no-repeat;
+			-webkit-mask-image: url("#{$icon}");
+			-webkit-mask-size: 100%;
+			background-color: $color;
+			transition: filter 0.15s ease;
+		}
+
+		&:hover::after {
+			filter: brightness(0.75);
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				background-color: unset;
+				border: none;
+			}
+		}
+	}
+}
+
+// The icon shows only once the checkbox is checked.
+@mixin tg-checked-status-icon($status, $color, $icon) {
+	body.task-genius-checkbox input[type="checkbox"][data-tg-status="#{$status}"] {
+		border: none;
+
+		&:checked {
+			--checkbox-color: #{$color};
+			--checkbox-color-hover: #{$color};
+
+			background-color: unset;
+			border: none;
+		}
+
+		&:checked::after {
+			-webkit-mask-image: url("#{$icon}");
+			-webkit-mask-size: 100%;
+			background-color: $color;
+			transition: filter 0.15s ease;
+		}
+
+		&:checked:hover::after {
+			filter: brightness(0.75);
+		}
+
+		@media (hover: hover) {
+			&:checked:hover {
+				background-color: unset;
+				border: none;
+			}
+		}
+	}
+}
+
+@include tg-status-icon(
+	"notStarted",
+	#A1A1A1,
+	"data:image/svg+xml,%3Csvg%20width='100'%20height='100'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3E%20%3Cpath%20d='M19%203H5C3.89543%203%203%203.89543%203%205V19C3%2020.1046%203.89543%2021%205%2021H19C20.1046%2021%2021%2020.1046%2021%2019V5C21%203.89543%2020.1046%203%2019%203Z'%20stroke='%23A1A1A1'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%20stroke-dasharray='4%204'/%3E%20%3C/svg%3E"
+);
+
+@include tg-status-icon(
+	"inProgress",
+	#BD8E37,
+	"data:image/svg+xml,%3Csvg%20width='100'%20height='100'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3E%20%3Cpath%20d='M19%203H5C3.89543%203%203%203.89543%203%205V19C3%2020.1046%203.89543%2021%205%2021H19C20.1046%2021%2021%2020.1046%2021%2019V5C21%203.89543%2020.1046%203%2019%203Z'%20stroke='%23BD8E37'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%20%3Cpath%20d='M12%206H17C17.5523%206%2018%206.44772%2018%207V17C18%2017.5523%2017.5523%2018%2017%2018H12V6Z'%20fill='%23BD8E37'/%3E%20%3C/svg%3E"
+);
+
+@include tg-status-icon(
+	"planned",
+	#A1A1A1,
+	"data:image/svg+xml,%3Csvg%20width='100'%20height='100'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3E%20%3Cpath%20d='M19%203H5C3.89543%203%203%203.89543%203%205V19C3%2020.1046%203.89543%2021%205%2021H19C20.1046%2021%2021%2020.1046%2021%2019V5C21%203.89543%2020.1046%203%2019%203Z'%20stroke='%23A1A1A1'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%20%3C/svg%3E"
+);
+
+@include tg-status-icon(
+	"abandoned",
+	#A1A1A1,
+	"data:image/svg+xml,%3Csvg%20width='100'%20height='100'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3E%20%3Cpath%20d='M19%202C20.6569%202%2022%203.34315%2022%205V19C22%2020.6569%2020.6569%2022%2019%2022H5C3.34315%2022%202%2020.6569%202%2019V5C2%203.34315%203.34315%202%205%202H19ZM15.707%208.29297C15.3165%207.90244%2014.6835%207.90244%2014.293%208.29297L12%2010.5859L9.70703%208.29297L9.63086%208.22461C9.23809%207.90426%208.65908%207.92685%208.29297%208.29297C7.92685%208.65908%207.90426%209.23809%208.22461%209.63086L8.29297%209.70703L10.5859%2012L8.29297%2014.293C7.90244%2014.6835%207.90244%2015.3165%208.29297%2015.707C8.68349%2016.0976%209.31651%2016.0976%209.70703%2015.707L12%2013.4141L14.293%2015.707L14.3691%2015.7754C14.7619%2016.0957%2015.3409%2016.0731%2015.707%2015.707C16.0731%2015.3409%2016.0957%2014.7619%2015.7754%2014.3691L15.707%2014.293L13.4141%2012L15.707%209.70703C16.0976%209.31651%2016.0976%208.68349%2015.707%208.29297Z'%20fill='%23A1A1A1'/%3E%20%3C/svg%3E"
+);
+
+@include tg-checked-status-icon(
+	"completed",
+	#8E68F5,
+	"data:image/svg+xml,%3Csvg%20width='100'%20height='100'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3E%20%3Cpath%20d='M19%202C20.6569%202%2022%203.34315%2022%205V19C22%2020.6569%2020.6569%2022%2019%2022H5C3.34315%2022%202%2020.6569%202%2019V5C2%203.34315%203.34315%202%205%202H19ZM15.707%209.29297C15.3409%208.92685%2014.7619%208.90426%2014.3691%209.22461L14.293%209.29297L11%2012.5859L9.70703%2011.293L9.63086%2011.2246C9.23809%2010.9043%208.65908%2010.9269%208.29297%2011.293C7.92685%2011.6591%207.90426%2012.2381%208.22461%2012.6309L8.29297%2012.707L10.293%2014.707L10.3691%2014.7754C10.7619%2015.0957%2011.3409%2015.0731%2011.707%2014.707L15.707%2010.707L15.7754%2010.6309C16.0957%2010.2381%2016.0731%209.65908%2015.707%209.29297Z'%20fill='%238E68F5'/%3E%20%3C/svg%3E"
+);

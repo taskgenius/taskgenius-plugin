@@ -1,25 +1,267 @@
-import { Component } from "obsidian";
-import TaskProgressBarPlugin from "../index";
-import { getStatusIcon } from "../icon";
-import { TaskProgressBarSettings } from "../common/setting-definition";
+import { Component, requireApiVersion } from "obsidian";
+import type TaskProgressBarPlugin from "../index";
+import type { TaskStatusConfig } from "../common/setting-definition";
+import "../styles/task-genius-icons.scss";
+
+/** The status categories a task mark can be configured under. */
+export type TaskStatusCategory =
+	| "notStarted"
+	| "inProgress"
+	| "completed"
+	| "abandoned"
+	| "planned";
+
+const STATUS_CATEGORIES: ReadonlySet<string> = new Set<TaskStatusCategory>([
+	"notStarted",
+	"inProgress",
+	"completed",
+	"abandoned",
+	"planned",
+]);
+
+/** The <body> class that turns the icon rules in task-genius-icons.scss on. */
+export const TASK_GENIUS_ICONS_BODY_CLASS = "task-genius-checkbox";
+
+/** The attribute naming a task checkbox's status category, which the icon rules key on. */
+export const STATUS_CATEGORY_ATTR = "data-tg-status";
+
+const TASK_MARK_ATTR = "data-task";
 
 /**
- * Manages Task Genius Icons functionality
- * Handles CSS style injection, body class management, and cleanup
+ * Task checkboxes as Obsidian and plugins render them: a checkbox carrying
+ * its own task mark (Live Preview, Task Genius views), and a checkbox whose
+ * list item carries the mark, directly or through a paragraph (Reading view).
+ */
+const TASK_CHECKBOX_SELECTOR = [
+	`input[type="checkbox"][${TASK_MARK_ATTR}]`,
+	`[${TASK_MARK_ATTR}] > input[type="checkbox"]`,
+	`[${TASK_MARK_ATTR}] > p > input[type="checkbox"]`,
+].join(", ");
+
+const ELEMENT_NODE = 1;
+
+function isStatusCategory(value: string): value is TaskStatusCategory {
+	return STATUS_CATEGORIES.has(value);
+}
+
+function isCheckbox(el: Element): boolean {
+	return el.matches('input[type="checkbox"]');
+}
+
+/**
+ * Map each configured task mark (the `|`-separated marks of
+ * settings.taskStatuses) to its status category. A mark configured under
+ * more than one category takes the last one, as the generated per-mark
+ * stylesheet used to.
+ */
+export function buildStatusCategoryMap(
+	taskStatuses: TaskStatusConfig,
+): Map<string, TaskStatusCategory> {
+	const categories = new Map<string, TaskStatusCategory>();
+	for (const [status, marks] of Object.entries(taskStatuses)) {
+		if (!isStatusCategory(status) || typeof marks !== "string") {
+			continue;
+		}
+		for (const mark of marks.split("|")) {
+			categories.set(mark, status);
+		}
+	}
+	return categories;
+}
+
+/**
+ * The task mark a checkbox shows: its own `data-task`, else that of its list
+ * item, which holds it directly or through a paragraph (loose lists).
+ */
+export function getCheckboxTaskMark(checkbox: Element): string | null {
+	const own = checkbox.getAttribute(TASK_MARK_ATTR);
+	if (own !== null) {
+		return own;
+	}
+	const parent = checkbox.parentElement;
+	if (!parent) {
+		return null;
+	}
+	const fromParent = parent.getAttribute(TASK_MARK_ATTR);
+	if (fromParent !== null) {
+		return fromParent;
+	}
+	if (parent.localName === "p") {
+		return parent.parentElement?.getAttribute(TASK_MARK_ATTR) ?? null;
+	}
+	return null;
+}
+
+/**
+ * Set a checkbox's `data-tg-status` to the category of its task mark, or
+ * remove it when the mark has no configured category.
+ */
+export function markTaskCheckbox(
+	checkbox: Element,
+	categories: ReadonlyMap<string, TaskStatusCategory>,
+): void {
+	const mark = getCheckboxTaskMark(checkbox);
+	const category = mark === null ? undefined : categories.get(mark);
+	if (category === undefined) {
+		if (checkbox.hasAttribute(STATUS_CATEGORY_ATTR)) {
+			checkbox.removeAttribute(STATUS_CATEGORY_ATTR);
+		}
+		return;
+	}
+	if (checkbox.getAttribute(STATUS_CATEGORY_ATTR) !== category) {
+		checkbox.setAttribute(STATUS_CATEGORY_ATTR, category);
+	}
+}
+
+/**
+ * Mark every task checkbox in `root`, root included, and clear the marks of
+ * checkboxes that no longer belong to a task.
+ */
+export function markTaskCheckboxesIn(
+	root: Element,
+	categories: ReadonlyMap<string, TaskStatusCategory>,
+): void {
+	if (isCheckbox(root)) {
+		markTaskCheckbox(root, categories);
+	}
+	root.querySelectorAll(
+		`${TASK_CHECKBOX_SELECTOR}, [${STATUS_CATEGORY_ATTR}]`,
+	).forEach((checkbox) => markTaskCheckbox(checkbox, categories));
+}
+
+/**
+ * Re-mark the checkboxes whose task mark comes from `el`, after its
+ * `data-task` changed: `el` itself, and its child checkboxes, directly or
+ * through a paragraph.
+ */
+function markAfterTaskMarkChange(
+	el: Element,
+	categories: ReadonlyMap<string, TaskStatusCategory>,
+): void {
+	if (isCheckbox(el)) {
+		markTaskCheckbox(el, categories);
+		return;
+	}
+	for (const child of Array.from(el.children)) {
+		if (isCheckbox(child)) {
+			markTaskCheckbox(child, categories);
+		} else if (child.localName === "p") {
+			for (const grandchild of Array.from(child.children)) {
+				if (isCheckbox(grandchild)) {
+					markTaskCheckbox(grandchild, categories);
+				}
+			}
+		}
+	}
+}
+
+/**
+ * Keeps the task checkboxes of one window's document marked with their
+ * status category while the icons are on.
+ *
+ * Checkboxes come from many renderers (Live Preview, Reading view, embeds,
+ * hover previews, Task Genius views, other plugins) and change mark in place,
+ * so the document is observed for new checkboxes and for `data-task` changes
+ * rather than each renderer marking its own. Only checkboxes are written to;
+ * in the editor they live inside CodeMirror widgets, whose DOM mutations
+ * CodeMirror ignores.
+ */
+class DocumentCheckboxMarker {
+	private readonly observer: MutationObserver;
+
+	constructor(
+		private readonly doc: Document,
+		private readonly getCategories: () => ReadonlyMap<
+			string,
+			TaskStatusCategory
+		>,
+	) {
+		const Observer = doc.defaultView?.MutationObserver ?? MutationObserver;
+		this.observer = new Observer((records) => this.onMutations(records));
+	}
+
+	start(): void {
+		const body = this.doc.body;
+		body.classList.add(TASK_GENIUS_ICONS_BODY_CLASS);
+		markTaskCheckboxesIn(body, this.getCategories());
+		this.observer.observe(body, {
+			subtree: true,
+			childList: true,
+			attributes: true,
+			attributeFilter: [TASK_MARK_ATTR],
+		});
+	}
+
+	/** Re-mark every checkbox, after the configured task marks changed. */
+	refresh(): void {
+		markTaskCheckboxesIn(this.doc.body, this.getCategories());
+	}
+
+	stop(): void {
+		this.observer.disconnect();
+		const body = this.doc.body;
+		body.classList.remove(TASK_GENIUS_ICONS_BODY_CLASS);
+		body.querySelectorAll(`[${STATUS_CATEGORY_ATTR}]`).forEach((el) =>
+			el.removeAttribute(STATUS_CATEGORY_ATTR),
+		);
+	}
+
+	private onMutations(records: MutationRecord[]): void {
+		const categories = this.getCategories();
+		for (const record of records) {
+			if (record.type === "attributes") {
+				if (record.target.nodeType === ELEMENT_NODE) {
+					markAfterTaskMarkChange(
+						record.target as Element,
+						categories,
+					);
+				}
+				continue;
+			}
+			record.addedNodes.forEach((node) => {
+				if (node.nodeType === ELEMENT_NODE) {
+					markTaskCheckboxesIn(node as Element, categories);
+				}
+			});
+		}
+	}
+}
+
+/**
+ * Manages Task Genius Icons: the icons themselves are static rules in
+ * styles.css (src/styles/task-genius-icons.scss), keyed by status category;
+ * this turns them on per window and marks task checkboxes with the category
+ * of their task mark.
  */
 export class TaskGeniusIconManager extends Component {
 	private plugin: TaskProgressBarPlugin;
-	private styleElement: HTMLStyleElement | null = null;
-	private readonly STYLE_ID = "task-genius-icons-styles";
-	private readonly BODY_CLASS = "task-genius-checkbox";
+	private categories: Map<string, TaskStatusCategory> = new Map();
+	private readonly markers = new Map<Document, DocumentCheckboxMarker>();
+	private enabled = false;
 
 	constructor(plugin: TaskProgressBarPlugin) {
 		super();
 		this.plugin = plugin;
 	}
 
-	async onload() {
-		// Initialize if enabled
+	onload() {
+		// Popout windows (Obsidian 0.15.3+) each have their own <body>.
+		if (requireApiVersion("0.15.3")) {
+			const { workspace } = this.plugin.app;
+			this.registerEvent(
+				workspace.on("window-open", (_win, popout) => {
+					if (this.enabled) {
+						this.attach(popout.document);
+					}
+				}),
+			);
+			this.registerEvent(
+				workspace.on("window-close", (_win, popout) =>
+					this.detach(popout.document),
+				),
+			);
+		}
+
 		if (this.plugin.settings.enableTaskGeniusIcons) {
 			this.enable();
 		}
@@ -30,12 +272,17 @@ export class TaskGeniusIconManager extends Component {
 	}
 
 	/**
-	 * Enable Task Genius Icons functionality
+	 * Enable Task Genius Icons, or re-mark checkboxes if already enabled
 	 */
 	enable() {
 		try {
-			this.addBodyClass();
-			this.injectStyles();
+			this.categories = buildStatusCategoryMap(
+				this.plugin.settings.taskStatuses,
+			);
+			this.enabled = true;
+			for (const doc of this.getWindowDocuments()) {
+				this.attach(doc);
+			}
 		} catch (error) {
 			console.error("Task Genius: Failed to enable icons:", error);
 		}
@@ -45,9 +292,11 @@ export class TaskGeniusIconManager extends Component {
 	 * Disable Task Genius Icons functionality
 	 */
 	disable() {
+		this.enabled = false;
 		try {
-			this.removeBodyClass();
-			this.removeStyles();
+			for (const doc of Array.from(this.markers.keys())) {
+				this.detach(doc);
+			}
 		} catch (error) {
 			console.error("Task Genius: Failed to disable icons:", error);
 		}
@@ -64,311 +313,33 @@ export class TaskGeniusIconManager extends Component {
 		}
 	}
 
-	/**
-	 * Add task-genius-checkbox class to body
-	 */
-	private addBodyClass() {
-		document.body.classList.add(this.BODY_CLASS);
-	}
-
-	/**
-	 * Remove task-genius-checkbox class from body
-	 */
-	private removeBodyClass() {
-		document.body.classList.remove(this.BODY_CLASS);
-	}
-
-	/**
-	 * Inject CSS styles into head
-	 */
-	private injectStyles() {
-		// Remove existing styles first
-		this.removeStyles();
-
-		// Generate CSS content
-		const cssContent = this.generateCSS();
-
-		// Create and inject style element
-		this.styleElement = document.createElement("style");
-		this.styleElement.id = this.STYLE_ID;
-		this.styleElement.textContent = cssContent;
-		document.head.appendChild(this.styleElement);
-	}
-
-	/**
-	 * Remove injected CSS styles
-	 */
-	private removeStyles() {
-		if (this.styleElement) {
-			this.styleElement.remove();
-			this.styleElement = null;
+	private attach(doc: Document) {
+		const existing = this.markers.get(doc);
+		if (existing) {
+			existing.refresh();
+			return;
 		}
+		const marker = new DocumentCheckboxMarker(doc, () => this.categories);
+		this.markers.set(doc, marker);
+		marker.start();
+	}
 
-		// Also remove any existing style element with our ID
-		const existingStyle = document.getElementById(this.STYLE_ID);
-		if (existingStyle) {
-			existingStyle.remove();
+	private detach(doc: Document) {
+		const marker = this.markers.get(doc);
+		if (!marker) {
+			return;
 		}
+		this.markers.delete(doc);
+		marker.stop();
 	}
 
-	/**
-	 * Generate CSS content based on current settings
-	 */
-	private generateCSS(): string {
-		const settings = this.plugin.settings;
-		const statusConfigs = this.parseTaskStatuses(settings);
-
-		let css = "";
-
-		for (const config of statusConfigs) {
-			const svgIcon = getStatusIcon(config.status);
-			const fillColor = this.extractFillColor(svgIcon);
-			const encodedSvg = this.encodeSvgForCSS(svgIcon);
-			const requireChecked = config.status === "completed"; // Only completed should use :checked
-			for (const char of config.chars) {
-				css += this.generateCSSRuleForChar(
-					char,
-					encodedSvg,
-					fillColor,
-					requireChecked
-				);
-			}
-		}
-
-		return css;
-	}
-
-	/**
-	 * Parse taskStatuses configuration into structured format
-	 */
-	private parseTaskStatuses(settings: TaskProgressBarSettings): Array<{
-		status:
-			| "notStarted"
-			| "inProgress"
-			| "completed"
-			| "abandoned"
-			| "planned";
-		chars: string[];
-	}> {
-		const result: Array<{
-			status:
-				| "notStarted"
-				| "inProgress"
-				| "completed"
-				| "abandoned"
-				| "planned";
-			chars: string[];
-		}> = [];
-
-		const statusMap: Record<
-			string,
-			"notStarted" | "inProgress" | "completed" | "abandoned" | "planned"
-		> = {
-			notStarted: "notStarted",
-			inProgress: "inProgress",
-			completed: "completed",
-			abandoned: "abandoned",
-			planned: "planned",
-		};
-
-		for (const [statusKey, charString] of Object.entries(
-			settings.taskStatuses
-		)) {
-			const status = statusMap[statusKey];
-			if (status) {
-				const chars = charString.split("|");
-				result.push({ status, chars });
-			}
-		}
-
-		return result;
-	}
-
-	/**
-	 * Extract fill color from SVG, prioritizing path elements
-	 */
-	private extractFillColor(svgString: string): string {
-		try {
-			// First, look for fill attribute in path elements
-			const pathFillMatch = svgString.match(/<path[^>]*fill="([^"]+)"/);
-			if (
-				pathFillMatch &&
-				pathFillMatch[1] &&
-				pathFillMatch[1] !== "none" &&
-				pathFillMatch[1] !== "currentColor"
-			) {
-				return pathFillMatch[1];
-			}
-
-			// Then, look for stroke attribute in path elements
-			const pathStrokeMatch = svgString.match(
-				/<path[^>]*stroke="([^"]+)"/
-			);
-			if (
-				pathStrokeMatch &&
-				pathStrokeMatch[1] &&
-				pathStrokeMatch[1] !== "none" &&
-				pathStrokeMatch[1] !== "currentColor"
-			) {
-				return pathStrokeMatch[1];
-			}
-
-			// Fallback: look for any fill attribute in the SVG
-			const fillMatch = svgString.match(/fill="([^"]+)"/);
-			if (
-				fillMatch &&
-				fillMatch[1] &&
-				fillMatch[1] !== "none" &&
-				fillMatch[1] !== "currentColor"
-			) {
-				return fillMatch[1];
-			}
-
-			// Default fallback color
-			return "var(--text-accent)";
-		} catch (error) {
-			console.error("Task Genius: Failed to extract fill color:", error);
-			return "var(--text-accent)";
-		}
-	}
-
-	/**
-	 * Encode SVG for use in CSS data URI
-	 */
-	private encodeSvgForCSS(svgString: string): string {
-		try {
-			// Clean up SVG but keep width and height attributes
-			const cleanSvg = svgString.replace(/\s+/g, " ").trim();
-
-			// Encode special characters for Data URI as per your specification
-			const encoded = cleanSvg
-				.replace(/"/g, "'") // 双引号 → 单引号
-				.replace(/</g, "%3C") // < → %3C
-				.replace(/>/g, "%3E") // > → %3E
-				.replace(/#/g, "%23") // # → %23
-				.replace(/ /g, "%20"); // 空格 → %20
-
-			return `data:image/svg+xml,${encoded}`;
-		} catch (error) {
-			console.error("Task Genius: Failed to encode SVG:", error);
-			return "";
-		}
-	}
-
-	/**
-	 * Generate CSS rule for a specific character
-	 */
-	private generateCSSRuleForChar(
-		char: string,
-		encodedSvg: string,
-		fillColor: string,
-		requireChecked = true
-	): string {
-		// Escape special characters for CSS selector
-		const escapedChar = this.escapeCSSSelector(char);
-		const isSpace = char === " ";
-
-		// If we don't require :checked (e.g., planned/inProgress), always show the icon via :after
-		if (!requireChecked || isSpace) {
-			return `
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > input[type=checkbox],
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > p > input[type=checkbox],
-.${this.BODY_CLASS} [data-task="${escapedChar}"][type=checkbox] {
-    border: none;
-}
-
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > input[type=checkbox],
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > p > input[type=checkbox],
-.${this.BODY_CLASS} [data-task="${escapedChar}"][type=checkbox] {
-	--checkbox-color: ${fillColor};
-	--checkbox-color-hover: ${fillColor};
-
-	background-color: unset;
-	border: none;
-}
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > input[type=checkbox]:after,
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > p > input[type=checkbox]:after,
-.${this.BODY_CLASS} [data-task="${escapedChar}"][type=checkbox]:after {
-    content: "";
-    top: -1px;
-    inset-inline-start: -1px;
-    position: absolute;
-    width: var(--checkbox-size);
-    height: var(--checkbox-size);
-    display: block;
-	-webkit-mask-position: 52% 52%;
-    -webkit-mask-repeat: no-repeat;
-	-webkit-mask-image: url("${encodedSvg}");
-	-webkit-mask-size: 100%;
-	background-color: ${fillColor};
-	transition: filter 0.15s ease;
-}
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > input[type=checkbox]:hover:after,
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > p > input[type=checkbox]:hover:after,
-.${this.BODY_CLASS} [data-task="${escapedChar}"][type=checkbox]:hover:after {
-	filter: brightness(0.75);
-}
-@media (hover: hover) {
-	.${this.BODY_CLASS} [data-task="${escapedChar}"] > input[type=checkbox]:hover,
-	.${this.BODY_CLASS} [data-task="${escapedChar}"] > p > input[type=checkbox]:hover,
-	.${this.BODY_CLASS} [data-task="${escapedChar}"][type=checkbox]:hover {
-		background-color: unset;
-		border: none;
-	}
-}
-			`;
-		}
-		// Default: require :checked to show the icon (completed)
-		return `
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > input[type=checkbox],
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > p > input[type=checkbox],
-.${this.BODY_CLASS} [data-task="${escapedChar}"][type=checkbox] {
-    border: none;
-}
-
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > input[type=checkbox]:checked,
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > p > input[type=checkbox]:checked,
-.${this.BODY_CLASS} [data-task="${escapedChar}"][type=checkbox]:checked {
-	--checkbox-color: ${fillColor};
-	--checkbox-color-hover: ${fillColor};
-
-	background-color: unset;
-	border: none;
-}
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > input[type=checkbox]:checked:after,
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > p > input[type=checkbox]:checked:after,
-.${this.BODY_CLASS} [data-task="${escapedChar}"][type=checkbox]:checked:after {
-	-webkit-mask-image: url("${encodedSvg}");
-	-webkit-mask-size: 100%;
-	background-color: ${fillColor};
-	transition: filter 0.15s ease;
-}
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > input[type=checkbox]:checked:hover:after,
-.${this.BODY_CLASS} [data-task="${escapedChar}"] > p > input[type=checkbox]:checked:hover:after,
-.${this.BODY_CLASS} [data-task="${escapedChar}"][type=checkbox]:checked:hover:after {
-	filter: brightness(0.75);
-}
-@media (hover: hover) {
-	.${this.BODY_CLASS} [data-task="${escapedChar}"] > input[type=checkbox]:checked:hover,
-	.${this.BODY_CLASS} [data-task="${escapedChar}"] > p > input[type=checkbox]:checked:hover,
-	.${this.BODY_CLASS} [data-task="${escapedChar}"][type=checkbox]:checked:hover {
-		background-color: unset;
-		border: none;
-	}
-}
-		`;
-	}
-
-	/**
-	 * Escape special characters for CSS selector
-	 */
-	private escapeCSSSelector(char: string): string {
-		// Handle space character specially
-		if (char === " ") {
-			return " ";
-		}
-
-		// Escape special CSS characters
-		return char.replace(/[!"#$%&'()*+,.\/:;<=>?@[\\\]^`{|}~]/g, "\\$&");
+	/** The main window's document and those of open popout windows. */
+	private getWindowDocuments(): Document[] {
+		const { workspace } = this.plugin.app;
+		const docs = new Set<Document>([workspace.containerEl.ownerDocument]);
+		workspace.iterateAllLeaves((leaf) => {
+			docs.add(leaf.view.containerEl.ownerDocument);
+		});
+		return Array.from(docs);
 	}
 }
