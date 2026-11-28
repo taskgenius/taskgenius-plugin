@@ -61,7 +61,7 @@ export class IcsSource {
 		// Listen for ICS cache updates
 		this.app.workspace.on("task-genius:ics-cache-updated", () => {
 			console.log("[IcsSource] ICS cache updated, reloading events...");
-			this.loadAndEmitIcsEvents();
+			void this.loadAndEmitIcsEvents();
 		});
 
 		// Listen for ICS configuration changes

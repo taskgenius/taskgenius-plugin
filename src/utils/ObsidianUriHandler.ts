@@ -306,7 +306,7 @@ export class ObsidianUriHandler {
 			state: { viewType: type },
 		});
 
-		this.plugin.app.workspace.revealLeaf(leaf);
+		void this.plugin.app.workspace.revealLeaf(leaf);
 	}
 
 	/**

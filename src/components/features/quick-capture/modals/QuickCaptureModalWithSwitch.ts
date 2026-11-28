@@ -569,12 +569,12 @@ export class QuickCaptureModal extends BaseQuickCaptureModal {
 
 					onEnter: (editor, mod, shift) => {
 						if (mod) {
-							this.handleSubmit();
+							void this.handleSubmit();
 							return true;
 						}
 						// In checkbox mode, Enter submits
 						if (this.currentMode === "checkbox") {
-							this.handleSubmit();
+							void this.handleSubmit();
 							return true;
 						}
 						return false;
@@ -585,7 +585,7 @@ export class QuickCaptureModal extends BaseQuickCaptureModal {
 					},
 
 					onSubmit: (editor) => {
-						this.handleSubmit();
+						void this.handleSubmit();
 					},
 
 					onChange: (update) => {
@@ -623,14 +623,14 @@ export class QuickCaptureModal extends BaseQuickCaptureModal {
 	private updatePreview(): void {
 		if (this.currentMode === "checkbox") {
 			if (this.markdownRenderer) {
-				this.markdownRenderer.render(
+				void this.markdownRenderer.render(
 					this.processContentWithMetadata(this.capturedContent),
 				);
 			}
 		} else {
 			if (this.previewPlainEl) {
 				const snapshot = this.capturedContent;
-				this.computeFileModePreviewContent(snapshot).then(
+				void this.computeFileModePreviewContent(snapshot).then(
 					(finalContent) => {
 						if (
 							this.previewPlainEl &&
@@ -1003,7 +1003,7 @@ export class QuickCaptureModal extends BaseQuickCaptureModal {
 		// Save last used mode if enabled
 		if (this.plugin.settings.quickCapture.rememberLastMode) {
 			this.plugin.settings.quickCapture.lastUsedMode = this.currentMode;
-			this.plugin.saveSettings();
+			void this.plugin.saveSettings();
 		}
 
 		// Clean up

@@ -104,7 +104,7 @@ export class StatusComponent extends Component {
 						}
 					}
 
-					this.params.onTaskUpdate?.(this.task, options);
+					void this.params.onTaskUpdate?.(this.task, options);
 					this.params.onTaskStatusSelected?.(status.text);
 
 					// Update the current task status to reflect the change
@@ -178,7 +178,7 @@ export class StatusComponent extends Component {
 								text: status,
 							});
 							item.onClick(() => {
-								this.params.onTaskUpdate?.(this.task, {
+								void this.params.onTaskUpdate?.(this.task, {
 									...this.task,
 									status: mark,
 								});

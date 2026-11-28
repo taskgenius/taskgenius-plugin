@@ -411,7 +411,7 @@ export class MarkdownRendererComponent extends Component {
 		}
 
 		// Start processing the queue
-		this.processRenderQueue();
+		void this.processRenderQueue();
 	}
 
 	/**
@@ -434,7 +434,7 @@ export class MarkdownRendererComponent extends Component {
 	 */
 	private queueRender(markdown: string, contentId?: string): void {
 		this.renderQueue.push({ markdown, contentId });
-		this.processRenderQueue();
+		void this.processRenderQueue();
 	}
 
 	/**
@@ -505,7 +505,7 @@ export class MarkdownRendererComponent extends Component {
 		// Clear existing queue
 		this.renderQueue = [];
 		// Render the new content
-		this.render(markdown, true);
+		void this.render(markdown, true);
 	}
 
 	/**

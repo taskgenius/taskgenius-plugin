@@ -169,7 +169,7 @@ export class ProjectSuggest extends CustomSuggest {
 		super(app, inputEl, []);
 
 		// Load fresh data immediately so newly added projects appear
-		getCachedData(plugin, true).then((cachedData) => {
+		void getCachedData(plugin, true).then((cachedData) => {
 			this.availableChoices = cachedData.projects;
 		});
 
@@ -201,7 +201,7 @@ export class ContextSuggest extends CustomSuggest {
 		super(app, inputEl, []);
 
 		// Load cached data asynchronously
-		getCachedData(plugin).then((cachedData) => {
+		void getCachedData(plugin).then((cachedData) => {
 			this.availableChoices = cachedData.contexts;
 		});
 	}
@@ -231,7 +231,7 @@ export class TagSuggest extends CustomSuggest {
 		super(app, inputEl, []);
 
 		// Load cached data asynchronously
-		getCachedData(plugin).then((cachedData) => {
+		void getCachedData(plugin).then((cachedData) => {
 			this.availableChoices = cachedData.tags;
 		});
 

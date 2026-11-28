@@ -1122,7 +1122,7 @@ export function renderMcpIntegrationSettingsTab(
 	}
 
 	// Fire and forget; UI remains responsive
-	renderDynamicTools();
+	void renderDynamicTools();
 
 	// Example Request Section
 	const exampleSection = docsContainer.createDiv("mcp-docs-section");

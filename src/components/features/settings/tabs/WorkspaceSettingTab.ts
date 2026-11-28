@@ -485,12 +485,12 @@ function renderHiddenModulesConfig(
 			};
 
 			checkbox.addEventListener("change", () => {
-				toggleVisibility();
+				void toggleVisibility();
 			});
 			itemEl.addEventListener("click", (e) => {
 				if (e.target !== checkbox) {
 					checkbox.checked = !checkbox.checked;
-					toggleVisibility();
+					void toggleVisibility();
 				}
 			});
 		});

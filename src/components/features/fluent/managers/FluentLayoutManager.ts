@@ -290,11 +290,11 @@ export class FluentLayoutManager extends Component {
 				// Expand and ensure our sidebar view
 				leftSplit.expand();
 				// Handle async ensureSideLeaf
-				ws.ensureSideLeaf(TG_LEFT_SIDEBAR_VIEW_TYPE, "left", {
+				void ws.ensureSideLeaf(TG_LEFT_SIDEBAR_VIEW_TYPE, "left", {
 					active: false,
 				}).then((leftLeaf) => {
 					if (leftLeaf) {
-						ws.revealLeaf?.(leftLeaf);
+						void ws.revealLeaf?.(leftLeaf);
 					}
 				});
 			} else {

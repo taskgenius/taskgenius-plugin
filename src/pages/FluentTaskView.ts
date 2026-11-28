@@ -498,7 +498,7 @@ export class FluentTaskView extends ItemView {
 							"src/components/features/fluent/managers/FluentComponentManager.ts"
 						),
 						() => {
-							this.dataManager.loadTasks();
+							void this.dataManager.loadTasks();
 						}
 					);
 				} else {
@@ -854,7 +854,7 @@ export class FluentTaskView extends ItemView {
 		});
 		this.layoutManager.setTaskCallbacks({
 			onTaskToggleComplete: (task) => {
-				this.actionHandlers.toggleTaskCompletion(task);
+				void this.actionHandlers.toggleTaskCompletion(task);
 			},
 			onTaskEdit: (task) => {
 				void this.actionHandlers.handleTaskEditInFile(task);
@@ -916,7 +916,7 @@ export class FluentTaskView extends ItemView {
 					this.actionHandlers.handleTaskSelection(task);
 				},
 				onTaskCompleted: (task) => {
-					this.actionHandlers.toggleTaskCompletion(task);
+					void this.actionHandlers.toggleTaskCompletion(task);
 				},
 				onTaskUpdate: async (originalTask, updatedTask) => {
 					await this.actionHandlers.handleTaskUpdate(
@@ -940,7 +940,7 @@ export class FluentTaskView extends ItemView {
 						console.log(
 							"[FluentTaskView] Task found, delegating to action handler"
 						);
-						this.actionHandlers.handleKanbanTaskStatusUpdate(
+						void this.actionHandlers.handleKanbanTaskStatusUpdate(
 							task,
 							newStatusMark
 						);
@@ -1212,7 +1212,7 @@ export class FluentTaskView extends ItemView {
 					"src/pages/FluentTaskView.ts"
 				),
 				() => {
-					this.dataManager.loadTasks();
+					void this.dataManager.loadTasks();
 				}
 			);
 			return;

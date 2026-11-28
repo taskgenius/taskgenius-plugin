@@ -306,7 +306,7 @@ export class TaskDetailsComponent extends Component {
 			if (this.onTaskEdit) {
 				this.onTaskEdit(task);
 			} else {
-				this.editTask(task);
+				void this.editTask(task);
 			}
 		});
 

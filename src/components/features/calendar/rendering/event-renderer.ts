@@ -202,7 +202,7 @@ export class CalendarEventComponent extends Component {
 		);
 		this.addChild(this.markdownRenderer);
 
-		this.markdownRenderer.render(
+		void this.markdownRenderer.render(
 			this.event.metadata.source === "file-source"
 				? this.event.originalMarkdown
 				: this.event.title,
@@ -289,7 +289,7 @@ export class CalendarEventComponent extends Component {
 		);
 		this.addChild(this.markdownRenderer);
 
-		this.markdownRenderer.render(this.event.title);
+		void this.markdownRenderer.render(this.event.title);
 	}
 
 	/**
@@ -338,7 +338,7 @@ export class CalendarEventComponent extends Component {
 		);
 		this.addChild(this.markdownRenderer);
 
-		this.markdownRenderer.render(this.event.title);
+		void this.markdownRenderer.render(this.event.title);
 	}
 
 	/**

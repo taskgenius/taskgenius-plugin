@@ -1100,7 +1100,9 @@ export class TaskBasesView extends BasesView {
 					this.handleTaskSelection(task);
 				};
 				twoColumnComponent.onTaskCompleted = (task) => {
-					this.toggleTaskCompletion(task);
+					this.toggleTaskCompletion(task).catch((error) => {
+						console.error("Failed to toggle task completion:", error);
+					});
 				};
 				twoColumnComponent.onTaskContextMenu = (event, task) => {
 					this.handleTaskContextMenu(event, task);
@@ -1558,7 +1560,9 @@ export class TaskBasesView extends BasesView {
 			item.setTitle(t("Complete"));
 			item.setIcon("check-square");
 			item.onClick(() => {
-				this.toggleTaskCompletion(task);
+				this.toggleTaskCompletion(task).catch((error) => {
+					console.error("Failed to toggle task completion:", error);
+				});
 			});
 		})
 			.addItem((item) => {
@@ -1603,6 +1607,8 @@ export class TaskBasesView extends BasesView {
 								...task,
 								status: mark,
 								completed,
+							}).catch((error) => {
+								console.error("Failed to update task status:", error);
 							});
 						});
 					});
@@ -1620,7 +1626,7 @@ export class TaskBasesView extends BasesView {
 				item.setTitle(t("Edit in File"));
 				item.setIcon("file-edit");
 				item.onClick(() => {
-					this.editTask(task);
+					void this.editTask(task);
 				});
 			});
 
@@ -2017,7 +2023,7 @@ export class TaskBasesView extends BasesView {
 	 * Apply current filter
 	 */
 	private applyCurrentFilter() {
-		this.loadTasks();
+		void this.loadTasks();
 	}
 
 	/**

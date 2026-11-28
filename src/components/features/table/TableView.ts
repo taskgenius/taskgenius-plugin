@@ -1162,7 +1162,7 @@ export class TableView extends Component {
 					];
 
 					// Save settings
-					this.plugin.saveSettings();
+					void this.plugin.saveSettings();
 				}
 			}
 		}

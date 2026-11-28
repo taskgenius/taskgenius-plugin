@@ -136,7 +136,7 @@ export class FluentSidebar extends Component {
 		}
 
 		if (changed) {
-			this.plugin.saveSettings();
+			void this.plugin.saveSettings();
 		}
 	}
 
@@ -812,7 +812,7 @@ export class FluentSidebar extends Component {
 				.setIcon("plus-square")
 				.onClick(() => {
 					const leaf = this.plugin.app.workspace.getLeaf("tab");
-					leaf.setViewState({
+					void leaf.setViewState({
 						type: TASK_SPECIFIC_VIEW_TYPE,
 						state: {
 							viewId: viewId,
@@ -868,7 +868,7 @@ export class FluentSidebar extends Component {
 									...updatedView,
 									filterRules: updatedRules,
 								};
-								this.plugin.saveSettings();
+								void this.plugin.saveSettings();
 								// Re-render if visibility changed
 								if (view.visible !== updatedView.visible) {
 									this.render();
@@ -919,7 +919,7 @@ export class FluentSidebar extends Component {
 											filterRules: createdRules,
 										},
 									);
-									this.plugin.saveSettings();
+									void this.plugin.saveSettings();
 									// Re-render the sidebar to show the new view
 									this.render();
 									// Trigger view config changed event
@@ -958,7 +958,7 @@ export class FluentSidebar extends Component {
 							return;
 						}
 						view.visible = false;
-						this.plugin.saveSettings();
+						void this.plugin.saveSettings();
 						// Re-render sidebar
 						this.render();
 						// Trigger view config changed event
@@ -985,7 +985,7 @@ export class FluentSidebar extends Component {
 							this.plugin.settings.viewConfiguration.filter(
 								(v) => v.id !== viewId,
 							);
-						this.plugin.saveSettings();
+						void this.plugin.saveSettings();
 						// Re-render sidebar
 						this.render();
 						// Trigger view config changed event

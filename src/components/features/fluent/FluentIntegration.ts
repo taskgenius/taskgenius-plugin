@@ -111,7 +111,7 @@ export class FluentIntegration {
 		const leaves = workspace.getLeavesOfType(FLUENT_TASK_VIEW);
 		if (leaves.length > 0) {
 			// Focus existing view
-			workspace.revealLeaf(leaves[0]);
+			void workspace.revealLeaf(leaves[0]);
 			// Ensure side leaves if configured
 			await this.ensureSideLeavesIfEnabled();
 			return;
@@ -124,7 +124,7 @@ export class FluentIntegration {
 			active: true,
 		});
 
-		workspace.revealLeaf(leaf);
+		void workspace.revealLeaf(leaf);
 
 		// Ensure side leaves if configured
 		await this.ensureSideLeavesIfEnabled();
@@ -238,7 +238,7 @@ export class FluentIntegration {
 				type: TASK_VIEW_TYPE,
 				active: true,
 			});
-			workspace.revealLeaf(leaf);
+			void workspace.revealLeaf(leaf);
 		}
 	}
 }

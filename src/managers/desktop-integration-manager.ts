@@ -614,7 +614,7 @@ export class DesktopIntegrationManager extends Component {
 				}@${due}`;
 				if (this.notifiedKeys.has(key)) continue;
 				this.notifiedKeys.add(key);
-				this.showTaskDueNotification(task, due, leadMs);
+				void this.showTaskDueNotification(task, due, leadMs);
 			}
 		}
 	}
@@ -666,7 +666,7 @@ export class DesktopIntegrationManager extends Component {
 				openVault: () => this.openVault(),
 				openTaskView: () => {
 					try {
-						(
+						void (
 							this.plugin as TaskProgressBarPlugin
 						).activateTaskView?.();
 					} catch {
@@ -763,7 +763,7 @@ export class DesktopIntegrationManager extends Component {
 					i.setTitle("Quick Capture...")
 						.setIcon("plus-circle")
 						.onClick(() => {
-							this.openQuickCaptureWindow();
+							void this.openQuickCaptureWindow();
 						});
 				});
 				menu.addSeparator();
@@ -896,8 +896,8 @@ export class DesktopIntegrationManager extends Component {
 						.setTitle("Refresh")
 						.setIcon("refresh-ccw")
 						.onClick(() => {
-							this.updateStatusBar();
-							this.updateTray();
+							void this.updateStatusBar();
+							void this.updateTray();
 						})
 				);
 
@@ -939,7 +939,7 @@ export class DesktopIntegrationManager extends Component {
 				return;
 			}
 			const body = this.formatDailySummaryBody(pending);
-			this.showNotification("Today's tasks", body);
+			void this.showNotification("Today's tasks", body);
 		} catch (e) {
 			console.warn("Daily summary failed", e);
 		}

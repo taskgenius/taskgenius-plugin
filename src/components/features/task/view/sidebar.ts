@@ -121,7 +121,7 @@ export class SidebarComponent extends Component {
 			menu.addItem((item) => {
 				item.setTitle(t("Open in new tab")).onClick(() => {
 					const leaf = this.app.workspace.getLeaf();
-					leaf.setViewState({
+					void leaf.setViewState({
 						type: TASK_SPECIFIC_VIEW_TYPE,
 						state: {
 							viewId: viewId,
@@ -175,7 +175,7 @@ export class SidebarComponent extends Component {
 										...updatedView,
 										filterRules: updatedRules,
 									}; // Ensure rules are saved back to viewConfig
-									this.plugin.saveSettings();
+									void this.plugin.saveSettings();
 									this.updateActiveItem();
 								}
 							}
@@ -213,7 +213,7 @@ export class SidebarComponent extends Component {
 											filterRules: createdRules,
 										}
 									);
-									this.plugin.saveSettings();
+									void this.plugin.saveSettings();
 									this.renderSidebarItems();
 									new Notice(
 										t("View copied successfully: ") +
@@ -240,7 +240,7 @@ export class SidebarComponent extends Component {
 							return;
 						}
 						view.visible = false;
-						this.plugin.saveSettings();
+						void this.plugin.saveSettings();
 						this.renderSidebarItems();
 					});
 				});
@@ -259,7 +259,7 @@ export class SidebarComponent extends Component {
 									(v) => v.id !== viewId
 								);
 
-							this.plugin.saveSettings();
+							void this.plugin.saveSettings();
 							this.renderSidebarItems();
 						});
 				});

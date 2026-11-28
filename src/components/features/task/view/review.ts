@@ -208,7 +208,7 @@ class ReviewConfigureModal extends Modal {
 		});
 
 		saveButton.addEventListener("click", () => {
-			this.saveSettings();
+			void this.saveSettings();
 		});
 	}
 
@@ -935,7 +935,7 @@ export class ReviewComponent extends Component {
 				text: t("Mark as Reviewed"),
 			});
 			this.registerDomEvent(reviewButton, "click", () => {
-				this.markProjectAsReviewed(projectName);
+				void this.markProjectAsReviewed(projectName);
 			});
 		} else {
 			// No review settings configured message

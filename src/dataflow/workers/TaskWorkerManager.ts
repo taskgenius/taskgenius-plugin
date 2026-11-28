@@ -631,7 +631,7 @@ export class TaskWorkerManager extends Component {
 				});
 
 				// 启动处理队列
-				processNext();
+				void processNext();
 			}
 
 			// 等待所有队列中的任务完成

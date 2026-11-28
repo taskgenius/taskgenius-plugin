@@ -442,7 +442,7 @@ export class ProjectList extends Component {
 		} else {
 			this.expandedNodes.add(nodePath);
 		}
-		this.saveExpandedNodes();
+		void this.saveExpandedNodes();
 		this.render();
 	}
 
@@ -698,7 +698,7 @@ export class ProjectList extends Component {
 	}
 
 	public refresh() {
-		this.loadProjects();
+		void this.loadProjects();
 	}
 
 	/**
@@ -789,7 +789,7 @@ export class ProjectList extends Component {
 		await this.plugin.saveSettings();
 
 		// Refresh the project list
-		this.loadProjects();
+		void this.loadProjects();
 	}
 
 	private loadCustomProjects() {
@@ -1011,7 +1011,7 @@ export class ProjectList extends Component {
 		await this.plugin.saveSettings();
 
 		// Refresh the project list
-		this.loadProjects();
+		void this.loadProjects();
 	}
 
 	private deleteProject(project: Project) {
@@ -1085,7 +1085,7 @@ export class ProjectList extends Component {
 					}
 
 					// Refresh the project list
-					this.loadProjects();
+					void this.loadProjects();
 				}
 			}
 		});

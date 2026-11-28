@@ -207,7 +207,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 		this.rebuildProgressManager = new RebuildProgressManager();
 
 		if (this.settings.enableIndexer && this.settings.enableView) {
-			this.loadViews();
+			void this.loadViews();
 		}
 
 		this.settingTab = new TaskProgressBarSettingTab(this.app, this);
@@ -301,7 +301,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 				...deferSpecificLeaves,
 				...deferTaskGeniusLeaves,
 			].forEach((leaf) => {
-				leaf.loadIfDeferred();
+				void leaf.loadIfDeferred();
 			});
 			// Initialize Task Genius Icon Manager
 			this.taskGeniusIconManager = new TaskGeniusIconManager(this);
@@ -503,7 +503,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 			id: "open-task-genius-view",
 			name: t("Open Task Genius view"),
 			callback: () => {
-				this.activateTaskView();
+				void this.activateTaskView();
 			},
 		});
 
@@ -563,7 +563,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 				"task-genius",
 				t("Open Task Genius view"),
 				() => {
-					this.activateTaskView();
+					void this.activateTaskView();
 				},
 			);
 		};
@@ -1085,7 +1085,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 			}
 
 			// Save the migrated settings
-			this.saveSettings();
+			void this.saveSettings();
 		}
 	}
 
@@ -1143,7 +1143,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 
 			if (existingLeaves.length > 0) {
 				// If view is already open, just reveal the first one
-				workspace.revealLeaf(existingLeaves[0]);
+				void workspace.revealLeaf(existingLeaves[0]);
 
 				// Close any duplicate views
 				for (let i = 1; i < existingLeaves.length; i++) {
@@ -1185,7 +1185,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 
 			if (existingLeaves.length > 0) {
 				// If view is already open, just reveal the first one
-				workspace.revealLeaf(existingLeaves[0]);
+				void workspace.revealLeaf(existingLeaves[0]);
 
 				// Close any duplicate views
 				for (let i = 1; i < existingLeaves.length; i++) {
@@ -1198,7 +1198,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 			const leaf = workspace.getRightLeaf(false);
 			if (leaf) {
 				await leaf.setViewState({ type: TIMELINE_SIDEBAR_VIEW_TYPE });
-				workspace.revealLeaf(leaf);
+				void workspace.revealLeaf(leaf);
 			}
 		} finally {
 			this.isActivatingSidebar = false;
@@ -1226,7 +1226,7 @@ export default class TaskProgressBarPlugin extends Plugin {
 					) {
 						leaf.view.tasks = this.preloadedTasks;
 					}
-					leaf.view.triggerViewUpdate();
+					void leaf.view.triggerViewUpdate();
 				}
 			}
 		}

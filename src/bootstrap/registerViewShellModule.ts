@@ -46,7 +46,7 @@ export function registerViewShellCommands(plugin: TaskProgressBarPlugin): void {
 		id: "open-task-genius-view",
 		name: t("Open Task Genius view"),
 		callback: () => {
-			plugin.activateTaskView();
+			void plugin.activateTaskView();
 		},
 	});
 
@@ -54,7 +54,7 @@ export function registerViewShellCommands(plugin: TaskProgressBarPlugin): void {
 		id: "open-timeline-sidebar-view",
 		name: t("Open Timeline Sidebar"),
 		callback: () => {
-			plugin.activateTimelineSidebarView();
+			void plugin.activateTimelineSidebarView();
 		},
 	});
 

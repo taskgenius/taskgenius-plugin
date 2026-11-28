@@ -35,7 +35,7 @@ class TaskProgressBarPopover extends HoverPopover {
 	}
 
 	onload(): void {
-		MarkdownRenderer.render(
+		void MarkdownRenderer.render(
 			this.plugin.app,
 			`
 | Status | Count |

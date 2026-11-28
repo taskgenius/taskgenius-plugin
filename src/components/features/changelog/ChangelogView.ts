@@ -74,7 +74,7 @@ export class ChangelogView extends ItemView {
 			markdown: "",
 			sourceUrl: "",
 		};
-		this.render();
+		void this.render();
 	}
 
 	async setContent(content: ChangelogContent) {
@@ -87,7 +87,7 @@ export class ChangelogView extends ItemView {
 	showError(message: string) {
 		this.isLoading = false;
 		this.error = message;
-		this.render();
+		void this.render();
 	}
 
 	private async render(): Promise<void> {

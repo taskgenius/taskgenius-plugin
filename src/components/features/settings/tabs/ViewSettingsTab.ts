@@ -269,7 +269,7 @@ export function renderViewSettingsTab(
 
 				// 触发视图刷新以应用新的全局筛选器
 				// 使用插件的triggerViewUpdate方法刷新所有TaskView
-				settingTab.plugin.triggerViewUpdate();
+				void settingTab.plugin.triggerViewUpdate();
 			}
 		};
 
@@ -452,7 +452,7 @@ export function renderViewSettingsTab(
 								...updatedView,
 								filterRules: updatedRules,
 							};
-							settingTab.plugin.saveSettings();
+							void settingTab.plugin.saveSettings();
 							renderViewList();
 							(settingTab.app.workspace as any).trigger(
 								"task-genius:view-config-changed",
@@ -490,7 +490,7 @@ export function renderViewSettingsTab(
 								...createdView,
 								filterRules: createdRules,
 							});
-							settingTab.plugin.saveSettings();
+							void settingTab.plugin.saveSettings();
 							renderViewList();
 							(settingTab.app.workspace as any).trigger(
 								"task-genius:view-config-changed",
@@ -586,7 +586,7 @@ export function renderViewSettingsTab(
 
 			// Update the settings
 			settingTab.plugin.settings.viewConfiguration = newOrder;
-			settingTab.plugin.saveSettings();
+			void settingTab.plugin.saveSettings();
 			(settingTab.app.workspace as any).trigger(
 				"task-genius:view-config-changed",
 				{ reason: "order-changed" },
@@ -657,7 +657,7 @@ export function renderViewSettingsTab(
 								...createdView,
 								filterRules: createdRules,
 							});
-							settingTab.plugin.saveSettings();
+							void settingTab.plugin.saveSettings();
 							renderViewList();
 							(settingTab.app.workspace as any).trigger(
 								"task-genius:view-config-changed",

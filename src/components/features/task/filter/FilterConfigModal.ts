@@ -78,7 +78,7 @@ export class FilterConfigModal extends Modal {
 				btn.setButtonText(t("Save"))
 					.setCta()
 					.onClick(() => {
-						this.saveConfiguration(nameValue, descriptionValue);
+						void this.saveConfiguration(nameValue, descriptionValue);
 					});
 			})
 			.addButton((btn) => {
@@ -142,14 +142,14 @@ export class FilterConfigModal extends Modal {
 				btn.setButtonText(t("Load"))
 					.setCta()
 					.onClick(() => {
-						this.loadConfiguration(selectedConfigId);
+						void this.loadConfiguration(selectedConfigId);
 					});
 			})
 			.addButton((btn) => {
 				btn.setButtonText(t("Delete"))
 					.setWarning()
 					.onClick(() => {
-						this.deleteConfiguration(selectedConfigId);
+						void this.deleteConfiguration(selectedConfigId);
 					});
 			})
 			.addButton((btn) => {

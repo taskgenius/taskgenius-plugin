@@ -35,7 +35,7 @@ export class LocalStorageCache {
 		});
 
 		// Attempt initial setup
-		this.initialize();
+		void this.initialize();
 	}
 
 	/**

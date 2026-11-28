@@ -1118,7 +1118,7 @@ export class TableRenderer extends Component {
 			const setupAutoCompleteOnce = () => {
 				if (!autoCompleteSetup && this.app) {
 					autoCompleteSetup = true;
-					this.setupAutoComplete(input, "tags");
+					void this.setupAutoComplete(input, "tags");
 				}
 			};
 
@@ -1231,9 +1231,9 @@ export class TableRenderer extends Component {
 				if (!autoCompleteSetup && this.app) {
 					autoCompleteSetup = true;
 					if (cell.columnId === "project") {
-						this.setupAutoComplete(input, "project");
+						void this.setupAutoComplete(input, "project");
 					} else if (cell.columnId === "context") {
-						this.setupAutoComplete(input, "context");
+						void this.setupAutoComplete(input, "context");
 					}
 				}
 			};
@@ -1279,7 +1279,7 @@ export class TableRenderer extends Component {
 						cell.value as string,
 					);
 					if (file) {
-						this.plugin.app.workspace.getLeaf(true).openFile(file);
+						void this.plugin.app.workspace.getLeaf(true).openFile(file);
 					}
 				});
 				cellEl.title = t("Click to open file");

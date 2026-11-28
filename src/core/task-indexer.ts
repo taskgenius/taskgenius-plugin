@@ -182,7 +182,7 @@ export class TaskIndexer extends Component implements TaskIndexerInterface {
 		}
 
 		if (!this.isProcessingQueue) {
-			this.processIndexQueue();
+			void this.processIndexQueue();
 		}
 	}
 

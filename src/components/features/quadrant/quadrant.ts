@@ -372,7 +372,7 @@ export class QuadrantComponent extends Component {
 			bubbleScroll: true, // Enable bubble scrolling for nested containers
 
 			onEnd: (event) => {
-				this.handleSortEnd(event, quadrant);
+				void this.handleSortEnd(event, quadrant);
 			},
 		});
 

@@ -27,7 +27,7 @@ export function createQuickWorkflowCommand(
 	new QuickWorkflowModal(plugin.app, plugin, (workflow) => {
 		// Add the workflow to settings
 		plugin.settings.workflow.definitions.push(workflow);
-		plugin.saveSettings();
+		void plugin.saveSettings();
 		new Notice(t("Workflow created successfully"));
 	}).open();
 
@@ -251,7 +251,7 @@ export function duplicateWorkflowCommand(
 						duplicatedWorkflow,
 						(editedWorkflow) => {
 							plugin.settings.workflow.definitions.push(editedWorkflow);
-							plugin.saveSettings();
+							void plugin.saveSettings();
 							new Notice(t("Workflow duplicated and saved"));
 						}
 					).open();
@@ -311,7 +311,7 @@ function createWorkflowFromStructure(
 		workflow,
 		(finalWorkflow) => {
 			plugin.settings.workflow.definitions.push(finalWorkflow);
-			plugin.saveSettings();
+			void plugin.saveSettings();
 			new Notice(t("Workflow created from task structure"));
 		}
 	).open();

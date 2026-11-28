@@ -86,7 +86,7 @@ export class QuadrantColumnComponent extends Component {
 				console.log(
 					`Fallback loading for ${this.quadrant.id} - forcing content load`
 				);
-				this.loadContent();
+				void this.loadContent();
 			}
 		}, 500);
 
@@ -100,7 +100,7 @@ export class QuadrantColumnComponent extends Component {
 				console.log(
 					`Extra aggressive fallback for small task count in ${this.quadrant.id}`
 				);
-				this.loadContent();
+				void this.loadContent();
 			}
 		}, 1000);
 	}
@@ -209,7 +209,7 @@ export class QuadrantColumnComponent extends Component {
 			console.log(
 				`Force loading content for quadrant: ${this.quadrant.id}`
 			);
-			this.loadContent();
+			void this.loadContent();
 		}
 	}
 
@@ -244,7 +244,7 @@ export class QuadrantColumnComponent extends Component {
 			console.log(
 				`Small task count detected (${this.tasks.length}), loading immediately for ${this.quadrant.id}`
 			);
-			this.loadContent();
+			void this.loadContent();
 			return;
 		}
 
@@ -253,7 +253,7 @@ export class QuadrantColumnComponent extends Component {
 			console.log(
 				`Immediately loading content for visible quadrant: ${this.quadrant.id}`
 			);
-			this.loadContent();
+			void this.loadContent();
 			return;
 		}
 
@@ -265,7 +265,7 @@ export class QuadrantColumnComponent extends Component {
 						console.log(
 							`Intersection triggered for quadrant: ${this.quadrant.id}`
 						);
-						this.loadContent();
+						void this.loadContent();
 					}
 				});
 			},
@@ -299,7 +299,7 @@ export class QuadrantColumnComponent extends Component {
 						console.log(
 							"Triggering loadMoreTasks - intersection detected"
 						);
-						this.loadMoreTasks();
+						void this.loadMoreTasks();
 					}
 				});
 			},
@@ -434,7 +434,7 @@ export class QuadrantColumnComponent extends Component {
 		if (tasks.length > 0) {
 			if (this.isContentLoaded) {
 				// Re-render immediately if already loaded
-				this.renderTasks();
+				void this.renderTasks();
 			} else {
 				// For small task counts, load immediately without lazy loading
 				if (tasks.length <= this.pageSize) {
@@ -443,7 +443,7 @@ export class QuadrantColumnComponent extends Component {
 					);
 					// Force immediate loading for small task counts
 					window.setTimeout(() => {
-						this.loadContent();
+						void this.loadContent();
 					}, 50);
 				} else {
 					// More aggressive loading strategy - load content for all columns
@@ -453,7 +453,7 @@ export class QuadrantColumnComponent extends Component {
 							console.log(
 								`Force loading content for ${this.quadrant.id} after setTasks (aggressive)`
 							);
-							this.loadContent();
+							void this.loadContent();
 						}
 					}, 100);
 				}
@@ -555,9 +555,9 @@ export class QuadrantColumnComponent extends Component {
 
 		// Always re-render
 		if (this.isContentLoaded) {
-			this.renderTasks();
+			void this.renderTasks();
 		} else {
-			this.loadContent();
+			void this.loadContent();
 		}
 	}
 
@@ -630,7 +630,7 @@ export class QuadrantColumnComponent extends Component {
 			this.renderedTasks.length < this.tasks.length
 		) {
 			this.renderedTasks.push(task);
-			this.renderSingleTask(task);
+			void this.renderSingleTask(task);
 		}
 
 		console.log(`Added task ${task.id} to quadrant ${this.quadrant.id}`);
@@ -700,7 +700,7 @@ export class QuadrantColumnComponent extends Component {
 				onTaskCompleted: this.params.onTaskCompleted,
 				onTaskContextMenu: this.params.onTaskContextMenu,
 				onTaskUpdated: async (updatedTask: Task) => {
-					this.params.onTaskUpdated?.(updatedTask);
+					void this.params.onTaskUpdated?.(updatedTask);
 				},
 			}
 		);
@@ -825,7 +825,7 @@ export class QuadrantColumnComponent extends Component {
 			this.hasMoreTasks &&
 			!this.isLoadingMore
 		) {
-			this.loadMoreTasks();
+			void this.loadMoreTasks();
 		}
 	}
 
@@ -887,7 +887,7 @@ export class QuadrantColumnComponent extends Component {
 	public forceLoadContent() {
 		console.log(`forceLoadContent called for ${this.quadrant.id}`);
 		if (!this.isContentLoaded) {
-			this.loadContent();
+			void this.loadContent();
 		}
 	}
 
@@ -1013,7 +1013,7 @@ export class QuadrantColumnComponent extends Component {
 		const isNearBottom = scrollTop + clientHeight >= scrollHeight - 100;
 
 		if (isNearBottom) {
-			this.loadMoreTasks();
+			void this.loadMoreTasks();
 		}
 	};
 
@@ -1024,7 +1024,7 @@ export class QuadrantColumnComponent extends Component {
 			this.hasMoreTasks &&
 			this.renderedTasks.length < this.pageSize * 2
 		) {
-			this.loadMoreTasks();
+			void this.loadMoreTasks();
 		}
 	}
 }

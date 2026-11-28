@@ -2001,7 +2001,7 @@ export function getViewSettingOrDefault(
 			}
 
 			// Save the updated configuration
-			plugin.saveSettings();
+			void plugin.saveSettings();
 		}
 	}
 

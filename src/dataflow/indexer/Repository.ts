@@ -515,14 +515,14 @@ export class Repository {
 			Date.now() - this.lastPersistTime > this.MAX_PERSIST_INTERVAL;
 
 		if (shouldPersistNow) {
-			this.executePersist();
+			void this.executePersist();
 		} else {
 			// Schedule delayed persist
 			if (this.persistTimer) {
 				window.clearTimeout(this.persistTimer);
 			}
 			this.persistTimer = window.setTimeout(() => {
-				this.executePersist();
+				void this.executePersist();
 			}, this.PERSIST_DELAY);
 		}
 	}

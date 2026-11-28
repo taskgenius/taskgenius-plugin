@@ -623,7 +623,7 @@ export class KanbanComponent extends Component {
 			}
 			if (!kanbanConfig.hiddenColumns.includes(title)) {
 				kanbanConfig.hiddenColumns.push(title);
-				this.plugin.saveSettings();
+				void this.plugin.saveSettings();
 				this.renderColumns();
 			}
 		}
@@ -1129,7 +1129,7 @@ export class KanbanComponent extends Component {
 				scrollSpeed: isMobile ? 15 : 10, // Faster scroll on mobile
 				bubbleScroll: true, // Enable bubble scrolling for nested containers
 				onEnd: (event) => {
-					this.handleSortEnd(event);
+					void this.handleSortEnd(event);
 				},
 			});
 			this.sortableInstances.push(instance);

@@ -61,6 +61,8 @@ export function registerTaskSortingCommands(plugin: TaskProgressBarPlugin): void
 					if (!info || !info.file) return;
 					plugin.app.vault.process(info.file, (data) => {
 						return changes;
+					}).catch((error) => {
+						console.error("Failed to sort tasks:", error);
 					});
 					new Notice(t("Entire document sorted (using settings)."));
 				} else {
