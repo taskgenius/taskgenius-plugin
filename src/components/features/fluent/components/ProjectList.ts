@@ -2,6 +2,7 @@ import { Component, Platform, setIcon, Menu, Modal, App } from "obsidian";
 import TaskProgressBarPlugin from "@/index";
 import { Task } from "@/types/task";
 import { getEffectiveProject } from "@/utils/task/task-operations";
+import { filterTasks } from "@/utils/task/task-filter-utils";
 import {
 	ProjectPopover,
 	ProjectModal,
@@ -111,6 +112,20 @@ export class ProjectList extends Component {
 				this.refreshWithDelay();
 			}),
 		);
+		// Counts follow the Projects view's filter settings
+		this.registerEvent(
+			on(this.plugin.app, Events.SETTINGS_CHANGED, () => {
+				this.refreshWithDelay();
+			}),
+		);
+		this.registerEvent(
+			this.plugin.app.workspace.on(
+				"task-genius:view-config-changed",
+				() => {
+					this.refreshWithDelay();
+				},
+			),
+		);
 	}
 
 	private refreshTimeoutId: number | null = null;
@@ -153,6 +168,9 @@ export class ProjectList extends Component {
 		} else {
 			tasks = this.plugin.preloadedTasks || [];
 		}
+		// Count only the tasks the Projects view shows (its "hide completed"
+		// setting, the global filter, ...) so counts match the project's list
+		tasks = filterTasks(tasks, "projects", this.plugin);
 		const projectMap = new Map<string, Project>();
 
 		tasks.forEach((task: Task) => {
@@ -295,9 +313,11 @@ export class ProjectList extends Component {
 				let node = nodeMap.get(currentPath);
 
 				if (!node) {
-					// Create node - use actual project for leaf, virtual for intermediate
+					// Create node - use actual project for leaf, virtual for intermediate.
+					// Copy the project: parent counts are summed into the node's
+					// project, and the tree is rebuilt on every render.
 					const nodeProject = isLeaf
-						? project
+						? { ...project }
 						: {
 								id: currentPath,
 								name: currentPath,
@@ -330,7 +350,7 @@ export class ProjectList extends Component {
 					}
 				} else if (isLeaf && node.project.isVirtual) {
 					// Update virtual node with actual project data
-					node.project = project;
+					node.project = { ...project };
 					node.project.filterKey = project.filterKey;
 				}
 
