@@ -979,7 +979,9 @@ export class InlineEditor extends Component {
 	}
 
 	private autoResizeTextarea(textarea: HTMLTextAreaElement): void {
-		textarea.style.height = "auto";
+		// Clear the inline height so `.inline-content-editor { height: auto }`
+		// applies while measuring
+		textarea.style.height = "";
 		textarea.style.height = textarea.scrollHeight + "px";
 	}
 

@@ -69,3 +69,26 @@
 
 	--progress-background-color: #f1f1f1;
 }
+
+/* Noise overlay inserted by insertNoise() (src/common/noise.ts);
+   position, opacity and z-index are set inline from its options */
+.tg-noise-layer-inline {
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+/* Floating clone that follows the pointer while DragManager drags */
+body > .tg-drag-clone {
+	position: absolute;
+	box-sizing: border-box;
+	pointer-events: none;
+	z-index: 1000;
+}
+
+/* Task count in the status bar (DesktopIntegrationManager) */
+.status-bar .task-genius-tray {
+	cursor: pointer;
+}

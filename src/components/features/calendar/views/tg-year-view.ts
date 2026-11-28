@@ -243,9 +243,10 @@ export class TGYearView<T = unknown> extends BaseView<T> {
 		const monthMoment = moment({ year, month, day: 1 });
 
 		// Month header
-		const monthHeader = monthContainer.createDiv("mini-month-header");
+		const monthHeader = monthContainer.createDiv(
+			"mini-month-header is-clickable",
+		);
 		monthHeader.textContent = monthMoment.format("MMMM");
-		monthHeader.style.cursor = "pointer";
 
 		// Month header click
 		const monthClickHandler = (ev: MouseEvent) => {

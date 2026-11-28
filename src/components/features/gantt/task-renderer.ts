@@ -174,7 +174,7 @@ export class TaskRendererComponent extends Component {
 						"http://www.w3.org/1999/xhtml",
 						"div"
 					);
-					labelContainer.style.pointerEvents = "none"; // Prevent capturing events
+					labelContainer.addClass("gantt-no-pointer-events"); // Prevent capturing events
 					foreignObject.appendChild(labelContainer);
 
 					// Use markdown renderer to render the task content
@@ -198,7 +198,7 @@ export class TaskRendererComponent extends Component {
 					});
 					textLabel.textContent = task.content;
 					// Prevent text from capturing pointer events meant for the group/circle
-					textLabel.style.pointerEvents = "none";
+					textLabel.addClass("gantt-no-pointer-events");
 				}
 			}
 
@@ -267,7 +267,7 @@ export class TaskRendererComponent extends Component {
 					});
 
 					// Prevent foreignObject from capturing pointer events meant for the bar/group
-					foreignObject.style.pointerEvents = "none";
+					foreignObject.addClass("gantt-no-pointer-events");
 
 					// Create the div container *inside* the foreignObject
 					const labelDiv = foreignObject.createDiv({
@@ -291,10 +291,8 @@ export class TaskRendererComponent extends Component {
 					} else {
 						// Fallback to simple text
 						labelDiv.textContent = task.content;
+						// nowrap + ellipsis come from .gantt-task-label-markdown
 						labelDiv.style.lineHeight = `${barHeight}px`;
-						labelDiv.style.whiteSpace = "nowrap";
-						labelDiv.style.overflow = "hidden";
-						labelDiv.style.textOverflow = "ellipsis";
 					}
 				} else {
 					// --- Render Label Externally (using simple SVG text) ---
@@ -314,7 +312,7 @@ export class TaskRendererComponent extends Component {
 					});
 					textLabel.textContent = task.content;
 					// Prevent text from capturing pointer events meant for the group/bar
-					textLabel.style.pointerEvents = "none";
+					textLabel.addClass("gantt-no-pointer-events");
 				}
 			}
 		}

@@ -126,15 +126,14 @@ export class HabitChartModal extends Modal {
 		const root = this.heatmapHostEl.createDiv({
 			cls: `tg-heatmap-root heatmap-md`,
 		});
+		// display: grid and gap come from .heatmap-container-calendar
 		const grid = root.createDiv({ cls: "heatmap-container-calendar" });
-		(grid as HTMLDivElement).style.display = "grid";
 		(
 			grid as HTMLDivElement
 		).style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
 		(
 			grid as HTMLDivElement
 		).style.gridTemplateRows = `repeat(${rows}, auto)`;
-		(grid as HTMLDivElement).style.gap = "var(--size-2-2)";
 		return grid;
 	}
 
@@ -184,8 +183,7 @@ export class HabitChartModal extends Modal {
 				if (isInYear) {
 					cell.addClass(isFilled ? "filled" : "default");
 				} else {
-					cell.addClass("default");
-					(cell as HTMLDivElement).style.opacity = "0.25";
+					cell.addClass("default", "is-out-of-range");
 				}
 			}
 		}
@@ -230,7 +228,7 @@ export class HabitChartModal extends Modal {
 				cell.addClass(
 					inRange ? (isFilled ? "filled" : "default") : "default"
 				);
-				if (!inRange) (cell as HTMLDivElement).style.opacity = "0.25";
+				if (!inRange) cell.addClass("is-out-of-range");
 			}
 		}
 	}

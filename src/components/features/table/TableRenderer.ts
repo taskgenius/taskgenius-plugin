@@ -1107,8 +1107,7 @@ export class TableRenderer extends Component {
 			input.type = "text";
 			const initialValue = tags?.join(", ") || "";
 			input.value = initialValue;
-			input.style.cssText =
-				"border:none;background:transparent;width:100%;padding:0;font:inherit;";
+			// Borderless inline look comes from .task-table-tags-input (table.scss)
 
 			// Store initial value for comparison
 			const originalTags = [...(tags || [])];
@@ -1216,8 +1215,7 @@ export class TableRenderer extends Component {
 			const input = cellEl.createEl("input", "task-table-text-input");
 			input.type = "text";
 			input.value = displayText;
-			input.style.cssText =
-				"border:none;background:transparent;width:100%;padding:0;font:inherit;";
+			// Borderless inline look comes from .task-table-text-input (table.scss)
 
 			// Store initial value for comparison - should match what's shown in the input
 			// For content column, use the cleaned text; for others, use the raw value
@@ -1445,7 +1443,7 @@ export class TableRenderer extends Component {
 		this.resizeStartX = event.clientX;
 		this.resizeStartWidth = currentWidth;
 
-		this.tableEl.doc.body.style.cursor = "col-resize";
+		this.tableEl.doc.body.addClass("tg-table-col-resizing");
 		this.tableEl.addClass("resizing");
 	}
 
@@ -1457,7 +1455,7 @@ export class TableRenderer extends Component {
 
 		this.isResizing = false;
 		this.resizeColumn = "";
-		this.tableEl.doc.body.style.cursor = "";
+		this.tableEl.doc.body.removeClass("tg-table-col-resizing");
 		this.tableEl.removeClass("resizing");
 	}
 

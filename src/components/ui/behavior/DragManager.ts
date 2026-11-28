@@ -197,9 +197,10 @@ export class DragManager extends Component {
 							true
 						) as HTMLElement;
 					}
-					// Position the clone absolutely
+					// Position the clone absolutely (position, box-sizing,
+					// pointer-events and z-index come from .tg-drag-clone)
 					const rect = this.originalElement.getBoundingClientRect();
-					this.draggedElement.style.position = "absolute";
+					this.draggedElement.addClass("tg-drag-clone");
 					// Start clone at the initial pointer down position offset by click inside element
 					const offsetX = this.startX - rect.left;
 					const offsetY = this.startY - rect.top;
@@ -211,9 +212,6 @@ export class DragManager extends Component {
 					}px`;
 					this.draggedElement.style.width = `${rect.width}px`;
 					this.draggedElement.style.height = `${rect.height}px`; // Ensure height is set
-					this.draggedElement.style.boxSizing = "border-box"; // Crucial for layout consistency
-					this.draggedElement.style.pointerEvents = "none";
-					this.draggedElement.style.zIndex = "1000";
 					this.options.container.doc.body.appendChild(this.draggedElement);
 
 					if (this.options.ghostClass) {
@@ -444,7 +442,7 @@ export class DragManager extends Component {
 		const originalDisplay = this.draggedElement.style.display;
 		// Only hide if it's the clone
 		if (this.options.cloneElement) {
-			this.draggedElement.style.display = "none";
+			this.draggedElement.hide();
 		}
 
 		const elementUnderPointer = this.options.container.doc.elementFromPoint(

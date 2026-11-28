@@ -189,7 +189,7 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 				".quick-capture-minimal-quick-actions",
 			);
 			if (buttonsContainer) {
-				(buttonsContainer as HTMLElement).style.display = "flex";
+				(buttonsContainer as HTMLElement).addClass("is-visible");
 			}
 		} else {
 			// Show file name input for file mode with resolved path
@@ -247,7 +247,7 @@ export class MinimalQuickCaptureModal extends BaseQuickCaptureModal {
 				".quick-capture-minimal-quick-actions",
 			);
 			if (buttonsContainer) {
-				(buttonsContainer as HTMLElement).style.display = "flex";
+				(buttonsContainer as HTMLElement).addClass("is-visible");
 			}
 		}
 	}

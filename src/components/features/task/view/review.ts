@@ -128,7 +128,7 @@ class ReviewConfigureModal extends Modal {
 		const customFrequencyContainer = frequencyContainer.createDiv({
 			cls: "review-modal-custom-frequency",
 		});
-		customFrequencyContainer.style.display = "none";
+		customFrequencyContainer.hide();
 
 		const customFrequencyInput = customFrequencyContainer.createEl(
 			"input",
@@ -145,11 +145,11 @@ class ReviewConfigureModal extends Modal {
 		frequencySelect.addEventListener("change", (e) => {
 			const value = (e.target as HTMLSelectElement).value;
 			if (value === "custom") {
-				customFrequencyContainer.style.display = "block";
+				customFrequencyContainer.show();
 				customFrequencyInput.focus();
 				this.frequency = ""; // Reset frequency when switching to custom
 			} else {
-				customFrequencyContainer.style.display = "none";
+				customFrequencyContainer.hide();
 				this.frequency = value;
 			}
 		});
@@ -163,7 +163,7 @@ class ReviewConfigureModal extends Modal {
 		// select the custom option and show the custom input
 		if (this.frequency && !this.frequencyOptions.includes(this.frequency)) {
 			customOption.selected = true;
-			customFrequencyContainer.style.display = "block";
+			customFrequencyContainer.show();
 			customFrequencyInput.value = this.frequency;
 		}
 

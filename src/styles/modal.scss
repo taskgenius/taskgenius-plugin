@@ -100,6 +100,11 @@ button.list-config-delete-btn {
 	max-width: 500px;
 }
 
+.bulk-date-picker-modal .bulk-date-modal-title,
+.bulk-date-offset-modal .bulk-date-modal-title {
+	margin-bottom: var(--size-4-3);
+}
+
 .bulk-offset-button-container {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -121,6 +126,15 @@ button.list-config-delete-btn {
 	margin-bottom: var(--size-2-3);
 	font-weight: 500;
 	color: var(--text-normal);
+}
+
+.bulk-offset-custom-input-container {
+	display: flex;
+	gap: var(--size-2-3);
+}
+
+.bulk-offset-custom-input-container input {
+	flex: 1;
 }
 
 .modal-description {

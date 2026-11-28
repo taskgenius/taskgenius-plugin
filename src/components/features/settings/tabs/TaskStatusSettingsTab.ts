@@ -1257,7 +1257,7 @@ function renderMultiCycleManagement(
 
 							settingTab.applySettingsUpdate();
 						});
-					text.inputEl.style.width = "150px";
+					text.inputEl.addClass("status-row-name-input");
 				})
 				.addText((text) => {
 					text.setValue(cycle.marks[statusName] || " ")
@@ -1268,7 +1268,7 @@ function renderMultiCycleManagement(
 								value.charAt(0) || " ";
 							settingTab.applySettingsUpdate();
 						});
-					text.inputEl.style.width = "50px";
+					text.inputEl.addClass("status-row-mark-input");
 					text.inputEl.maxLength = 1;
 				})
 				.addExtraButton((button) => {

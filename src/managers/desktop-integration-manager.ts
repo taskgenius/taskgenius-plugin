@@ -747,7 +747,6 @@ export class DesktopIntegrationManager extends Component {
 				pending.length > 0
 					? `${pending.length} ${t("Tasks")}`
 					: t("No Tasks");
-			btn.style.cursor = "pointer";
 			btn.onclick = async (ev) => {
 				// Build an Obsidian menu that mirrors system tray quick actions using internal submenu API
 				const menu = new Menu();

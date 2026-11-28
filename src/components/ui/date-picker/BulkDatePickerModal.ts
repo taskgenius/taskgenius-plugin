@@ -29,10 +29,10 @@ export class BulkDatePickerModal extends Modal {
 		contentEl.addClass("bulk-date-picker-modal");
 
 		// Add title
-		const title = contentEl.createEl("h3", {
+		contentEl.createEl("h3", {
 			text: `Set ${this.dateType} for selected tasks`,
+			cls: "bulk-date-modal-title",
 		});
-		title.style.marginBottom = "var(--size-4-3)";
 
 		// Create date picker component
 		this.datePickerComponent = new DatePickerComponent(

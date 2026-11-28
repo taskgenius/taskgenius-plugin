@@ -213,6 +213,10 @@
 		color: var(--text-muted);
 		margin-bottom: 20px;
 	}
+
+	.setting-item .setting-item-control input.calendar-source-url-input {
+		width: 100%;
+	}
 }
 
 // ============================================================================

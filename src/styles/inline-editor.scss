@@ -8,6 +8,7 @@
 /* Content Editor - More inline appearance */
 .inline-content-editor {
 	width: 100%;
+	height: auto; /* Measured, then set inline by autoResizeTextarea() */
 	min-height: 18px;
 	border: none;
 	border-bottom: 1px solid var(--interactive-accent);

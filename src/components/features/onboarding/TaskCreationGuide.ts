@@ -197,7 +197,7 @@ export class TaskCreationGuide {
 					.setValue("")
 					.then(() => {
 						textArea.inputEl.rows = 3;
-						textArea.inputEl.style.width = "100%";
+						textArea.inputEl.addClass("practice-task-input");
 					});
 			});
 

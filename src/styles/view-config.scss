@@ -85,6 +85,11 @@
 	box-sizing: border-box;
 }
 
+/* Set once the menu is positioned against the viewport (IconMenu calcMenuPos) */
+.tg-icon-menu.tg-icon-menu-fixed {
+	position: fixed;
+}
+
 /* Remove styles for the intermediate container */
 /* .bm-plugin-icon-menu .bm-menu-content { 
 	flex-grow: 1; 

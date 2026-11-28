@@ -31,9 +31,8 @@ export class ComponentPreviewFactory {
 			cls: "workspace-info",
 		});
 		const workspaceIcon = workspaceInfo.createDiv({
-			cls: "workspace-icon",
+			cls: "workspace-icon component-preview-workspace-icon",
 		});
-		workspaceIcon.style.backgroundColor = "#3498db";
 		setIcon(workspaceIcon, "layers");
 
 		const workspaceDetails = workspaceInfo.createDiv({
@@ -414,8 +413,9 @@ export class ComponentPreviewFactory {
 
 		// Popover header
 		const header = popover.createDiv({ cls: "popover-header" });
-		const colorDot = header.createSpan({ cls: "project-color-large" });
-		colorDot.style.backgroundColor = "#3b82f6";
+		header.createSpan({
+			cls: "project-color-large component-preview-project-color",
+		});
 
 		const headerContent = header.createDiv({
 			cls: "popover-header-content",

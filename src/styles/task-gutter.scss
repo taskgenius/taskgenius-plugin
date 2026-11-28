@@ -7,6 +7,17 @@
 	margin-inline-start: 0 !important;
 }
 
+/* Fixed gutters don't scroll along with the content (extended-gutter.ts) */
+.cm-gutters.task-gutter.task-gutter-fixed {
+	position: sticky;
+}
+
+/* Spacer element that only reserves the gutter width */
+.cm-gutters.task-gutter .cm-gutterElement[data-gutter-spacer] {
+	visibility: hidden;
+	pointer-events: none;
+}
+
 .task-details-popover.tg-menu {
 	z-index: 20;
 	position: fixed;

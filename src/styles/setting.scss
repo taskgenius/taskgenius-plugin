@@ -1789,6 +1789,14 @@
 	flex: 1;
 }
 
+.status-row .setting-item .setting-item-control input.status-row-name-input {
+	width: 150px;
+}
+
+.status-row .setting-item .setting-item-control input.status-row-mark-input {
+	width: 50px;
+}
+
 /* Status drag handle */
 .status-drag-handle {
 	display: flex;

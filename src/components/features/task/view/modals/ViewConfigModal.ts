@@ -1717,7 +1717,7 @@ export class ViewConfigModal extends Modal {
 			this.setupAdvancedFilter();
 		} else {
 			// Hide the container initially if no advanced filter
-			this.advancedFilterContainer.style.display = "none";
+			this.advancedFilterContainer.hide();
 		}
 
 		if (
@@ -2100,7 +2100,7 @@ export class ViewConfigModal extends Modal {
 		);
 
 		// Show the container
-		this.advancedFilterContainer.style.display = "block";
+		this.advancedFilterContainer.show();
 		console.log("Advanced filter container should now be visible");
 	}
 
@@ -2117,7 +2117,7 @@ export class ViewConfigModal extends Modal {
 
 		if (this.advancedFilterContainer) {
 			this.advancedFilterContainer.empty();
-			this.advancedFilterContainer.style.display = "none";
+			this.advancedFilterContainer.hide();
 		}
 
 		if (this.filterChangeHandler) {

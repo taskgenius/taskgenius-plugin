@@ -393,6 +393,12 @@
 	justify-items: center;
 }
 
+/* Calendar heatmap in the habit chart modal; columns/rows are set inline */
+.heatmap-container-calendar {
+	display: grid;
+	gap: var(--size-2-2);
+}
+
 .heatmap-lg .heatmap-container-simple {
 	display: grid;
 	grid-template-columns: repeat(10, 1fr);
@@ -452,6 +458,11 @@
 .heatmap-cell.filled {
 	background-color: var(--interactive-accent);
 	color: var(--text-on-accent); /* Text on filled (e.g., emoji) */
+}
+
+/* Days outside the charted range (habit chart modal) */
+.heatmap-cell.is-out-of-range {
+	opacity: 0.25;
 }
 
 .heatmap-cell.has-custom-content:has(.pie-dot-container) {
