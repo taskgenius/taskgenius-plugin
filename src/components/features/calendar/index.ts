@@ -1850,7 +1850,7 @@ export class CalendarComponent extends Component {
 		new QuickCaptureModal(
 			this.app,
 			this.plugin,
-			{ dueDate: date },
+			{ dueDate: date, captureDate: date },
 			true,
 		).open();
 	}
@@ -1878,7 +1878,7 @@ export class CalendarComponent extends Component {
 		new QuickCaptureModal(
 			this.app,
 			this.plugin,
-			{ dueDate: dateTime },
+			{ dueDate: dateTime, captureDate: dateTime },
 			true,
 		).open();
 	}
@@ -1894,6 +1894,7 @@ export class CalendarComponent extends Component {
 			{
 				startDate: startDate,
 				dueDate: endDate,
+				captureDate: startDate,
 			},
 			true,
 		).open();
@@ -1910,6 +1911,7 @@ export class CalendarComponent extends Component {
 			{
 				startDate: startDateTime,
 				dueDate: endDateTime,
+				captureDate: startDateTime,
 			},
 			true,
 		).open();
@@ -1941,7 +1943,7 @@ export class CalendarComponent extends Component {
 			new QuickCaptureModal(
 				this.app,
 				this.plugin,
-				{ dueDate: dayDate },
+				{ dueDate: dayDate, captureDate: dayDate },
 				true,
 			).open();
 		}
