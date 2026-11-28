@@ -77,6 +77,15 @@ const READING_VIEW_LOOSE_TASK = `
 	<ul class="contains-task-list">
 		<li class="task-list-item" data-task="-"><p><input class="task-list-item-checkbox" type="checkbox">abandoned in a loose list</p></li>
 	</ul>`;
+// A plugin's README in Settings → Community plugins → Browse (#348)
+const COMMUNITY_README_TASK = `
+	<div class="modal mod-community-plugin">
+		<div class="community-modal-readme markdown-rendered">
+			<ul class="contains-task-list">
+				<li class="task-list-item is-checked" data-task="x"><input class="task-list-item-checkbox" type="checkbox" checked="">done in a README</li>
+			</ul>
+		</div>
+	</div>`;
 
 describe("buildStatusCategoryMap", () => {
 	it("maps every configured mark to its status category", () => {
@@ -176,6 +185,16 @@ describe("marking task checkboxes", () => {
 			0,
 		);
 	});
+
+	it("leaves the checkboxes of a README in the community browser unmarked (#348)", () => {
+		const root = html(COMMUNITY_README_TASK + READING_VIEW_TASK);
+
+		markTaskCheckboxesIn(root, categories);
+
+		const [readme, reading] = Array.from(root.querySelectorAll("input"));
+		expect(status(readme)).toBeNull();
+		expect(status(reading)).toBe("inProgress");
+	});
 });
 
 describe("TaskGeniusIconManager", () => {
@@ -244,6 +263,16 @@ describe("TaskGeniusIconManager", () => {
 		await flushMutations();
 
 		expect(status(document.querySelector("input"))).toBe("abandoned");
+	});
+
+	it("does not mark a README opened later in the community browser (#348)", async () => {
+		const { plugin } = createPlugin();
+		load(plugin);
+
+		document.body.append(html(COMMUNITY_README_TASK));
+		await flushMutations();
+
+		expect(status(document.querySelector("input"))).toBeNull();
 	});
 
 	it("follows a task mark changed in place, on the checkbox or its list item", async () => {
