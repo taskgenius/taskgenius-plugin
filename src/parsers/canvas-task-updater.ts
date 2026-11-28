@@ -728,7 +728,7 @@ export class CanvasTaskUpdater {
 
 		// Remove ALL existing tags to prevent duplication
 		updatedLine = updatedLine.replace(
-			/#[^\u2000-\u206F\u2E00-\u2E7F'!"#$%&()*+,.:;<=>?@^`{|}~\[\]\\\s]+/g,
+			/#[^\u2000-\u206F\u2E00-\u2E7F'!"#$%&()*+,.:;<=>?@^`{|}~[\]\\\s]+/g,
 			"",
 		);
 		updatedLine = updatedLine.replace(/@[^\s@]+/g, "");

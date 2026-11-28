@@ -389,9 +389,9 @@ export function extractTags(
 	}
 
 	// Exclude links (both wiki and markdown) and inline code from tag processing
-	const generalWikiLinkRegex = /\[\[([^\]\[\]]+)\]\]/g; // Matches [[content]]
-	const aliasedWikiLinkRegex = /\[\[(?!.+?:)([^\]\[\]]+)\|([^\]\[\]]+)\]\]/g; // Matches [[link|alias]]
-	const markdownLinkRegex = /\[([^\[\]]*)\]\((.*?)\)/g;
+	const generalWikiLinkRegex = /\[\[([^\][\]]+)\]\]/g; // Matches [[content]]
+	const aliasedWikiLinkRegex = /\[\[(?!.+?:)([^\][\]]+)\|([^\][\]]+)\]\]/g; // Matches [[link|alias]]
+	const markdownLinkRegex = /\[([^[\]]*)\]\((.*?)\)/g;
 	const inlineCodeRegex = /`([^`]+?)`/g; // Matches `code`
 
 	const exclusions: { text: string; start: number; end: number }[] = [];
@@ -533,7 +533,7 @@ export function extractTags(
 		// Ensure the tag is not empty or just '#' before creating regex
 		if (tag && tag !== "#") {
 			const escapedTag = tag.replace(/[.*+?^${}()|[\\\]]/g, "\\$&");
-			const tagRegex = new RegExp(`\s?` + escapedTag + `(?=\s|$)`, "g");
+			const tagRegex = new RegExp(`\\s?` + escapedTag + `(?=\\s|$)`, "g");
 			contentWithoutTagsOrContext = contentWithoutTagsOrContext.replace(
 				tagRegex,
 				""

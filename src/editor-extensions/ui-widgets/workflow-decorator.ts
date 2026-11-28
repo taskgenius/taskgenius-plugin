@@ -392,7 +392,7 @@ export function workflowDecoratorExtension(
 						// Check if this line contains a task - 修改正则表达式以支持更灵活的任务格式
 						// 原来的正则只匹配以任务标记开头的行，现在改为检查整行是否包含任务标记
 						const taskRegex = /^([\s|\t]*)([-*+]|\d+\.)\s+\[(.)]/;
-						const hasTaskMarker = /\[([ xX\-])\]/.test(lineText);
+						const hasTaskMarker = /\[([ xX-])\]/.test(lineText);
 
 						// 如果既不是标准任务格式，也没有任务标记，则跳过
 						if (!taskRegex.test(lineText) && !hasTaskMarker) {

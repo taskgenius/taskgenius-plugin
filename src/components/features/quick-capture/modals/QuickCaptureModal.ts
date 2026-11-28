@@ -664,7 +664,7 @@ export class QuickCaptureModal extends Modal {
 			// Step 6: Check if line is already a task or a list item
 			const isTaskOrList = cleanedLine
 				.trim()
-				.match(/^(-|\d+\.|\*|\+)(\s+\[[^\]\[]+\])?/);
+				.match(/^(-|\d+\.|\*|\+)(\s+\[[^\][]+\])?/);
 
 			if (isSubTask) {
 				// Don't add metadata to sub-tasks, but still clean time expressions
@@ -1086,16 +1086,16 @@ export class QuickCaptureModal extends Modal {
 		cleaned = cleaned.replace(/\s*~\s*/g, " ");
 
 		// Remove standalone priority symbols that users might type
-		cleaned = cleaned.replace(/\s*[🔺⏫🔼🔽⏬️]\s*/g, " ");
+		cleaned = cleaned.replace(/\s*(?:[🔺⏫🔼🔽⏬]|️)\s*/gu, " ");
 
 		// Remove standalone date symbols that users might type
-		cleaned = cleaned.replace(/\s*[📅🛫⏳✅➕❌]\s*/g, " ");
+		cleaned = cleaned.replace(/\s*[📅🛫⏳✅➕❌]\s*/gu, " ");
 
 		// Remove location/folder symbols that users might type
-		cleaned = cleaned.replace(/\s*[📁🏠🏢🏪🏫🏬🏭🏯🏰]\s*/g, " ");
+		cleaned = cleaned.replace(/\s*[📁🏠🏢🏪🏫🏬🏭🏯🏰]\s*/gu, " ");
 
 		// Remove other metadata symbols that users might type
-		cleaned = cleaned.replace(/\s*[🆔⛔🏁🔁]\s*/g, " ");
+		cleaned = cleaned.replace(/\s*[🆔⛔🏁🔁]\s*/gu, " ");
 
 		// Remove target/location prefix patterns (like @location, target:)
 		cleaned = cleaned.replace(/\s*@\w*\s*/g, " ");

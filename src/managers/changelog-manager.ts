@@ -114,7 +114,7 @@ export class ChangelogManager {
 				? markdown.slice(0, firstSectionIndex).trim()
 				: "";
 
-		const sectionRegex = /^## [\s\S]*?(?=^## |\Z)/gm;
+		const sectionRegex = /^## [\s\S]*?(?=^## |(?![\s\S]))/gm;
 		const sections = markdown.match(sectionRegex) ?? [];
 		const latestSections = sections.slice(0, MAX_CHANGELOG_ENTRIES).map(
 			(section) => {

@@ -237,7 +237,7 @@ export class VersionManager extends Component {
 		}
 
 		// Check for semantic versioning pattern (e.g., "1.0.0", "1.0.0-beta.1")
-		const semverPattern = /^(\d+)\.(\d+)\.(\d+)(?:-([a-zA-Z0-9\-\.]+))?$/;
+		const semverPattern = /^(\d+)\.(\d+)\.(\d+)(?:-([a-zA-Z0-9\-.]+))?$/;
 		return semverPattern.test(version);
 	}
 

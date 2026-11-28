@@ -160,7 +160,7 @@ export function clearAllMarks(markdown: string): string {
 		const recurrenceRegex = new RegExp(
 			`${escapedRecurrenceSymbol}\\uFE0F? *.*?` +
 				// Lookahead for: space followed by (any date/completion/recurrence symbol OR non-date symbols OR @ OR #) OR end of string
-				`(?=\s(?:[${escapedOtherSymbols}${escapedNonDateSymbols}${escapedRecurrenceSymbol}]|@|#)|$)`,
+				`(?=\\s(?:[${escapedOtherSymbols}${escapedNonDateSymbols}${escapedRecurrenceSymbol}]|@|#)|$)`,
 			"gu",
 		);
 		cleanedMarkdown = cleanedMarkdown.replace(recurrenceRegex, "");
@@ -186,7 +186,7 @@ export function clearAllMarks(markdown: string): string {
 	const preservedSegments: PreservedSegment[] = [];
 	const inlineCodeRegex = /`([^`]+?)`/g; // Matches `code`
 	const wikiLinkRegex = /\[\[([^\]]+)\]\]/g;
-	const markdownLinkRegex = /\[([^\[\]]*)\]\((.*?)\)/g; // Regex for [text](link)
+	const markdownLinkRegex = /\[([^[\]]*)\]\((.*?)\)/g; // Regex for [text](link)
 	let match: RegExpExecArray | null;
 	let segmentCounter = 0;
 
@@ -332,7 +332,7 @@ export function clearAllMarks(markdown: string): string {
 
 	// Task marker and final cleaning (applied to the string with links/code restored)
 	tempMarkdown = tempMarkdown.replace(
-		/^([\s>]*)?(-|\d+\.|\*|\+)\s\[([^\[\]]{1})\]\s*/,
+		/^([\s>]*)?(-|\d+\.|\*|\+)\s\[([^[\]]{1})\]\s*/,
 		"",
 	);
 	tempMarkdown = tempMarkdown.replace(/^# /, "");

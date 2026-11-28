@@ -18,7 +18,7 @@ import "@/styles/task-gutter.scss";
 import { getConfig } from "@/common/task-parser-config";
 import { TaskParserConfig } from "@/types/TaskParserConfig";
 
-const taskRegex = /^(([\s>]*)?(-|\d+\.|\*|\+)\s\[([^\[\]]{1})\])\s+(.*)$/m;
+const taskRegex = /^(([\s>]*)?(-|\d+\.|\*|\+)\s\[([^[\]]{1})\])\s+(.*)$/m;
 
 // Task icon marker
 class TaskGutterMarker extends GutterMarker {

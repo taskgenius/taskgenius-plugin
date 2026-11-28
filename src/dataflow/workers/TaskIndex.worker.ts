@@ -207,7 +207,7 @@ function parseTasksFromContentLegacy(
 
 	for (let i = 0; i < lines.length; i++) {
 		const line = lines[i];
-		const taskMatch = line.match(/^(\s*[-*+]|\d+\.)\s*\[([^\[\]]+)\]\s*(.*)$/);
+		const taskMatch = line.match(/^(\s*[-*+]|\d+\.)\s*\[([^[\]]+)\]\s*(.*)$/);
 
 		if (taskMatch) {
 			const [, , status, taskContent] = taskMatch;

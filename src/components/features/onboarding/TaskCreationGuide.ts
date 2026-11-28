@@ -244,9 +244,9 @@ export class TaskCreationGuide {
 		}
 
 		// Check for metadata
-		const hasEmojiMetadata = /[📅🛫⏳🔺⏫🔼🔽⏬🔁]/.test(input);
+		const hasEmojiMetadata = /[📅🛫⏳🔺⏫🔼🔽⏬🔁]/u.test(input);
 		const hasDataviewMetadata = /\[[\w]+::[^\]]+\]/.test(input);
-		const hasProjectTag = /#[\w\/]+/.test(input);
+		const hasProjectTag = /#[\w/]+/.test(input);
 		const hasContext = /@[\w]+/.test(input);
 
 		const successMessage = feedbackEl.createDiv({

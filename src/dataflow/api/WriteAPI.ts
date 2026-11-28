@@ -473,7 +473,7 @@ export class WriteAPI {
 					const afterPrefix = lineBody.substring(prefix.length);
 					const sanitized2 = afterPrefix
 						.replace(/\[\[[^\]]*\]\]/g, (m) => "x".repeat(m.length))
-						.replace(/\[[^\]]*\]\([^\)]*\)/g, (m) =>
+						.replace(/\[[^\]]*\]\([^)]*\)/g, (m) =>
 							"x".repeat(m.length),
 						)
 						.replace(/`[^`]*`/g, (m) => "x".repeat(m.length));
@@ -615,7 +615,7 @@ export class WriteAPI {
 								.replace(/\[\[[^\]]*\]\]/g, (m) =>
 									"x".repeat(m.length),
 								)
-								.replace(/\[[^\]]*\]\([^\)]*\)/g, (m) =>
+								.replace(/\[[^\]]*\]\([^)]*\)/g, (m) =>
 									"x".repeat(m.length),
 								)
 								.replace(/`[^`]*`/g, (m) =>
@@ -1542,7 +1542,7 @@ export class WriteAPI {
 								.replace(/\[\[[^\]]*\]\]/g, (m) =>
 									"x".repeat(m.length),
 								)
-								.replace(/\[[^\]]*\]\([^\)]*\)/g, (m) =>
+								.replace(/\[[^\]]*\]\([^)]*\)/g, (m) =>
 									"x".repeat(m.length),
 								)
 								.replace(/`[^`]*`/g, (m) =>
@@ -2660,7 +2660,7 @@ export class WriteAPI {
 		// Detect strict trailing metadata (recognized keys) on full line
 		const sanitizedFull = taskLine
 			.replace(/\[\[[^\]]*\]\]/g, (m) => "x".repeat(m.length))
-			.replace(/\[[^\]]*\]\([^\)]*\)/g, (m) => "x".repeat(m.length))
+			.replace(/\[[^\]]*\]\([^)]*\)/g, (m) => "x".repeat(m.length))
 			.replace(/`[^`]*`/g, (m) => "x".repeat(m.length));
 		const escD = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 		const projectKeyD =
@@ -2820,8 +2820,8 @@ export class WriteAPI {
 			lineContent.includes("[repeat::") ||
 			lineContent.includes(recurrence);
 
-		const contentWithoutMeta = originalContent.replace(/\s*[🔺⏫🔼🔽⏬🛫⏳📅✅🔁❌].*$/, "").trim();
-		const lineContentWithoutMeta = lineContent.replace(/\s*[🔺⏫🔼🔽⏬🛫⏳📅✅🔁❌].*$/, "").trim();
+		const contentWithoutMeta = originalContent.replace(/\s*[🔺⏫🔼🔽⏬🛫⏳📅✅🔁❌].*$/u, "").trim();
+		const lineContentWithoutMeta = lineContent.replace(/\s*[🔺⏫🔼🔽⏬🛫⏳📅✅🔁❌].*$/u, "").trim();
 
 		const lineContentClean = lineContentWithoutMeta.replace(/\s*\[[^\]]+::[^\]]*\]/g, "").trim();
 		const contentClean = contentWithoutMeta.replace(/\s*\[[^\]]+::[^\]]*\]/g, "").trim();
