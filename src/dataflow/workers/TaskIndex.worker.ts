@@ -3,7 +3,7 @@
  * Enhanced with configurable task parser
  */
 
-import { FileStats } from "obsidian";
+import { CachedMetadata, FileStats } from "obsidian";
 import { Task } from "../../types/task";
 import {
 	IndexerCommand,
@@ -29,7 +29,7 @@ function parseTasksWithConfigurableParser(
 	filePath: string,
 	content: string,
 	settings: TaskWorkerSettings,
-	fileMetadata?: Record<string, any>,
+	fileMetadata?: Record<string, unknown>,
 ): Task[] {
 	try {
 		// Create a mock plugin object with settings for getConfig
@@ -294,12 +294,12 @@ function processFile(
 	fileExtension: string,
 	stats: FileStats,
 	settings: TaskWorkerSettings,
-	metadata?: { fileCache?: any },
+	metadata?: { fileCache?: CachedMetadata },
 ): TaskParseResult {
 	const startTime = performance.now();
 	try {
 		// Extract frontmatter metadata if available
-		let fileMetadata: Record<string, any> | undefined;
+		let fileMetadata: Record<string, unknown> | undefined;
 		if (metadata?.fileCache?.frontmatter) {
 			fileMetadata = metadata.fileCache.frontmatter;
 		}
@@ -443,7 +443,7 @@ function processBatch(
 		content: string;
 		extension: string;
 		stats: FileStats;
-		metadata?: { fileCache?: any };
+		metadata?: { fileCache?: CachedMetadata };
 	}[],
 	settings: TaskWorkerSettings,
 ): BatchIndexResult {
@@ -534,7 +534,7 @@ self.onmessage = async (event) => {
 			);
 			self.postMessage({
 				type: "error",
-				error: `Unknown command type: ${(message as any).type}`,
+				error: `Unknown command type: ${(message as IndexerCommand).type}`,
 			});
 		}
 	} catch (error) {
