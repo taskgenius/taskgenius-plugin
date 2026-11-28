@@ -7,6 +7,7 @@ import {
 } from "@codemirror/state";
 import TaskProgressBarPlugin from "../../index";
 import { taskStatusChangeAnnotation } from "../task-operations/status-switcher";
+import { detectBlockReference } from "@/utils/task/block-reference";
 
 /**
  * Creates an editor extension that automatically manages dates based on task status changes
@@ -1002,37 +1003,6 @@ function findCompletedDateInsertPosition(
  */
 function escapeRegex(string: string): string {
 	return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/**
- * Detects block reference ID in the text
- * @param text The text to check
- * @returns Object with block reference info or null if not found
- */
-function detectBlockReference(text: string): {
-	blockId: string;
-	index: number;
-	length: number;
-	fullMatch: string;
-} | null {
-	// More comprehensive block reference pattern:
-	// - Matches ^block-id format
-	// - Can have optional whitespace before and after
-	// - Block ID can contain letters, numbers, hyphens, and underscores
-	// - Must be at the end of the line
-	const blockRefPattern = /\s*(\^[A-Za-z0-9_-]+)\s*$/;
-	const match = text.match(blockRefPattern);
-
-	if (match && match.index !== undefined) {
-		return {
-			blockId: match[1],
-			index: match.index,
-			length: match[0].length,
-			fullMatch: match[0],
-		};
-	}
-
-	return null;
 }
 
 /**
