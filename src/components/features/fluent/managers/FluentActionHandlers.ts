@@ -24,6 +24,7 @@ import {
 } from "@/utils/status-cycle-resolver";
 import { TaskTimerManager } from "@/managers/timer-manager";
 import { isCompletedStatusMark } from "@/modules/view-tasks/completedStatusPredicate";
+import { applyTaskStatusTransition } from "@/modules/view-tasks/taskStatusTransition";
 import { getTimerStartDecision } from "@/modules/view-tasks/timerStartDecision";
 
 /**
@@ -248,6 +249,18 @@ export class FluentActionHandlers extends Component {
 	}
 
 	/**
+	 * Apply a status mark chosen from the "Switch status" menu.
+	 * Diffs against the unmodified task so the change is actually written.
+	 */
+	private async switchTaskStatus(task: Task, mark: string): Promise<void> {
+		const updatedTask = applyTaskStatusTransition(task, {
+			status: mark,
+			isCompletedStatus: (status) => this.isCompletedMark(status),
+		});
+		await this.handleTaskUpdate(task, updatedTask);
+	}
+
+	/**
 	 * Show task context menu
 	 */
 	handleTaskContextMenu(event: MouseEvent, task: Task): void {
@@ -312,28 +325,8 @@ export class FluentActionHandlers extends Component {
 									text: `${priorityIndicator}${cycle.name}: → ${nextStatusResult.statusName}`,
 								});
 								subItem.onClick(async () => {
-									const willComplete = this.isCompletedMark(
-										nextStatusResult.mark
-									);
-									const updatedTask = {
-										...task,
-										status: nextStatusResult.mark,
-										completed: willComplete,
-									};
-
-									if (!task.completed && willComplete) {
-										updatedTask.metadata.completedDate =
-											Date.now();
-									} else if (
-										task.completed &&
-										!willComplete
-									) {
-										updatedTask.metadata.completedDate =
-											undefined;
-									}
-
-									await this.handleKanbanTaskStatusUpdate(
-										updatedTask,
+									await this.switchTaskStatus(
+										task,
 										nextStatusResult.mark
 									);
 								});
@@ -377,23 +370,7 @@ export class FluentActionHandlers extends Component {
 							text: statusName,
 						});
 						subItem.onClick(async () => {
-							const willComplete = this.isCompletedMark(mark);
-							const updatedTask = {
-								...task,
-								status: mark,
-								completed: willComplete,
-							};
-
-							if (!task.completed && willComplete) {
-								updatedTask.metadata.completedDate = Date.now();
-							} else if (task.completed && !willComplete) {
-								updatedTask.metadata.completedDate = undefined;
-							}
-
-							await this.handleKanbanTaskStatusUpdate(
-								updatedTask,
-								mark
-							);
+							await this.switchTaskStatus(task, mark);
 						});
 					});
 				}
@@ -418,20 +395,7 @@ export class FluentActionHandlers extends Component {
 							text: status,
 						});
 						subItem.onClick(async () => {
-							const willComplete = this.isCompletedMark(mark);
-							const updatedTask = {
-								...task,
-								status: mark,
-								completed: willComplete,
-							};
-
-							if (!task.completed && willComplete) {
-								updatedTask.metadata.completedDate = Date.now();
-							} else if (task.completed && !willComplete) {
-								updatedTask.metadata.completedDate = undefined;
-							}
-
-							await this.handleTaskUpdate(task, updatedTask);
+							await this.switchTaskStatus(task, mark);
 						});
 					});
 				}
