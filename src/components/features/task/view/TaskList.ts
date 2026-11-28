@@ -4,6 +4,8 @@ import { TaskListItemComponent } from "./listItem";
 import { TaskTreeItemComponent } from "./treeItem";
 import { t } from "@/translations/helper";
 import TaskProgressBarPlugin from "@/index";
+import { getViewSettingOrDefault } from "@/common/setting-definition";
+import { sortTasks } from "@/commands/sortTaskCommands";
 
 export class TaskListRendererComponent extends Component {
 	private taskComponents: TaskListItemComponent[] = [];
@@ -223,11 +225,20 @@ export class TaskListRendererComponent extends Component {
 			}
 		}
 
-		// Optional: Sort root tasks (e.g., by line number)
-		rootTasksToRender.sort((a, b) => a.line - b.line);
+		// Order root tasks by the view's sort rules, as list mode does
+		// (children are sorted per level by TaskTreeItemComponent);
+		// without sort rules keep document order.
+		const sortCriteria = getViewSettingOrDefault(
+			this.plugin,
+			this.context,
+		).sortCriteria;
+		const orderedRootTasks =
+			sortCriteria && sortCriteria.length > 0
+				? sortTasks(rootTasksToRender, sortCriteria, this.plugin.settings)
+				: rootTasksToRender.sort((a, b) => a.line - b.line);
 
 		// --- Render Tree Items ---
-		rootTasksToRender.forEach((rootTask) => {
+		orderedRootTasks.forEach((rootTask) => {
 			// Find direct children of this root task using the *full* map
 			const directChildren: Task[] = [];
 			if (rootTask.metadata.children) {
