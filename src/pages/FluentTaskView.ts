@@ -1317,6 +1317,13 @@ export class FluentTaskView extends ItemView {
 	}
 
 	/**
+	 * Switch to a view by id (Inbox, Forecast, a custom view, ...)
+	 */
+	navigateToView(viewId: string): void {
+		this.actionHandlers.handleNavigate(viewId);
+	}
+
+	/**
 	 * Get current state (for debugging)
 	 */
 	getState() {
