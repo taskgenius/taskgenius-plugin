@@ -38,6 +38,13 @@ const TASK_CHECKBOX_SELECTOR = [
 	`[${TASK_MARK_ATTR}] > p > input[type="checkbox"]`,
 ].join(", ");
 
+/**
+ * Containers whose checkboxes keep Obsidian's look: the README of a plugin or
+ * theme in Obsidian's community browser documents someone else's plugin, it
+ * holds none of the user's tasks.
+ */
+const EXCLUDED_CONTAINER_SELECTOR = ".community-modal-readme";
+
 const ELEMENT_NODE = 1;
 
 function isStatusCategory(value: string): value is TaskStatusCategory {
@@ -94,13 +101,16 @@ export function getCheckboxTaskMark(checkbox: Element): string | null {
 
 /**
  * Set a checkbox's `data-tg-status` to the category of its task mark, or
- * remove it when the mark has no configured category.
+ * remove it when the mark has no configured category or the checkbox is in
+ * an excluded container.
  */
 export function markTaskCheckbox(
 	checkbox: Element,
 	categories: ReadonlyMap<string, TaskStatusCategory>,
 ): void {
-	const mark = getCheckboxTaskMark(checkbox);
+	const mark = checkbox.closest(EXCLUDED_CONTAINER_SELECTOR)
+		? null
+		: getCheckboxTaskMark(checkbox);
 	const category = mark === null ? undefined : categories.get(mark);
 	if (category === undefined) {
 		if (checkbox.hasAttribute(STATUS_CATEGORY_ATTR)) {
