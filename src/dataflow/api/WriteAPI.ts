@@ -34,6 +34,7 @@ import {
 	getPrimaryCompletedStatusMark,
 	isCompletedStatusMark,
 } from "@/modules/view-tasks/completedStatusPredicate";
+import { splitTrailingBlockReference } from "@/utils/task/block-reference";
 
 /**
  * Arguments for creating a task
@@ -452,14 +453,18 @@ export class WriteAPI {
 				args.updates.content !== undefined &&
 				args.updates.content !== ""
 			) {
+				// Keep a trailing block reference (^id) out of the trailing-metadata
+				// match; it is re-attached as the last token of the line
+				const { body: lineBody, suffix: lineBlockRef } =
+					splitTrailingBlockReference(taskLine);
 				// Extract the task prefix and metadata
-				const prefixMatch = taskLine.match(
+				const prefixMatch = lineBody.match(
 					/^(\s*[-*+]\s*\[[^\]]*\]\s*)/,
 				);
 				if (prefixMatch) {
 					const prefix = prefixMatch[1];
 					// Preserve trailing metadata (strict: trailing-only, recognized keys; links/code sanitized)
-					const afterPrefix = taskLine.substring(prefix.length);
+					const afterPrefix = lineBody.substring(prefix.length);
 					const sanitized2 = afterPrefix
 						.replace(/\[\[[^\]]*\]\]/g, (m) => "x".repeat(m.length))
 						.replace(/\[[^\]]*\]\([^\)]*\)/g, (m) =>
@@ -502,7 +507,19 @@ export class WriteAPI {
 								afterPrefix.length - (tm2[0]?.length || 0),
 							)
 						: "";
-					taskLine = `${prefix}${args.updates.content}${trailingMeta}`;
+					// When nothing precedes it, the block id is part of the parsed
+					// content, so the edited content decides whether it is kept.
+					const { body: newContent, suffix: contentBlockRef } =
+						splitTrailingBlockReference(args.updates.content);
+					const blockRefInOriginalContent = !!splitTrailingBlockReference(
+						originalTask.content || "",
+					).suffix;
+					const blockRef = contentBlockRef
+						? ` ${contentBlockRef.trimStart()}`
+						: blockRefInOriginalContent
+							? ""
+							: lineBlockRef;
+					taskLine = `${prefix}${newContent}${trailingMeta}${blockRef}`;
 				}
 			} else if (args.updates.content === "") {
 				// Log warning if attempting to clear content
@@ -539,7 +556,11 @@ export class WriteAPI {
 						const completionMeta = useDataviewFormat
 							? `[completion:: ${dateStr}]`
 							: `✅ ${dateStr}`;
-						taskLine = `${taskLine} ${completionMeta}`;
+						taskLine = this.insertDateAtCorrectPosition(
+							taskLine,
+							completionMeta,
+							"completed",
+						);
 					}
 				} else {
 					// Only regenerate trailing metadata when updates include managed keys.
@@ -566,13 +587,17 @@ export class WriteAPI {
 						// and keep taskLine as-is.
 					} else {
 						// Remove existing metadata and regenerate from merged values
+						// Keep a trailing block reference (^id) out of the rewrite so it
+						// stays the last token of the line
+						const { body: lineBody, suffix: blockRefSuffix } =
+							splitTrailingBlockReference(taskLine);
 						// First, extract the checkbox prefix
-						const checkboxMatch = taskLine.match(
+						const checkboxMatch = lineBody.match(
 							/^(\s*[-*+]\s*\[[^\]]*\]\s*)/,
 						);
 						if (checkboxMatch) {
 							const checkboxPrefix = checkboxMatch[1];
-							const afterCheckbox = taskLine.substring(
+							const afterCheckbox = lineBody.substring(
 								checkboxPrefix.length,
 							);
 
@@ -721,7 +746,7 @@ export class WriteAPI {
 							});
 							taskLine = `${checkboxPrefix}${taskContent}${
 								newMetadata ? ` ${newMetadata}` : ""
-							}`;
+							}${blockRefSuffix}`;
 						}
 					}
 				}
@@ -2611,19 +2636,12 @@ export class WriteAPI {
 		dateMetadata: string,
 		dateType: "completed" | "cancelled" | "start",
 	): string {
-		// Check for block reference at the end
-		const blockRefPattern = /\s*(\^[a-zA-Z0-9-]+)$/;
-		const blockRefMatch = taskLine.match(blockRefPattern);
-
-		if (blockRefMatch && blockRefMatch.index !== undefined) {
+		// A trailing block reference (^id) must stay the last token of the line
+		const { body, suffix: blockRefSuffix } =
+			splitTrailingBlockReference(taskLine);
+		if (blockRefSuffix) {
 			// Insert before block reference
-			const insertPos = blockRefMatch.index;
-			return (
-				taskLine.slice(0, insertPos) +
-				" " +
-				dateMetadata +
-				taskLine.slice(insertPos)
-			);
+			return body + " " + dateMetadata + blockRefSuffix;
 		}
 
 		// For completion date, add at the very end
