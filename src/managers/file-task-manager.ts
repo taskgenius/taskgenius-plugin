@@ -709,7 +709,9 @@ export class FileTaskManagerImpl implements FileTaskManager {
 				name: propertyName,
 			});
 			if (value !== null && value !== undefined) return String(value);
-		} catch {}
+		} catch {
+			// Fall through to reading the entry's properties directly
+		}
 		// 2) Fallback: direct properties/frontmatter/note.data
 		try {
 			const anyEntry: any = entry as any;
@@ -731,7 +733,9 @@ export class FileTaskManagerImpl implements FileTaskManager {
 			) {
 				return String(anyEntry.note.data[propertyName]);
 			}
-		} catch {}
+		} catch {
+			// Unknown entry shape; treat the property as missing
+		}
 		return undefined;
 	}
 

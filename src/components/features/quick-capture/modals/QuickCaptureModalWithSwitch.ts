@@ -77,7 +77,9 @@ export class QuickCaptureModal extends BaseQuickCaptureModal {
 				| null;
 			if (stored === "checkbox" || stored === "file")
 				initialMode = stored;
-		} catch {}
+		} catch {
+			// Reading the last-used mode is best-effort; fall back to the default
+		}
 
 		super(app, plugin, initialMode, metadata);
 

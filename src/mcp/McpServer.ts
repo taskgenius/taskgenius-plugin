@@ -11,9 +11,9 @@ import TaskProgressBarPlugin from "../index";
 import { QueryAPI } from "@/dataflow/api/QueryAPI";
 import { WriteAPI } from "@/dataflow/api/WriteAPI";
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+// eslint-disable-next-line @typescript-eslint/no-var-requires -- Node built-in, only available in Electron (desktop)
 const http = require("http");
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+// eslint-disable-next-line @typescript-eslint/no-var-requires -- Node built-in, only available in Electron (desktop)
 const url = require("url");
 
 /**
@@ -1767,14 +1767,16 @@ export class McpServer {
 							}
 
 							// Handle MCP request
-							this.config.logLevel === "debug" &&
+							if (this.config.logLevel === "debug") {
 								console.log("[MCP] <-", request);
+							}
 							const response = await this.handleMcpRequest(
 								request,
 								sessionId,
 							);
-							this.config.logLevel === "debug" &&
+							if (this.config.logLevel === "debug") {
 								console.log("[MCP] ->", response);
+							}
 
 							// Add session ID to response headers for initialize request
 							if (response._sessionId) {

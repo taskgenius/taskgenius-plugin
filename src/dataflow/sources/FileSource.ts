@@ -352,7 +352,7 @@ export class FileSource {
 
 		const matchingFields = taskFields.filter(
 			(field: string) =>
-				frontmatter.hasOwnProperty(field) &&
+				Object.prototype.hasOwnProperty.call(frontmatter, field) &&
 				frontmatter[field] !== undefined
 		);
 

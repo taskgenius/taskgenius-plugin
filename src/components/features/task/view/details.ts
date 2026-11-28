@@ -182,8 +182,9 @@ export class TaskDetailsComponent extends Component {
 				},
 				(el) => {
 					new ExtraButtonComponent(el).setIcon("x").onClick(() => {
-						this.toggleDetailsVisibility &&
+						if (this.toggleDetailsVisibility) {
 							this.toggleDetailsVisibility(false);
+						}
 					});
 				}
 			);

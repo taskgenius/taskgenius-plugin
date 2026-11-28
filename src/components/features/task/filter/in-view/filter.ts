@@ -327,9 +327,11 @@ export class FilterComponent extends Component {
 
 	private updateClearAllButton(): void {
 		if (this.clearAllButton) {
-			this.activeFilters.length > 0
-				? this.clearAllButton.show()
-				: this.clearAllButton.hide();
+			if (this.activeFilters.length > 0) {
+				this.clearAllButton.show();
+			} else {
+				this.clearAllButton.hide();
+			}
 		}
 	}
 

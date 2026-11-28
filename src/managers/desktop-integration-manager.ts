@@ -43,7 +43,9 @@ export class DesktopIntegrationManager extends Component {
 						this.electronTray?.destroy?.();
 						delete g[globalKey];
 					}
-				} catch {}
+				} catch {
+					// Best-effort tray cleanup during unload
+				}
 			};
 
 			this.registerDomEvent(
@@ -61,7 +63,9 @@ export class DesktopIntegrationManager extends Component {
 					this.beforeUnloadHandler = undefined;
 				}
 			});
-		} catch {}
+		} catch {
+			// Best-effort: the unload hooks are optional
+		}
 
 		const trayMode =
 			this.plugin.settings.desktopIntegration?.trayMode || "status";
@@ -144,7 +148,9 @@ export class DesktopIntegrationManager extends Component {
 								Menu.buildFromTemplate([])
 							);
 						}
-					} catch {}
+					} catch {
+						// Best-effort: the tray may already be destroyed
+					}
 					// Also clear any stored global click handler reference
 					if (g[globalKey]) {
 						g[globalKey].clickHandler = undefined;
@@ -258,14 +264,18 @@ export class DesktopIntegrationManager extends Component {
 								await this.sendDailySummary();
 								try {
 									(this.plugin as any).activateTaskView?.();
-								} catch {}
+								} catch {
+									// Opening the task view from the tray is best-effort
+								}
 							};
 							this.electronTray.on?.("click", clickHandler);
 							// Replace global click handler reference to avoid pinning old plugin instance
 							g[globalKey].clickHandler = clickHandler;
 							await this.applyThemeToTray(nativeImage);
 							this.subscribeNativeTheme(nativeImage);
-						} catch {}
+						} catch {
+							// Best-effort: keep the adopted tray even if re-binding fails
+						}
 						return true;
 					}
 				} catch (e) {
@@ -279,18 +289,24 @@ export class DesktopIntegrationManager extends Component {
 			this.electronTray = new Tray(nativeImage.createEmpty());
 			try {
 				this.electronTray.setToolTip("Task Genius");
-			} catch {}
+			} catch {
+				// Tooltips are not supported on every platform
+			}
 			try {
 				await this.applyThemeToTray(nativeImage);
 				this.subscribeNativeTheme(nativeImage);
-			} catch {}
+			} catch {
+				// Best-effort: keep the default tray icon if theming fails
+			}
 
 			// Store click handler reference for cleanup
 			this.trayClickHandler = async () => {
 				await this.sendDailySummary();
 				try {
 					(this.plugin as any).activateTaskView?.();
-				} catch {}
+				} catch {
+					// Opening the task view from the tray is best-effort
+				}
 			};
 			this.electronTray.removeAllListeners?.();
 			this.electronTray.on?.("click", this.trayClickHandler);
@@ -300,7 +316,9 @@ export class DesktopIntegrationManager extends Component {
 			// Ensure we don't leak multiple listeners on HMR/reloads
 			try {
 				g[globalKey]?.tray?.removeAllListeners?.();
-			} catch {}
+			} catch {
+				// Best-effort: the previous tray may already be destroyed
+			}
 			g[globalKey] = {
 				tray: this.electronTray,
 				owner,
@@ -355,7 +373,9 @@ export class DesktopIntegrationManager extends Component {
 		);
 		try {
 			this.electronTray.setImage?.(img);
-		} catch {}
+		} catch {
+			// Best-effort: keep the current tray icon if it can't be updated
+		}
 	}
 
 	private subscribeNativeTheme(nativeImage: any): void {
@@ -366,13 +386,17 @@ export class DesktopIntegrationManager extends Component {
 			if (this.nativeThemeHandler) {
 				try {
 					(nt as any).off?.("updated", this.nativeThemeHandler);
-				} catch {}
+				} catch {
+					// Best-effort: nativeTheme may not support off()
+				}
 				try {
 					(nt as any).removeListener?.(
 						"updated",
 						this.nativeThemeHandler
 					);
-				} catch {}
+				} catch {
+					// Best-effort: nativeTheme may not support removeListener()
+				}
 			}
 			const handler = () => {
 				console.log("[TrayDebug] Theme changed, updating tray icon");
@@ -387,13 +411,21 @@ export class DesktopIntegrationManager extends Component {
 					const ntt = this.getNativeTheme();
 					try {
 						(ntt as any)?.off?.("updated", handler);
-					} catch {}
+					} catch {
+						// Best-effort: nativeTheme may not support off()
+					}
 					try {
 						(ntt as any)?.removeListener?.("updated", handler);
-					} catch {}
+					} catch {
+						// Best-effort: nativeTheme may not support removeListener()
+					}
 				});
-			} catch {}
-		} catch {}
+			} catch {
+				// Best-effort: skip registering the cleanup if register() is unavailable
+			}
+		} catch {
+			// Theme-based tray icons are optional; ignore nativeTheme errors
+		}
 	}
 
 	private async buildTrayNativeImage(
@@ -443,7 +475,9 @@ export class DesktopIntegrationManager extends Component {
 					console.log("[TrayDebug] Setting as template image");
 					ni.setTemplateImage(true);
 				}
-			} catch {}
+			} catch {
+				// Template images are macOS-only; ignore if unsupported
+			}
 
 			return ni;
 		} catch {
@@ -613,14 +647,18 @@ export class DesktopIntegrationManager extends Component {
 							: " " + t("No Tasks")
 					);
 				}
-			} catch {}
+			} catch {
+				// Tray titles are not supported on every platform
+			}
 			try {
 				this.electronTray.setToolTip?.(
 					pending.length > 0
 						? `${pending.length} ${t("tasks due or overdue")}`
 						: t("No due today")
 				);
-			} catch {}
+			} catch {
+				// Tooltips are not supported on every platform
+			}
 
 			// Build context menu via helper
 			const builder = new TrayMenuBuilder(this.plugin);
@@ -631,7 +669,9 @@ export class DesktopIntegrationManager extends Component {
 						(
 							this.plugin as TaskProgressBarPlugin
 						).activateTaskView?.();
-					} catch {}
+					} catch {
+						// Opening the task view from the tray is best-effort
+					}
 				},
 				openTask: (task: Task) => this.openTask(task),
 				completeTask: (id: string) => this.completeTask(id),
@@ -713,7 +753,9 @@ export class DesktopIntegrationManager extends Component {
 						.onClick(() => {
 							try {
 								(this.plugin as any).activateTaskView?.();
-							} catch {}
+							} catch {
+								// Opening the task view from the menu is best-effort
+							}
 						});
 				});
 				menu.addSeparator();
@@ -945,7 +987,9 @@ export class DesktopIntegrationManager extends Component {
 		const url = this.getVaultOpenURI();
 		try {
 			window.open(url, "_blank");
-		} catch {}
+		} catch {
+			// The URI is only a fallback after focusing the window
+		}
 	}
 
 	private async completeTask(taskId: string): Promise<void> {
@@ -954,7 +998,9 @@ export class DesktopIntegrationManager extends Component {
 				taskId,
 				completed: true,
 			});
-		} catch {}
+		} catch (error) {
+			console.error("Failed to complete task from tray:", error);
+		}
 	}
 
 	private async setPriority(task: Task, level: number): Promise<void> {
@@ -968,7 +1014,9 @@ export class DesktopIntegrationManager extends Component {
 					} as any,
 				},
 			});
-		} catch {}
+		} catch (error) {
+			console.error("Failed to set task priority from tray:", error);
+		}
 	}
 
 	private async openDatePickerForTask(task: Task): Promise<void> {
@@ -1000,7 +1048,9 @@ export class DesktopIntegrationManager extends Component {
 				});
 			};
 			modal.open();
-		} catch {}
+		} catch (error) {
+			console.error("Failed to open date picker for task:", error);
+		}
 	}
 
 	private async postponeTask(task: Task, offsetMs: number): Promise<void> {
@@ -1017,7 +1067,9 @@ export class DesktopIntegrationManager extends Component {
 					} as any,
 				},
 			});
-		} catch {}
+		} catch (error) {
+			console.error("Failed to postpone task from tray:", error);
+		}
 	}
 
 	private tryElectronNotification(title: string, body: string): any | null {

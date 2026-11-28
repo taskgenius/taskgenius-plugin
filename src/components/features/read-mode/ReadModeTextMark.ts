@@ -358,11 +358,12 @@ class TaskTextMark extends Component {
 					this.plugin.settings.preferMetadataFormat,
 					this.plugin, // Pass plugin for configurable prefix support
 				);
-				task &&
+				if (task) {
 					this.plugin.app.workspace.trigger(
 						"task-genius:task-completed",
 						task,
 					);
+				}
 			}
 
 			return lines.join("\n");

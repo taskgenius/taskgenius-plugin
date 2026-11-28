@@ -694,17 +694,21 @@ export class TagsComponent extends Component {
 				this.app,
 				"tags",
 			);
-			this.params.onTaskSelected &&
-				(this.mainTaskRenderer.onTaskSelected =
-					this.params.onTaskSelected);
-			this.params.onTaskCompleted &&
-				(this.mainTaskRenderer.onTaskCompleted =
-					this.params.onTaskCompleted);
-			this.params.onTaskUpdate &&
-				(this.mainTaskRenderer.onTaskUpdate = this.params.onTaskUpdate);
-			this.params.onTaskContextMenu &&
-				(this.mainTaskRenderer.onTaskContextMenu =
-					this.params.onTaskContextMenu);
+			if (this.params.onTaskSelected) {
+				this.mainTaskRenderer.onTaskSelected =
+					this.params.onTaskSelected;
+			}
+			if (this.params.onTaskCompleted) {
+				this.mainTaskRenderer.onTaskCompleted =
+					this.params.onTaskCompleted;
+			}
+			if (this.params.onTaskUpdate) {
+				this.mainTaskRenderer.onTaskUpdate = this.params.onTaskUpdate;
+			}
+			if (this.params.onTaskContextMenu) {
+				this.mainTaskRenderer.onTaskContextMenu =
+					this.params.onTaskContextMenu;
+			}
 
 			this.mainTaskRenderer.renderTasks(
 				this.filteredTasks,
@@ -749,16 +753,20 @@ export class TagsComponent extends Component {
 				this.app,
 				"tags",
 			);
-			this.params.onTaskSelected &&
-				(section.renderer.onTaskSelected = this.params.onTaskSelected);
-			this.params.onTaskCompleted &&
-				(section.renderer.onTaskCompleted =
-					this.params.onTaskCompleted);
-			this.params.onTaskUpdate &&
-				(section.renderer.onTaskUpdate = this.params.onTaskUpdate);
-			this.params.onTaskContextMenu &&
-				(section.renderer.onTaskContextMenu =
-					this.params.onTaskContextMenu);
+			if (this.params.onTaskSelected) {
+				section.renderer.onTaskSelected = this.params.onTaskSelected;
+			}
+			if (this.params.onTaskCompleted) {
+				section.renderer.onTaskCompleted =
+					this.params.onTaskCompleted;
+			}
+			if (this.params.onTaskUpdate) {
+				section.renderer.onTaskUpdate = this.params.onTaskUpdate;
+			}
+			if (this.params.onTaskContextMenu) {
+				section.renderer.onTaskContextMenu =
+					this.params.onTaskContextMenu;
+			}
 
 			// Render tasks for this section (always list view within sections)
 			section.renderer.renderTasks(
@@ -775,7 +783,11 @@ export class TagsComponent extends Component {
 					toggleEl,
 					section.isExpanded ? "chevron-down" : "chevron-right",
 				);
-				section.isExpanded ? taskListEl.show() : taskListEl.hide();
+				if (section.isExpanded) {
+					taskListEl.show();
+				} else {
+					taskListEl.hide();
+				}
 			});
 		});
 	}

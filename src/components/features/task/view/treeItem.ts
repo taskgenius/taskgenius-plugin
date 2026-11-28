@@ -1329,9 +1329,11 @@ export class TaskTreeItemComponent extends Component {
 		this.childrenContainer.empty();
 
 		// Set visibility based on expanded state
-		this.isExpanded
-			? this.childrenContainer.show()
-			: this.childrenContainer.hide();
+		if (this.isExpanded) {
+			this.childrenContainer.show();
+		} else {
+			this.childrenContainer.hide();
+		}
 
 		// Get view configuration to check if we should hide completed and abandoned tasks
 		const viewConfig = getViewSettingOrDefault(
@@ -1506,9 +1508,11 @@ export class TaskTreeItemComponent extends Component {
 		}
 
 		// Show/hide children
-		this.isExpanded
-			? this.childrenContainer.show()
-			: this.childrenContainer.hide();
+		if (this.isExpanded) {
+			this.childrenContainer.show();
+		} else {
+			this.childrenContainer.hide();
+		}
 
 		// Notify parent
 		if (this.onToggleExpand) {
@@ -1682,9 +1686,11 @@ export class TaskTreeItemComponent extends Component {
 			}
 
 			// Show/hide children
-			this.isExpanded
-				? this.childrenContainer.show()
-				: this.childrenContainer.hide();
+			if (this.isExpanded) {
+				this.childrenContainer.show();
+			} else {
+				this.childrenContainer.hide();
+			}
 		}
 	}
 

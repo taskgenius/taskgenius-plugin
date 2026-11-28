@@ -176,6 +176,8 @@ export class TrayMenuBuilder {
 		const menu = Menu.buildFromTemplate(template);
 		try {
 			tray.setContextMenu(menu);
-		} catch {}
+		} catch {
+			// Best-effort: the tray may already be destroyed
+		}
 	}
 }

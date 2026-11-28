@@ -46,7 +46,9 @@ function parseTasksWithConfigurableParser(
 				"[Task Genius][Worker] specialTagPrefixes keys (before)",
 				Object.keys(config.specialTagPrefixes || {}),
 			);
-		} catch {}
+		} catch {
+			// Debug logging only; never let it break the worker config setup
+		}
 
 		// Ensure case-insensitive prefixes by duplicating lower-case keys (avoid duplicates)
 		if (config.specialTagPrefixes) {
@@ -67,7 +69,9 @@ function parseTasksWithConfigurableParser(
 					"[Task Genius][Worker] specialTagPrefixes keys (after)",
 					Object.keys(config.specialTagPrefixes),
 				);
-			} catch {}
+			} catch {
+				// Debug logging only; never let it break the worker config setup
+			}
 		}
 
 		// Add project configuration to parser config

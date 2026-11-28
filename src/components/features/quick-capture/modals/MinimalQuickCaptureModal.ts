@@ -78,7 +78,9 @@ export class MinimalQuickCaptureModal extends Modal {
 				| null;
 			if (stored === "checkbox" || stored === "file")
 				this.currentMode = stored;
-		} catch {}
+		} catch {
+			// Reading the last-used mode is best-effort; fall back to the default
+		}
 
 		// Initialize default metadata with fallback
 		this.taskMetadata.location =
@@ -175,14 +177,18 @@ export class MinimalQuickCaptureModal extends Modal {
 			this.currentMode = "checkbox";
 			try {
 				this.app.saveLocalStorage(LAST_USED_MODE_KEY, "checkbox");
-			} catch {}
+			} catch {
+				// Persisting the last-used mode is best-effort; ignore storage errors
+			}
 			refreshTabs();
 		});
 		tabFile.addEventListener("click", () => {
 			this.currentMode = "file";
 			try {
 				this.app.saveLocalStorage(LAST_USED_MODE_KEY, "file");
-			} catch {}
+			} catch {
+				// Persisting the last-used mode is best-effort; ignore storage errors
+			}
 			refreshTabs();
 		});
 		refreshTabs();

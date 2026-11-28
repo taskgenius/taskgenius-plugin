@@ -141,47 +141,57 @@ export function extractDates(
 
 	// Due Date
 	if (useDataview) {
-		!tryParseAndAssign(DV_DUE_DATE_REGEX, "dueDate") &&
+		if (!tryParseAndAssign(DV_DUE_DATE_REGEX, "dueDate")) {
 			tryParseAndAssign(EMOJI_DUE_DATE_REGEX, "dueDate");
+		}
 	} else {
-		!tryParseAndAssign(EMOJI_DUE_DATE_REGEX, "dueDate") &&
+		if (!tryParseAndAssign(EMOJI_DUE_DATE_REGEX, "dueDate")) {
 			tryParseAndAssign(DV_DUE_DATE_REGEX, "dueDate");
+		}
 	}
 
 	// Scheduled Date
 	if (useDataview) {
-		!tryParseAndAssign(DV_SCHEDULED_DATE_REGEX, "scheduledDate") &&
+		if (!tryParseAndAssign(DV_SCHEDULED_DATE_REGEX, "scheduledDate")) {
 			tryParseAndAssign(EMOJI_SCHEDULED_DATE_REGEX, "scheduledDate");
+		}
 	} else {
-		!tryParseAndAssign(EMOJI_SCHEDULED_DATE_REGEX, "scheduledDate") &&
+		if (!tryParseAndAssign(EMOJI_SCHEDULED_DATE_REGEX, "scheduledDate")) {
 			tryParseAndAssign(DV_SCHEDULED_DATE_REGEX, "scheduledDate");
+		}
 	}
 
 	// Start Date
 	if (useDataview) {
-		!tryParseAndAssign(DV_START_DATE_REGEX, "startDate") &&
+		if (!tryParseAndAssign(DV_START_DATE_REGEX, "startDate")) {
 			tryParseAndAssign(EMOJI_START_DATE_REGEX, "startDate");
+		}
 	} else {
-		!tryParseAndAssign(EMOJI_START_DATE_REGEX, "startDate") &&
+		if (!tryParseAndAssign(EMOJI_START_DATE_REGEX, "startDate")) {
 			tryParseAndAssign(DV_START_DATE_REGEX, "startDate");
+		}
 	}
 
 	// Completion Date
 	if (useDataview) {
-		!tryParseAndAssign(DV_COMPLETED_DATE_REGEX, "completedDate") &&
+		if (!tryParseAndAssign(DV_COMPLETED_DATE_REGEX, "completedDate")) {
 			tryParseAndAssign(EMOJI_COMPLETED_DATE_REGEX, "completedDate");
+		}
 	} else {
-		!tryParseAndAssign(EMOJI_COMPLETED_DATE_REGEX, "completedDate") &&
+		if (!tryParseAndAssign(EMOJI_COMPLETED_DATE_REGEX, "completedDate")) {
 			tryParseAndAssign(DV_COMPLETED_DATE_REGEX, "completedDate");
+		}
 	}
 
 	// Created Date
 	if (useDataview) {
-		!tryParseAndAssign(DV_CREATED_DATE_REGEX, "createdDate") &&
+		if (!tryParseAndAssign(DV_CREATED_DATE_REGEX, "createdDate")) {
 			tryParseAndAssign(EMOJI_CREATED_DATE_REGEX, "createdDate");
+		}
 	} else {
-		!tryParseAndAssign(EMOJI_CREATED_DATE_REGEX, "createdDate") &&
+		if (!tryParseAndAssign(EMOJI_CREATED_DATE_REGEX, "createdDate")) {
 			tryParseAndAssign(DV_CREATED_DATE_REGEX, "createdDate");
+		}
 	}
 
 	return remainingContent;

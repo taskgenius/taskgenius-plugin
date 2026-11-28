@@ -23,7 +23,7 @@ import {
 import { t } from "../translations/helper";
 
 // Node.js http module (available in Electron)
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+// eslint-disable-next-line @typescript-eslint/no-var-requires -- Node built-in, only available in Electron (desktop)
 const http = require("http") as typeof import("http");
 
 /**

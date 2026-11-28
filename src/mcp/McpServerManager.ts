@@ -16,7 +16,7 @@ export class McpServerManager {
 
 	// Check if a port is available on the given host
 	private isPortAvailable(port: number, host: string): Promise<boolean> {
-		// eslint-disable-next-line @typescript-eslint/no-var-requires
+		// eslint-disable-next-line @typescript-eslint/no-var-requires -- Node built-in, only available in Electron (desktop); loaded lazily
 		const net = require("net");
 		return new Promise((resolve) => {
 			const tester = net
