@@ -2909,6 +2909,17 @@ export class WriteAPI {
 							case "day":
 								nextDate.setDate(nextDate.getDate() + interval);
 								break;
+							case "weekday":
+								// Monday to Friday: step over Saturday and Sunday
+								for (let i = 0; i < interval; i++) {
+									do {
+										nextDate.setDate(nextDate.getDate() + 1);
+									} while (
+										nextDate.getDay() === 0 ||
+										nextDate.getDay() === 6
+									);
+								}
+								break;
 							case "week":
 								nextDate.setDate(
 									nextDate.getDate() + interval * 7,
