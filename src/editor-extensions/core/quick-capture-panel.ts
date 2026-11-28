@@ -21,11 +21,7 @@ import {
 	EmbeddableMarkdownEditor,
 } from "./markdown-editor";
 import TaskProgressBarPlugin from "../../index";
-import {
-	saveCapture,
-	processDateTemplates,
-	formatCaptureContent,
-} from "@/utils/file/file-operations";
+import { saveCapture, formatCaptureContent } from "@/utils/file/file-operations";
 import { t } from "@/translations/helper";
 import "@/styles/quick-capture.scss";
 import { FileSuggest } from "@/components/ui/inputs/AutoComplete";
