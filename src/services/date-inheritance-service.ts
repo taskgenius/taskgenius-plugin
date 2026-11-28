@@ -394,11 +394,12 @@ export class DateInheritanceService {
 				day = 1;
 				break;
 
-			case "YYYY-W##":
+			case "YYYY-W##": {
 				// Weekly note - calculate date from week number
 				year = parseInt(match[1], 10);
 				const weekNum = parseInt(match[2], 10);
 				return this.getDateFromWeekNumber(year, weekNum);
+			}
 
 			default:
 				return null;

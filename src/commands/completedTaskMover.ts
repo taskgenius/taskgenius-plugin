@@ -89,20 +89,22 @@ export class TaskUtils {
 						markedTaskLine = `${mainContent} ${versionMarker}`;
 					}
 					break;
-				case "date":
+				case "date": {
 					const processedDateMarker =
 						this.processDateMarker(dateMarker);
 					if (processedDateMarker) {
 						markedTaskLine = `${mainContent} ${processedDateMarker}`;
 					}
 					break;
-				case "custom":
+				}
+				case "custom": {
 					const processedCustomMarker =
 						this.processCustomMarker(customMarker);
 					if (processedCustomMarker) {
 						markedTaskLine = `${mainContent} ${processedCustomMarker}`;
 					}
 					break;
+				}
 				default:
 					markedTaskLine = mainContent;
 			}
@@ -171,7 +173,7 @@ export class TaskUtils {
 						markedTaskLine = `${mainContent} ${incompletedVersionMarker}`;
 					}
 					break;
-				case "date":
+				case "date": {
 					const processedDateMarker = this.processDateMarker(
 						incompletedDateMarker
 					);
@@ -179,7 +181,8 @@ export class TaskUtils {
 						markedTaskLine = `${mainContent} ${processedDateMarker}`;
 					}
 					break;
-				case "custom":
+				}
+				case "custom": {
 					const processedCustomMarker = this.processCustomMarker(
 						incompletedCustomMarker
 					);
@@ -187,6 +190,7 @@ export class TaskUtils {
 						markedTaskLine = `${mainContent} ${processedCustomMarker}`;
 					}
 					break;
+				}
 				default:
 					markedTaskLine = mainContent;
 			}
@@ -1603,7 +1607,7 @@ export async function autoMoveCompletedTasks(
 			case "end":
 				insertPosition = lines.length;
 				break;
-			case "after-heading":
+			case "after-heading": {
 				// Find the heading or create it
 				const headingPattern = new RegExp(
 					`^#+\\s+${defaultHeadingName.replace(
@@ -1638,6 +1642,7 @@ export async function autoMoveCompletedTasks(
 					insertPosition++;
 				}
 				break;
+			}
 			default:
 				insertPosition = lines.length;
 		}

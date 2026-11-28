@@ -530,28 +530,32 @@ export class TableView extends Component {
 					value = task.content;
 					displayValue = task.content;
 					break;
-				case "priority":
+				case "priority": {
 					const metadata = task.metadata || {};
 					value = metadata.priority;
 					displayValue = this.formatPriority(metadata.priority);
 					break;
-				case "dueDate":
+				}
+				case "dueDate": {
 					const metadataDue = task.metadata || {};
 					value = metadataDue.dueDate;
 					displayValue = this.formatDate(metadataDue.dueDate);
 					break;
-				case "startDate":
+				}
+				case "startDate": {
 					const metadataStart = task.metadata || {};
 					value = metadataStart.startDate;
 					displayValue = this.formatDate(metadataStart.startDate);
 					break;
-				case "scheduledDate":
+				}
+				case "scheduledDate": {
 					const metadataScheduled = task.metadata || {};
 					value = metadataScheduled.scheduledDate;
 					displayValue = this.formatDate(
 						metadataScheduled.scheduledDate
 					);
 					break;
+				}
 				case "createdDate":
 					value = task.metadata.createdDate;
 					displayValue = this.formatDate(task.metadata.createdDate);

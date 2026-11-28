@@ -136,7 +136,7 @@ function detectPriorityMode(
 // Helper to get priority display text based on mode and value
 function getPriorityDisplayText(priority: string, mode: PriorityMode): string {
 	switch (mode) {
-		case "dataview":
+		case "dataview": {
 			// Extract the priority value from dataview format
 			const match = priority.match(/\[priority::\s*(\w+|\d+)\]/i);
 			if (match) {
@@ -149,19 +149,22 @@ function getPriorityDisplayText(priority: string, mode: PriorityMode): string {
 					: priority;
 			}
 			return priority;
-		case "tasks":
+		}
+		case "tasks": {
 			const taskPriority = Object.values(TASK_PRIORITIES).find(
 				(p) => p.emoji === priority
 			);
 			return taskPriority
 				? `${taskPriority.emoji} ${taskPriority.text}`
 				: priority;
-		case "letter":
+		}
+		case "letter": {
 			const letter = priority.match(/\[#([ABC])\]/)?.[1];
 			const letterPriority = letter
 				? LETTER_PRIORITIES[letter as keyof typeof LETTER_PRIORITIES]
 				: null;
 			return letterPriority ? letterPriority.text : priority;
+		}
 		default:
 			return priority;
 	}

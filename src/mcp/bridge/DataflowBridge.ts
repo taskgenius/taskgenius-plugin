@@ -233,7 +233,7 @@ export class DataflowBridge {
 							if (task.content?.toLowerCase().includes(query))
 								return true;
 							break;
-						case "tags":
+						case "tags": {
 							const tags = task.metadata?.tags || [];
 							if (
 								tags.some((tag) =>
@@ -242,6 +242,7 @@ export class DataflowBridge {
 							)
 								return true;
 							break;
+						}
 						case "project": {
 							const p =
 								task.metadata?.project ||

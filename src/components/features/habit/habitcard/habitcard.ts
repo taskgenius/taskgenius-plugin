@@ -262,7 +262,7 @@ export class HabitCard extends Component {
 		const currentCompletionToday = habitToUpdate.completions[today];
 
 		switch (habitToUpdate.type) {
-			case "daily":
+			case "daily": {
 				const dailyHabit = habitToUpdate as DailyHabitProps;
 				if (dailyHabit.completionText) {
 					newCompletionValue =
@@ -272,13 +272,14 @@ export class HabitCard extends Component {
 					newCompletionValue = currentCompletionToday ? false : true;
 				}
 				break;
+			}
 			case "count":
 				newCompletionValue =
 					(typeof currentCompletionToday === "number"
 						? currentCompletionToday
 						: 0) + 1;
 				break;
-			case "scheduled":
+			case "scheduled": {
 				if (!data || !data.id) {
 					console.error(
 						"Missing event data for scheduled habit toggle"
@@ -296,7 +297,8 @@ export class HabitCard extends Component {
 					[data.id]: data.details ?? "", // Store details, default to empty string
 				};
 				break;
-			case "mapping":
+			}
+			case "mapping": {
 				if (
 					data === undefined ||
 					data === null ||
@@ -313,6 +315,7 @@ export class HabitCard extends Component {
 				}
 				newCompletionValue = data; // Value comes from slider/button
 				break;
+			}
 			default:
 				console.error("Unhandled habit type in toggleCompletion");
 				return;

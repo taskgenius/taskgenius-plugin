@@ -1151,7 +1151,7 @@ export class GanttComponent extends Component {
 							return task.metadata.project === filter.value;
 						case "context":
 							return task.metadata.context === filter.value;
-						case "priority":
+						case "priority": {
 							// Convert the selected filter value (icon/text) back to its numerical representation
 							const expectedPriorityNumber =
 								PRIORITY_MAP[filter.value];
@@ -1160,6 +1160,7 @@ export class GanttComponent extends Component {
 								task.metadata.priority ===
 								expectedPriorityNumber
 							);
+						}
 						case "completed":
 							return (
 								(filter.value === "Yes" && task.completed) ||

@@ -1365,7 +1365,7 @@ export class InlineEditor extends Component {
 			case "startDate":
 			case "scheduledDate":
 			case "cancelledDate":
-			case "completedDate":
+			case "completedDate": {
 				const dateValue = (this.task.metadata as StandardTaskMetadata)[
 					fieldType
 				] as number;
@@ -1379,6 +1379,7 @@ export class InlineEditor extends Component {
 					targetEl.className = `task-date task-${fieldType}`;
 				}
 				break;
+			}
 			case "recurrence":
 				if (this.task.metadata.recurrence) {
 					targetEl.textContent = this.task.metadata.recurrence;

@@ -108,9 +108,10 @@ export class TaskPropertyTwoColumnView extends TwoColumnViewBase<string> {
 		switch (this.propertyKey) {
 			case "tags":
 				return task.metadata.tags || [];
-			case "project":
+			case "project": {
 				const effectiveProject = getEffectiveProject(task);
 				return effectiveProject ? [effectiveProject] : [];
+			}
 			case "priority":
 				return task.metadata.priority !== undefined
 					? [task.metadata.priority.toString()]
@@ -135,7 +136,7 @@ export class TaskPropertyTwoColumnView extends TwoColumnViewBase<string> {
 				return task.metadata.cancelledDate
 					? [this.formatDate(task.metadata.cancelledDate)]
 					: [];
-			case "filePath":
+			case "filePath": {
 				// Extract just the filename without path and extension
 				const pathParts = task.filePath.split("/");
 				const fileName = pathParts[pathParts.length - 1].replace(
@@ -143,6 +144,7 @@ export class TaskPropertyTwoColumnView extends TwoColumnViewBase<string> {
 					""
 				);
 				return [fileName];
+			}
 			default:
 				return [];
 		}

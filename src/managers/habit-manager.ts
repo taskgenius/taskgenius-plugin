@@ -264,7 +264,7 @@ export class HabitManager extends Component {
 					if (!habit.completions) habit.completions = {}; // Ensure completions object exists
 
 					switch (habit.type) {
-						case "scheduled":
+						case "scheduled": {
 							// Handle scheduled habits (journey habits)
 							const scheduledHabit = habit as ScheduledHabitProps;
 							const eventMap = habit.propertiesMap || {};
@@ -291,8 +291,9 @@ export class HabitManager extends Component {
 								}
 							}
 							break;
+						}
 
-						case "daily":
+						case "daily": {
 							// Handle daily habits with custom completion text
 							const dailyHabit = habit as DailyHabitProps;
 
@@ -320,8 +321,9 @@ export class HabitManager extends Component {
 							}
 
 							break;
+						}
 
-						case "count":
+						case "count": {
 							// Handle count habits
 							const countHabit = habit as CountHabitProps;
 							if (
@@ -336,8 +338,9 @@ export class HabitManager extends Component {
 								}
 							}
 							break;
+						}
 
-						case "mapping":
+						case "mapping": {
 							// Handle mapping habits
 							const mappingHabit = habit as MappingHabitProps;
 							if (
@@ -356,6 +359,7 @@ export class HabitManager extends Component {
 								}
 							}
 							break;
+						}
 					}
 				}
 			}
@@ -455,7 +459,7 @@ export class HabitManager extends Component {
 			if (!habitClone.completions) habitClone.completions = {};
 
 			switch (habitClone.type) {
-				case "scheduled":
+				case "scheduled": {
 					// Handle scheduled habits (journey habits)
 					const scheduledHabit = habitClone as ScheduledHabitProps;
 					const eventMap = habitClone.propertiesMap || {};
@@ -505,8 +509,9 @@ export class HabitManager extends Component {
 					}
 					if (eventChanged) habitsChanged = true;
 					break;
+				}
 
-				case "daily":
+				case "daily": {
 					// Handle daily habits with custom completion text
 					const dailyHabit = habitClone as DailyHabitProps;
 					let foundDailyProperty = false;
@@ -549,8 +554,9 @@ export class HabitManager extends Component {
 						habitsChanged = true;
 					}
 					break;
+				}
 
-				case "count":
+				case "count": {
 					// Handle count habits
 					const countHabit = habitClone as CountHabitProps;
 					let foundCountProperty = false;
@@ -583,8 +589,9 @@ export class HabitManager extends Component {
 						habitsChanged = true;
 					}
 					break;
+				}
 
-				case "mapping":
+				case "mapping": {
 					// Handle mapping habits
 					const mappingHabit = habitClone as MappingHabitProps;
 					let foundMappingProperty = false;
@@ -618,6 +625,7 @@ export class HabitManager extends Component {
 						habitsChanged = true;
 					}
 					break;
+				}
 			}
 
 			return habitClone; // Return the updated clone
@@ -717,7 +725,7 @@ export class HabitManager extends Component {
 						const completion = updatedHabit.completions[date];
 
 						switch (updatedHabit.type) {
-							case "scheduled":
+							case "scheduled": {
 								// Handle scheduled habits (journey habits)
 								const eventMap =
 									updatedHabit.propertiesMap || {};
@@ -744,8 +752,9 @@ export class HabitManager extends Component {
 									}
 								}
 								break;
+							}
 
-							case "daily":
+							case "daily": {
 								// Handle daily habits with custom completion text
 								const dailyHabit =
 									updatedHabit as DailyHabitProps;
@@ -786,8 +795,9 @@ export class HabitManager extends Component {
 									);
 								}
 								break;
+							}
 
-							case "count":
+							case "count": {
 								const countHabit =
 									updatedHabit as CountHabitProps;
 								// Handle count habits
@@ -806,8 +816,9 @@ export class HabitManager extends Component {
 									);
 								}
 								break;
+							}
 
-							case "mapping":
+							case "mapping": {
 								// Handle mapping habits
 								const mappingHabit =
 									updatedHabit as MappingHabitProps;
@@ -830,6 +841,7 @@ export class HabitManager extends Component {
 									);
 								}
 								break;
+							}
 						}
 					}
 				);

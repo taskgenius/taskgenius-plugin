@@ -149,7 +149,7 @@ export class Habit extends Component {
 		habit.completions = habit.completions || {};
 
 		switch (habit.type) {
-			case "daily":
+			case "daily": {
 				const dailyCard = new DailyHabitCard(
 					habit as DailyHabitProps,
 					container,
@@ -157,7 +157,8 @@ export class Habit extends Component {
 				);
 				this.addChild(dailyCard);
 				break;
-			case "count":
+			}
+			case "count": {
 				const countCard = new CountHabitCard(
 					habit as CountHabitProps,
 					container,
@@ -165,7 +166,8 @@ export class Habit extends Component {
 				);
 				this.addChild(countCard);
 				break;
-			case "scheduled":
+			}
+			case "scheduled": {
 				const scheduledCard = new ScheduledHabitCard(
 					habit as ScheduledHabitProps,
 					container,
@@ -173,7 +175,8 @@ export class Habit extends Component {
 				);
 				this.addChild(scheduledCard);
 				break;
-			case "mapping":
+			}
+			case "mapping": {
 				const mappingCard = new MappingHabitCard(
 					habit as MappingHabitProps,
 					container,
@@ -181,7 +184,8 @@ export class Habit extends Component {
 				);
 				this.addChild(mappingCard);
 				break;
-			default:
+			}
+			default: {
 				// Use a type assertion to handle potential future types or errors
 				const unknownHabit = habit as any;
 				console.warn(`Unsupported habit type: ${unknownHabit?.type}`);
@@ -190,6 +194,7 @@ export class Habit extends Component {
 						unknownHabit?.name || "Unknown"
 					}`,
 				});
+			}
 		}
 	}
 }
