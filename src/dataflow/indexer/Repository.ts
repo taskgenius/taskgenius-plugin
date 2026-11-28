@@ -302,6 +302,62 @@ export class Repository {
 	}
 
 	/**
+	 * Drop the tasks of files that no longer exist in the vault, e.g. files
+	 * deleted or renamed while Obsidian was closed or the plugin was disabled.
+	 * Returns the removed paths.
+	 */
+	async removeMissingFiles(): Promise<string[]> {
+		const snapshot = await this.indexer.getIndexSnapshot();
+		const isMissing = (path: string) => !this.vault.getFileByPath(path);
+
+		const missing = new Set<string>();
+		for (const path of snapshot.files.keys()) {
+			if (isMissing(path)) missing.add(path);
+		}
+		// Check the tasks too: one may have lost its entry in the file index
+		const staleTaskIds: string[] = [];
+		for (const task of snapshot.tasks.values()) {
+			if (task.filePath && isMissing(task.filePath)) {
+				staleTaskIds.push(task.id);
+				missing.add(task.filePath);
+			}
+		}
+		const missingFileTasks = this.getFileTaskPaths().filter(isMissing);
+
+		if (missing.size === 0 && missingFileTasks.length === 0) {
+			return [];
+		}
+
+		for (const id of staleTaskIds) {
+			this.indexer.removeTask(id);
+		}
+		for (const path of missing) {
+			await this.indexer.removeTasksFromFile(path);
+			await this.storage.clearFile(path);
+		}
+		for (const path of missingFileTasks) {
+			this.fileTasks.delete(path);
+		}
+		await this.persist();
+
+		const changedFiles = [
+			...missing,
+			...missingFileTasks.map((path) => `file-task:${path}`),
+		];
+		this.lastSequence = Seq.next();
+		emit(this.app, Events.TASK_CACHE_UPDATED, {
+			changedFiles,
+			stats: {
+				total: await this.getTotalTaskCount(),
+				changed: 0,
+			},
+			timestamp: Date.now(),
+			seq: this.lastSequence,
+		});
+		return Array.from(new Set([...missing, ...missingFileTasks]));
+	}
+
+	/**
 	 * Remove a single task by ID
 	 */
 	async removeTaskById(taskId: string): Promise<void> {
