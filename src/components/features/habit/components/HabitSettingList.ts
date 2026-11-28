@@ -9,6 +9,7 @@ import {
 import { BaseHabitData } from "@/types/habit-card";
 import TaskProgressBarPlugin from "@/index";
 import { HabitEditDialog } from "@/components/features/habit/components/HabitEditDialog";
+import { refreshHabits } from "@/managers/habit-manager";
 import { t } from "@/translations/helper";
 import "@/styles/habit-list.scss";
 
@@ -161,7 +162,7 @@ export class HabitList {
 				// 保存设置并刷新显示
 				await this.plugin.saveSettings();
 				// 重新初始化习惯索引，通知视图刷新
-				await this.plugin.habitManager?.initializeHabits();
+				await refreshHabits(this.plugin);
 				this.render();
 				new Notice(habitData ? t("Habit updated") : t("Habit added"));
 			})(),
@@ -215,7 +216,7 @@ export class HabitList {
 							habits.splice(index, 1);
 							await this.plugin.saveSettings();
 							// 重新初始化习惯索引，通知视图刷新
-							await this.plugin.habitManager?.initializeHabits();
+							await refreshHabits(this.plugin);
 							this.render();
 							new Notice(t("Habit deleted"));
 						}

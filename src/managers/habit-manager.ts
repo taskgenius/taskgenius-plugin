@@ -215,8 +215,15 @@ export class HabitManager extends Component {
 	}
 
 	private async getDailyNotes(): Promise<TFile[]> {
-		const files = getAllDailyNotes();
-		return Object.values(files);
+		try {
+			const files = getAllDailyNotes();
+			return Object.values(files);
+		} catch (e) {
+			// e.g. the daily notes folder does not exist: still list the
+			// habits, just without completions
+			console.warn("[HabitManager] Failed to read daily notes", e);
+			return [];
+		}
 	}
 
 	private isDailyNote(file: TFile): boolean {
@@ -842,4 +849,21 @@ export class HabitManager extends Component {
 			);
 		}
 	}
+}
+
+/**
+ * Re-read the habits from settings so habit views show the current list.
+ * When habits were enabled after startup there is no manager yet: create it,
+ * its onload indexes the habits and notifies the views.
+ */
+export async function refreshHabits(
+	plugin: TaskProgressBarPlugin
+): Promise<void> {
+	if (plugin.habitManager) {
+		await plugin.habitManager.initializeHabits();
+		return;
+	}
+	if (!plugin.settings.habit?.enableHabits) return;
+	plugin.habitManager = new HabitManager(plugin);
+	plugin.addChild(plugin.habitManager);
 }
