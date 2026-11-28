@@ -890,7 +890,7 @@ export function updateWorkflowContextMenu(
 						// Check if this is the last stage
 						const isLastStage = isLastWorkflowStageOrNotWorkflow(
 							line,
-							cursor.line,
+							cursor.line + 1,
 							editor.cm.state.doc,
 							plugin
 						);
@@ -1284,9 +1284,10 @@ export function createWorkflowStageTransition(
 	}
 
 	const changes: { from: number; to: number; insert: string }[] = [];
+	// lineNumber is 0-based here; the helpers below expect 1-based line numbers
 	const isFinalStage = isLastWorkflowStageOrNotWorkflow(
 		line,
-		lineNumber,
+		safeLineNumber,
 		doc,
 		plugin
 	);
@@ -1315,7 +1316,7 @@ export function createWorkflowStageTransition(
 		line,
 		doc,
 		lineStart.from,
-		lineNumber,
+		safeLineNumber,
 		workflowType,
 		plugin
 	);
