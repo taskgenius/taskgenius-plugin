@@ -22,6 +22,15 @@ Object.defineProperty(window, "localStorage", {
 	value: localStorageMock,
 });
 
+// TaskTimerManager stores timers through the app's vault-scoped localStorage
+(window as any).app = {
+	loadLocalStorage: (key: string) => localStorageMock.getItem(key),
+	saveLocalStorage: (key: string, value: string | null) =>
+		value === null
+			? localStorageMock.removeItem(key)
+			: localStorageMock.setItem(key, value),
+};
+
 describe("TaskTimerManager - Time Segments", () => {
 	let manager: TaskTimerManager;
 	const mockSettings: TaskTimerSettings = {
