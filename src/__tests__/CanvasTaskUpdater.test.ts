@@ -6,6 +6,13 @@ import { CanvasTaskUpdater } from '../parsers/canvas-task-updater';
 import { Task, CanvasTaskMetadata } from '../types/task';
 import { CanvasData } from '../types/canvas';
 
+// The updater writes completion dates in local time; toISOString() gives the UTC date,
+// which is a day behind between 00:00 and 08:00 in the pinned Asia/Shanghai timezone.
+function toLocalDateString(timestamp: number): string {
+	const d = new Date(timestamp);
+	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 // Mock Vault and TFile
 class MockVault {
     private files: Map<string, string> = new Map();
@@ -877,13 +884,13 @@ describe('CanvasTaskUpdater', () => {
             expect(updatedNode.text).toContain('- [x] Completed task'); // Should remain unchanged
 
             // Verify completion date was added from the explicit updated task timestamp
-            const expectedDate = new Date(updatedTask.metadata.completedDate!).toISOString().split('T')[0];
+            const expectedDate = toLocalDateString(updatedTask.metadata.completedDate!);
             expect(updatedNode.text).toContain(`✅ ${expectedDate}`);
         });
     });
 
     describe('duplicateCanvasTask', () => {
-        const today = new Date().toISOString().split('T')[0];
+        const today = toLocalDateString(Date.now());
 
         const createCanvasTask = (status: string, content: string): Task<CanvasTaskMetadata> => ({
             id: `task-${status}-${content}`,
