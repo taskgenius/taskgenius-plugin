@@ -20,7 +20,10 @@ import { VirtualScrollManager } from "./VirtualScrollManager";
 import { TableHeader } from "./TableHeader";
 import { sortTasks } from "@/commands/sortTaskCommands";
 import { isProjectReadonly } from "@/utils/task/task-operations";
-import { localDateStringToTimestamp } from "@/utils/date/date-display-helper";
+import {
+	localDateStringToTimestamp,
+	timestampToLocalDateString,
+} from "@/utils/date/date-display-helper";
 import "@/styles/table.scss";
 
 export interface TableViewCallbacks {
@@ -634,8 +637,7 @@ export class TableView extends Component {
 	}
 
 	private formatDate(timestamp?: number): string {
-		if (!timestamp) return "";
-		return new Date(timestamp).toLocaleDateString();
+		return timestampToLocalDateString(timestamp);
 	}
 
 	private formatFilePath(filePath: string): string {

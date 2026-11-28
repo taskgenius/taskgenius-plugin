@@ -13,6 +13,7 @@ import {
 } from "@/common/setting-definition";
 import { sortTasks } from "@/commands/sortTaskCommands";
 import { t } from "@/translations/helper";
+import { timestampToLocalDateString } from "@/utils/date/date-display-helper";
 
 /**
  * Tree manager component responsible for handling hierarchical task display
@@ -522,8 +523,7 @@ export class TreeManager extends Component {
 	}
 
 	private formatDate(timestamp?: number): string {
-		if (!timestamp) return "";
-		return new Date(timestamp).toLocaleDateString();
+		return timestampToLocalDateString(timestamp);
 	}
 
 	private formatFilePath(filePath: string): string {
