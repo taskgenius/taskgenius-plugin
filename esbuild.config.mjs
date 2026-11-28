@@ -130,6 +130,10 @@ const buildOptions = {
 	bundle: true,
 	alias: {
 		"@": path.resolve(process.cwd(), "src"),
+		// localforage's default build bundles the `lie` Promise polyfill, whose
+		// `immediate` fallback creates <script> elements at runtime. Obsidian's
+		// review flags that as code obfuscation; Electron has native Promise.
+		localforage: "localforage/dist/localforage.nopromises.js",
 	},
 	external: [
 		"obsidian",
