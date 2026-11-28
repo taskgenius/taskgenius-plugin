@@ -428,13 +428,13 @@ export class FluentLayoutManager extends Component {
 						this.rootContainerEl?.querySelector(".task-details");
 					if (detailsEl && !detailsEl.contains(e.target as Node)) {
 						this.toggleDetailsVisibility(false);
-						document.removeEventListener(
+						this.rootContainerEl.doc.removeEventListener(
 							"click",
 							overlayClickHandler,
 						);
 					}
 				};
-				document.addEventListener("click", overlayClickHandler);
+				this.rootContainerEl.doc.addEventListener("click", overlayClickHandler);
 				this.mobileDetailsOverlayHandler = overlayClickHandler;
 			}, 100);
 		} else if (
@@ -442,7 +442,7 @@ export class FluentLayoutManager extends Component {
 			!visible &&
 			this.mobileDetailsOverlayHandler
 		) {
-			document.removeEventListener(
+			this.rootContainerEl.doc.removeEventListener(
 				"click",
 				this.mobileDetailsOverlayHandler,
 			);
@@ -643,7 +643,7 @@ export class FluentLayoutManager extends Component {
 	 */
 	onunload(): void {
 		if (Platform.isPhone && (this as any).mobileDetailsOverlayHandler) {
-			document.removeEventListener(
+			this.rootContainerEl.doc.removeEventListener(
 				"click",
 				(this as any).mobileDetailsOverlayHandler,
 			);

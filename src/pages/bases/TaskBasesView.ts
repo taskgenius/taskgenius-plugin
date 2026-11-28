@@ -200,7 +200,7 @@ export class TaskBasesView extends BasesView {
 		);
 
 		// ESC key to exit selection mode
-		this.registerDomEvent(document, "keydown", (evt: KeyboardEvent) => {
+		this.registerDomEvent(this.containerEl.doc, "keydown", (evt: KeyboardEvent) => {
 			if (
 				evt.key === "Escape" &&
 				this.selectionManager?.isSelectionMode

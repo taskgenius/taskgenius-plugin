@@ -217,7 +217,7 @@ export class TableRenderer extends Component {
 			});
 		});
 
-		observer.observe(document.body, { childList: true, subtree: true });
+		observer.observe(input.doc.body, { childList: true, subtree: true });
 	}
 
 	/**
@@ -1411,12 +1411,12 @@ export class TableRenderer extends Component {
 	 */
 	private setupResizeHandlers() {
 		this.registerDomEvent(
-			document,
+			this.tableEl.doc,
 			"mousemove",
 			this.handleMouseMove.bind(this),
 		);
 		this.registerDomEvent(
-			document,
+			this.tableEl.doc,
 			"mouseup",
 			this.handleMouseUp.bind(this),
 		);
@@ -1450,7 +1450,7 @@ export class TableRenderer extends Component {
 		this.resizeStartX = event.clientX;
 		this.resizeStartWidth = currentWidth;
 
-		document.body.style.cursor = "col-resize";
+		this.tableEl.doc.body.style.cursor = "col-resize";
 		this.tableEl.addClass("resizing");
 	}
 
@@ -1462,7 +1462,7 @@ export class TableRenderer extends Component {
 
 		this.isResizing = false;
 		this.resizeColumn = "";
-		document.body.style.cursor = "";
+		this.tableEl.doc.body.style.cursor = "";
 		this.tableEl.removeClass("resizing");
 	}
 

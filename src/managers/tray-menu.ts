@@ -7,9 +7,9 @@ export class TrayMenuBuilder {
 	private getElectron(): any | null {
 		try {
 			const injected =
-				(window as any).electron || (globalThis as any).electron;
+				(window as any).electron;
 			if (injected) return injected;
-			const req = (window as any).require || (globalThis as any).require;
+			const req = (window as any).require;
 			return req ? req("electron") : null;
 		} catch {
 			return null;

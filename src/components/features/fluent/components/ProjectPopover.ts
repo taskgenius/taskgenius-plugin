@@ -13,6 +13,8 @@ export class ProjectPopover extends Component {
 	private selectedColor = "#3498db";
 	private popperInstance: PopperInstance | null = null;
 	private referenceEl: HTMLElement;
+	// The reference element's document: the popover and its listeners live there
+	private doc: Document;
 	private clickHandler: ((e: MouseEvent) => void) | null = null;
 	private escapeHandler: ((e: KeyboardEvent) => void) | null = null;
 
@@ -43,6 +45,7 @@ export class ProjectPopover extends Component {
 		super();
 		this.plugin = plugin;
 		this.referenceEl = referenceEl;
+		this.doc = referenceEl.doc;
 		this.onSave = onSave;
 		this.onClose = onClose;
 	}
@@ -60,7 +63,7 @@ export class ProjectPopover extends Component {
 	private createPopover() {
 		this.popoverEl = createDiv();
 		this.popoverEl.addClass("fluent-project-popover-container");
-		document.body.appendChild(this.popoverEl);
+		this.doc.body.appendChild(this.popoverEl);
 
 		const popover = this.popoverEl.createDiv({
 			cls: "fluent-project-popover",
@@ -195,7 +198,7 @@ export class ProjectPopover extends Component {
 		// Delay to avoid immediate close
 		window.setTimeout(() => {
 			if (this.clickHandler) {
-				document.addEventListener("click", this.clickHandler);
+				this.doc.addEventListener("click", this.clickHandler);
 			}
 		}, 0);
 
@@ -205,7 +208,7 @@ export class ProjectPopover extends Component {
 				this.close();
 			}
 		};
-		document.addEventListener("keydown", this.escapeHandler);
+		this.doc.addEventListener("keydown", this.escapeHandler);
 	}
 
 	private selectColor(color: string) {
@@ -263,11 +266,11 @@ export class ProjectPopover extends Component {
 	private cleanup() {
 		// Clean up event listeners
 		if (this.clickHandler) {
-			document.removeEventListener("click", this.clickHandler);
+			this.doc.removeEventListener("click", this.clickHandler);
 			this.clickHandler = null;
 		}
 		if (this.escapeHandler) {
-			document.removeEventListener("keydown", this.escapeHandler);
+			this.doc.removeEventListener("keydown", this.escapeHandler);
 			this.escapeHandler = null;
 		}
 
@@ -296,6 +299,8 @@ export class EditProjectPopover extends Component {
 	private selectedColor: string;
 	private popperInstance: PopperInstance | null = null;
 	private referenceEl: HTMLElement;
+	// The reference element's document: the popover and its listeners live there
+	private doc: Document;
 	private clickHandler: ((e: MouseEvent) => void) | null = null;
 	private escapeHandler: ((e: KeyboardEvent) => void) | null = null;
 
@@ -327,6 +332,7 @@ export class EditProjectPopover extends Component {
 		super();
 		this.plugin = plugin;
 		this.referenceEl = referenceEl;
+		this.doc = referenceEl.doc;
 		this.project = { ...project }; // Clone the project to avoid direct mutation
 		this.onSave = onSave;
 		this.onClose = onClose;
@@ -346,7 +352,7 @@ export class EditProjectPopover extends Component {
 	private createPopover() {
 		this.popoverEl = createDiv();
 		this.popoverEl.addClass("fluent-project-popover-container");
-		document.body.appendChild(this.popoverEl);
+		this.doc.body.appendChild(this.popoverEl);
 
 		const popover = this.popoverEl.createDiv({
 			cls: "fluent-project-popover",
@@ -486,7 +492,7 @@ export class EditProjectPopover extends Component {
 		// Delay to avoid immediate close
 		window.setTimeout(() => {
 			if (this.clickHandler) {
-				document.addEventListener("click", this.clickHandler);
+				this.doc.addEventListener("click", this.clickHandler);
 			}
 		}, 0);
 
@@ -496,7 +502,7 @@ export class EditProjectPopover extends Component {
 				this.close();
 			}
 		};
-		document.addEventListener("keydown", this.escapeHandler);
+		this.doc.addEventListener("keydown", this.escapeHandler);
 	}
 
 	private selectColor(color: string) {
@@ -538,11 +544,11 @@ export class EditProjectPopover extends Component {
 	private cleanup() {
 		// Clean up event listeners
 		if (this.clickHandler) {
-			document.removeEventListener("click", this.clickHandler);
+			this.doc.removeEventListener("click", this.clickHandler);
 			this.clickHandler = null;
 		}
 		if (this.escapeHandler) {
-			document.removeEventListener("keydown", this.escapeHandler);
+			this.doc.removeEventListener("keydown", this.escapeHandler);
 			this.escapeHandler = null;
 		}
 

@@ -145,12 +145,12 @@ export class DragManager extends Component {
 
 		// Add global listeners immediately to capture move/up/escape
 		this.registerDomEvent(
-			document,
+			this.options.container.doc,
 			"pointermove",
 			this.boundHandlePointerMove
 		);
-		this.registerDomEvent(document, "pointerup", this.boundHandlePointerUp);
-		this.registerDomEvent(document, "keydown", this.boundHandleKeyDown); // Add keydown listener
+		this.registerDomEvent(this.options.container.doc, "pointerup", this.boundHandlePointerUp);
+		this.registerDomEvent(this.options.container.doc, "keydown", this.boundHandleKeyDown); // Add keydown listener
 
 		// Prevent default only if needed (e.g., text selection), maybe delay this
 		// event.preventDefault(); // Let's avoid calling this here to allow clicks
@@ -214,7 +214,7 @@ export class DragManager extends Component {
 					this.draggedElement.style.boxSizing = "border-box"; // Crucial for layout consistency
 					this.draggedElement.style.pointerEvents = "none";
 					this.draggedElement.style.zIndex = "1000";
-					document.body.appendChild(this.draggedElement);
+					this.options.container.doc.body.appendChild(this.draggedElement);
 
 					if (this.options.ghostClass) {
 						this.originalElement.classList.add(
@@ -345,7 +345,7 @@ export class DragManager extends Component {
 				elementToHide.hide();
 			}
 
-			const elementUnderPointer = document.elementFromPoint(
+			const elementUnderPointer = this.options.container.doc.elementFromPoint(
 				event.clientX, // Use event's clientX/Y which are the final pointer coords
 				event.clientY
 			);
@@ -447,7 +447,7 @@ export class DragManager extends Component {
 			this.draggedElement.style.display = "none";
 		}
 
-		const elementUnderPointer = document.elementFromPoint(
+		const elementUnderPointer = this.options.container.doc.elementFromPoint(
 			pointerX,
 			pointerY
 		);

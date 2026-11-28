@@ -47,9 +47,9 @@ export function registerTaskTimerCommands(plugin: TaskProgressBarPlugin): void {
 					a.download = `task-timer-data-${
 						new Date().toISOString().split("T")[0]
 					}.json`;
-					document.body.appendChild(a);
+					activeDocument.body.appendChild(a);
 					a.click();
-					document.body.removeChild(a);
+					activeDocument.body.removeChild(a);
 					URL.revokeObjectURL(url);
 
 					new Notice(`Exported ${stats.activeTimers} timer records`);
@@ -123,9 +123,9 @@ export function registerTaskTimerCommands(plugin: TaskProgressBarPlugin): void {
 					a.download = `task-timer-data-${
 						new Date().toISOString().split("T")[0]
 					}.yaml`;
-					document.body.appendChild(a);
+					activeDocument.body.appendChild(a);
 					a.click();
-					document.body.removeChild(a);
+					activeDocument.body.removeChild(a);
 					URL.revokeObjectURL(url);
 
 					new Notice(
@@ -155,9 +155,9 @@ export function registerTaskTimerCommands(plugin: TaskProgressBarPlugin): void {
 					a.download = `task-timer-backup-${new Date()
 						.toISOString()
 						.replace(/[:.]/g, "-")}.json`;
-					document.body.appendChild(a);
+					activeDocument.body.appendChild(a);
 					a.click();
-					document.body.removeChild(a);
+					activeDocument.body.removeChild(a);
 					URL.revokeObjectURL(url);
 
 					new Notice("Task timer backup created");

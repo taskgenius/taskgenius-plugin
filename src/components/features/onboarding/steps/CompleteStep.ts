@@ -146,7 +146,7 @@ export class CompleteStep {
 				item.addEventListener("click", () => {
 					// Signal main plugin to open settings so we keep UI logic here.
 					const event = new CustomEvent("task-genius-open-settings");
-					document.dispatchEvent(event);
+					activeDocument.dispatchEvent(event);
 				});
 				item.addClass("resource-clickable");
 			}

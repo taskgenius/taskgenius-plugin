@@ -218,7 +218,7 @@ export const attachIconMenu = (
 
 		searchInput.addEventListener("input", handleSearch);
 
-		document.body.appendChild(menuRef);
+		win.document.body.appendChild(menuRef);
 		calcMenuPos();
 
 		win.setTimeout(() => {

@@ -45,7 +45,7 @@ export class FluentGestureManager extends Component {
 		if (!Platform.isPhone) return;
 
 		// Edge swipe to open drawer
-		this.registerDomEvent(document, "touchstart", (e: TouchEvent) => {
+		this.registerDomEvent(this.rootContainerEl.doc, "touchstart", (e: TouchEvent) => {
 			const isMobileDrawerOpen = this.getIsMobileDrawerOpen?.() ?? false;
 
 			if (isMobileDrawerOpen) {
@@ -66,7 +66,7 @@ export class FluentGestureManager extends Component {
 			}
 		});
 
-		this.registerDomEvent(document, "touchmove", (e: TouchEvent) => {
+		this.registerDomEvent(this.rootContainerEl.doc, "touchmove", (e: TouchEvent) => {
 			if (!this.isSwiping) return;
 
 			const touch = e.touches[0];
@@ -102,13 +102,13 @@ export class FluentGestureManager extends Component {
 			}
 		});
 
-		this.registerDomEvent(document, "touchend", () => {
+		this.registerDomEvent(this.rootContainerEl.doc, "touchend", () => {
 			this.isSwiping = false;
 			this.touchStartX = 0;
 			this.touchCurrentX = 0;
 		});
 
-		this.registerDomEvent(document, "touchcancel", () => {
+		this.registerDomEvent(this.rootContainerEl.doc, "touchcancel", () => {
 			this.isSwiping = false;
 			this.touchStartX = 0;
 			this.touchCurrentX = 0;
