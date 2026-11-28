@@ -1,4 +1,5 @@
 import { moment } from "obsidian";
+import * as chrono from "chrono-node";
 import { StandardTaskMetadata, Task } from "../../types/task";
 import {
 	ViewMode,
@@ -36,8 +37,9 @@ interface FilterOptions {
 type WithSourceType = { source?: { type?: unknown } };
 
 /**
- * Parses a date filter string (e.g., 'today', 'next week', '2024-12-31')
- * and returns a moment object representing the start of that day.
+ * Parses a date filter string (e.g., 'today', 'next week', '2024-12-31',
+ * 'in 3 days', '2 days ago') and returns a moment object representing the
+ * start of that day.
  * Returns null if parsing fails.
  */
 function parseDateFilterString(dateString: string): moment.Moment | null {
@@ -66,13 +68,39 @@ function parseDateFilterString(dateString: string): moment.Moment | null {
 		if (parsed.isValid()) {
 			targetDate = parsed;
 		} else {
-			// Could add more complex parsing here (e.g., "in 3 days")
-			console.warn(`Could not parse date filter string: ${dateString}`);
-			return null;
+			// Natural-language dates: "in 3 days", "2 weeks ago", "next friday"
+			const natural = chrono.parseDate(lowerCaseDate);
+			if (!natural) {
+				console.warn(`Could not parse date filter string: ${dateString}`);
+				return null;
+			}
+			targetDate = moment(natural);
 		}
 	}
 
 	return targetDate.startOf("day");
+}
+
+// Resolved filter values, keyed by value; cleared when the day changes so
+// relative values like "today" stay correct.
+const dateFilterCache = new Map<string, number | null>();
+let dateFilterCacheDay = "";
+
+/**
+ * Cached parseDateFilterString for filters evaluated once per task.
+ */
+function resolveDateFilterValue(value: string): moment.Moment | null {
+	const today = new Date().toDateString();
+	if (today !== dateFilterCacheDay) {
+		dateFilterCache.clear();
+		dateFilterCacheDay = today;
+	}
+	let resolved = dateFilterCache.get(value);
+	if (resolved === undefined) {
+		resolved = parseDateFilterString(value)?.valueOf() ?? null;
+		dateFilterCache.set(value, resolved);
+	}
+	return resolved === null ? null : moment(resolved);
 }
 
 /**
@@ -356,11 +384,11 @@ function applyDateFilter(
 		return true;
 	}
 
-	// 解析日期
+	// 解析日期（支持 YYYY-MM-DD 以及 today、in 3 days 等相对日期）
 	const taskDate = moment(date).startOf("day");
-	const filterDate = moment(value, "YYYY-MM-DD").startOf("day");
+	const filterDate = resolveDateFilterValue(value);
 
-	if (!taskDate.isValid() || !filterDate.isValid()) {
+	if (!taskDate.isValid() || !filterDate || !filterDate.isValid()) {
 		return false;
 	}
 

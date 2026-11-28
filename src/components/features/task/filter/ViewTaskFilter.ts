@@ -721,6 +721,7 @@ export class TaskFilterComponent extends Component {
 
 		let conditionOptions: { value: string; text: string }[] = [];
 		valueInput.type = "text";
+		valueInput.placeholder = "";
 
 		switch (property) {
 			case "content":
@@ -782,7 +783,8 @@ export class TaskFilterComponent extends Component {
 			case "dueDate":
 			case "startDate":
 			case "scheduledDate":
-				valueInput.type = "date";
+				// Text input so relative dates like "today" can be typed
+				valueInput.placeholder = t("YYYY-MM-DD, today, in 3 days");
 				conditionOptions = [
 					{ value: "is", text: t("is") },
 					{
