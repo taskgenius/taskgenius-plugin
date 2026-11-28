@@ -1504,6 +1504,7 @@ const translations = {
 	"Enable Status Mapping": "启用状态映射",
 	"Automatically map ICS events to specific task statuses":
 		"自动将 ICS 事件映射到特定任务状态",
+	"No status mappings configured.": "尚未配置状态映射。",
 	"Grouping Strategy": "分组策略",
 	"How to handle consecutive holiday events": "如何处理连续的节假日事件",
 	"Show All Events": "显示所有事件",

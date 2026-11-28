@@ -1309,6 +1309,7 @@ const translations = {
 	"Enable Status Mapping": "Enable Status Mapping",
 	"Automatically map ICS events to specific task statuses":
 		"Automatically map ICS events to specific task statuses",
+	"No status mappings configured.": "No status mappings configured.",
 	"Override ICS Status": "Override ICS Status",
 	"Override original ICS event status with mapped status":
 		"Override original ICS event status with mapped status",
