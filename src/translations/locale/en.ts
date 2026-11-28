@@ -42,6 +42,10 @@ const translations = {
 		"Mark parent as 'In Progress' when partially complete",
 	"When some but not all child tasks are completed, mark the parent task as 'In Progress'. Only works when 'Auto complete parent' is enabled.":
 		"When some but not all child tasks are completed, mark the parent task as 'In Progress'. Only works when 'Auto complete parent' is enabled.",
+	"Mark parent as abandoned when all subtasks are abandoned":
+		"Mark parent as abandoned when all subtasks are abandoned",
+	"When ALL subtasks are abandoned, mark the parent task as abandoned (using the first abandoned symbol). A parent with a mix of completed and abandoned subtasks is not marked abandoned. Requires 'Auto-complete parent tasks' to be enabled.":
+		"When ALL subtasks are abandoned, mark the parent task as abandoned (using the first abandoned symbol). A parent with a mix of completed and abandoned subtasks is not marked abandoned. Requires 'Auto-complete parent tasks' to be enabled.",
 	"Count sub children level of current Task":
 		"Count sub children level of current Task",
 	"Toggle this to allow this plugin to count sub tasks.":

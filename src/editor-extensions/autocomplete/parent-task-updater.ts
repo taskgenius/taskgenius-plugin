@@ -101,6 +101,32 @@ function handleParentTaskUpdateTransaction(
 		}
 	}
 
+	// If auto-abandon is enabled and every direct child is abandoned.
+	// A mix of completed and abandoned children does not count, just as
+	// abandoned children keep auto-complete from completing the parent.
+	if (plugin.settings.markParentAbandonedWhenAllAbandoned) {
+		const abandonedMarks = (
+			plugin.settings.taskStatuses?.abandoned || "-"
+		).split("|");
+		if (
+			areAllSiblingsAbandoned(
+				doc,
+				parentLineNumber,
+				indentationLevel,
+				app,
+				abandonedMarks
+			)
+		) {
+			return markParentWithStatus(
+				tr,
+				parentLineNumber,
+				doc,
+				abandonedMarks[0] || "-",
+				"autoCompleteParent.ABANDONED"
+			);
+		}
+	}
+
 	// If auto-in-progress is enabled
 	if (plugin.settings.markParentInProgressWhenPartiallyComplete) {
 		const parentCurrentStatus = getParentTaskStatus(doc, parentLineNumber);
@@ -141,11 +167,11 @@ function handleParentTaskUpdateTransaction(
 		(parentCurrentStatus === inProgressMarker ||
 			parentCurrentStatus === "x")
 	) {
-		return markParentAsInProgress(
+		return markParentWithStatus(
 			tr,
 			parentLineNumber,
 			doc,
-			[" "],
+			" ",
 			"autoCompleteParent.NOT_STARTED"
 		);
 	}
@@ -159,9 +185,13 @@ function handleParentTaskUpdateTransaction(
 			!allSiblingsCompleted &&
 			hasAnyChildTasks)
 	) {
-		return markParentAsInProgress(tr, parentLineNumber, doc, [
+		return markParentWithStatus(
+			tr,
+			parentLineNumber,
+			doc,
 			inProgressMarker,
-			]);
+			"autoCompleteParent.IN_PROGRESS"
+		);
 		}
 	}
 
@@ -686,20 +716,21 @@ function getParentTaskStatus(doc: Text, parentLineNumber: number): string {
 }
 
 /**
- * Marks a parent task as "In Progress" by modifying the transaction
+ * Sets the status mark of a parent task (e.g. "In Progress" or "Abandoned")
+ * by modifying the transaction
  * @param tr The transaction to modify
  * @param parentLineNumber The line number of the parent task
  * @param doc The document
- * @param taskStatusCycle The first entry is the mark to set
- * @param annotationValue Annotation identifying the change
+ * @param statusMark The mark to set on the parent task
+ * @param annotationValue The taskStatusChangeAnnotation value for the change
  * @returns The modified transaction
  */
-function markParentAsInProgress(
+function markParentWithStatus(
 	tr: Transaction,
 	parentLineNumber: number,
 	doc: Text,
-	taskStatusCycle: string[],
-	annotationValue = "autoCompleteParent.IN_PROGRESS"
+	statusMark: string,
+	annotationValue: string
 ): TransactionSpec {
 	const parentLine = doc.line(parentLineNumber);
 	const parentLineText = parentLine.text;
@@ -715,8 +746,8 @@ function markParentAsInProgress(
 	// Get current status
 	const currentStatus = taskMarkerMatch[2];
 
-	// If the status is already the in-progress marker we want to set, don't change it
-	if (currentStatus === taskStatusCycle[0]) {
+	// If the status is already the marker we want to set, don't change it
+	if (currentStatus === statusMark) {
 		return tr;
 	}
 
@@ -737,24 +768,70 @@ function markParentAsInProgress(
 		return tr;
 	}
 
-	// Calculate the position where we need to insert the "In Progress" marker
+	// Calculate the position where we need to insert the status marker
 	// Find the exact position of the checkbox character
 	const checkboxStart = parentLineText.indexOf("[") + 1;
 	const markerStart = parentLine.from + checkboxStart;
 
-	// Create a new transaction that adds the "In Progress" marker to the parent task
+	// Create a new transaction that sets the status marker on the parent task
 	return {
 		changes: [
 			tr.changes,
 			{
 				from: markerStart,
 				to: markerStart + 1,
-				insert: taskStatusCycle[0],
+				insert: statusMark,
 			},
 		],
 		selection: tr.selection,
 		annotations: [taskStatusChangeAnnotation.of(annotationValue)],
 	};
+}
+
+/**
+ * Checks if the parent has at least one direct child task and every direct
+ * child task has one of the given abandoned marks.
+ * @param doc The document to check
+ * @param parentLineNumber The line number of the parent task
+ * @param parentIndentLevel The indentation level of the parent task
+ * @param app The Obsidian app instance
+ * @param abandonedMarks The marks that count as abandoned
+ * @returns True if all direct child tasks are abandoned, false otherwise
+ */
+function areAllSiblingsAbandoned(
+	doc: Text,
+	parentLineNumber: number,
+	parentIndentLevel: number,
+	app: App,
+	abandonedMarks: string[]
+): boolean {
+	const childIndentLevel = parentIndentLevel + getTabSize(app);
+	let foundChild = false;
+
+	for (let i = parentLineNumber + 1; i <= doc.lines; i++) {
+		const lineText = doc.line(i).text;
+		if (lineText.trim() === "") {
+			continue;
+		}
+
+		const indentLevel = lineText.match(/^[\s|\t]*/)?.[0].length ?? 0;
+		// Out of the parent's children scope
+		if (indentLevel <= parentIndentLevel) {
+			break;
+		}
+
+		if (indentLevel === childIndentLevel) {
+			const taskMatch = lineText.match(/^[\s|\t]*([-*+]|\d+\.)\s\[(.)\]/);
+			if (taskMatch) {
+				foundChild = true;
+				if (!abandonedMarks.includes(taskMatch[2])) {
+					return false;
+				}
+			}
+		}
+	}
+
+	return foundChild;
 }
 
 /**

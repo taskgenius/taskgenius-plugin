@@ -842,6 +842,7 @@ export interface TaskProgressBarSettings {
 	// Checkbox Status Settings
 	autoCompleteParent: boolean;
 	markParentInProgressWhenPartiallyComplete: boolean;
+	markParentAbandonedWhenAllAbandoned: boolean;
 	taskStatuses: TaskStatusConfig;
 	countOtherStatusesAs: string; // e.g., 'notStarted', 'abandoned', etc.
 	excludeTaskMarks: string;
@@ -1048,6 +1049,7 @@ export const DEFAULT_SETTINGS: TaskProgressBarSettings = {
 	// Checkbox Status Defaults
 	autoCompleteParent: false,
 	markParentInProgressWhenPartiallyComplete: false,
+	markParentAbandonedWhenAllAbandoned: false,
 	taskStatuses: {
 		completed: "x|X",
 		inProgress: ">|/",

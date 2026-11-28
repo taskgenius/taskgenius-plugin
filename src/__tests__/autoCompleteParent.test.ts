@@ -822,6 +822,129 @@ describe("handleParentTaskUpdateTransaction (Integration)", () => {
 		expect(result).toBe(tr);
 		expect(result.changes).toEqual(tr.changes);
 	});
+
+	describe("markParentAbandonedWhenAllAbandoned", () => {
+		const indent = buildIndentString(createMockApp());
+		const buildAbandonTransaction = (
+			parentMark: string,
+			otherChildMark: string,
+		) => {
+			const start =
+				`- [${parentMark}] Parent\n` +
+				`${indent}- [${otherChildMark}] Child 1\n` +
+				`${indent}- [ ] Child 2`;
+			const end =
+				`- [${parentMark}] Parent\n` +
+				`${indent}- [${otherChildMark}] Child 1\n` +
+				`${indent}- [-] Child 2`;
+			const pos = start.indexOf("[ ] Child 2") + 1;
+			return createMockTransaction({
+				startStateDocContent: start,
+				newDocContent: end,
+				changes: [
+					{ fromA: pos, toA: pos + 1, fromB: pos, toB: pos + 1, insertedText: "-" },
+				],
+			});
+		};
+
+		it("marks the parent abandoned when the last child is abandoned", () => {
+			const mockPlugin = createMockPlugin({
+				autoCompleteParent: true,
+				markParentInProgressWhenPartiallyComplete: true,
+				markParentAbandonedWhenAllAbandoned: true,
+			});
+			const tr = buildAbandonTransaction(" ", "-");
+
+			const result = handleParentTaskUpdateTransaction(
+				tr,
+				mockApp,
+				mockPlugin
+			);
+
+			expect(result).not.toBe(tr);
+			// @ts-ignore
+			const parentChange = result.changes[1];
+			expect(parentChange.from).toBe(3);
+			expect(parentChange.to).toBe(4);
+			expect(parentChange.insert).toBe("-");
+			expect(result.annotations).toEqual([
+				taskStatusChangeAnnotation.of("autoCompleteParent.ABANDONED"),
+			]);
+		});
+
+		it("uses the first configured abandoned mark", () => {
+			const mockPlugin = createMockPlugin({
+				autoCompleteParent: true,
+				markParentAbandonedWhenAllAbandoned: true,
+				taskStatuses: {
+					inProgress: "/",
+					completed: "x|X",
+					abandoned: "_|-",
+					planned: "?",
+					notStarted: " ",
+				},
+			});
+			const tr = buildAbandonTransaction(" ", "_");
+
+			const result = handleParentTaskUpdateTransaction(
+				tr,
+				mockApp,
+				mockPlugin
+			);
+
+			// @ts-ignore
+			expect(result.changes[1].insert).toBe("_");
+		});
+
+		it("does not mark the parent abandoned when the option is off", () => {
+			const mockPlugin = createMockPlugin({
+				autoCompleteParent: true,
+				markParentInProgressWhenPartiallyComplete: false,
+			});
+			const tr = buildAbandonTransaction(" ", "-");
+
+			const result = handleParentTaskUpdateTransaction(
+				tr,
+				mockApp,
+				mockPlugin
+			);
+
+			expect(result).toBe(tr);
+		});
+
+		it("does not mark the parent abandoned when some children are completed", () => {
+			const mockPlugin = createMockPlugin({
+				autoCompleteParent: true,
+				markParentInProgressWhenPartiallyComplete: false,
+				markParentAbandonedWhenAllAbandoned: true,
+			});
+			const tr = buildAbandonTransaction(" ", "x");
+
+			const result = handleParentTaskUpdateTransaction(
+				tr,
+				mockApp,
+				mockPlugin
+			);
+
+			expect(result).toBe(tr);
+		});
+
+		it("leaves an already abandoned parent unchanged", () => {
+			const mockPlugin = createMockPlugin({
+				autoCompleteParent: true,
+				markParentAbandonedWhenAllAbandoned: true,
+			});
+			const tr = buildAbandonTransaction("-", "-");
+
+			const result = handleParentTaskUpdateTransaction(
+				tr,
+				mockApp,
+				mockPlugin
+			);
+
+			expect(result).toBe(tr);
+		});
+	});
 });
 
 describe("handleParentTaskUpdateTransaction - children reset to not started (#327)", () => {

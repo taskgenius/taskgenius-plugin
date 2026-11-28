@@ -110,6 +110,25 @@ export function renderTaskStatusSettingsTab(
 				}),
 		);
 
+	new Setting(containerEl)
+		.setName(t("Mark parent as abandoned when all subtasks are abandoned"))
+		.setDesc(
+			t(
+				"When ALL subtasks are abandoned, mark the parent task as abandoned (using the first abandoned symbol). A parent with a mix of completed and abandoned subtasks is not marked abandoned. Requires 'Auto-complete parent tasks' to be enabled.",
+			),
+		)
+		.addToggle((toggle) =>
+			toggle
+				.setValue(
+					settingTab.plugin.settings.markParentAbandonedWhenAllAbandoned,
+				)
+				.onChange((value) => {
+					settingTab.plugin.settings.markParentAbandonedWhenAllAbandoned =
+						value;
+					settingTab.applySettingsUpdate();
+				}),
+		);
+
 	// Core Status Categories Section - with explanation
 	new Setting(containerEl)
 		.setName(t("Core Status Categories"))
