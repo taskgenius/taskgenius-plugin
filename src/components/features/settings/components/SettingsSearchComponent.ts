@@ -1,4 +1,4 @@
-import { Component, setIcon, debounce } from "obsidian";
+import { Component, setIcon, debounce, Platform } from "obsidian";
 import { SettingsIndexer } from "@/components/features/settings/core/SettingsIndexer";
 import { SearchResult } from "@/types/SettingsSearch";
 import { t } from "@/translations/helper";
@@ -135,7 +135,7 @@ export class SettingsSearchComponent extends Component {
 		// 全局 Ctrl+K / Cmd+K 快捷键监听
 		this.registerDomEvent(this.containerEl.doc, "keydown", (e: KeyboardEvent) => {
 			// 检查是否是 Ctrl+K (Windows/Linux) 或 Cmd+K (macOS)
-			const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+			const isMac = Platform.isMacOS;
 			const isCtrlOrCmd = isMac ? e.metaKey : e.ctrlKey;
 			
 			if (isCtrlOrCmd && e.key.toLowerCase() === 'k') {

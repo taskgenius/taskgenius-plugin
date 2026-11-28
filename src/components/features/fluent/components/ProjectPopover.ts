@@ -246,7 +246,7 @@ export class ProjectPopover extends Component {
 		const project: CustomProject = {
 			id: `project-${Date.now()}-${Math.random()
 				.toString(36)
-				.substr(2, 9)}`,
+				.slice(2, 11)}`,
 			name: internalName,
 			displayName: displayName,
 			color: this.selectedColor,
@@ -765,7 +765,7 @@ export class ProjectModal extends Modal {
 		const project: CustomProject = {
 			id: `project-${Date.now()}-${Math.random()
 				.toString(36)
-				.substr(2, 9)}`,
+				.slice(2, 11)}`,
 			name: internalName,
 			displayName: displayName,
 			color: this.selectedColor,

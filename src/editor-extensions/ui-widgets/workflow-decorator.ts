@@ -7,7 +7,7 @@ import {
 	WidgetType,
 	PluginValue,
 } from "@codemirror/view";
-import { App, setTooltip } from "obsidian";
+import { App, setTooltip, View } from "obsidian";
 import TaskProgressBarPlugin from "../../index";
 import { Annotation } from "@codemirror/state";
 // @ts-ignore - This import is necessary but TypeScript can't find it
@@ -164,16 +164,12 @@ class WorkflowStageWidget extends WidgetType {
 		event.stopPropagation();
 
 		// Get the active editor
-		const activeLeaf = this.app.workspace.activeLeaf;
-		if (
-			!activeLeaf ||
-			!activeLeaf.view ||
-			!(activeLeaf.view as any).editor
-		) {
+		const activeView = this.app.workspace.getActiveViewOfType(View);
+		if (!activeView || !(activeView as any).editor) {
 			return;
 		}
 
-		const editor = (activeLeaf.view as any).editor;
+		const editor = (activeView as any).editor;
 
 		// Get the line containing this workflow marker
 		const line = this.view.state.doc.lineAt(this.from);

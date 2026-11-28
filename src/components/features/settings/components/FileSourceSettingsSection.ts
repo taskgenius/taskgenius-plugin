@@ -990,7 +990,6 @@ function createStatusMappingSection(
 }
 
 /**
- * @deprecated
  * Create performance section
  */
 function createPerformanceSection(

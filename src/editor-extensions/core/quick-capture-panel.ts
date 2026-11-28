@@ -3,7 +3,6 @@ import {
 	TFile,
 	Notice,
 	MarkdownView,
-	WorkspaceLeaf,
 	editorInfoField,
 	moment,
 	Menu,
@@ -113,14 +112,13 @@ const handleCancel = (view: EditorView, app: App) => {
 
 	// Focus back to the original active editor
 	window.setTimeout(() => {
-		const activeLeaf = app.workspace.activeLeaf as WorkspaceLeaf;
+		const activeView = app.workspace.getActiveViewOfType(MarkdownView);
 		if (
-			activeLeaf &&
-			activeLeaf.view instanceof MarkdownView &&
-			activeLeaf.view.editor &&
-			!activeLeaf.view.editor.hasFocus()
+			activeView &&
+			activeView.editor &&
+			!activeView.editor.hasFocus()
 		) {
-			activeLeaf.view.editor.focus();
+			activeView.editor.focus();
 		}
 	}, 10);
 };

@@ -4,6 +4,7 @@ import {
 	Scope,
 	TFile,
 	WidgetEditorView,
+	Workspace,
 	WorkspaceLeaf,
 } from "obsidian";
 
@@ -274,9 +275,11 @@ export class EmbeddableMarkdownEditor {
 		// Set initial content
 		this.set(options.value || "", false);
 
-		// Prevent active leaf changes while focused
+		// Prevent active leaf changes while focused.
+		// Only setActiveLeaf is patched; its arguments are forwarded unchanged,
+		// whichever overload the caller used.
 		this.register(
-			around(app.workspace, {
+			around<{ setActiveLeaf: Workspace["setActiveLeaf"] }>(app.workspace, {
 				setActiveLeaf:
 					(oldMethod: any) =>
 					(leaf: WorkspaceLeaf, ...args: any[]) => {
