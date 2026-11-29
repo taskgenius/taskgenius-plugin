@@ -21,10 +21,8 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v4
 
-            # The build needs the calendar workspace package; the docs
-            # submodule is not needed.
-            - name: Checkout calendar submodule
-              run: git submodule update --init packages/calendar
+            # No submodules: the community directory scanner builds without
+            # them, and @taskgenius/calendar comes from npm.
 
             # Version comes from "packageManager" in package.json (see ci.yml).
             # pnpm-lock.yaml makes the action install with pnpm.
