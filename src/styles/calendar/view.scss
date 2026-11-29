@@ -283,11 +283,11 @@
 		var(--color-accent-s),
 		var(--color-accent-l),
 		0.8
-	) !important;
+	);
 }
 
 .full-calendar-container .calendar-day-cell.is-today {
-	background-color: var(--background-secondary-alt) !important;
+	background-color: var(--background-secondary-alt);
 	border: 1px solid
 		hsl(var(--accent-h), var(--accent-s), var(--accent-l), 0.5);
 }
@@ -351,7 +351,6 @@
 	border-radius: var(--radius-s);
 	padding: 2px 4px;
 	font-size: var(--font-ui-smaller);
-	margin-bottom: 2px;
 	margin-bottom: 3px; /* Increase spacing slightly */
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -360,19 +359,20 @@
 	display: block; /* Ensure it takes full width available */
 }
 
-.full-calendar-container .calendar-event:has(.task-list-item-checkbox) {
+/* .has-task-checkbox is set by the event renderer */
+.full-calendar-container .calendar-event.has-task-checkbox {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
 }
 
 .full-calendar-container
-	.calendar-event:has(.task-list-item-checkbox).calendar-event-week-allday {
+	.calendar-event.has-task-checkbox.calendar-event-week-allday {
 	display: flex;
 }
 
 .full-calendar-container
-	.calendar-event:has(.task-list-item-checkbox).calendar-event-month {
+	.calendar-event.has-task-checkbox.calendar-event-month {
 	display: flex;
 }
 
@@ -566,12 +566,9 @@
 	background-color: var(--interactive-accent);
 	color: var(--text-on-accent);
 	border-radius: 50%;
-	display: inline-block;
 	width: 1.5em;
 	height: 1.5em;
 	line-height: 1.5em;
-	margin: auto;
-
 	margin: auto;
 	display: flex;
 	align-items: center;
@@ -634,7 +631,7 @@
 	grid-template-columns: repeat(
 		5,
 		1fr
-	) !important; /* 5 columns instead of 7 when weekends hidden */
+	); /* 5 columns instead of 7 when weekends hidden */
 }
 
 .full-calendar-container
@@ -643,7 +640,7 @@
 	grid-template-columns: repeat(
 		5,
 		1fr
-	) !important; /* 5 columns instead of 7 when weekends hidden */
+	); /* 5 columns instead of 7 when weekends hidden */
 }
 
 .full-calendar-container
@@ -652,7 +649,7 @@
 	grid-template-columns: repeat(
 		5,
 		1fr
-	) !important; /* 5 columns instead of 7 when weekends hidden */
+	); /* 5 columns instead of 7 when weekends hidden */
 }
 
 .full-calendar-container
@@ -661,7 +658,7 @@
 	grid-template-columns: repeat(
 		5,
 		1fr
-	) !important; /* 5 columns instead of 7 when weekends hidden */
+	); /* 5 columns instead of 7 when weekends hidden */
 }
 
 .full-calendar-container
@@ -670,7 +667,7 @@
 	grid-template-columns: repeat(
 		5,
 		1fr
-	) !important; /* 5 columns instead of 7 when weekends hidden */
+	); /* 5 columns instead of 7 when weekends hidden */
 }
 
 /* Note: Weekend elements are not created when hideWeekends is enabled,
@@ -761,7 +758,10 @@
 }
 
 .full-calendar-container .mini-weekday-header {
-	display: contents; /* Let children participate in the grid */
+	/* Span the whole first row and line the weekdays up with the day columns */
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
 	font-size: var(--font-ui-smaller);
 	color: var(--text-faint);
 	font-weight: bold;
@@ -847,18 +847,18 @@
 /* --- Drag and Drop Styles --- */
 .calendar-event-ghost {
 	/* Style for the placeholder when dragging */
-	background-color: var(--background-secondary-alt) !important;
-	border: 2px dashed var(--background-modifier-border) !important;
-	opacity: 0.5 !important;
-	box-shadow: none !important;
+	background-color: var(--background-secondary-alt);
+	border: 2px dashed var(--background-modifier-border);
+	opacity: 0.5;
+	box-shadow: none;
 }
 
 .calendar-event-dragging {
 	/* Style for the element being dragged */
-	opacity: 0.9 !important;
-	box-shadow: var(--shadow-l) !important;
-	transform: rotate(2deg) !important;
-	z-index: 1000 !important;
+	opacity: 0.9;
+	box-shadow: var(--shadow-l);
+	transform: rotate(2deg);
+	z-index: 1000;
 }
 
 /* Make calendar events draggable */

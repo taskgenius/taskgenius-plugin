@@ -36,16 +36,20 @@
 .tg-settings-search-input {
 	flex: 1;
 	padding: var(--size-2-2) var(--size-2-1);
-	border: none !important;
-	background: transparent !important;
 	color: var(--text-normal);
 	font-size: var(--font-ui-medium);
 	outline: none;
 }
 
-input.tg-settings-search-input {
-	border: none !important;
-	box-shadow: none !important;
+/* Scoped to outrank Obsidian's input[type=text] rules in every state */
+.tg-settings-search-input-container input.tg-settings-search-input,
+.tg-settings-search-input-container input.tg-settings-search-input:hover,
+.tg-settings-search-input-container input.tg-settings-search-input:focus,
+.tg-settings-search-input-container input.tg-settings-search-input:active {
+	border: none;
+	background: transparent;
+	outline: none;
+	box-shadow: none;
 }
 
 .tg-settings-search-input::placeholder {
@@ -60,25 +64,33 @@ input.tg-settings-search-input {
 	justify-content: center;
 	padding: var(--size-2-1);
 	margin-right: var(--size-2-1);
-	border: none !important;
-	background: transparent !important;
 	color: var(--text-muted);
 	cursor: pointer;
 	border-radius: var(--button-radius);
 	transition: all 0.15s ease-in-out;
-	box-shadow: none !important;
 	flex-shrink: 0;
 	width: var(--clickable-icon-size);
 	height: var(--clickable-icon-size);
 }
 
 .tg-settings-search-clear:hover {
-	background: var(--background-modifier-hover) !important;
 	color: var(--text-normal);
 }
 
-.tg-settings-search-clear:active {
-	background: var(--background-modifier-active) !important;
+/* Scoped to outrank Obsidian's button background and shadow rules,
+   including :hover, :focus-visible and .mobile-tap */
+.tg-settings-search-input-container button.tg-settings-search-clear {
+	border: none;
+	background: transparent;
+	box-shadow: none;
+}
+
+.tg-settings-search-input-container button.tg-settings-search-clear:hover {
+	background: var(--background-modifier-hover);
+}
+
+.tg-settings-search-input-container button.tg-settings-search-clear:active {
+	background: var(--background-modifier-active);
 }
 
 .tg-settings-search-clear svg {
@@ -171,32 +183,33 @@ input.tg-settings-search-input {
 	font-style: italic;
 }
 
-/* 设置项高亮效果 */
-.tg-settings-search-highlight {
-	background: var(--background-secondary) !important;
+/* 设置项高亮效果
+   Scoped to outrank Obsidian's .setting-item background rules (hover,
+   setting groups) */
+.vertical-tab-content-container .setting-item.tg-settings-search-highlight {
+	background: var(--background-secondary);
 	border-radius: var(--radius-s);
 	transition: background-color 0.6s ease-out;
 	animation: tg-settings-search-pulse 0.6s ease-out;
 }
 
+/* Only the scale pulses: the highlight background above used to be
+   !important, which overrode the background steps this animation had */
 @keyframes tg-settings-search-pulse {
 	0% {
-		background: var(--interactive-accent);
 		transform: scale(1);
 	}
 	50% {
-		background: var(--background-secondary);
 		transform: scale(1.01);
 	}
 	100% {
-		background: var(--background-secondary);
 		transform: scale(1);
 	}
 }
 
 /* 键盘导航指示器 */
-.tg-settings-search-result-selected {
-	background: var(--background-modifier-hover) !important;
+.tg-settings-search-result.tg-settings-search-result-selected {
+	background: var(--background-modifier-hover);
 	outline: var(--border-width) solid var(--interactive-accent);
 	outline-offset: -1px;
 }
@@ -256,13 +269,6 @@ input.tg-settings-search-input {
 /* 修复可能的 z-index 问题 */
 .tg-settings-search-results {
 	z-index: var(--layer-popover, 200);
-}
-
-/* 确保输入框聚焦时的样式正确 */
-.tg-settings-search-input:focus {
-	border: none !important;
-	outline: none !important;
-	box-shadow: none !important;
 }
 
 /* 搜索图标的交互状态 */

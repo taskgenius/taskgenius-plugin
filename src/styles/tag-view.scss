@@ -8,7 +8,8 @@
 	flex: 1;
 }
 
-.task-genius-view:has(.task-details.visible) .tags-left-column {
+/* The view sets .details-visible on its container while the details panel is open */
+.task-genius-view .details-visible .tags-left-column {
 	display: none;
 }
 
@@ -231,7 +232,7 @@
 }
 
 /* Add overlay when left column is visible on mobile */
-.is-phone .tags-container:has(.tags-left-column.is-visible)::before {
+.is-phone .tags-container.is-left-column-visible::before {
 	content: "";
 	position: absolute;
 	top: 0;
@@ -244,6 +245,7 @@
 	transition: opacity 0.3s ease-in-out;
 }
 
-.is-phone .tags-sidebar-header:has(.tags-sidebar-close) {
+/* Room for the close button, which only phones get */
+.is-phone .tags-sidebar-header {
 	padding-right: var(--size-4-12);
 }

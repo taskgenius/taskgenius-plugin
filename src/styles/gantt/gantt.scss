@@ -194,8 +194,8 @@
 
 .gantt-task-bar.milestone {
 	background-color: var(--gantt-milestone-color);
-	width: 15px !important;
-	height: 15px !important;
+	width: 15px;
+	height: 15px;
 	border-radius: 50%;
 	transform: rotate(45deg);
 	top: 50%;
@@ -394,8 +394,9 @@
 	height: 100%;
 }
 
-.gantt-task-label-markdown p {
-	margin: 0 !important;
+/* Scoped to the label's foreignObject to outrank .markdown-rendered p */
+.gantt-task-label-fo .gantt-task-label-markdown p {
+	margin: 0;
 }
 
 .gantt-milestone-label-container p {

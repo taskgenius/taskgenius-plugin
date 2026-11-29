@@ -1571,6 +1571,8 @@ export class CalendarComponent extends Component {
 				const checkboxContainer = eventEl.createDiv({
 					cls: "task-checkbox-overlay",
 				});
+				// Lets the stylesheet keep the title clear of the checkbox
+				eventEl.addClass("has-checkbox-overlay");
 
 				const checkbox = checkboxContainer.createEl("input", {
 					cls: "task-list-item-checkbox",

@@ -532,7 +532,7 @@
 	color: var(--text-normal);
 }
 
-.quick-capture-modal .modal-title:has(.is-hidden) {
+.quick-capture-modal .modal-title.has-hidden-tabs {
 	display: none;
 }
 

@@ -138,7 +138,6 @@
 }
 
 .task-date::before {
-	display: inline-block;
 	margin-right: var(--size-2-2);
 	font-size: xx-small;
 	display: inline-flex;
@@ -206,7 +205,8 @@
 	opacity: 0.5;
 }
 
-.task-project:has(input) {
+/* .has-inline-input is set by InlineEditor while the project is edited */
+.task-project.has-inline-input {
 	background-color: var(--background-modifier-active-hover);
 	color: var(--text-normal);
 }
@@ -370,7 +370,7 @@
 	opacity: 1;
 }
 
-.task-item-content p:has(img) img {
+.task-item-content p img {
 	display: block;
 	width: min(50%, 200px);
 }

@@ -45,17 +45,19 @@
 	background-color: transparent;
 }
 
-.inline-embedded-editor .cm-editor {
-	border: none !important;
-	outline: none !important;
-	background-color: transparent !important;
-	border-bottom: 1px solid var(--interactive-accent) !important;
+.inline-embedded-editor-container .inline-embedded-editor .cm-editor {
+	border: none;
+	outline: none;
+	background-color: transparent;
+	border-bottom: 1px solid var(--interactive-accent);
 }
 
-.inline-embedded-editor .cm-focused {
-	outline: none !important;
-	border-bottom-color: var(--interactive-accent-hover) !important;
-	background-color: var(--background-primary-alt) !important;
+/* .cm-focused is set on .cm-editor; this outranks CodeMirror's own
+   .cm-focused outline */
+.inline-embedded-editor-container .inline-embedded-editor .cm-editor.cm-focused {
+	outline: none;
+	border-bottom-color: var(--interactive-accent-hover);
+	background-color: var(--background-primary-alt);
 }
 
 .inline-embedded-editor .cm-content {
@@ -102,7 +104,8 @@
 	background-color: transparent;
 }
 
-.inline-metadata-editor:has(input) {
+/* .has-input is set by InlineEditor for editors built on a text input */
+.inline-metadata-editor.has-input {
 	outline: unset;
 	border: 0;
 	padding: 0;

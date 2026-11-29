@@ -398,7 +398,7 @@
 }
 
 /* Add overlay when left column is visible on mobile */
-.is-phone .review-container:has(.review-left-column.is-visible)::before {
+.is-phone .review-container.is-left-column-visible::before {
 	content: "";
 	position: absolute;
 	top: 0;

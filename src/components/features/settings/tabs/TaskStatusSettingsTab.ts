@@ -1081,6 +1081,7 @@ function renderMultiCycleManagement(
 			cls: "status-cycle-card",
 		});
 		cycleCard.setAttribute("data-cycle-id", cycle.id);
+		cycleCard.toggleClass("is-cycle-disabled", !cycle.enabled);
 
 		// Card header with collapse button, up/down buttons, title and controls
 		const cardHeader = cycleCard.createDiv({
@@ -1187,6 +1188,7 @@ function renderMultiCycleManagement(
 					.setTooltip(t("Enable/disable this cycle"))
 					.onChange(async (value) => {
 						cycle.enabled = value;
+						cycleCard.toggleClass("is-cycle-disabled", !value);
 						settingTab.applySettingsUpdate();
 						window.setTimeout(() => settingTab.display(), 200);
 					});

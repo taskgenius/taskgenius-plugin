@@ -298,8 +298,15 @@ export class TaskSpecificView extends ItemView {
 			},
 		);
 		if (this.tabActionButton) {
+			// Side splits hide the status container that holds the button
+			this.leaf.tabHeaderStatusContainerEl?.addClass(
+				"has-task-genius-action",
+			);
 			this.register(() => {
 				this.tabActionButton.detach();
+				this.leaf.tabHeaderStatusContainerEl?.removeClass(
+					"has-task-genius-action",
+				);
 			});
 		}
 	}

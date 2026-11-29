@@ -186,7 +186,7 @@
 	gap: 4px; 
 }
 
-.task-table-cell:has(.task-table-expand-btn) {
+.task-table-cell.has-expand-btn {
 	padding-left: 0;
 }
 
@@ -406,23 +406,25 @@
 	font-style: italic;
 }
 
-/* Inline Editing Inputs */
-.task-table-text-input,
-.task-table-tags-input {
-	border: none !important;
-	background: transparent !important;
-	outline: none !important;
-	width: 100% !important;
-	padding: 0 !important;
-	font: inherit !important;
-	color: var(--text-normal) !important;
+/* Inline Editing Inputs
+   Scoped to the table so they outrank Obsidian's input[type=text] rules
+   (including :hover/:focus) and the generic input rules later in this file */
+table.task-table input.task-table-text-input,
+table.task-table input.task-table-tags-input {
+	border: none;
+	background: transparent;
+	outline: none;
+	width: 100%;
+	padding: 0;
+	font: inherit;
+	color: var(--text-normal);
 }
 
-.task-table-text-input:focus,
-.task-table-tags-input:focus {
-	background-color: var(--background-modifier-form-field) !important;
-	border-radius: 3px !important;
-	padding: 2px 4px !important;
+table.task-table input.task-table-text-input:focus,
+table.task-table input.task-table-tags-input:focus {
+	background-color: var(--background-modifier-form-field);
+	border-radius: 3px;
+	padding: 2px 4px;
 }
 
 /* Task Count Icon */
@@ -465,8 +467,9 @@
 	user-select: none;
 }
 
-.task-table.resizing * {
-	cursor: col-resize !important;
+/* Element-qualified to outrank the cursor rules of clickable cells */
+table.task-table.resizing * {
+	cursor: col-resize;
 }
 
 /* Keep the resize cursor while the pointer leaves the table */
@@ -559,10 +562,11 @@ body.tg-table-col-resizing {
 	pointer-events: none;
 }
 
+/* TableRenderer sets the same values inline on the spacer cell */
 .virtual-scroll-spacer-top td {
-	padding: 0 !important;
-	border: none !important;
-	background: transparent !important;
+	padding: 0;
+	border: none;
+	background: transparent;
 }
 
 /* Context menu styles */
@@ -637,22 +641,26 @@ body.tg-table-col-resizing {
 		font-size: 0.9em;
 	}
 
+	/* width and min-width keep !important: TableRenderer sets both inline
+	   on every header and body cell, also while resizing a column */
 	th[data-column-id="rowNumber"] {
-		max-width: 40px !important;
+		max-width: 40px;
 		min-width: 40px !important;
 		width: 40px !important;
 	}
 
-	.task-table-tree-container {
-		gap: 0 !important;
+	/* Scoped to outrank the base tree container and expand button rules
+	   that come later in this file */
+	.task-table-cell .task-table-tree-container {
+		gap: 0;
 	}
 
-	.task-table-expand-btn {
-		margin-right: 0 !important;
+	.task-table-tree-container .task-table-expand-btn {
+		margin-right: 0;
 	}
 
 	td[data-column-id="rowNumber"] {
-		max-width: 40px !important;
+		max-width: 40px;
 		min-width: 40px !important;
 		width: 40px !important;
 	}
@@ -725,8 +733,12 @@ body.tg-table-col-resizing {
 	font-size: var(--font-ui-small);
 	color: var(--text-normal);
 	transition: all 0.2s ease;
+}
 
-	box-shadow: unset !important;
+/* Outranks the shadow Obsidian gives buttons, including :hover, :focus-visible
+   and .mobile-tap */
+.table-controls-container button.table-control-btn {
+	box-shadow: unset;
 }
 
 .table-control-btn:hover {

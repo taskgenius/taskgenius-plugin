@@ -57,6 +57,14 @@ function installDomHelpers() {
 	proto.addClass = function (...c: string[]) {
 		this.classList.add(...c);
 	};
+	proto.removeClass = function (...c: string[]) {
+		this.classList.remove(...c);
+	};
+	proto.toggleClass = function (c: string | string[], value: boolean) {
+		for (const cls of Array.isArray(c) ? c : [c]) {
+			this.classList.toggle(cls, value);
+		}
+	};
 	(global as any).createDiv = (o?: any) => create.call(null, "div", o);
 }
 

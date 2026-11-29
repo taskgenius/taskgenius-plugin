@@ -621,7 +621,9 @@ button.fluent-new-task-btn:hover {
 
 .bases-view .tg-kanban-filters,
 .tg-fluent-content .content-header,
-.tg-fluent-main-container:has(.fluent-top-navigation:not(.other-view))
+.tg-fluent-main-container
+	> .fluent-top-navigation:not(.other-view)
+	~ .tg-fluent-content-wrapper
 	.tg-fluent-content
 	.tg-kanban-filters {
 	display: none;
@@ -658,8 +660,8 @@ button.fluent-new-task-btn:hover {
 @media (max-width: 480px) {
 	/* Ensure drawer takes appropriate width on small screens */
 	.tg-fluent-sidebar-container.is-mobile-drawer {
-		width: 75vw !important;
-		max-width: 320px !important;
+		width: 75vw;
+		max-width: 320px;
 	}
 
 	/* Make hamburger button more prominent on mobile */
@@ -788,9 +790,9 @@ button.fluent-new-task-btn:hover {
 	top: 0;
 	left: 0;
 	bottom: 0;
-	width: 280px !important;
-	max-width: 85vw !important;
-	min-width: 280px !important;
+	width: 280px;
+	max-width: 85vw;
+	min-width: 280px;
 	z-index: 1000;
 	transform: translateX(-100%);
 	transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -835,14 +837,14 @@ button.fluent-new-task-btn:hover {
 }
 
 .is-mobile .fluent-sidebar-section {
-	display: block !important;
-	visibility: visible !important;
+	display: block;
+	visibility: visible;
 }
 
 /* Ensure section headers are visible on mobile */
 .is-mobile .fluent-section-header {
-	display: flex !important;
-	visibility: visible !important;
+	display: flex;
+	visibility: visible;
 }
 
 .is-mobile .fluent-navigation-item,
@@ -915,7 +917,7 @@ button.fluent-new-task-btn:hover {
 .tg-fluent-sidebar-container.is-mobile-drawer
 	~ .tg-fluent-main-container
 	.sidebar-toggle {
-	display: none !important;
+	display: none;
 }
 
 /* Animation for drawer from right (optional - can be configured) */
@@ -930,7 +932,7 @@ button.fluent-new-task-btn:hover {
 	transform: translateX(0);
 }
 
-.view-content:has(.tg-right-detail-view) {
+.workspace-leaf-content[data-type="tg-right-detail"] .view-content {
 	padding-left: 0;
 	padding-right: 0;
 	padding-top: 0;

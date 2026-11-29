@@ -42,6 +42,8 @@
 	color: var(--text-normal);
 }
 
+/* The .tg-event-base background-color declarations keep !important:
+   @taskgenius/calendar sets each event's colour as an inline style */
 .theme-light .full-calendar-container {
 	.tg-event-base {
 		background-color: var(--background-secondary) !important;
@@ -302,7 +304,7 @@
 	}
 
 	/* Ensure event title doesn't overlap with checkbox */
-	.tg-event:has(.task-checkbox-overlay) .tg-event-title {
+	.tg-event.has-checkbox-overlay .tg-event-title {
 		padding-left: 22px;
 	}
 
@@ -330,7 +332,7 @@
 	/* Day columns */
 	.tg-day-column {
 		flex: 1;
-		position: relative !important; /* Force relative positioning for range selection preview */
+		position: relative; /* Relative positioning for range selection preview */
 		border-right: 1px solid var(--background-modifier-border);
 		background: repeating-linear-gradient(
 			to bottom,
@@ -342,7 +344,7 @@
 
 	/* Range selection preview for time view (week/day) */
 	.tg-time-range-preview {
-		position: absolute !important;
+		position: absolute;
 		background-color: rgba(
 			var(--interactive-accent-rgb, 59, 130, 246),
 			0.15
@@ -375,12 +377,13 @@
 		box-sizing: border-box;
 	}
 
-	/* Month view range preview */
+	/* Month view range preview (the month cell hover and dark theme
+	   backgrounds below skip .tg-range-preview cells) */
 	.tg-month-cell.tg-range-preview {
 		background-color: rgba(
 			var(--interactive-accent-rgb, 59, 130, 246),
 			0.15
-		) !important;
+		);
 	}
 
 	.tg-month-cell.tg-range-preview::before {
@@ -399,12 +402,12 @@
 	}
 
 	.tg-calendar.tg-selecting * {
-		cursor: crosshair !important;
+		cursor: crosshair;
 	}
 
 	/* Hide the library's built-in header since we use our own custom calendar-header */
 	.tg-header {
-		display: none !important;
+		display: none;
 	}
 
 	.tg-title {
@@ -495,7 +498,7 @@
 		background: var(--background-primary);
 	}
 
-	.tg-month-cell:hover {
+	.tg-month-cell:not(.tg-range-preview):hover {
 		background: var(--background-primary-alt);
 	}
 
@@ -622,11 +625,11 @@
 		background: var(--background-primary);
 	}
 
-	.tg-month-cell {
+	.tg-month-cell:not(.tg-range-preview) {
 		background: var(--background-primary);
 	}
 
-	.tg-month-cell:hover {
+	.tg-month-cell:not(.tg-range-preview):hover {
 		background: var(--background-primary-alt);
 	}
 

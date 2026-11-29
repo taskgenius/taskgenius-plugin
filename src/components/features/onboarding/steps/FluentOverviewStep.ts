@@ -18,7 +18,10 @@ export class FluentOverviewStep {
       cls: "onboarding-subtitle",
     });
 
-    const showcase = contentEl.createDiv({ cls: "component-showcase" });
+    // The sidebar and top navigation previews sit side by side
+    const showcase = contentEl.createDiv({
+      cls: "component-showcase has-sidebar-and-topnav",
+    });
     const preview = showcase.createDiv({ cls: "component-showcase-preview" });
     const desc = showcase.createDiv({ cls: "component-showcase-description" });
 

@@ -730,6 +730,12 @@ export class TableRenderer extends Component {
 				: t("Expand subtasks");
 		}
 
+		// Cells with an expand button drop their left padding
+		cellEl.toggleClass(
+			"has-expand-btn",
+			treeContainer.querySelector(".task-table-expand-btn") !== null,
+		);
+
 		// Create content wrapper
 		const contentWrapper = treeContainer.createDiv(
 			"task-table-content-wrapper",

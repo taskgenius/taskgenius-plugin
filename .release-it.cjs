@@ -68,6 +68,9 @@ module.exports = {
 		"before:init": ["node esbuild.config.mjs production"],
 		"after:bump": [
 			"node esbuild.config.mjs production",
+			// Keep the tracked root styles.css (what the community directory
+			// scanner lints) in sync with the released CSS
+			"node esbuild.config.mjs styles",
 			"node ./scripts/zip.mjs",
 			// 使用自定义 changelog 生成器替代 conventional-changelog
 			"node ./scripts/custom-changelog.mjs ${version}",

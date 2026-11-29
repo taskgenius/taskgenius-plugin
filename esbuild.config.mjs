@@ -27,6 +27,9 @@ if you want to view the source, please visit the github repository of this plugi
 `;
 
 const prod = process.argv[2] === "production";
+// `styles` regenerates only the tracked styles.css at the repo root (see the
+// end of this file); main.js is left alone.
+const stylesOnly = process.argv[2] === "styles";
 const outDir = prod ? "dist" : ".";
 
 // Ensure dist directory exists in production mode
@@ -181,7 +184,36 @@ const buildOptions = {
 		: [],
 };
 
-if (prod) {
+if (stylesOnly) {
+	// The community directory scanner lints the styles.css committed at the
+	// repo root, not the release asset. Write it unminified and without a
+	// source map, so its findings point at readable lines; release-it runs this
+	// on every release so the file matches the released CSS.
+	const generated = ["rename-styles", "css-settings-plugin", "copy-manifest"];
+	const result = await esbuild
+		.build({
+			...buildOptions,
+			minify: false,
+			sourcemap: false,
+			pure: [],
+			write: false,
+			outfile: "main.js",
+			plugins: buildOptions.plugins.filter(
+				(plugin) => !generated.includes(plugin.name),
+			),
+		})
+		.catch(() => process.exit(1));
+	const css = result.outputFiles.find((file) => file.path.endsWith(".css"));
+	if (!css) {
+		console.error("No CSS output produced");
+		process.exit(1);
+	}
+	const settingsComment =
+		fs.readFileSync("src/styles/index.scss", "utf8").split("*/")[0] +
+		"*/\n\n";
+	fs.writeFileSync("styles.css", settingsComment + css.text);
+	console.log("Wrote styles.css");
+} else if (prod) {
 	// Production build
 	esbuild.build(buildOptions).catch(() => process.exit(1));
 } else {

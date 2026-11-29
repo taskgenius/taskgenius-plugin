@@ -183,10 +183,7 @@
 }
 
 /* Add overlay when left column is visible on mobile */
-.is-phone
-	.task-property-container:has(
-		.task-property-left-column.is-visible
-	)::before {
+.is-phone .task-property-container.is-left-column-visible::before {
 	content: "";
 	position: absolute;
 	top: 0;
@@ -205,6 +202,7 @@
 	overflow: hidden;
 }
 
-.is-phone .task-property-sidebar-header:has(.task-property-sidebar-close) {
+/* Room for the close button, which only phones get */
+.is-phone .task-property-sidebar-header {
 	padding-right: var(--size-4-12);
 }

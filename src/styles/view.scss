@@ -410,13 +410,14 @@
 	display: none;
 }
 
+/* .has-task-genius-action is set while the container holds the capture button */
 .mod-left-split
-	.workspace-tab-header-status-container:has(.task-genius-action-btn) {
+	.workspace-tab-header-status-container.has-task-genius-action {
 	display: none;
 }
 
 .mod-right-split
-	.workspace-tab-header-status-container:has(.task-genius-action-btn) {
+	.workspace-tab-header-status-container.has-task-genius-action {
 	display: none;
 }
 
@@ -442,8 +443,10 @@
 	gap: var(--size-2-2);
 }
 
-.mod-root .task-genius-tab-header {
-	container-type: inline-size !important;
+/* The @container query below needs the tab header as a size container;
+   Obsidian sets the same value on .workspace .mod-root .workspace-tab-header */
+.mod-root .workspace-tab-header.task-genius-tab-header {
+	container-type: inline-size;
 }
 
 @container (max-width: 120px) {
