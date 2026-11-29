@@ -154,13 +154,13 @@
 	animation: color-pulse 1.5s infinite alternate;
 }
 
+/* Browsers ignore !important declarations in keyframes, so the former
+   background-color steps here never applied and were removed */
 @keyframes color-pulse {
 	0% {
-		background-color: var(--color-accent-1) !important;
 		opacity: 0.7;
 	}
 	100% {
-		background-color: var(--color-accent-2) !important;
 		opacity: 1;
 	}
 }

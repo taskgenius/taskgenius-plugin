@@ -67,8 +67,10 @@
 	transition: all 0.2s ease;
 }
 
-.view-item:hover {
-	background-color: var(--background-secondary-alt) !important;
+/* The second selector outranks .onboarding-view .view-item in onboarding.scss */
+.view-item:hover,
+.onboarding-view .view-item:hover {
+	background-color: var(--background-secondary-alt);
 }
 
 /* Drag handle styles */
@@ -79,7 +81,7 @@
 }
 
 .view-drag-handle:active {
-	cursor: grabbing !important;
+	cursor: grabbing;
 }
 
 /* View item icon */
@@ -130,6 +132,11 @@
 	color: var(--text-on-accent);
 }
 
+/* .sortable-ghost and .sortable-chosen keep !important: they are SortableJS's
+   default state classes, added to the items of several unrelated lists
+   (ghost: view settings, calendar view settings, Fluent sidebar; chosen: also
+   kanban, quadrant and filter groups), and must win over each list's own
+   item background, some of which come later or are more specific */
 .sortable-ghost {
 	opacity: 0.4;
 	background: var(--background-modifier-hover) !important;

@@ -19,10 +19,16 @@
 
 /* Selected task item styling */
 .task-item.task-item-selected {
-	background-color: rgba(var(--interactive-accent-rgb), 0.15) !important;
 	border-left: 3px solid var(--interactive-accent);
 	padding-left: 13px; /* Compensate for border */
 	position: relative;
+}
+
+/* Selection backgrounds are scoped to the view, and repeated for :hover,
+   so they outrank the list, tree and Fluent hover/selected backgrounds */
+.task-genius-view .task-item.task-item-selected,
+.task-genius-view .task-item.task-item-selected:hover {
+	background-color: rgba(var(--interactive-accent-rgb), 0.15);
 }
 
 /* Selection count badge */
@@ -124,8 +130,12 @@
 
 /* Tree view selection styles */
 .tree-item.task-item-selected {
-	background-color: rgba(var(--interactive-accent-rgb), 0.15) !important;
 	border-left: 3px solid var(--interactive-accent);
+}
+
+.task-genius-view .tree-item.task-item-selected,
+.task-genius-view .tree-item.task-item-selected:hover {
+	background-color: rgba(var(--interactive-accent-rgb), 0.15);
 }
 
 .tree-item.task-item-selected .tree-item-inner {
@@ -212,8 +222,9 @@
 }
 
 /* Dark theme adjustments */
-.theme-dark .task-item.task-item-selected {
-	background-color: rgba(var(--interactive-accent-rgb), 0.2) !important;
+.theme-dark .task-genius-view .task-item.task-item-selected,
+.theme-dark .task-genius-view .task-item.task-item-selected:hover {
+	background-color: rgba(var(--interactive-accent-rgb), 0.2);
 }
 
 .theme-dark .task-selection-badge {
@@ -221,8 +232,9 @@
 }
 
 /* Light theme adjustments */
-.theme-light .task-item.task-item-selected {
-	background-color: rgba(var(--interactive-accent-rgb), 0.12) !important;
+.theme-light .task-genius-view .task-item.task-item-selected,
+.theme-light .task-genius-view .task-item.task-item-selected:hover {
+	background-color: rgba(var(--interactive-accent-rgb), 0.12);
 }
 
 .theme-light .task-selection-badge {
@@ -239,7 +251,11 @@
 @media (prefers-contrast: high) {
 	.task-item.task-item-selected {
 		border-left-width: 4px;
-		background-color: rgba(var(--interactive-accent-rgb), 0.25) !important;
+	}
+
+	.task-genius-view .task-item.task-item-selected,
+	.task-genius-view .task-item.task-item-selected:hover {
+		background-color: rgba(var(--interactive-accent-rgb), 0.25);
 	}
 }
 

@@ -7,7 +7,11 @@ div[data-type^="tg-timeline-sidebar-view"] .timeline-sidebar-container {
 	background-color: var(--background-primary);
 	overflow: hidden;
 	font-family: var(--font-interface);
-	padding: 0 !important;
+}
+
+/* The container is the view's .view-content, which Obsidian pads */
+div[data-type^="tg-timeline-sidebar-view"] .view-content.timeline-sidebar-container {
+	padding: 0;
 }
 
 /* Header */
@@ -306,7 +310,7 @@ div[data-type^="tg-timeline-sidebar-view"] .timeline-date-only-section {
 
 /* Hide per-event time labels inside All day section as safety net */
 div[data-type^="tg-timeline-sidebar-view"] .timeline-date-only-section .timeline-event .timeline-event-time {
-	display: none !important;
+	display: none;
 }
 
 div[data-type^="tg-timeline-sidebar-view"] .timeline-date-only-header {

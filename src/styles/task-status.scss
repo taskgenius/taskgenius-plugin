@@ -12,8 +12,9 @@
 	padding-inline-end: var(--size-2-1);
 }
 
-.task-status-widget .list-bullet::after {
-	background-color: var(--list-marker-color) !important;
+/* Scoped to the widget's own list markup to outrank Obsidian's bullet rules */
+.task-status-widget .cm-formatting-list .list-bullet::after {
+	background-color: var(--list-marker-color);
 }
 
 /* TODO status style */

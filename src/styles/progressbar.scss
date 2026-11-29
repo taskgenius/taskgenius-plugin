@@ -6,8 +6,10 @@
 	margin-bottom: 1px;
 }
 
-.no-progress-bar .cm-task-progress-bar {
-	display: none !important;
+/* Class chained once more to outrank the .HyperMD-header and .with-number
+   display rules below */
+.no-progress-bar .cm-task-progress-bar.cm-task-progress-bar {
+	display: none;
 }
 
 .HyperMD-header .cm-task-progress-bar {
@@ -78,7 +80,7 @@
 }
 
 .progress-bar-inline-background {
-	color: #000 !important;
+	color: #000;
 	background-color: var(--progress-background-color);
 	border-radius: 10px;
 	flex-direction: row;

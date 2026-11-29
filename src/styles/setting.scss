@@ -102,7 +102,7 @@
 	padding-inline-start: var(--size-2-1);
 	padding-inline-end: var(--size-2-2);
 
-	text-decoration: none !important;
+	text-decoration: none;
 
 	cursor: pointer;
 }
@@ -211,7 +211,7 @@
 	padding-inline-start: var(--size-2-1);
 	padding-inline-end: var(--size-2-2);
 
-	text-decoration: none !important;
+	text-decoration: none;
 
 	cursor: pointer;
 }
@@ -619,7 +619,7 @@
 }
 
 .workflow-row .setting-item-info {
-	padding: 0 !important;
+	padding: 0;
 }
 
 .workflow-row .setting-item-name {
@@ -1801,8 +1801,9 @@
 	opacity: 0.7;
 }
 
-.status-drag-handle:hover {
-	opacity: 1 !important;
+/* Comes after .status-row:hover .status-drag-handle at the same specificity */
+.status-row .status-drag-handle:hover {
+	opacity: 1;
 	color: var(--interactive-accent);
 	transform: scale(1.1);
 }
@@ -1821,9 +1822,10 @@
 	opacity: 0.7;
 }
 
-.status-row-drag {
+/* Chained with .status-row to outrank .status-row:hover's border colour */
+.status-row.status-row-drag {
 	background-color: var(--background-primary);
-	border: 1px dashed var(--interactive-accent) !important;
+	border: 1px dashed var(--interactive-accent);
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
@@ -1859,8 +1861,11 @@
 		align-items: stretch;
 	}
 
-	.status-row input[type="text"] {
-		width: 100% !important;
+	/* The second selector matches the name/mark input width rules above and
+	   wins by coming later */
+	.status-row input[type="text"],
+	.status-row .setting-item .setting-item-control input[type="text"] {
+		width: 100%;
 	}
 }
 

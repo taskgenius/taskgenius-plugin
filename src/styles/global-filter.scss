@@ -27,8 +27,8 @@
 
 /* 按钮和输入框的较小文本和内边距 */
 .compact-btn {
-	box-shadow: unset !important;
-	border: unset !important;
+	box-shadow: unset;
+	border: unset;
 	--icon-size: var(--size-4-4);
 	justify-content: center;
 

@@ -448,12 +448,12 @@
 .tg-widget-shell.tg-widget-compact,
 .tg-widget-shell.tg-widget-narrow {
 	.tg-widget-calendar-full {
-		display: none !important;
+		display: none;
 	}
 
 	.tg-widget-calendar-mini,
 	.tg-widget-calendar-mini-tasks {
-		display: block !important;
+		display: block;
 	}
 }
 
@@ -461,11 +461,11 @@
 .tg-widget-shell.tg-widget-wide {
 	.tg-widget-calendar-mini,
 	.tg-widget-calendar-mini-tasks {
-		display: none !important;
+		display: none;
 	}
 
 	.tg-widget-calendar-full {
-		display: flex !important;
+		display: flex;
 	}
 }
 
