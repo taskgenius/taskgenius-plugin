@@ -19,7 +19,23 @@ export class AuthMiddleware {
 		if (!parsed) {
 			return false;
 		}
-		return parsed.token === this.authToken;
+		return AuthMiddleware.constantTimeEquals(parsed.token, this.authToken);
+	}
+
+	/**
+	 * Compare two strings in time that depends only on their lengths, not on
+	 * the position of the first differing character. A plain `===` returns as
+	 * soon as a character differs, so response times would reveal how much of a
+	 * guessed token is right (CWE-208).
+	 */
+	static constantTimeEquals(a: string, b: string): boolean {
+		const length = Math.max(a.length, b.length);
+		let diff = a.length ^ b.length;
+		for (let i = 0; i < length; i++) {
+			// charCodeAt past the end is NaN; `| 0` turns it into 0.
+			diff |= (a.charCodeAt(i) | 0) ^ (b.charCodeAt(i) | 0);
+		}
+		return diff === 0;
 	}
 
 	/**
