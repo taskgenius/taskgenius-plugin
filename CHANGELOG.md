@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 
 
+## [10.1.2](https://github.com/Quorafind/Obsidian-Task-Genius/compare/10.1.1...10.1.2) (2026-11-29)
+
+### Bug Fixes
+
+* **mcp:** generate MCP auth tokens with crypto.getRandomValues ([c82c988](https://github.com/Quorafind/Obsidian-Task-Genius/commit/c82c988))
+  - generateToken picked characters with Math.random, whose output is predictable and not meant for secrets (CWE-338). Draw bytes from the Web Crypto random number generator instead, and skip bytes that would bias the character choice. Web Crypto is available on desktop and mobile, so no Node module is needed.
+* **mcp:** compare the MCP auth token in constant time ([b510b0a](https://github.com/Quorafind/Obsidian-Task-Genius/commit/b510b0a))
+  - validateRequest compared the bearer token with ===, which returns at the first differing character, so response times could reveal how much of a guessed token is right (CWE-208). Compare with a loop whose time depends only on the lengths. It is plain JavaScript, so nothing pulls in Node's crypto module. Refs #575.
+
 ## [10.1.1](https://github.com/Quorafind/Obsidian-Task-Genius/compare/10.1.0...10.1.1) (2026-11-28)
 
 ### Bug Fixes
