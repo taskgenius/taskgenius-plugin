@@ -602,7 +602,9 @@ export class TaskView extends ItemView {
 				onTaskStatusUpdate:
 					this.handleKanbanTaskStatusUpdate.bind(this),
 				onTaskSelected: this.handleTaskSelection.bind(this),
-				onTaskCompleted: this.toggleTaskCompletion.bind(this),
+				onTaskCompleted: (task: Task) => {
+					void this.toggleTaskCompletion(task);
+				},
 				onTaskContextMenu: this.handleTaskContextMenu.bind(this),
 			},
 		);
@@ -614,7 +616,9 @@ export class TaskView extends ItemView {
 			this.rootContainerEl,
 			{
 				onTaskSelected: this.handleTaskSelection.bind(this),
-				onTaskCompleted: this.toggleTaskCompletion.bind(this),
+				onTaskCompleted: (task: Task) => {
+					void this.toggleTaskCompletion(task);
+				},
 				onTaskContextMenu: this.handleTaskContextMenu.bind(this),
 			},
 		);
@@ -641,7 +645,9 @@ export class TaskView extends ItemView {
 			this.rootContainerEl,
 			{
 				onTaskSelected: this.handleTaskSelection.bind(this),
-				onTaskCompleted: this.toggleTaskCompletion.bind(this),
+				onTaskCompleted: (task: Task) => {
+					void this.toggleTaskCompletion(task);
+				},
 				onTaskContextMenu: this.handleTaskContextMenu.bind(this),
 				onTaskStatusUpdate:
 					this.handleKanbanTaskStatusUpdate.bind(this),

@@ -480,7 +480,11 @@ export class TaskSpecificView extends ItemView {
 				onTaskStatusUpdate:
 					this.handleKanbanTaskStatusUpdate.bind(this),
 				onTaskSelected: this.handleTaskSelection.bind(this),
-				onTaskCompleted: this.toggleTaskCompletion.bind(this),
+				onTaskCompleted: (task: Task) => {
+					this.toggleTaskCompletion(task).catch((error) => {
+						console.error("Failed to toggle task completion:", error);
+					});
+				},
 				onTaskContextMenu: this.handleTaskContextMenu.bind(this),
 			},
 		);
@@ -492,7 +496,11 @@ export class TaskSpecificView extends ItemView {
 			this.rootContainerEl,
 			{
 				onTaskSelected: this.handleTaskSelection.bind(this),
-				onTaskCompleted: this.toggleTaskCompletion.bind(this),
+				onTaskCompleted: (task: Task) => {
+					this.toggleTaskCompletion(task).catch((error) => {
+						console.error("Failed to toggle task completion:", error);
+					});
+				},
 				onTaskContextMenu: this.handleTaskContextMenu.bind(this),
 			},
 		);
@@ -521,7 +529,11 @@ export class TaskSpecificView extends ItemView {
 			this.rootContainerEl,
 			{
 				onTaskSelected: this.handleTaskSelection.bind(this),
-				onTaskCompleted: this.toggleTaskCompletion.bind(this),
+				onTaskCompleted: (task: Task) => {
+					this.toggleTaskCompletion(task).catch((error) => {
+						console.error("Failed to toggle task completion:", error);
+					});
+				},
 				onTaskContextMenu: this.handleTaskContextMenu.bind(this),
 				onTaskStatusUpdate:
 					this.handleKanbanTaskStatusUpdate.bind(this),

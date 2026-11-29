@@ -35,7 +35,11 @@ export class OnCompletionManager extends Component {
 		this.plugin.registerEvent(
 			this.app.workspace.on(
 				"task-genius:task-completed",
-				this.handleTaskCompleted.bind(this),
+				(task: Task) => {
+					this.handleTaskCompleted(task).catch((error) => {
+						console.error("Error handling task completion:", error);
+					});
+				},
 			),
 		);
 	}
