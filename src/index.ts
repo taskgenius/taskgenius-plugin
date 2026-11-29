@@ -547,13 +547,13 @@ export default class TaskProgressBarPlugin extends Plugin {
 		try {
 			registerTaskGeniusBasesViews(this);
 		} catch (error) {
-			console.log("Failed to register Bases views:", error);
+			console.error("Failed to register Bases views:", error);
 		}
 
 		try {
 			registerWidgetViews(this);
 		} catch (error) {
-			console.log("Failed to register Widget views:", error);
+			console.error("Failed to register Widget views:", error);
 		}
 	}
 
@@ -612,13 +612,13 @@ export default class TaskProgressBarPlugin extends Plugin {
 		try {
 			registerWidgetCommands(this);
 		} catch (error) {
-			console.log("Failed to register Widget commands:", error);
+			console.error("Failed to register Widget commands:", error);
 		}
 
 		try {
 			registerWidgetCodeBlock(this);
 		} catch (error) {
-			console.log(
+			console.error(
 				"Failed to register Widget codeblock processor:",
 				error,
 			);

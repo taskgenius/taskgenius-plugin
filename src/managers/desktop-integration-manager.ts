@@ -306,7 +306,7 @@ export class DesktopIntegrationManager extends Component {
 						return true;
 					}
 				} catch (e) {
-					console.log("[TrayDebug] Error checking tray validity:", e);
+					console.warn("[TrayDebug] Error checking tray validity:", e);
 					delete g[globalKey];
 				}
 			}
@@ -1222,7 +1222,7 @@ export class DesktopIntegrationManager extends Component {
 				}
 			}
 		} catch (e) {
-			console.log("[TrayDebug] Could not focus window:", e);
+			console.warn("[TrayDebug] Could not focus window:", e);
 		}
 	}
 }

@@ -682,7 +682,7 @@ export class FluentComponentManager extends Component {
 							(task) => !(task as Task & { badge?: boolean }).badge
 						);
 					}
-					console.log(
+					console.warn(
 						"[FluentComponent] Calling setTasks with filtered:",
 						filteredTasksLocal.length,
 						"all:",

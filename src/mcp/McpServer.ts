@@ -1886,14 +1886,14 @@ export class McpServer {
 
 							// Handle MCP request
 							if (this.config.logLevel === "debug") {
-								console.log("[MCP] <-", request);
+								console.debug("[MCP] <-", request);
 							}
 							const response = await this.handleMcpRequest(
 								request,
 								sessionId,
 							);
 							if (this.config.logLevel === "debug") {
-								console.log("[MCP] ->", response);
+								console.debug("[MCP] ->", response);
 							}
 
 							// Add session ID to response headers for initialize request

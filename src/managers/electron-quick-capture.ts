@@ -174,7 +174,7 @@ export class ElectronQuickCapture {
 								);
 							}
 						} catch (e) {
-							console.log(
+							console.warn(
 								"Could not auto-adjust window size:",
 								e,
 							);
@@ -1025,10 +1025,10 @@ export class ElectronQuickCapture {
 					}
 				};
 			} else {
-				console.log('IPC not available - no ipcRenderer');
+				console.warn('IPC not available - no ipcRenderer');
 			}
 		} catch (e) {
-			console.log('IPC not available - error:', e);
+			console.warn('IPC not available - error:', e);
 		}
 
 		// Auto-resize textarea
