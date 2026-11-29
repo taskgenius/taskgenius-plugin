@@ -351,7 +351,6 @@
 	border-radius: var(--radius-s);
 	padding: 2px 4px;
 	font-size: var(--font-ui-smaller);
-	margin-bottom: 2px;
 	margin-bottom: 3px; /* Increase spacing slightly */
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -566,12 +565,9 @@
 	background-color: var(--interactive-accent);
 	color: var(--text-on-accent);
 	border-radius: 50%;
-	display: inline-block;
 	width: 1.5em;
 	height: 1.5em;
 	line-height: 1.5em;
-	margin: auto;
-
 	margin: auto;
 	display: flex;
 	align-items: center;
@@ -761,7 +757,10 @@
 }
 
 .full-calendar-container .mini-weekday-header {
-	display: contents; /* Let children participate in the grid */
+	/* Span the whole first row and line the weekdays up with the day columns */
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
 	font-size: var(--font-ui-smaller);
 	color: var(--text-faint);
 	font-weight: bold;

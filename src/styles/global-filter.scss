@@ -27,14 +27,10 @@
 
 /* 按钮和输入框的较小文本和内边距 */
 .compact-btn {
-	padding: var(--size-2-1) var(--size-2-2); /* 使用 Obsidian 的尺寸变量 */
 	box-shadow: unset !important;
 	border: unset !important;
 	--icon-size: var(--size-4-4);
-	display: flex;
-	align-items: center;
 	justify-content: center;
-	gap: var(--size-2-2);
 
 	-webkit-app-region: no-drag;
 	display: inline-flex;
