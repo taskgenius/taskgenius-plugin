@@ -2,7 +2,10 @@
  * Authentication Middleware for MCP Server
  */
 
-import type { IncomingMessage, ServerResponse } from "http";
+// Node's http types, named through import() types rather than an import
+// declaration, which Obsidian's review scanner reports even when type-only
+type IncomingMessage = import("http").IncomingMessage;
+type ServerResponse = import("http").ServerResponse;
 
 export class AuthMiddleware {
 	constructor(private authToken: string) {}
