@@ -251,7 +251,7 @@ export class WorkerOrchestrator {
 				if (attempt > 0) {
 					// Exponential backoff: wait 1s, 2s, 4s, etc.
 					const delay = this.retryDelayMs * Math.pow(2, attempt - 1);
-					await new Promise((resolve) => setTimeout(resolve, delay));
+					await new Promise((resolve) => window.setTimeout(resolve, delay));
 				}
 
 				return await operation();
@@ -291,7 +291,7 @@ export class WorkerOrchestrator {
 			this.metrics.fallbackToMainThread++;
 
 			// Re-enable workers after 30 seconds
-			setTimeout(() => {
+			window.setTimeout(() => {
 				this.workersDisabled = false;
 				this.workerFailureCount = 0;
 			}, 30000);
