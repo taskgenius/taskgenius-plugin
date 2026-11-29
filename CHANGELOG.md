@@ -10,36 +10,6 @@ All notable changes to this project will be documented in this file.
 * **quick-capture:** save desktop quick capture tasks with one checkbox ([2c19ccc](https://github.com/Quorafind/Obsidian-Task-Genius/commit/2c19ccc))
   - The desktop quick capture window formats each line of its input as a task ("- [ ] text"), and WriteAPI.createTask / createTaskInDailyNote add "- [ ] " to the content again, so captured tasks were saved as "- [ ] - [ ] text". Split the first line's list marker and checkbox off before calling the write API; a checked box ("[x]") is saved as completed. Later lines of a multi-line capture keep their markers and stay separate tasks.
 
-### Refactors
-
-* **lint:** replace !important with selector specificity ([5909f41](https://github.com/Quorafind/Obsidian-Task-Genius/commit/5909f41))
-  - Obsidian's review scanner warns about !important. Each rule now wins
-* **lint:** replace :has selectors with classes the code sets ([2b560bb](https://github.com/Quorafind/Obsidian-Task-Genius/commit/2b560bb))
-  - Obsidian's review scanner warns about :has because of its broad selector
-* **lint:** drop duplicate CSS declarations and partial browser features ([c5c698d](https://github.com/Quorafind/Obsidian-Task-Genius/commit/c5c698d))
-  - Remove the earlier copy of each property that a later declaration in the
-* **lint:** narrow TFile with instanceof, use createEl, drop unused `_` ([fde2830](https://github.com/Quorafind/Obsidian-Task-Genius/commit/fde2830))
-  - Scanner rules (obsidianmd 0.4.1): no-tfile-tfolder-cast 1 -> 0,
-* **lint:** drop unnecessary type assertions and any-collapsing unions ([6d8a997](https://github.com/Quorafind/Obsidian-Task-Genius/commit/6d8a997))
-  - Scanner rules (obsidianmd 0.4.1): no-unnecessary-type-assertion
-* **lint:** import Node built-ins lazily with a Platform.isDesktop guard ([7028d64](https://github.com/Quorafind/Obsidian-Task-Genius/commit/7028d64))
-  - Scanner rules (obsidianmd 0.4.1): no-nodejs-modules 7 -> 0,
-* **lint:** use window timers and drop global/globalThis references ([bb4fb18](https://github.com/Quorafind/Obsidian-Task-Genius/commit/bb4fb18))
-  - Scanner rules (obsidianmd 0.4.1): prefer-window-timers 13 -> 0,
-* **lint:** wrap async callbacks and thenable checks the scanner flags ([06fccab](https://github.com/Quorafind/Obsidian-Task-Genius/commit/06fccab))
-  - Scanner rule @typescript-eslint/no-misused-promises (obsidianmd 0.4.1,
-* **lint:** drop code that only fed removed console logs ([e231a9d](https://github.com/Quorafind/Obsidian-Task-Genius/commit/e231a9d))
-  - Remove the timers (Date.now/performance.now), counters, destructured
-* **lint:** remove debug console logging ([0e75068](https://github.com/Quorafind/Obsidian-Task-Genius/commit/0e75068))
-  - Delete the console.log/time/timeEnd calls flagged by the Obsidian
-* **lint:** report failures with console.error/warn instead of console.log ([ee0ef85](https://github.com/Quorafind/Obsidian-Task-Genius/commit/ee0ef85))
-  - Failure paths that logged with console.log now use console.error (failed
-
-### Tests
-
-* **ics:** check the parse cache directly instead of timing it ([8c84549](https://github.com/Quorafind/Obsidian-Task-Genius/commit/8c84549))
-  - "should benefit from caching on repeated parsing" required the cached parse to take under half the time of the first one. Both take about a millisecond, and the cache hit still hashes the whole content, so a GC pause on CI flips the result (it failed PR #725's CI with 1.3 ms vs 2.8 ms). Assert the cache behaviour instead: the second parse of the same content doesn't parse again (unfoldLines runs once), the cache holds one entry, and the result is a copy.
-
 ## [10.1.2](https://github.com/Quorafind/Obsidian-Task-Genius/compare/10.1.1...10.1.2) (2026-11-29)
 
 ### Bug Fixes
@@ -57,21 +27,6 @@ All notable changes to this project will be documented in this file.
   - localforage's default build bundles the lie Promise polyfill, whose immediate fallback creates <script> elements at runtime. Obsidian's automated review flags that as an error (code obfuscation) and failed 10.1.0. Alias localforage to its nopromises build; Obsidian's Electron has native Promise.
 * **canvas:** stamp duplicated tasks with the local date ([d243622](https://github.com/Quorafind/Obsidian-Task-Genius/commit/d243622))
   - Duplicating a Canvas task appended "(duplicated YYYY-MM-DD)" from toISOString(), the UTC date, so between midnight and the UTC offset it showed yesterday. Use getTodayLocalDateString(), as completion dates already do.
-
-### Documentation
-
-* **changelog:** drop test-only entries from 10.1.0 ([88deb09](https://github.com/Quorafind/Obsidian-Task-Genius/commit/88deb09))
-  - The 10.1.0 section listed two CI test-timing commits under Tests; keep the changelog to user-facing features and fixes, as for 10.0.0 (#678).
-
-### Tests
-
-* **canvas:** expect the local completion date ([3e2b1dd](https://github.com/Quorafind/Obsidian-Task-Genius/commit/3e2b1dd))
-  - The canvas updater writes completion dates in local time, but the test expected the UTC date, so it failed between 00:00 and 08:00 in the pinned Asia/Shanghai timezone (it failed CI for the 10.1.0 release commit).
-
-# Changelog
-
-All notable changes to this project will be documented in this file.
-
 
 ## [10.1.0](https://github.com/Quorafind/Obsidian-Task-Genius/compare/10.0.1...10.1.0) (2026-11-28)
 
