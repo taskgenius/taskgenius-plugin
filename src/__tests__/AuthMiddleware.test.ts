@@ -30,6 +30,34 @@ describe("AuthMiddleware.constantTimeEquals", () => {
 	});
 });
 
+describe("AuthMiddleware.generateToken", () => {
+	it("returns 32 alphanumeric characters", () => {
+		for (let i = 0; i < 50; i++) {
+			expect(AuthMiddleware.generateToken()).toMatch(/^[A-Za-z0-9]{32}$/);
+		}
+	});
+
+	it("uses the Web Crypto random number generator, not Math.random", () => {
+		const getRandomValues = jest.spyOn(window.crypto, "getRandomValues");
+		const mathRandom = jest.spyOn(Math, "random");
+		try {
+			AuthMiddleware.generateToken();
+			expect(getRandomValues).toHaveBeenCalled();
+			expect(mathRandom).not.toHaveBeenCalled();
+		} finally {
+			getRandomValues.mockRestore();
+			mathRandom.mockRestore();
+		}
+	});
+
+	it("does not repeat tokens", () => {
+		const tokens = new Set(
+			Array.from({ length: 200 }, () => AuthMiddleware.generateToken()),
+		);
+		expect(tokens.size).toBe(200);
+	});
+});
+
 describe("AuthMiddleware.validateRequest", () => {
 	const auth = new AuthMiddleware("secret-token");
 
@@ -46,6 +74,17 @@ describe("AuthMiddleware.validateRequest", () => {
 		expect(auth.validateRequest(request("Bearer "))).toBe(false);
 		expect(auth.validateRequest(request("Basic secret-token"))).toBe(false);
 		expect(auth.validateRequest(request())).toBe(false);
+	});
+
+	it("rejects a token of the right length with one wrong character", () => {
+		const token = AuthMiddleware.generateToken();
+		const last = token.endsWith("A") ? "B" : "A";
+		const almost = token.slice(0, -1) + last;
+		const generated = new AuthMiddleware(token);
+		expect(generated.validateRequest(request(`Bearer ${token}`))).toBe(true);
+		expect(generated.validateRequest(request(`Bearer ${almost}`))).toBe(
+			false,
+		);
 	});
 
 	it("checks against the updated token", () => {

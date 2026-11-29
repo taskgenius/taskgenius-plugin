@@ -116,14 +116,24 @@ export class AuthMiddleware {
 	}
 
 	/**
-	 * Generate a random token
+	 * Generate a random 32-character alphanumeric token from the Web Crypto
+	 * random number generator (Math.random is predictable).
 	 */
 	static generateToken(): string {
 		const chars =
 			"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+		const tokenLength = 32;
+		// Skip bytes at or above the largest multiple of chars.length (248),
+		// so that every character is equally likely.
+		const limit = 256 - (256 % chars.length);
 		let token = "";
-		for (let i = 0; i < 32; i++) {
-			token += chars.charAt(Math.floor(Math.random() * chars.length));
+		while (token.length < tokenLength) {
+			const bytes = window.crypto.getRandomValues(new Uint8Array(64));
+			for (const byte of bytes) {
+				if (byte < limit && token.length < tokenLength) {
+					token += chars[byte % chars.length];
+				}
+			}
 		}
 		return token;
 	}
