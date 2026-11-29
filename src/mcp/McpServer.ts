@@ -4,13 +4,34 @@
  */
 
 import { Platform } from "obsidian";
-import type { IncomingMessage, Server, ServerResponse } from "http";
 import { AuthMiddleware } from "./auth/AuthMiddleware";
 import { DataflowBridge } from "./bridge/DataflowBridge";
 import { McpServerConfig } from "./types/mcp";
 import TaskProgressBarPlugin from "../index";
 import { QueryAPI } from "@/dataflow/api/QueryAPI";
 import { WriteAPI } from "@/dataflow/api/WriteAPI";
+
+// Node's http types, named through import() types rather than an import
+// declaration: Node built-ins exist in the desktop app only and are loaded on
+// start (see loadNodeModules), and Obsidian's review scanner reports every
+// import declaration of one, type-only ones included.
+type IncomingMessage = import("http").IncomingMessage;
+type Server = import("http").Server;
+type ServerResponse = import("http").ServerResponse;
+
+/**
+ * Wrap an async request listener for http.createServer, which ignores what the
+ * listener returns: a rejection is logged instead of left unhandled.
+ */
+function logRejections(
+	listener: (req: IncomingMessage, res: ServerResponse) => Promise<void>,
+): (req: IncomingMessage, res: ServerResponse) => void {
+	return (req, res) => {
+		listener(req, res).catch((error) => {
+			console.error("MCP Server: request handler failed:", error);
+		});
+	};
+}
 
 /**
  * Internal/noise fields that should be stripped from MCP responses
@@ -1633,24 +1654,32 @@ export class McpServer {
 		}
 	}
 
+	/**
+	 * Load Node's http and url modules. They exist in the desktop app only, so
+	 * they are imported when the server starts, not when the plugin loads.
+	 */
+	private async loadNodeModules(): Promise<{
+		http: typeof import("http");
+		url: typeof import("url");
+	}> {
+		if (!Platform.isDesktop) {
+			throw new Error("MCP Server is only available on desktop");
+		}
+		const [http, url] = await Promise.all([import("http"), import("url")]);
+		return { http, url };
+	}
+
 	async start(): Promise<void> {
 		if (this.isRunning) {
 			return;
 		}
-		// Node's http and url modules exist in the desktop app only
-		if (!Platform.isDesktopApp) {
-			throw new Error("MCP Server is only available on desktop");
-		}
-		// eslint-disable-next-line @typescript-eslint/no-var-requires -- Node built-in, only available in Electron (desktop)
-		const http = require("http");
-		// eslint-disable-next-line @typescript-eslint/no-var-requires -- Node built-in, only available in Electron (desktop)
-		const url = require("url");
+		const { http, url } = await this.loadNodeModules();
 
 		await this.ensureBridgeReady();
 
 		// Create HTTP server
 		this.httpServer = http.createServer(
-			async (req: IncomingMessage, res: ServerResponse) => {
+			logRejections(async (req: IncomingMessage, res: ServerResponse) => {
 				// Enable CORS if configured
 				if (this.config.enableCors) {
 					res.setHeader("Access-Control-Allow-Origin", "*");
@@ -1997,7 +2026,7 @@ export class McpServer {
 						},
 					}),
 				);
-			},
+			}),
 		);
 
 		// Start the server

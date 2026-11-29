@@ -75,7 +75,7 @@ export interface WorkerPoolOptions {
 
 /**
  * Default per-task timeout in ms for the task worker pool. A debug override
- * can be supplied via `(globalThis as any).__taskGeniusDebug?.workerTimeoutMs`
+ * can be supplied via `window.__taskGeniusDebug?.workerTimeoutMs`
  * which the constructor reads at boot — used by integration tests to shrink
  * the timeout to a couple hundred ms.
  */
@@ -126,7 +126,7 @@ interface PoolWorker {
 	 * (in schedule()), cleared when finish() runs, fires onTaskTimeout() if
 	 * the worker doesn't respond within workerTimeoutMs. See W3 in plan.
 	 */
-	timeoutHandle?: ReturnType<typeof setTimeout>;
+	timeoutHandle?: number;
 }
 
 /**
@@ -219,10 +219,10 @@ export class TaskWorkerManager extends Component {
 
 		// Resolve effective per-task timeout. Precedence:
 		//   1. options.workerTimeoutMs (explicit)
-		//   2. debug override on globalThis (for tests)
+		//   2. debug override on window (for tests)
 		//   3. DEFAULT_TASK_WORKER_TIMEOUT_MS
 		const debugOverride =
-			(globalThis as { __taskGeniusDebug?: { workerTimeoutMs?: unknown } })
+			(window as { __taskGeniusDebug?: { workerTimeoutMs?: unknown } })
 				.__taskGeniusDebug?.workerTimeoutMs;
 		this.workerTimeoutMs =
 			this.options.workerTimeoutMs ??
@@ -598,7 +598,7 @@ export class TaskWorkerManager extends Component {
 
 			// 等待所有队列中的任务完成
 			while (activePromises > 0 || processingQueue.length > 0) {
-				await new Promise((resolve) => setTimeout(resolve, 50));
+				await new Promise((resolve) => window.setTimeout(resolve, 50));
 			}
 		} catch (error) {
 			console.error("Error during batch processing:", error);
@@ -710,7 +710,7 @@ export class TaskWorkerManager extends Component {
 		// workerTimeoutMs, onTaskTimeout will terminate it, reject the promise
 		// with WorkerTimeoutError, spawn a replacement, and continue scheduling.
 		// Cleared in finish() and on direct terminate().
-		worker.timeoutHandle = setTimeout(
+		worker.timeoutHandle = window.setTimeout(
 			() => this.onTaskTimeout(worker),
 			this.workerTimeoutMs,
 		);
@@ -749,7 +749,7 @@ export class TaskWorkerManager extends Component {
 				.catch((error) => {
 					console.error(`Error reading file ${file.path}:`, error);
 					if (worker.timeoutHandle) {
-						clearTimeout(worker.timeoutHandle);
+						window.clearTimeout(worker.timeoutHandle);
 						worker.timeoutHandle = undefined;
 					}
 					promise.reject(error instanceof Error ? error : new Error(String(error)));
@@ -764,7 +764,7 @@ export class TaskWorkerManager extends Component {
 		} catch (error) {
 			console.error(`Error processing file ${file.path}:`, error);
 			if (worker.timeoutHandle) {
-				clearTimeout(worker.timeoutHandle);
+				window.clearTimeout(worker.timeoutHandle);
 				worker.timeoutHandle = undefined;
 			}
 			promise.reject(error instanceof Error ? error : new Error(String(error)));
@@ -789,7 +789,7 @@ export class TaskWorkerManager extends Component {
 		// so we no longer want to consider it hung. Even if the response is
 		// itself an error, the timeout path is no longer correct here.
 		if (worker.timeoutHandle) {
-			clearTimeout(worker.timeoutHandle);
+			window.clearTimeout(worker.timeoutHandle);
 			worker.timeoutHandle = undefined;
 		}
 
@@ -887,7 +887,7 @@ export class TaskWorkerManager extends Component {
 				this.schedule();
 			} else {
 				worker.availableAt = now + delay;
-				setTimeout(() => this.schedule(), delay);
+				window.setTimeout(() => this.schedule(), delay);
 			}
 		}
 	}
@@ -922,7 +922,7 @@ export class TaskWorkerManager extends Component {
 		// Always clear the timeout — orphaned timers are exactly what plugin
 		// reload races complain about.
 		if (worker.timeoutHandle) {
-			clearTimeout(worker.timeoutHandle);
+			window.clearTimeout(worker.timeoutHandle);
 			worker.timeoutHandle = undefined;
 		}
 

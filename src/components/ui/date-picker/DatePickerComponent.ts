@@ -91,7 +91,11 @@ export class DatePickerComponent extends Component {
 		});
 
 		// Add quick date options
-		const quickOptions = [
+		const quickOptions: {
+			amount: number;
+			unit: moment.unitOfTime.DurationConstructor;
+			label: string;
+		}[] = [
 			{ amount: 0, unit: "days", label: t("Today") },
 			{ amount: 1, unit: "days", label: t("Tomorrow") },
 			{ amount: 2, unit: "days", label: t("In 2 days") },
@@ -119,7 +123,7 @@ export class DatePickerComponent extends Component {
 
 			const date = moment().add(
 				option.amount,
-				option.unit as moment.unitOfTime.DurationConstructor
+				option.unit
 			);
 			const formattedDate = date.format("YYYY-MM-DD");
 

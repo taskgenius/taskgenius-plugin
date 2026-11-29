@@ -38,7 +38,7 @@ export function isCompletedStatusMark(
 				}
 			}
 		}
-	} catch (_) {
+	} catch {
 		// Malformed status settings; treat the status as not completed
 	}
 

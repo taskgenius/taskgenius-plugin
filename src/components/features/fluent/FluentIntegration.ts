@@ -93,7 +93,7 @@ export class FluentIntegration {
 						ws.rightSplit.expand();
 					// Restore focus to the currently active (incoming) leaf
 					if (leaf) ws.setActiveLeaf(leaf, { focus: true });
-				} catch (_) {
+				} catch {
 					// noop
 				} finally {
 					this.revealingSideLeaves = false;

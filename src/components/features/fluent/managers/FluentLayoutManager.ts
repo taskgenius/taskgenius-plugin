@@ -474,7 +474,7 @@ export class FluentLayoutManager extends Component {
 				this.sidebar?.setCollapsed(true);
 				this.rootContainerEl?.addClass("fluent-sidebar-collapsed");
 			}
-		} catch (_) {
+		} catch {
 			// Ignore errors
 		}
 	}

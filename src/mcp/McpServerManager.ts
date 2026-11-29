@@ -15,13 +15,12 @@ export class McpServerManager {
 	private maxAutoRestartAttempts = 3;
 
 	// Check if a port is available on the given host
-	private isPortAvailable(port: number, host: string): Promise<boolean> {
-		// Node's net module exists in the desktop app only
-		if (!Platform.isDesktopApp) {
+	private async isPortAvailable(port: number, host: string): Promise<boolean> {
+		// Node's net module exists in the desktop app only, so it is loaded here
+		if (!Platform.isDesktop) {
 			throw new Error("MCP Server is only available on desktop");
 		}
-		// eslint-disable-next-line @typescript-eslint/no-var-requires -- Node built-in, only available in Electron (desktop); loaded lazily
-		const net = require("net");
+		const net = await import("net");
 		return new Promise((resolve) => {
 			const tester = net
 				.createServer()

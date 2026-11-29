@@ -8,6 +8,8 @@ import { EditorState, Text, Line } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
 
 type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>["resolveInner"]>;
+/** A syntax node or none, as returned by `SyntaxNode.parent` */
+type SyntaxNodeOrNull = SyntaxNode["parent"];
 
 /**
  * Whitelist of date emoji markers to prevent false positives
@@ -65,7 +67,7 @@ export function isInsideTaskLine(state: EditorState, pos: number): boolean {
 
 		// Use syntax tree for more precise detection
 		const tree = syntaxTree(state);
-		let node: SyntaxNode | null = tree.resolveInner(pos, -1);
+		let node: SyntaxNodeOrNull = tree.resolveInner(pos, -1);
 
 		// Traverse up to find list-item node
 		while (node) {
@@ -323,7 +325,7 @@ export function shouldSkipRendering(
 		const node = tree.resolveInner(from, 1);
 
 		// Check node and parent nodes for special contexts
-		let current: SyntaxNode | null = node;
+		let current: SyntaxNodeOrNull = node;
 		while (current) {
 			const nodeName = current.name.toLowerCase();
 			const nodeType = current.type.name.toLowerCase();

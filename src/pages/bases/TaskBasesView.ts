@@ -993,7 +993,11 @@ export class TaskBasesView extends BasesView {
 			this.rootContainerEl,
 			{
 				onTaskSelected: this.handleTaskSelection.bind(this),
-				onTaskCompleted: this.toggleTaskCompletion.bind(this),
+				onTaskCompleted: (task: Task) => {
+					this.toggleTaskCompletion(task).catch((error) => {
+						console.error("Failed to toggle task completion:", error);
+					});
+				},
 				onTaskContextMenu: this.handleTaskContextMenu.bind(this),
 				onTaskStatusUpdate:
 					this.handleKanbanTaskStatusUpdate.bind(this),
@@ -1342,8 +1346,11 @@ export class TaskBasesView extends BasesView {
 							onTaskStatusUpdate:
 								this.handleKanbanTaskStatusUpdate.bind(this),
 							onTaskSelected: this.handleTaskSelection.bind(this),
-							onTaskCompleted:
-								this.toggleTaskCompletion.bind(this),
+							onTaskCompleted: (task: Task) => {
+								this.toggleTaskCompletion(task).catch((error) => {
+									console.error("Failed to toggle task completion:", error);
+								});
+							},
 							onTaskContextMenu:
 								this.handleTaskContextMenu.bind(this),
 						},
@@ -1361,8 +1368,11 @@ export class TaskBasesView extends BasesView {
 						this.rootContainerEl,
 						{
 							onTaskSelected: this.handleTaskSelection.bind(this),
-							onTaskCompleted:
-								this.toggleTaskCompletion.bind(this),
+							onTaskCompleted: (task: Task) => {
+								this.toggleTaskCompletion(task).catch((error) => {
+									console.error("Failed to toggle task completion:", error);
+								});
+							},
 							onTaskContextMenu:
 								this.handleTaskContextMenu.bind(this),
 						},
@@ -1382,8 +1392,11 @@ export class TaskBasesView extends BasesView {
 							onTaskStatusUpdate:
 								this.handleKanbanTaskStatusUpdate.bind(this),
 							onTaskSelected: this.handleTaskSelection.bind(this),
-							onTaskCompleted:
-								this.toggleTaskCompletion.bind(this),
+							onTaskCompleted: (task: Task) => {
+								this.toggleTaskCompletion(task).catch((error) => {
+									console.error("Failed to toggle task completion:", error);
+								});
+							},
 							onTaskContextMenu:
 								this.handleTaskContextMenu.bind(this),
 							onTaskUpdated: async (task: Task) => {

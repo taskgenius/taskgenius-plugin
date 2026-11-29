@@ -388,18 +388,18 @@ export class ProjectDataWorkerManager {
 		message: WorkerMessage
 	): Promise<WorkerResponse<T>> {
 		return new Promise((resolve, reject) => {
-			const timeout = setTimeout(() => {
+			const timeout = window.setTimeout(() => {
 				this.pendingRequests.delete(message.requestId);
 				reject(new Error("Worker request timeout"));
 			}, 30000); // 30 second timeout
 
 			this.pendingRequests.set(message.requestId, {
 				resolve: (response) => {
-					clearTimeout(timeout);
+					window.clearTimeout(timeout);
 					resolve(response as WorkerResponse<T>);
 				},
 				reject: (error) => {
-					clearTimeout(timeout);
+					window.clearTimeout(timeout);
 					reject(error instanceof Error ? error : new Error(String(error)));
 				},
 			});
@@ -407,7 +407,7 @@ export class ProjectDataWorkerManager {
 			try {
 				worker.postMessage(message);
 			} catch (error) {
-				clearTimeout(timeout);
+				window.clearTimeout(timeout);
 				this.pendingRequests.delete(message.requestId);
 				reject(error instanceof Error ? error : new Error(String(error)));
 			}

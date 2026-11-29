@@ -2141,7 +2141,7 @@ class TextReplacementModal extends Modal {
 			});
 
 		// Store references to update test output
-		let testInput: TextComponent;
+		let testInput: TextComponent | undefined;
 		let testOutput: HTMLElement;
 
 		// Colour the test output by state (.test-result.is-* in ics-settings.scss)
@@ -2207,7 +2207,7 @@ class TextReplacementModal extends Modal {
 					.setValue(this.rule.pattern)
 					.onChange((value) => {
 						this.rule.pattern = value;
-						if (testInput && testInput.getValue()) {
+						if (testInput?.getValue()) {
 							updateTestOutput(testInput.getValue());
 						}
 					});
@@ -2226,7 +2226,7 @@ class TextReplacementModal extends Modal {
 					.setValue(this.rule.replacement)
 					.onChange((value) => {
 						this.rule.replacement = value;
-						if (testInput && testInput.getValue()) {
+						if (testInput?.getValue()) {
 							updateTestOutput(testInput.getValue());
 						}
 					});
@@ -2245,7 +2245,7 @@ class TextReplacementModal extends Modal {
 					.setValue(this.rule.flags || "")
 					.onChange((value) => {
 						this.rule.flags = value;
-						if (testInput && testInput.getValue()) {
+						if (testInput?.getValue()) {
 							updateTestOutput(testInput.getValue());
 						}
 					});

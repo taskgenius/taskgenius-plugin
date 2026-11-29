@@ -168,6 +168,10 @@ const buildOptions = {
 	],
 	format: "cjs",
 	target: "es2018",
+	// Compile import() of external modules to a deferred require(). Node
+	// built-ins (http, net, url) are imported lazily on desktop only, and a
+	// native import("http") would not resolve in Obsidian's renderer.
+	supported: { "dynamic-import": false },
 	logLevel: "info",
 	sourcemap: prod ? false : "inline",
 	treeShaking: true,

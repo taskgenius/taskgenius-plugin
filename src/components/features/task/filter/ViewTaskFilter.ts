@@ -870,9 +870,9 @@ export class TaskFilterComponent extends Component {
 		}
 
 		conditionSelect.selectEl.empty();
-		conditionOptions.forEach((opt) =>
-			conditionSelect.addOption(opt.value, opt.text),
-		);
+		conditionOptions.forEach((opt) => {
+			conditionSelect.addOption(opt.value, opt.text);
+		});
 
 		const currentSelectedCondition = filterData.condition;
 		let conditionChanged = false;

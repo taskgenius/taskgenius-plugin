@@ -775,7 +775,7 @@ export function handleCycleCompleteStatusTransaction(
 		// If so, we may choose to leave it as is rather than immediately cycling it
 		if (wasCompleteTask) {
 			// Find the corresponding status for this mark
-			for (const [_, mark] of Object.entries(marks)) {
+			for (const [, mark] of Object.entries(marks)) {
 				if (mark === currentMark) {
 					break;
 				}

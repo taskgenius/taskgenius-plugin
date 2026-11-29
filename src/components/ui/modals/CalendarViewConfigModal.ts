@@ -489,7 +489,7 @@ export class CalendarViewConfigModal extends Modal {
 		if (!timeFilter) return;
 
 		const formatHour = (h: number) => `${h.toString().padStart(2, "0")}:00`;
-		(el as HTMLElement).textContent =
+		el.textContent =
 			`${formatHour(timeFilter.startHour)} - ${formatHour(timeFilter.endHour)}`;
 	}
 

@@ -739,21 +739,13 @@ function filterPanelDisplay(
 		// Update status toggles
 		for (const status of statuses) {
 			const propName = `include${status.id}` as BooleanFilterOptionKey;
-			if (statusToggles[propName]) {
-				statusToggles[propName].setValue(
-					activeFilters[propName],
-				);
-			}
+			statusToggles[propName]?.setValue(activeFilters[propName]);
 		}
 
 		// Update related toggles
 		for (const option of relatedOptions) {
 			const propName = `include${option.id}` as BooleanFilterOptionKey;
-			if (relatedToggles[propName]) {
-				relatedToggles[propName].setValue(
-					activeFilters[propName],
-				);
-			}
+			relatedToggles[propName]?.setValue(activeFilters[propName]);
 		}
 	}
 
