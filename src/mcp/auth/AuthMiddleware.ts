@@ -19,7 +19,23 @@ export class AuthMiddleware {
 		if (!parsed) {
 			return false;
 		}
-		return parsed.token === this.authToken;
+		return AuthMiddleware.constantTimeEquals(parsed.token, this.authToken);
+	}
+
+	/**
+	 * Compare two strings in time that depends only on their lengths, not on
+	 * the position of the first differing character. A plain `===` returns as
+	 * soon as a character differs, so response times would reveal how much of a
+	 * guessed token is right (CWE-208).
+	 */
+	static constantTimeEquals(a: string, b: string): boolean {
+		const length = Math.max(a.length, b.length);
+		let diff = a.length ^ b.length;
+		for (let i = 0; i < length; i++) {
+			// charCodeAt past the end is NaN; `| 0` turns it into 0.
+			diff |= (a.charCodeAt(i) | 0) ^ (b.charCodeAt(i) | 0);
+		}
+		return diff === 0;
 	}
 
 	/**
@@ -100,14 +116,24 @@ export class AuthMiddleware {
 	}
 
 	/**
-	 * Generate a random token
+	 * Generate a random 32-character alphanumeric token from the Web Crypto
+	 * random number generator (Math.random is predictable).
 	 */
 	static generateToken(): string {
 		const chars =
 			"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+		const tokenLength = 32;
+		// Skip bytes at or above the largest multiple of chars.length (248),
+		// so that every character is equally likely.
+		const limit = 256 - (256 % chars.length);
 		let token = "";
-		for (let i = 0; i < 32; i++) {
-			token += chars.charAt(Math.floor(Math.random() * chars.length));
+		while (token.length < tokenLength) {
+			const bytes = window.crypto.getRandomValues(new Uint8Array(64));
+			for (const byte of bytes) {
+				if (byte < limit && token.length < tokenLength) {
+					token += chars[byte % chars.length];
+				}
+			}
 		}
 		return token;
 	}
