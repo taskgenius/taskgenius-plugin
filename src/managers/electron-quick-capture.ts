@@ -4,6 +4,7 @@ import { t } from "../translations/helper";
 import { formatDate as formatDateSmart } from "@/utils/date/date-utils";
 import type { Task } from "@/types/task";
 import type { CreateTaskArgs } from "@/dataflow/api/WriteAPI";
+import { splitCapturedTaskLine } from "@/utils/task/captured-task-line";
 import type {
 	ElectronBrowserWindow,
 	ElectronBrowserWindowStatic,
@@ -350,9 +351,14 @@ export class ElectronQuickCapture {
 	private async handleSaveTask(data: QuickCaptureSaveData): Promise<void> {
 		try {
 			// Parse the task content and metadata
-			const { content, project, context, dueDate, priority, tags } = data;
+			const { project, context, dueDate, priority, tags } = data;
+			// The window already formats lines as tasks; the write API adds
+			// the first line's "- [ ] " itself.
+			const { content, completed } = splitCapturedTaskLine(
+				data.content?.trim() ?? "",
+			);
 
-			if (!content?.trim()) {
+			if (!content.trim()) {
 				void this.captureWindow?.webContents?.executeJavaScript(`
 					showError('Task content cannot be empty');
 				`);
@@ -363,6 +369,7 @@ export class ElectronQuickCapture {
 			const taskArgs: CreateTaskArgs = {
 				content: content.trim(),
 			};
+			if (completed) taskArgs.completed = true;
 
 			// Add optional metadata
 			if (project) taskArgs.project = project;
