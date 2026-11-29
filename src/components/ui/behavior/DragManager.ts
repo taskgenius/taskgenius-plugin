@@ -90,7 +90,6 @@ export class DragManager extends Component {
 			event.key === "Escape" &&
 			(this.isDragging || this.isPotentialDrag)
 		) {
-			console.log("DragManager: Escape key pressed, cancelling drag.");
 			event.stopPropagation(); // Prevent event from bubbling up
 			// Optionally trigger a specific cancel event/callback here
 			this.resetDragState();
@@ -166,12 +165,6 @@ export class DragManager extends Component {
 			const deltaX = Math.abs(this.currentX - this.initialPointerX);
 			const deltaY = Math.abs(this.currentY - this.initialPointerY);
 
-			console.log(
-				`DragManager: Pointer move. deltaX: ${deltaX}, deltaY: ${deltaY}, distance: ${Math.sqrt(
-					deltaX * deltaX + deltaY * deltaY
-				)}`
-			);
-
 			// Check if threshold is exceeded
 			if (
 				Math.sqrt(deltaX * deltaX + deltaY * deltaY) >
@@ -240,7 +233,6 @@ export class DragManager extends Component {
 				// Check if drag should proceed (callback)
 				const proceed = this.options.onDragStart?.(this.startEventData);
 				if (proceed === false) {
-					console.log("Drag start cancelled by callback");
 					this.resetDragState(); // Reset includes hasMovedBeyondThreshold
 					return;
 				}
@@ -294,23 +286,14 @@ export class DragManager extends Component {
 	}
 
 	private handlePointerUp(event: PointerEvent): void {
-		console.log(
-			"DragManager: Pointer up",
-			event,
-			this.hasMovedBeyondThreshold
-		);
 		// Check if the drag threshold was ever crossed during the pointermove phase
 		if (this.hasMovedBeyondThreshold) {
 			// If movement occurred, prevent the click event regardless of drop success etc.
 			event.preventDefault();
-			// console.log(`DragManager: Preventing click because threshold was crossed.`);
-		} else {
-			// console.log(`DragManager: Not preventing click because threshold was not crossed.`);
 		}
 
 		// Check if it was essentially a click (potential drag never became actual drag)
 		if (this.isPotentialDrag && !this.isDragging) {
-			// console.log("DragManager: PotentialDrag=true, IsDragging=false. Treating as click/short drag.");
 			this.resetDragState(); // Clean up listeners etc.
 			// Do not return here if preventDefault was called above
 			// If hasMovedBeyondThreshold is false (no preventDefault), this allows the click
@@ -320,14 +303,12 @@ export class DragManager extends Component {
 
 		// Check if drag state is inconsistent or drag didn't actually start properly
 		if (!this.isDragging || !this.draggedElement || !this.startEventData) {
-			// console.log(`DragManager: Inconsistent state? isDragging=${this.isDragging}, hasMoved=${this.hasMovedBeyondThreshold}`);
 			this.resetDragState();
 			return;
 		}
 
 		// --- Drag End --- (Now we are sure a drag was properly started)
 		// preventDefault() was potentially called at the beginning of this function.
-		// console.log("DragManager: Drag End logic. hasMovedBeyondThreshold:", this.hasMovedBeyondThreshold);
 
 		// Determine potential drop target
 		let dropTarget: HTMLElement | null = null;
@@ -423,7 +404,6 @@ export class DragManager extends Component {
 		// Reset initial pointer positions as well
 		this.initialPointerX = 0;
 		this.initialPointerY = 0;
-		// console.log("DragManager: resetDragState finished");
 	}
 
 	// New method to handle highlighting drop targets during move

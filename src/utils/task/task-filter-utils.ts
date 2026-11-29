@@ -571,7 +571,6 @@ export function filterTasks(
 		globalFilterRules.advancedFilter &&
 		globalFilterRules.advancedFilter.filterGroups?.length > 0
 	) {
-		console.log("应用全局筛选器:", globalFilterRules.advancedFilter);
 		filtered = filtered.filter((task) =>
 			applyAdvancedFilter(task, globalFilterRules.advancedFilter!),
 		);
@@ -582,10 +581,6 @@ export function filterTasks(
 		filterRules.advancedFilter &&
 		filterRules.advancedFilter.filterGroups?.length > 0
 	) {
-		console.log(
-			"应用视图配置中的基础高级过滤器:",
-			filterRules.advancedFilter,
-		);
 		filtered = filtered.filter((task) =>
 			applyAdvancedFilter(task, filterRules.advancedFilter!),
 		);
@@ -596,7 +591,6 @@ export function filterTasks(
 		options.advancedFilter &&
 		options.advancedFilter.filterGroups?.length > 0
 	) {
-		console.log("应用传入的实时高级过滤器:", options.advancedFilter);
 		filtered = filtered.filter((task) =>
 			applyAdvancedFilter(task, options.advancedFilter!),
 		);

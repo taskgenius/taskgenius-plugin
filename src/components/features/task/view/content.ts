@@ -182,9 +182,6 @@ export class ContentComponent extends Component {
 						entry.isIntersecting &&
 						entry.target.classList.contains("task-load-marker")
 					) {
-						// console.log(
-						// 	"Load marker intersecting, calling loadMoreTasks..."
-						// );
 						// Target is the load marker, load more tasks
 						this.loadMoreTasks();
 					}
@@ -224,7 +221,6 @@ export class ContentComponent extends Component {
 			setIcon(viewToggleBtn, this.isTreeView ? "git-branch" : "list");
 		}
 
-		console.log("toggle view mode");
 		// Save the new view mode state
 		saveViewMode(this.app, this.currentViewId, this.isTreeView);
 		this.debounceRefreshTaskList(); // Refresh list completely on view mode change
@@ -566,7 +562,6 @@ export class ContentComponent extends Component {
 
 		// Allow forced refresh for cases where we know the data has changed
 		if (forceRefresh) {
-			console.log("ContentComponent: Forced refresh requested");
 			// Cancel any ongoing rendering if force refresh is requested
 			this.isRendering = false;
 			this.pendingForceRefresh = true;
@@ -584,9 +579,6 @@ export class ContentComponent extends Component {
 
 		// If a force refresh is pending, skip non-forced updates
 		if (this.pendingForceRefresh) {
-			console.log(
-				"ContentComponent: Skipping non-forced update, force refresh is pending",
-			);
 			return;
 		}
 
@@ -597,9 +589,6 @@ export class ContentComponent extends Component {
 			nextAllSignature === this.lastAllTasksSignature &&
 			nextNotFilteredSignature === this.lastNotFilteredTasksSignature
 		) {
-			console.log(
-				"ContentComponent: Task signatures unchanged, skipping refresh",
-			);
 			return;
 		}
 
@@ -682,10 +671,6 @@ export class ContentComponent extends Component {
 				this.showGroupByMenu();
 			},
 		});
-
-		console.log(
-			"[ContentComponent] Registered Group By button in TopNavigation",
-		);
 	}
 
 	/**
@@ -697,9 +682,6 @@ export class ContentComponent extends Component {
 		}
 
 		this.topNavigation.unregisterCustomButton("content-group-by");
-		console.log(
-			"[ContentComponent] Unregistered Group By button from TopNavigation",
-		);
 	}
 
 	/**
@@ -726,10 +708,6 @@ export class ContentComponent extends Component {
 				this.toggleTimerStatisticsPanel();
 			},
 		});
-
-		console.log(
-			"[ContentComponent] Registered Timer Statistics button for working-on view",
-		);
 	}
 
 	/**
@@ -942,7 +920,6 @@ export class ContentComponent extends Component {
 	);
 
 	private refreshTaskList() {
-		console.log("refreshing");
 		// Defer rendering if container is not visible yet (e.g., view hidden during init)
 		if (!this.isContainerVisible()) {
 			this.pendingForceRefresh = true;
@@ -973,9 +950,6 @@ export class ContentComponent extends Component {
 
 		// If a render is already in progress, queue a refresh instead of skipping
 		if (this.isRendering) {
-			console.log(
-				"ContentComponent: Already rendering, queueing a refresh",
-			);
 			this.pendingForceRefresh = true;
 			return;
 		}
@@ -1172,8 +1146,6 @@ export class ContentComponent extends Component {
 		const start = this.nextTaskIndex;
 		const end = Math.min(start + countToLoad, this.filteredTasks.length);
 
-		// console.log(`Loading list tasks from ${start} to ${end}`);
-
 		for (let i = start; i < end; i++) {
 			const task = this.filteredTasks[i];
 			const taskComponent = new TaskListItemComponent(
@@ -1276,10 +1248,6 @@ export class ContentComponent extends Component {
 			? this.nextRootTaskIndex < this.rootTasks.length
 			: this.nextTaskIndex < this.filteredTasks.length;
 
-		// console.log(
-		// 	`Check load marker: moreTasksExist = ${moreTasksExist} (Tree: ${this.nextRootTaskIndex}/${this.rootTasks.length}, List: ${this.nextTaskIndex}/${this.filteredTasks.length})`
-		// );
-
 		if (moreTasksExist) {
 			this.addLoadMarker();
 		}
@@ -1291,7 +1259,6 @@ export class ContentComponent extends Component {
 			attr: { "data-task-id": "load-marker" }, // Use data attribute for identification
 		});
 		loadMarker.setText(t("Loading more..."));
-		// console.log("Adding load marker and observing.");
 		this.taskListObserver.observe(loadMarker); // Observe the marker
 	}
 
@@ -1371,30 +1338,19 @@ export class ContentComponent extends Component {
 	}
 
 	private loadMoreTasks() {
-		// console.log("Load more tasks triggered...");
 		this.removeLoadMarker(); // Remove the current marker
 
 		if (this.isTreeView) {
 			if (this.nextRootTaskIndex < this.rootTasks.length) {
-				// console.log(
-				// 	`Loading more TREE tasks from index ${this.nextRootTaskIndex}`
-				// );
 				const taskMap = new Map<string, Task>();
 				this.filteredTasks.forEach((task) =>
 					taskMap.set(task.id, task),
 				);
 				this.loadRootTaskBatch(taskMap);
-			} else {
-				// console.log("No more TREE tasks to load.");
 			}
 		} else {
 			if (this.nextTaskIndex < this.filteredTasks.length) {
-				// console.log(
-				// 	`Loading more LIST tasks from index ${this.nextTaskIndex}`
-				// );
 				this.loadTaskBatch();
-			} else {
-				// console.log("No more LIST tasks to load.");
 			}
 		}
 
@@ -1411,7 +1367,6 @@ export class ContentComponent extends Component {
 		if (this.selectedTask?.id === task?.id && task !== null) {
 			// If clicking the already selected task, deselect it (or toggle details - handled by TaskView)
 			// this.selectedTask = null;
-			// console.log("Task deselected (in ContentComponent):", task?.id);
 			// // Update visual state of the item if needed (remove highlight)
 			// const itemEl = this.taskListEl.querySelector(`[data-task-row-id="${task.id}"]`);
 			// itemEl?.removeClass('is-selected'); // Example class
@@ -1426,7 +1381,6 @@ export class ContentComponent extends Component {
 		}
 
 		this.selectedTask = task;
-		// console.log("Task selected (in ContentComponent):", task?.id);
 
 		// Select new task visually if needed
 		if (task) {

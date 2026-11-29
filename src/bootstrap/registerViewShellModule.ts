@@ -31,13 +31,13 @@ export function registerTaskViewShells(plugin: TaskProgressBarPlugin): void {
 	try {
 		registerTaskGeniusBasesViews(plugin);
 	} catch (error) {
-		console.log("Failed to register Bases views:", error);
+		console.error("Failed to register Bases views:", error);
 	}
 
 	try {
 		registerWidgetViews(plugin);
 	} catch (error) {
-		console.log("Failed to register Widget views:", error);
+		console.error("Failed to register Widget views:", error);
 	}
 }
 
@@ -69,13 +69,13 @@ export function registerViewShellCommands(plugin: TaskProgressBarPlugin): void {
 	try {
 		registerWidgetCommands(plugin);
 	} catch (error) {
-		console.log("Failed to register Widget commands:", error);
+		console.error("Failed to register Widget commands:", error);
 	}
 
 	try {
 		registerWidgetCodeBlock(plugin);
 	} catch (error) {
-		console.log(
+		console.error(
 			"Failed to register Widget codeblock processor:",
 			error,
 		);

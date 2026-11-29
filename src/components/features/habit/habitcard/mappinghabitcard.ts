@@ -118,8 +118,6 @@ export class MappingHabitCard extends HabitCard {
 			.onChange((value) => {
 				currentSelection = value;
 
-				console.log(this.habit.mapping?.[currentSelection]);
-
 				mappingButton.buttonEl.setText(
 					this.habit.mapping?.[currentSelection] || "?"
 				);

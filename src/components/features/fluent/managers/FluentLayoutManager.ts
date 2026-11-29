@@ -133,9 +133,6 @@ export class FluentLayoutManager extends Component {
 	initializeSidebar(containerEl: HTMLElement): void {
 		if (this.useSideLeaves()) {
 			containerEl.hide();
-			console.log(
-				"[FluentLayout] Using workspace side leaves: skip in-view sidebar",
-			);
 			return;
 		}
 
@@ -173,9 +170,6 @@ export class FluentLayoutManager extends Component {
 	 */
 	initializeDetailsComponent(): void {
 		if (this.useSideLeaves()) {
-			console.log(
-				"[FluentLayout] Using workspace side leaves: skip in-view details panel",
-			);
 			return;
 		}
 

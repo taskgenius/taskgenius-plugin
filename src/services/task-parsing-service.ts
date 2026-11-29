@@ -471,11 +471,6 @@ export class TaskParsingService {
 		// Use optimized batch processing with worker manager if available
 		if (this.projectDataWorkerManager) {
 			try {
-				console.log(
-					`Computing enhanced project data for ${filePaths.length} files using optimized worker-based approach...`
-				);
-				const startTime = Date.now();
-
 				// Get batch project data using optimized cache and worker processing
 				const projectDataMap =
 					await this.projectDataWorkerManager.getBatchProjectData(
@@ -546,11 +541,6 @@ export class TaskParsingService {
 					}
 				}
 
-				const processingTime = Date.now() - startTime;
-				console.log(
-					`Enhanced project data computation completed in ${processingTime}ms using optimized approach`
-				);
-
 				return {
 					fileProjectMap,
 					fileMetadataMap,
@@ -565,11 +555,6 @@ export class TaskParsingService {
 		}
 
 		// Fallback to original synchronous method if worker manager is not available
-		console.log(
-			`Computing enhanced project data for ${filePaths.length} files using fallback synchronous approach...`
-		);
-		const startTime = Date.now();
-
 		// Process each file to determine its project and metadata (original logic)
 		for (const filePath of filePaths) {
 			try {
@@ -619,11 +604,6 @@ export class TaskParsingService {
 				);
 			}
 		}
-
-		const processingTime = Date.now() - startTime;
-		console.log(
-			`Enhanced project data computation completed in ${processingTime}ms using fallback approach`
-		);
 
 		return {
 			fileProjectMap,

@@ -561,9 +561,6 @@ export class ProjectDataCache {
 		}
 
 		if (staleFiles.length > 0) {
-			console.log(
-				`Refreshing ${staleFiles.length} stale project data cache entries`
-			);
 			await this.getBatchProjectData(staleFiles);
 		}
 	}
@@ -577,9 +574,6 @@ export class ProjectDataCache {
 		);
 
 		if (uncachedFiles.length > 0) {
-			console.log(
-				`Preloading project data for ${uncachedFiles.length} recent files`
-			);
 			await this.getBatchProjectData(uncachedFiles);
 		}
 	}

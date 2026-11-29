@@ -121,26 +121,11 @@ export class DataflowOrchestrator {
 		// Initialize FileFilterManager from settings early so sources get it
 		try {
 			const ffSettingsEarly = this.plugin.settings?.fileFilter;
-			console.log(
-				"[DataflowOrchestrator] Early FileFilter settings:",
-				JSON.stringify(ffSettingsEarly, null, 2),
-			);
 			if (ffSettingsEarly) {
 				this.fileFilterManager = new FileFilterManager(ffSettingsEarly);
-				console.log(
-					"[DataflowOrchestrator] Created FileFilterManager early with stats:",
-					this.fileFilterManager.getStats(),
-				);
 				// Provide to repository's indexer for inline filtering immediately
 				this.repository.setFileFilterManager?.(
 					this.fileFilterManager,
-				);
-				console.log(
-					"[DataflowOrchestrator] Provided FileFilterManager to repository indexer",
-				);
-			} else {
-				console.log(
-					"[DataflowOrchestrator] No FileFilter settings found, FileFilterManager not created",
 				);
 			}
 		} catch (e) {
@@ -256,17 +241,10 @@ export class DataflowOrchestrator {
 				this.fileFilterManager,
 				this.plugin,
 			);
-			console.log(
-				"[DataflowOrchestrator] FileSource constructed with filterManager=",
-				!!this.fileFilterManager,
-			);
 			// Keep FileSource status mapping in sync with Task Status settings
 			try {
 				this.fileSource.syncStatusMappingFromSettings(
 					this.plugin.settings.taskStatuses,
-				);
-				console.log(
-					"[DataflowOrchestrator] Synced FileSource status mapping from settings",
 				);
 			} catch (e) {
 				console.warn(
@@ -281,45 +259,18 @@ export class DataflowOrchestrator {
 	 * Initialize the orchestrator (load persisted data)
 	 */
 	async initialize(): Promise<void> {
-		const startTime = Date.now();
-		console.log("[DataflowOrchestrator] Starting initialization...");
-
 		try {
-			// Initialize QueryAPI and Repository
-			console.log(
-				"[DataflowOrchestrator] Initializing QueryAPI and Repository...",
-			);
-
 			// Initialize or sync FileFilterManager from settings (do not recreate if already exists)
 			const ffSettings = this.plugin.settings?.fileFilter;
-			console.log(
-				"[DataflowOrchestrator] Initialize(): FileFilter settings:",
-				JSON.stringify(ffSettings, null, 2),
-			);
 			if (ffSettings) {
 				if (!this.fileFilterManager) {
 					this.fileFilterManager = new FileFilterManager(ffSettings);
-					console.log(
-						"[DataflowOrchestrator] Initialize(): Created FileFilterManager with stats:",
-						this.fileFilterManager.getStats(),
-					);
 				} else {
 					this.fileFilterManager.updateConfig(ffSettings);
-					console.log(
-						"[DataflowOrchestrator] Initialize(): Updated FileFilterManager config; stats:",
-						this.fileFilterManager.getStats(),
-					);
 				}
 				// Provide to repository's indexer for inline filtering
 				this.repository.setFileFilterManager?.(
 					this.fileFilterManager,
-				);
-				console.log(
-					"[DataflowOrchestrator] Initialize(): Provided FileFilterManager to repository indexer",
-				);
-			} else {
-				console.log(
-					"[DataflowOrchestrator] Initialize(): No FileFilter settings",
 				);
 			}
 			await this.queryAPI.initialize();
@@ -336,10 +287,6 @@ export class DataflowOrchestrator {
 				);
 				if (Array.isArray(supFiles))
 					this.suppressedFileTasks = new Set(supFiles);
-				console.log("[DataflowOrchestrator] Loaded suppressed sets", {
-					inline: this.suppressedInline.size,
-					file: this.suppressedFileTasks.size,
-				});
 			} catch (e) {
 				console.warn(
 					"[DataflowOrchestrator] Failed loading suppressed sets",
@@ -352,25 +299,14 @@ export class DataflowOrchestrator {
 
 			// Check if we have cached data
 			const taskCount = (await this.queryAPI.getAllTasks()).length;
-			console.log(
-				`[DataflowOrchestrator] Found ${taskCount} cached tasks`,
-			);
 
 			if (taskCount === 0) {
-				console.log(
-					"[DataflowOrchestrator] No cached tasks found, performing initial scan...",
-				);
-
 				// Get all markdown and canvas files
 				const mdFiles = this.vault.getMarkdownFiles();
 				const canvasFiles = this.vault
 					.getFiles()
 					.filter((f) => f.extension === "canvas");
 				const allFiles = [...mdFiles, ...canvasFiles];
-
-				console.log(
-					`[DataflowOrchestrator] Found ${allFiles.length} files to process`,
-				);
 
 				// Process in batches for performance
 				const BATCH_SIZE = 50;
@@ -380,36 +316,19 @@ export class DataflowOrchestrator {
 				}
 
 				// Persist the initial index
-				console.log(
-					"[DataflowOrchestrator] Persisting initial index...",
-				);
 				await this.repository.persist();
-
-				const finalTaskCount = (await this.queryAPI.getAllTasks())
-					.length;
-				console.log(
-					`[DataflowOrchestrator] Initial scan complete, indexed ${finalTaskCount} tasks`,
-				);
 			} else {
-				console.log(
-					"[DataflowOrchestrator] Using cached tasks, skipping initial scan",
-				);
 				// The cache may still hold files removed while Obsidian was closed
 				await this.repository.removeMissingFiles();
 			}
 
 			// Subscribe to file update events from ObsidianSource and ICS events
-			console.log("[DataflowOrchestrator] Subscribing to events...");
 			this.subscribeToEvents();
 
 			// Initialize ObsidianSource to start listening for events
-			console.log(
-				"[DataflowOrchestrator] Initializing ObsidianSource...",
-			);
 			this.obsidianSource.onload();
 
 			// Initialize IcsSource to start listening for calendar events
-			console.log("[DataflowOrchestrator] Initializing IcsSource...");
 			this.icsSource.initialize().catch((error) => {
 				console.error(
 					"[DataflowOrchestrator] IcsSource initialization failed:",
@@ -419,9 +338,6 @@ export class DataflowOrchestrator {
 
 			// Initialize FileSource to start file recognition
 			if (this.fileSource) {
-				console.log(
-					"[DataflowOrchestrator] Initializing FileSource...",
-				);
 				this.fileSource.initialize().catch((error) => {
 					console.error(
 						"[DataflowOrchestrator] FileSource initialization failed:",
@@ -436,11 +352,6 @@ export class DataflowOrchestrator {
 				timestamp: Date.now(),
 				seq: Seq.next(),
 			});
-
-			const elapsed = Date.now() - startTime;
-			console.log(
-				`[DataflowOrchestrator] Initialization complete (took ${elapsed}ms)`,
-			);
 		} catch (error) {
 			console.error(
 				"[DataflowOrchestrator] Initialization failed:",
@@ -458,11 +369,6 @@ export class DataflowOrchestrator {
 		this.eventRefs.push(
 			on(this.app, Events.ICS_EVENTS_UPDATED, (payload: IcsEventsUpdatedPayload) => void (async () => {
 				const { events, seq } = payload;
-				console.log(
-					`[DataflowOrchestrator] ICS_EVENTS_UPDATED: ${
-						events?.length || 0
-					} events`,
-				);
 
 				// Update repository with ICS events
 				if (events) {
@@ -475,9 +381,6 @@ export class DataflowOrchestrator {
 		this.eventRefs.push(
 			on(this.app, Events.FILE_UPDATED, (payload: FileUpdatedPayload) => void (async () => {
 				const { path, reason } = payload;
-				console.log(
-					`[DataflowOrchestrator] FILE_UPDATED event: ${path} (${reason})`,
-				);
 
 				if (reason === "delete") {
 					// Remove file from index
@@ -506,17 +409,10 @@ export class DataflowOrchestrator {
 
 				// Skip if no sourceSeq (likely from ObsidianSource - deprecated path)
 				if (!sourceSeq) {
-					console.log(
-						`[DataflowOrchestrator] Ignoring TASK_CACHE_UPDATED without sourceSeq`,
-					);
 					return;
 				}
 
 				if (changedFiles && Array.isArray(changedFiles)) {
-					console.log(
-						`[DataflowOrchestrator] Batch update for ${changedFiles.length} files`,
-					);
-
 					// Process each file
 					for (const filePath of changedFiles) {
 						const file = this.vault.getFileByPath(filePath);
@@ -535,9 +431,6 @@ export class DataflowOrchestrator {
 				Events.WRITE_OPERATION_COMPLETE,
 				(payload: WriteOperationCompletePayload) => void (async () => {
 					const { path, taskId } = payload;
-					console.log(
-						`[DataflowOrchestrator] WRITE_OPERATION_COMPLETE: ${path}, taskId: ${taskId}`,
-					);
 
 					// If we have a taskId, it means a specific task was updated
 					// We'll handle this through TASK_UPDATED event instead
@@ -559,9 +452,6 @@ export class DataflowOrchestrator {
 			on(this.app, Events.TASK_UPDATED, (payload: TaskPayload) => void (async () => {
 				const { task } = payload;
 				if (task) {
-					console.log(
-						`[DataflowOrchestrator] TASK_UPDATED: ${task.id} in ${task.filePath}`,
-					);
 					// Update the single task directly in the repository
 					await this.repository.updateSingleTask(task);
 				}
@@ -571,12 +461,7 @@ export class DataflowOrchestrator {
 		// Listen for task deletion events
 		this.eventRefs.push(
 			on(this.app, Events.TASK_DELETED, (payload: TaskDeletedPayload) => void (async () => {
-				const { taskId, filePath, deletedTaskIds, mode } = payload;
-				console.log(
-					`[DataflowOrchestrator] TASK_DELETED: ${taskId} in ${filePath}, mode: ${mode}, deleted: ${
-						deletedTaskIds?.length || 1
-					} tasks`,
-				);
+				const { filePath, deletedTaskIds } = payload;
 
 				// Remove deleted tasks from repository
 				if (deletedTaskIds && deletedTaskIds.length > 0) {
@@ -598,9 +483,6 @@ export class DataflowOrchestrator {
 			this.eventRefs.push(
 				on(this.app, Events.FILE_TASK_UPDATED, (payload: TaskPayload) => void (async () => {
 					const { task } = payload;
-					console.log(
-						`[DataflowOrchestrator] FILE_TASK_UPDATED: ${task?.filePath}`,
-					);
 
 					if (task) {
 						await this.applyFileTaskProject(task);
@@ -612,9 +494,6 @@ export class DataflowOrchestrator {
 			this.eventRefs.push(
 				on(this.app, Events.FILE_TASK_REMOVED, (payload: FileTaskRemovedPayload) => void (async () => {
 					const { filePath } = payload;
-					console.log(
-						`[DataflowOrchestrator] FILE_TASK_REMOVED: ${filePath}`,
-					);
 
 					if (filePath) {
 						await this.repository.removeFileTask(filePath);
@@ -686,13 +565,6 @@ export class DataflowOrchestrator {
 			const rawCached = await this.storage.loadRaw(filePath);
 			const augmentedCached = await this.storage.loadAugmented(filePath);
 			const fileContent = await this.vault.cachedRead(file);
-			console.log("[DataflowOrchestrator] processFileImmediate start", {
-				filePath,
-				forceInvalidate,
-				mtime,
-				hasRawCached: !!rawCached,
-				hasAugmentedCached: !!augmentedCached,
-			});
 
 			let augmentedTasks: Task[];
 
@@ -705,9 +577,6 @@ export class DataflowOrchestrator {
 				this.storage.isRawValid(filePath, rawCached, fileContent, mtime)
 			) {
 				// Use cached augmented tasks - file hasn't changed and we have augmented data
-				console.log(
-					`[DataflowOrchestrator] Using cached augmented tasks for ${filePath} (mtime match)`,
-				);
 				augmentedTasks = augmentedCached.data;
 				// Apply inline filter even when using cached augmented tasks
 				const includeInlineCached = this.fileFilterManager
@@ -716,10 +585,6 @@ export class DataflowOrchestrator {
 							"inline",
 						)
 					: true;
-				console.log(
-					"[DataflowOrchestrator] Inline filter decision (cached augmented)",
-					{ filePath, includeInline: includeInlineCached },
-				);
 				if (!includeInlineCached) {
 					augmentedTasks = [];
 				}
@@ -739,33 +604,16 @@ export class DataflowOrchestrator {
 					)
 				) {
 					// Use cached raw tasks but re-augment (project data might have changed)
-					console.log(
-						`[DataflowOrchestrator] Re-augmenting cached raw tasks for ${filePath}`,
-					);
 					const includeInlineReaugment = this.fileFilterManager
 						? this.fileFilterManager.shouldIncludePath(
 								filePath,
 								"inline",
 							)
 						: true;
-					console.log(
-						"[DataflowOrchestrator] Inline filter decision (re-augment cached raw)",
-						{ filePath, includeInline: includeInlineReaugment },
-					);
 					rawTasks = includeInlineReaugment ? rawCached.data : [];
 					projectData = await this.projectResolver.get(filePath);
 				} else {
 					// Parse the file from scratch
-					if (forceInvalidate) {
-						console.log(
-							`[DataflowOrchestrator] Parsing ${filePath} (forced invalidation from WriteAPI)`,
-						);
-					} else {
-						console.log(
-							`[DataflowOrchestrator] Parsing ${filePath} (cache miss or mtime mismatch)`,
-						);
-					}
-
 					// Get project data first for parsing
 					projectData = await this.projectResolver.get(filePath);
 
@@ -811,10 +659,6 @@ export class DataflowOrchestrator {
 								"inline",
 							)
 						: true;
-					console.log(
-						"[DataflowOrchestrator] Inline filter decision (parse path)",
-						{ filePath, includeInline: includeInlineParse },
-					);
 					if (includeInlineParse) {
 						// Parse the file using workers (single-file path)
 						rawTasks = await this.workerOrchestrator.parseFileTasks(
@@ -1041,21 +885,9 @@ export class DataflowOrchestrator {
 
 		if (fileFilterChanged) {
 			const newEnabled = Boolean(settings?.fileFilter?.enabled);
-			const rulesCount = Array.isArray(settings?.fileFilter?.rules)
-				? settings.fileFilter.rules.filter((r) => r?.enabled)
-						.length
-				: 0;
-			console.log("[TG Index Filter] settingsChange", {
-				enabled: newEnabled,
-				mode: settings?.fileFilter?.mode,
-				rulesCount,
-			});
 			this.lastFileFilterEnabled = newEnabled;
 
 			// Plan B: Always prune then restore (debounced) on any fileFilter change
-			console.log("[TG Index Filter] action", {
-				action: "PRUNE_THEN_RESTORE",
-			});
 			this.pruneByFilter().catch((error) => {
 				console.error(
 					"[DataflowOrchestrator] pruneByFilter failed:",
@@ -1076,10 +908,8 @@ export class DataflowOrchestrator {
 	private async pruneByFilter(): Promise<void> {
 		if (!this.fileFilterManager) return;
 		try {
-			const start = Date.now();
 			const files = await this.repository.getIndexedFilePaths();
 			const toClear = new Map<string, Task[]>();
-			let prunedInline = 0;
 			for (const p of files) {
 				const includeInline = this.fileFilterManager.shouldIncludePath(
 					p,
@@ -1097,11 +927,9 @@ export class DataflowOrchestrator {
 				});
 				for (const p of toClear.keys()) {
 					this.suppressedInline.add(p);
-					prunedInline++;
 				}
 			}
 			const fileTaskPaths = this.repository.getFileTaskPaths?.() || [];
-			let prunedFileTasks = 0;
 			for (const p of fileTaskPaths) {
 				const includeFile = this.fileFilterManager.shouldIncludePath(
 					p,
@@ -1110,7 +938,6 @@ export class DataflowOrchestrator {
 				if (!includeFile) {
 					await this.repository.removeFileTask(p);
 					this.suppressedFileTasks.add(p);
-					prunedFileTasks++;
 				}
 			}
 			// Persist suppressed sets for cross-restart restore capability (after updates)
@@ -1129,14 +956,6 @@ export class DataflowOrchestrator {
 					e,
 				);
 			}
-			const elapsed = Date.now() - start;
-			console.log("[DataflowOrchestrator] pruneByFilter", {
-				prunedInline,
-				prunedFileTasks,
-				elapsed,
-				inlineSuppressedSize: this.suppressedInline.size,
-				fileSuppressedSize: this.suppressedFileTasks.size,
-			});
 		} catch (e) {
 			console.warn("[DataflowOrchestrator] pruneByFilter failed", e);
 		}
@@ -1151,7 +970,6 @@ export class DataflowOrchestrator {
 	private async restoreByFilter(): Promise<void> {
 		if (!this.fileFilterManager) return;
 		try {
-			const start = Date.now();
 			let inlineCandidates: string[] = Array.from(
 				this.suppressedInline,
 			).filter((p) =>
@@ -1183,10 +1001,6 @@ export class DataflowOrchestrator {
 								"inline",
 							),
 					);
-					console.log(
-						"[DataflowOrchestrator] restoreByFilter fallback candidates",
-						{ extra: inlineCandidates.length },
-					);
 				} catch (e) {
 					console.warn(
 						"[DataflowOrchestrator] fallback candidate discovery failed",
@@ -1194,10 +1008,6 @@ export class DataflowOrchestrator {
 					);
 				}
 			}
-
-			let restoredFromAugmented = 0;
-			let restoredFromRaw = 0;
-			let reparsed = 0;
 
 			const processInlineBatch = async (batch: string[]) => {
 				for (const path of batch) {
@@ -1217,7 +1027,6 @@ export class DataflowOrchestrator {
 								undefined,
 								{ forceEmit: true },
 							);
-							restoredFromAugmented++;
 							this.suppressedInline.delete(path);
 							continue;
 						}
@@ -1244,13 +1053,11 @@ export class DataflowOrchestrator {
 								path,
 								augmentedTasks,
 							);
-							restoredFromRaw++;
 							this.suppressedInline.delete(path);
 							continue;
 						}
 						// Fallback: single-file parse
 						await this.processFileImmediate(file, false);
-						reparsed++;
 						this.suppressedInline.delete(path);
 					} catch (e) {
 						// Persist updated suppressed sets for cross-restart recovery
@@ -1312,16 +1119,6 @@ export class DataflowOrchestrator {
 					);
 				}
 			}
-
-			const elapsed = Date.now() - start;
-			console.log("[DataflowOrchestrator] restoreByFilter", {
-				restoredFromAugmented,
-				restoredFromRaw,
-				reparsed,
-				totalInline: inlineCandidates.length,
-				totalFileTasks: fileTaskCandidates.length,
-				elapsed,
-			});
 		} catch (e) {
 			console.warn("[DataflowOrchestrator] restoreByFilter failed", e);
 		}
@@ -1423,10 +1220,6 @@ export class DataflowOrchestrator {
 
 		if (shouldUseWorkers) {
 			// Use WorkerOrchestrator for parallel processing
-			console.log(
-				`[DataflowOrchestrator] Using workers to process ${files.length} files in parallel`,
-			);
-
 			try {
 				// Configure worker manager with plugin settings
 				const taskWorkerManager =
@@ -1452,9 +1245,6 @@ export class DataflowOrchestrator {
 				}
 
 				// Parse all files in parallel using workers (raw parsing only, no project data)
-				console.log(
-					`[DataflowOrchestrator] Parsing ${files.length} files with workers (raw extraction)...`,
-				);
 				const parsedResults = await this.workerOrchestrator.batchParse(
 					files,
 					"normal",
@@ -1537,10 +1327,6 @@ export class DataflowOrchestrator {
 						);
 					}
 				}
-
-				console.log(
-					`[DataflowOrchestrator] Worker processing complete, parsed ${parsedResults.size} files`,
-				);
 			} catch (error) {
 				console.error(
 					"[DataflowOrchestrator] Worker processing failed, falling back to sequential:",
@@ -1552,12 +1338,6 @@ export class DataflowOrchestrator {
 		} else {
 			// Use sequential processing for small batches or when workers are disabled
 			await this.processBatchSequential(files, updates, skippedCount);
-		}
-
-		if (skippedCount > 0) {
-			console.log(
-				`[DataflowOrchestrator] Skipped ${skippedCount} unchanged files`,
-			);
 		}
 
 		// Update repository in batch
@@ -1671,10 +1451,6 @@ export class DataflowOrchestrator {
 								"inline",
 							)
 						: true;
-					console.log(
-						"[DataflowOrchestrator] Inline filter decision",
-						{ filePath, includeInline },
-					);
 					const rawTasks = includeInline
 						? await this.parseFile(file, projectData.tgProject)
 						: [];

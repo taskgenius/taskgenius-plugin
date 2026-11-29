@@ -434,7 +434,6 @@ export class ReviewComponent extends Component {
 			}
 		}
 
-		console.log("Loaded Projects:", this.reviewableProjects);
 		this.renderProjectsList();
 
 		// If a project is currently selected but no longer available, clear the selection
@@ -473,7 +472,6 @@ export class ReviewComponent extends Component {
 	}
 
 	public setTasks(tasks: Task[]) {
-		console.log("ReviewComponent.setTasks called with", tasks.length, "tasks");
 		this.allTasks = tasks;
 		// Reload settings potentially, in case a project relevant to settings was added/removed
 		// Or just filter existing settings based on current tasks
@@ -990,7 +988,6 @@ export class ReviewComponent extends Component {
 	 * and recording the IDs of current tasks that have been reviewed
 	 */
 	private async markProjectAsReviewed(projectName: string) {
-		console.log(`Marking ${projectName} as reviewed...`);
 		const now = Date.now();
 		const currentSettings = this.plugin.settings.reviewSettings;
 
@@ -1103,11 +1100,6 @@ export class ReviewComponent extends Component {
 	}
 
 	public updateTask(updatedTask: Task) {
-		console.log(
-			"ReviewComponent received task update:",
-			updatedTask.id,
-			updatedTask.metadata.project
-		);
 		let needsListRefresh = false;
 
 		// Update in allTasks list
@@ -1118,7 +1110,6 @@ export class ReviewComponent extends Component {
 			const oldTask = this.allTasks[taskIndexAll];
 			// If project changed, the whole view might need refresh
 			if (oldTask.metadata.project !== updatedTask.metadata.project) {
-				console.log("Task project changed, reloading review settings.");
 				this.loadReviewSettings(); // Reloads projects list and potentially task list
 				return; // Exit, loadReviewSettings handles UI update
 			}
@@ -1202,7 +1193,6 @@ export class ReviewComponent extends Component {
 	}
 
 	public refreshReviewSettings() {
-		console.log("Explicitly refreshing review settings...");
 		this.loadReviewSettings();
 	}
 

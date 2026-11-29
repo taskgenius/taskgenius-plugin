@@ -70,12 +70,6 @@ export class SettingsMigrationManager {
         t("FileSource is now the unified system for file-based task recognition."),
         10000
       );
-
-      // Log details for advanced users
-      console.log("Task Genius Settings Migration:", {
-        details: result.details,
-        warnings: result.warnings
-      });
     }
 
     // Show warnings if any
@@ -93,7 +87,6 @@ export class SettingsMigrationManager {
     if (result.migrated) {
       this.migrationCompleted = true;
       // Settings will be saved by the calling function
-      console.log("Task Genius: Silent settings migration completed", result.details);
     }
 
     return result;

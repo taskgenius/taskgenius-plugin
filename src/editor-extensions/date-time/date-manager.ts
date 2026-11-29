@@ -554,13 +554,6 @@ function applyDateOperations(
 			const safePosition = Math.min(absolutePosition, tr.newDoc.length);
 			const clampedPosition = Math.max(0, safePosition);
 
-			// Keep minimal logging for debugging
-			if (clampedPosition !== absolutePosition) {
-				console.log(
-					`[AutoDateManager] Position adjusted: ${absolutePosition} -> ${clampedPosition} (doc length: ${tr.newDoc.length})`,
-				);
-			}
-
 			changes.push({
 				from: clampedPosition,
 				to: clampedPosition,

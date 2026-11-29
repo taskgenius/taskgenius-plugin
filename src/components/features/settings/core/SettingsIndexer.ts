@@ -31,21 +31,12 @@ export class SettingsIndexer {
 	public initialize(): void {
 		if (this.isInitialized) return;
 
-		const startTime = performance.now();
-
 		// 优先从 DOM 构建；如果不可用，则回退到静态元数据
 		if (this.rootEl) {
 			this.buildIndexFromDOM(this.rootEl);
 		} else {
 			this.buildIndexFromStatic();
 		}
-
-		const endTime = performance.now();
-		console.log(
-			`[SettingsIndexer] Index built in ${(endTime - startTime).toFixed(
-				2
-			)}ms with ${this.index.items.length} items`
-		);
 
 		this.isInitialized = true;
 	}

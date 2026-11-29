@@ -265,13 +265,6 @@ export class RenameWorkspaceModal extends Modal {
 			}
 
 			if (this.plugin.workspaceManager) {
-				console.log("[TG-WORKSPACE] modal:rename", {
-					id: this.workspace.id,
-					name: newName,
-					icon: this.selectedIcon,
-					color: this.selectedColor,
-				});
-
 				await this.plugin.workspaceManager.renameWorkspace(
 					this.workspace.id,
 					newName,
@@ -338,10 +331,6 @@ export class DeleteWorkspaceModal extends Modal {
 
 		deleteButton.addEventListener("click", () => void (async () => {
 			if (this.plugin.workspaceManager) {
-				console.log("[TG-WORKSPACE] modal:delete", {
-					id: this.workspace.id,
-				});
-
 				await this.plugin.workspaceManager.deleteWorkspace(
 					this.workspace.id,
 				);

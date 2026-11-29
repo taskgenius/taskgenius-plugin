@@ -42,13 +42,7 @@ export class TaskRendererComponent extends Component {
 		this.taskGroupEl = taskGroupEl;
 	}
 
-	onload() {
-		console.log("TaskRendererComponent loaded.");
-	}
-
 	onunload() {
-		console.log("TaskRendererComponent unloaded.");
-		
 		// Clean up all event listeners
 		this.cleanupEventListeners();
 		
@@ -277,8 +271,6 @@ export class TaskRendererComponent extends Component {
 					if (useMarkdownRenderer) {
 						const sourcePath = task.filePath || "";
 						labelDiv.empty();
-
-						console.log("sourcePath", sourcePath);
 
 						const markdownRenderer = new MarkdownRendererComponent(
 							this.app,

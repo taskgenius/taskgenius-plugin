@@ -529,10 +529,6 @@ export class GoogleCalendarProvider extends CalendarProviderBase<GoogleCalendarS
 
 			// Handle 401 - try token refresh once
 			if (response.status === 401) {
-				console.log(
-					"[GoogleCalendarProvider] Received 401, attempting token refresh...",
-				);
-
 				if (await this.connect()) {
 					// Retry with new token
 					headers.Authorization = `Bearer ${this.config.auth.accessToken}`;
@@ -710,10 +706,6 @@ export class GoogleCalendarProvider extends CalendarProviderBase<GoogleCalendarS
 				true,
 			);
 
-			console.log(
-				`[GoogleCalendarProvider] Created event: ${createdEvent.providerEventId}`,
-			);
-
 			return { success: true, event: createdEvent };
 		} catch (error) {
 			const errorMessage =
@@ -820,10 +812,6 @@ export class GoogleCalendarProvider extends CalendarProviderBase<GoogleCalendarS
 				true,
 			);
 
-			console.log(
-				`[GoogleCalendarProvider] Updated event: ${updatedEvent.providerEventId}`,
-			);
-
 			return { success: true, event: updatedEvent };
 		} catch (error) {
 			const errorMessage =
@@ -877,9 +865,6 @@ export class GoogleCalendarProvider extends CalendarProviderBase<GoogleCalendarS
 
 			// 204 No Content is success for DELETE
 			if (response.status === 204 || response.status === 200) {
-				console.log(
-					`[GoogleCalendarProvider] Deleted event: ${eventId}`,
-				);
 				return { success: true };
 			}
 

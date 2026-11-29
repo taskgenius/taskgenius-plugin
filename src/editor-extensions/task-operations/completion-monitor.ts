@@ -285,11 +285,9 @@ function handleMonitorTaskCompletionTransaction(
 						)
 					).parseLegacy(newLineText, filePath)[0];
 					if (task) task.line = newLine.number; // line numbers are 1-based
-					console.log(task);
 
 					// Trigger a custom event and also ensure WriteAPI handles completion side-effects (completion date + recurrence)
 					if (task) {
-						console.log("trigger task-completed event");
 						debounceTrigger(app, task);
 						// Best-effort: if we can identify the taskId, call WriteAPI to append completion metadata and create next recurring instance
 						try {

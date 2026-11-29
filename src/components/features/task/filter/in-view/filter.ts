@@ -217,9 +217,6 @@ export class FilterComponent extends Component {
 		);
 
 		if (availableOptions.length === 0) {
-			console.log(
-				"No more filter categories available or options populated.",
-			);
 			new Notice("No more filter categories available.");
 			return;
 		}

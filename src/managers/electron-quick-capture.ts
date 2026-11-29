@@ -174,7 +174,7 @@ export class ElectronQuickCapture {
 								);
 							}
 						} catch (e) {
-							console.log(
+							console.warn(
 								"Could not auto-adjust window size:",
 								e,
 							);
@@ -208,8 +208,6 @@ export class ElectronQuickCapture {
 	private setupIPCHandlers(): void {
 		if (!this.captureWindow) return;
 
-		console.log("[ElectronQuickCapture] Setting up IPC handlers");
-
 		// Try to get ipcMain for handling messages
 		const electron = this.getElectron();
 		const ipcMain = electron?.ipcMain || electron?.remote?.ipcMain;
@@ -226,17 +224,12 @@ export class ElectronQuickCapture {
 				ipcMain.handle(
 					"quick-capture-save",
 					async (event: ElectronIpcMainEvent, data: unknown) => {
-						console.log(
-							"[ElectronQuickCapture] IPC received save:",
-							data,
-						);
 						await this.handleSaveTask(data as QuickCaptureSaveData);
 					},
 				);
 
 				// Handle cancel
 				ipcMain.handle("quick-capture-cancel", async () => {
-					console.log("[ElectronQuickCapture] IPC received cancel");
 					this.closeCaptureWindow();
 				});
 
@@ -244,18 +237,11 @@ export class ElectronQuickCapture {
 				ipcMain.handle(
 					"quick-capture-request-data",
 					async (event: ElectronIpcMainEvent, type: unknown) => {
-						console.log(
-							"[ElectronQuickCapture] IPC requesting data:",
-							type,
-						);
 						return await this.getDataForWindow(type as string);
 					},
 				);
 
 				this._ipcHandlers = { ipcMain, registered: true };
-				console.log(
-					"[ElectronQuickCapture] IPC handlers registered with ipcMain.handle",
-				);
 			} catch (e) {
 				console.warn(
 					"[ElectronQuickCapture] Failed to set up ipcMain handlers:",
@@ -268,11 +254,6 @@ export class ElectronQuickCapture {
 		this.captureWindow.webContents.on(
 			"ipc-message",
 			async (_event: unknown, channel: string, ...args: unknown[]) => {
-				console.log(
-					"[ElectronQuickCapture] Received ipc-message:",
-					channel,
-					args,
-				);
 				if (channel === "quick-capture-save") {
 					await this.handleSaveTask(args[0] as QuickCaptureSaveData);
 				} else if (channel === "quick-capture-cancel") {
@@ -290,27 +271,16 @@ export class ElectronQuickCapture {
 		// Also listen for direct channel messages (for newer Electron versions)
 		if (ipcMain) {
 			ipcMain.on("quick-capture-save", async (event: ElectronIpcMainEvent, data: unknown) => {
-				console.log(
-					"[ElectronQuickCapture] Direct IPC received save:",
-					data,
-				);
 				await this.handleSaveTask(data as QuickCaptureSaveData);
 			});
 
 			ipcMain.on("quick-capture-cancel", () => {
-				console.log(
-					"[ElectronQuickCapture] Direct IPC received cancel",
-				);
 				this.closeCaptureWindow();
 			});
 
 			ipcMain.on(
 				"quick-capture-request-data",
 				async (event: ElectronIpcMainEvent, type: unknown) => {
-					console.log(
-						"[ElectronQuickCapture] Direct IPC requesting data:",
-						type,
-					);
 					const data = await this.getDataForWindow(type as string);
 					event.reply("quick-capture-data-response", type, data);
 				},
@@ -379,10 +349,6 @@ export class ElectronQuickCapture {
 
 	private async handleSaveTask(data: QuickCaptureSaveData): Promise<void> {
 		try {
-			console.log(
-				"[ElectronQuickCapture] handleSaveTask called with data:",
-				data,
-			);
 			// Parse the task content and metadata
 			const { content, project, context, dueDate, priority, tags } = data;
 
@@ -413,10 +379,6 @@ export class ElectronQuickCapture {
 			}
 
 			// Create the task using the write API
-			console.log(
-				"[ElectronQuickCapture] Calling createTask with args:",
-				taskArgs,
-			);
 			const result = await this.createTask(taskArgs);
 
 			if (result.success) {
@@ -448,8 +410,6 @@ export class ElectronQuickCapture {
 			return { success: false, error: "Write API not available" };
 		}
 
-		console.log("[ElectronQuickCapture] Creating task with args:", args);
-
 		// Determine target based on quick capture settings
 		const qc = this.plugin.settings.quickCapture;
 		const targetType = qc?.targetType || "daily-note";
@@ -458,26 +418,15 @@ export class ElectronQuickCapture {
 			let result;
 			if (targetType === "daily-note") {
 				// Create in daily note
-				console.log(
-					"[ElectronQuickCapture] Creating task in daily note",
-				);
 				result = await this.plugin.writeAPI.createTaskInDailyNote(args);
 			} else if (targetType === "fixed" && qc?.targetFile) {
 				// Create in fixed file
-				console.log(
-					"[ElectronQuickCapture] Creating task in fixed file:",
-					qc.targetFile,
-				);
 				args.filePath = qc.targetFile;
 				result = await this.plugin.writeAPI.createTask(args);
 			} else {
 				// Default to daily note
-				console.log(
-					"[ElectronQuickCapture] Creating task in daily note (default)",
-				);
 				result = await this.plugin.writeAPI.createTaskInDailyNote(args);
 			}
-			console.log("[ElectronQuickCapture] Task creation result:", result);
 			return result;
 		} catch (error) {
 			console.error("[ElectronQuickCapture] Error creating task:", error);
@@ -996,16 +945,13 @@ export class ElectronQuickCapture {
 			const ipcRenderer = electron?.ipcRenderer;
 
 			if (ipcRenderer) {
-				console.log('IPC bridge established');
 				bridge = {
 					save: (data) => {
-						console.log('Sending save via IPC:', data);
 						// Try both old and new IPC methods
 						ipcRenderer.send('quick-capture-save', data);
 						return Promise.resolve();
 					},
 					cancel: () => {
-						console.log('Sending cancel via IPC');
 						ipcRenderer.send('quick-capture-cancel');
 						return Promise.resolve();
 					},
@@ -1025,10 +971,10 @@ export class ElectronQuickCapture {
 					}
 				};
 			} else {
-				console.log('IPC not available - no ipcRenderer');
+				console.warn('IPC not available - no ipcRenderer');
 			}
 		} catch (e) {
-			console.log('IPC not available - error:', e);
+			console.warn('IPC not available - error:', e);
 		}
 
 		// Auto-resize textarea
@@ -1294,7 +1240,6 @@ export class ElectronQuickCapture {
 					window.opener.postMessage({ type: 'quick-capture-save', data }, '*');
 					window.close();
 				} else {
-					console.log('Would save:', data);
 					showError('Communication bridge not available');
 				}
 			}

@@ -41,8 +41,6 @@ export function migrateToMultiCycle(settings: TaskProgressBarSettings): void {
 
 	// Initialize statusCycles array with the migrated cycle
 	settings.statusCycles = [legacyCycle];
-
-	console.log("[Task Genius] Migrated legacy status cycle configuration to multi-cycle format");
 }
 
 /**

@@ -111,13 +111,10 @@ export class KanbanComponent extends Component {
 	): void {
 		const isChanged = this.hasConfigOverrideChanged(config);
 		this.configOverride = config;
-		console.log("[Kanban] setConfigOverride received", config);
 
 		if (isChanged) {
 			// Refresh derived state from effective config (sort/hide/column order)
 			this.loadKanbanConfig();
-			const eff = this.getEffectiveKanbanConfig();
-			console.log("[Kanban] effective config after override", eff);
 			if (this.columnContainerEl) {
 				// Rebuild columns with the new configuration so changes like groupBy
 				// take effect immediately without requiring a data refresh.
@@ -166,7 +163,6 @@ export class KanbanComponent extends Component {
 		});
 
 		this.renderColumns();
-		console.log("KanbanComponent loaded.");
 	}
 
 	override onunload() {
@@ -182,7 +178,6 @@ export class KanbanComponent extends Component {
 
 		this.columns = [];
 		this.containerEl.empty();
-		console.log("KanbanComponent unloaded.");
 	}
 
 	private hasConfigOverrideChanged(
@@ -365,10 +360,8 @@ export class KanbanComponent extends Component {
 	}
 
 	private renderFilterControls(containerEl: HTMLElement) {
-		console.log("Kanban rendering filter controls");
 		// Build initial options from the current full task list
 		const initialFilterOptions = buildFilterOptionsFromTasks(this.allTasks);
-		console.log("Kanban initial filter options:", initialFilterOptions);
 
 		this.filterComponent = new FilterComponent(
 			{
@@ -389,10 +382,8 @@ export class KanbanComponent extends Component {
 	}
 
 	public setTasks(newTasks: Task[]) {
-		console.log("Kanban setting tasks:", newTasks.length);
 		this.allTasks = [...newTasks]; // Store the full list
 
-		console.log(this.filterComponent);
 		// Update filter options based on the complete task list
 		if (this.filterComponent) {
 			this.filterComponent.updateFilterOptions(this.allTasks);
@@ -409,7 +400,6 @@ export class KanbanComponent extends Component {
 	}
 
 	private applyFiltersAndRender() {
-		console.log("Kanban applying filters:", this.activeFilters);
 		// Filter the full list based on active filters
 		if (this.activeFilters.length === 0) {
 			this.tasks = [...this.allTasks]; // No filters active, show all tasks
@@ -469,8 +459,6 @@ export class KanbanComponent extends Component {
 				});
 			});
 		}
-
-		console.log("Kanban filtered tasks count:", this.tasks.length);
 
 		this.renderColumns();
 	}
@@ -557,8 +545,6 @@ export class KanbanComponent extends Component {
 			value: stringValue,
 		};
 
-		console.log("Kanban handleFilterApply", filterType, stringValue);
-
 		// Check if filter already exists
 		const existingFilterIndex = this.activeFilters.findIndex(
 			(f) => f.category === filterType && f.value === stringValue,
@@ -638,7 +624,6 @@ export class KanbanComponent extends Component {
 
 		// Resolve effective config (Bases override wins over plugin settings)
 		const kanbanConfig = this.getEffectiveKanbanConfig();
-		console.log("[Kanban] renderColumns effective config", kanbanConfig);
 
 		const groupBy = kanbanConfig?.groupBy || "status";
 
@@ -1143,7 +1128,6 @@ export class KanbanComponent extends Component {
 	}
 
 	private async handleSortEnd(event: Sortable.SortableEvent) {
-		console.log("Kanban sort end:", event.oldIndex, event.newIndex);
 		const taskId = event.item.dataset.taskId;
 		const dropTargetColumnContent = event.to;
 		const sourceColumnContent = event.from;
@@ -1186,9 +1170,6 @@ export class KanbanComponent extends Component {
 						targetStatusMark !== undefined &&
 						targetStatusMark !== null
 					) {
-						console.log(
-							`Kanban requesting status update for task ${taskId} to status ${targetColumnTitle} (mark: ${targetStatusMark})`,
-						);
 						await this.handleStatusUpdate(taskId, targetStatusMark);
 					} else {
 						console.warn(
@@ -1210,9 +1191,6 @@ export class KanbanComponent extends Component {
 						sourceColumnTitle,
 						groupBy,
 						effectiveCustomColumns,
-					);
-					console.log(
-						`Kanban requesting ${groupBy} update for task ${taskId} from ${sourceValue} to value: ${targetValue}`,
 					);
 					await this.handlePropertyUpdate(
 						taskId,
@@ -1244,11 +1222,6 @@ export class KanbanComponent extends Component {
 					kanbanConfig.defaultSortOrder || "desc",
 				),
 			};
-			console.log("[Kanban] loadKanbanConfig applied", {
-				hideEmptyColumns: this.hideEmptyColumns,
-				defaultSortField: this.sortOption.field,
-				defaultSortOrder: this.sortOption.order,
-			});
 		}
 
 		// Load saved column order
@@ -1268,9 +1241,6 @@ export class KanbanComponent extends Component {
 			const cycleExists = cycles.some((c) => c.id === saved && c.enabled);
 			this.selectedCycleId = cycleExists ? saved : null;
 			if (!cycleExists && saved) {
-				console.log(
-					`[Kanban] Saved cycle ${saved} no longer exists or is disabled, resetting to null`,
-				);
 				this.app.saveLocalStorage(key, null);
 			}
 		}
@@ -1361,21 +1331,9 @@ export class KanbanComponent extends Component {
 		taskId: string,
 		newStatusMark: string,
 	): Promise<void> {
-		console.log(
-			`[Kanban] handleStatusUpdate called: taskId=${taskId}, mark=${newStatusMark}`,
-		);
-		console.log(
-			"[Kanban] onTaskStatusUpdate callback exists:",
-			!!this.params.onTaskStatusUpdate,
-		);
-
 		if (this.params.onTaskStatusUpdate) {
 			try {
-				console.log("[Kanban] Calling onTaskStatusUpdate callback...");
 				await this.params.onTaskStatusUpdate(taskId, newStatusMark);
-				console.log(
-					"[Kanban] onTaskStatusUpdate callback completed successfully",
-				);
 			} catch (error) {
 				console.error("[Kanban] Failed to update task status:", error);
 				console.error("[Kanban] Error details:", error.stack);
@@ -1431,10 +1389,6 @@ export class KanbanComponent extends Component {
 					// Use the oldValue parameter to determine which tag to remove
 					let currentTags = updatedTask.metadata.tags || [];
 
-					console.log("Tags update - current tags:", currentTags);
-					console.log("Tags update - oldValue:", oldValue);
-					console.log("Tags update - newValue:", newValue);
-
 					// Remove the old tag if it exists and is different from the new value
 					if (oldValue && oldValue !== "" && oldValue !== newValue) {
 						// Try to match the oldValue with existing tags
@@ -1450,7 +1404,6 @@ export class KanbanComponent extends Component {
 						currentTags = currentTags.filter(
 							(tag) => !oldTagVariants.includes(tag),
 						);
-						console.log("Tags after removing old:", currentTags);
 					}
 
 					// Add the new tag if it's not already present
@@ -1480,7 +1433,6 @@ export class KanbanComponent extends Component {
 						currentTags.push(tagToAdd);
 					}
 
-					console.log("Tags after adding new:", currentTags);
 					updatedTask.metadata.tags = currentTags;
 				}
 				break;
@@ -1520,12 +1472,6 @@ export class KanbanComponent extends Component {
 
 		// Update the task using WriteAPI
 		try {
-			console.log(
-				`Updating task ${taskId} ${groupBy} from:`,
-				oldValue,
-				"to:",
-				newValue,
-			);
 			if (this.plugin.writeAPI) {
 				const result = await this.plugin.writeAPI.updateTask({
 					taskId,
@@ -1674,7 +1620,6 @@ export class KanbanComponent extends Component {
 		groupBy: string,
 		customColumns?: KanbanColumnConfig[],
 	): KanbanColumnValue {
-		console.log("customColumns", customColumns);
 		if (customColumns && customColumns.length > 0) {
 			const column = customColumns.find((col) => col.title === title);
 			return column ? column.value : null;
@@ -1982,8 +1927,6 @@ export class KanbanComponent extends Component {
 	}
 
 	private handleColumnSortEnd(event: Sortable.SortableEvent): void {
-		console.log("Column sort end:", event.oldIndex, event.newIndex);
-
 		try {
 			if (event.oldIndex === event.newIndex) {
 				return; // No change in position

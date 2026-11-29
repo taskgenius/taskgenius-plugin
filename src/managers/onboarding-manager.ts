@@ -346,8 +346,6 @@ export class OnboardingConfigManager {
 		// Apply new settings
 		this.plugin.settings = newSettings;
 		await this.plugin.saveSettings();
-
-		console.log(`Applied ${mode} configuration template with ${userCustomViews.length} user custom views preserved`);
 	}
 
 	/**
@@ -364,7 +362,6 @@ export class OnboardingConfigManager {
 		this.plugin.settings.onboarding.version = this.plugin.manifest.version;
 
 		await this.plugin.saveSettings();
-		console.log(`Onboarding completed with ${mode} configuration`);
 	}
 
 	/**
@@ -386,7 +383,6 @@ export class OnboardingConfigManager {
 		this.plugin.settings.onboarding.skipOnboarding = true;
 		this.plugin.settings.onboarding.version = this.plugin.manifest.version;
 		await this.plugin.saveSettings();
-		console.log('Onboarding skipped');
 	}
 
 	/**
@@ -401,7 +397,6 @@ export class OnboardingConfigManager {
 		this.plugin.settings.onboarding.skipOnboarding = false;
 		this.plugin.settings.onboarding.completedAt = "";
 		await this.plugin.saveSettings();
-		console.log('Onboarding reset');
 	}
 
 	/**

@@ -144,15 +144,12 @@ export class FluentComponentManager extends Component {
 	 */
 	public setTopNavigation(nav: TopNavigation): void {
 		this.topNavigation = nav;
-		console.log("[FluentComponentManager] TopNavigation reference set");
 	}
 
 	/**
 	 * Initialize all view components
 	 */
 	initializeViewComponents(): void {
-		console.log("[FluentComponent] initializeViewComponents started");
-
 		// Initialize ViewComponentManager for special views
 		const viewHandlers = {
 			onTaskSelected: (task: Task) =>
@@ -183,7 +180,6 @@ export class FluentComponentManager extends Component {
 		this.parentView.addChild(this.viewComponentManager);
 
 		// Initialize ContentComponent (handles inbox, today, upcoming, flagged)
-		console.log("[FluentComponent] Creating ContentComponent");
 		this.contentComponent = new ContentComponent(
 			this.contentArea,
 			this.app,
@@ -403,9 +399,7 @@ export class FluentComponentManager extends Component {
 		});
 
 		// Hide all components initially
-		console.log("[FluentComponent] Hiding all components initially");
 		this.hideAllComponents(true);
-		console.log("[FluentComponent] initializeViewComponents completed");
 	}
 
 	/**
@@ -416,17 +410,10 @@ export class FluentComponentManager extends Component {
 
 		// Smart hiding - only hide currently visible component (unless initial hide)
 		if (!isInitialHide && this.currentVisibleComponent) {
-			console.log(
-				"[FluentComponent] Smart hide - only hiding current visible component"
-			);
 			this.currentVisibleComponent.containerEl?.hide();
 			this.currentVisibleComponent = null;
 		} else {
 			// Hide all components
-			console.log(
-				"[FluentComponent] Hiding all components",
-				isInitialHide ? "(initial hide)" : ""
-			);
 			this.contentComponent?.containerEl.hide();
 			this.forecastComponent?.containerEl.hide();
 			this.tagsComponent?.containerEl.hide();
@@ -465,13 +452,6 @@ export class FluentComponentManager extends Component {
 		viewMode: ViewMode,
 		project?: string | null
 	): void {
-		console.log(
-			"[FluentComponent] switchView called with:",
-			viewId,
-			"viewMode:",
-			viewMode
-		);
-
 		// Remove transient overlays (loading/error/empty) before showing components
 		if (this.contentArea) {
 			this.contentArea
@@ -482,7 +462,6 @@ export class FluentComponentManager extends Component {
 		}
 
 		// Hide all components first
-		console.log("[FluentComponent] Hiding all components");
 		this.hideAllComponents();
 
 		// Clear custom buttons from TopNavigation before switching views
@@ -579,15 +558,9 @@ export class FluentComponentManager extends Component {
 						// 1. With project selection (from ProjectList) → use ContentComponent for filtered tasks
 						// 2. Without project selection (from view navigation) → use ProjectsComponent for overview
 						if (project) {
-							console.log(
-								"[FluentComponent] Projects view with selected project - using ContentComponent"
-							);
 							targetComponent = this.contentComponent;
 							modeForComponent = viewId;
 						} else {
-							console.log(
-								"[FluentComponent] Projects view without selection - using ProjectsComponent"
-							);
 							targetComponent = this.projectsComponent;
 							modeForComponent = viewId;
 						}
@@ -617,16 +590,7 @@ export class FluentComponentManager extends Component {
 			}
 		}
 
-		console.log(
-			"[FluentComponent] Target component determined:",
-			targetComponent?.constructor?.name
-		);
-
 		if (targetComponent) {
-			console.log(
-				`[FluentComponent] Activating component for view ${viewId}:`,
-				targetComponent.constructor.name
-			);
 			targetComponent.containerEl.show();
 			this.currentVisibleComponent = targetComponent;
 
@@ -635,17 +599,11 @@ export class FluentComponentManager extends Component {
 				targetComponent === this.contentComponent &&
 				this.topNavigation
 			) {
-				console.log(
-					"[FluentComponent] Setting TopNavigation reference for ContentComponent"
-				);
 				this.contentComponent.setTopNavigation(this.topNavigation);
 			}
 
 			// Set view mode first for ContentComponent
 			if (typeof targetComponent.setViewMode === "function") {
-				console.log(
-					`[FluentComponent] Setting view mode for ${viewId} to ${modeForComponent}`
-				);
 				targetComponent.setViewMode(modeForComponent, project);
 			}
 
@@ -654,24 +612,14 @@ export class FluentComponentManager extends Component {
 				// Special handling for components that need filtered + all tasks
 				// Tags view: uses filtered tasks for tag index (left sidebar), all tasks for tree view lookup
 				if (viewId === "tags") {
-					console.log(
-						`[FluentComponent] Calling setTasks for ${viewId} with FILTERED tasks (${filteredTasks.length}) and ALL tasks (${tasks.length})`
-					);
 					targetComponent.setTasks(filteredTasks, tasks);
 				} else if (viewId === "review") {
 					// Review view still needs all tasks
-					console.log(
-						`[FluentComponent] Calling setTasks for ${viewId} with ALL tasks:`,
-						tasks.length
-					);
 					targetComponent.setTasks(tasks);
 				} else if (viewId === "projects" && !project) {
 					// Projects overview mode: standardized semantics
 					// First param: filtered tasks (for building sidebar project index)
 					// Second param: all tasks (for tree view parent-child lookup)
-					console.log(
-						`[FluentComponent] Calling setTasks for projects with FILTERED tasks (${filteredTasks.length}) and ALL tasks (${tasks.length})`
-					);
 					targetComponent.setTasks(filteredTasks, tasks);
 				} else {
 					// Use filtered tasks
@@ -682,12 +630,6 @@ export class FluentComponentManager extends Component {
 							(task) => !(task as Task & { badge?: boolean }).badge
 						);
 					}
-					console.log(
-						"[FluentComponent] Calling setTasks with filtered:",
-						filteredTasksLocal.length,
-						"all:",
-						tasks.length
-					);
 					targetComponent.setTasks(filteredTasksLocal, tasks);
 				}
 			}
@@ -731,11 +673,6 @@ export class FluentComponentManager extends Component {
 		filteredTasks: Task[],
 		viewMode: ViewMode
 	): void {
-		console.log(
-			"[FluentComponent] renderContentWithViewMode called, viewMode:",
-			viewMode
-		);
-
 		// Hide current component
 		this.hideAllComponents();
 
@@ -763,10 +700,6 @@ export class FluentComponentManager extends Component {
 				this.contentComponent.setViewMode(viewId);
 				this.contentComponent.setIsTreeView(viewMode === "tree");
 
-				console.log(
-					"[FluentComponent] Setting tasks to ContentComponent, filtered:",
-					filteredTasks.length
-				);
 				this.contentComponent.setTasks(filteredTasks, tasks);
 				this.currentVisibleComponent = this.contentComponent;
 				break;
@@ -786,10 +719,6 @@ export class FluentComponentManager extends Component {
 					// Set cycle change callback
 					this.topNavigation.setCycleChangeCallback(
 						(cycleId: string | null) => {
-							console.log(
-								"[FluentComponent] Cycle changed to:",
-								cycleId
-							);
 							// Update kanban component's selected cycle
 							this.kanbanComponent["selectedCycleId"] = cycleId;
 							this.kanbanComponent["saveCycleSelection"]();
@@ -802,38 +731,23 @@ export class FluentComponentManager extends Component {
 					this.topNavigation.showCycleSelector(savedCycleId);
 				}
 
-				console.log(
-					"[FluentComponent] Setting",
-					filteredTasks.length,
-					"tasks to kanban"
-				);
 				this.kanbanComponent.setTasks(filteredTasks);
 				this.currentVisibleComponent = this.kanbanComponent;
 				break;
 
 			case "calendar":
 				// Use CalendarComponent
-				console.log(
-					"[FluentComponent] Calendar mode in renderContentWithViewMode"
-				);
 				if (!this.calendarComponent) {
-					console.log(
+					console.warn(
 						"[FluentComponent] No calendar component available!"
 					);
 					return;
 				}
 
-				console.log("[FluentComponent] Showing calendar component");
 				this.calendarComponent.containerEl.show();
 
-				console.log(
-					"[FluentComponent] Setting",
-					filteredTasks.length,
-					"tasks to calendar"
-				);
 				this.calendarComponent.setTasks(filteredTasks);
 				this.currentVisibleComponent = this.calendarComponent;
-				console.log("[FluentComponent] Calendar mode setup complete");
 				break;
 		}
 	}
@@ -914,7 +828,6 @@ export class FluentComponentManager extends Component {
 	 * Render loading state
 	 */
 	renderLoadingState(): void {
-		console.log("[FluentComponent] renderLoadingState called");
 		if (this.contentArea) {
 			// Remove existing loading overlays
 			this.contentArea

@@ -35,12 +35,10 @@ export class TimelineHeaderComponent extends Component {
 	}
 
 	onload() {
-		console.log("TimelineHeaderComponent loaded.");
 		// Initial render happens when updateParams is called
 	}
 
 	onunload() {
-		console.log("TimelineHeaderComponent unloaded.");
 		if (this.svgEl) {
 			this.svgEl.remove();
 			this.svgEl = null;

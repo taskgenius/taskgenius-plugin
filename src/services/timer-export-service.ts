@@ -182,9 +182,6 @@ export class TaskTimerExporter {
 				JSON.stringify(activeList)
 			);
 
-			console.log(
-				`Restored ${backup.activeTimers.length} timers from backup`
-			);
 			return true;
 		} catch (error) {
 			console.error("Error restoring from backup:", error);
@@ -307,7 +304,6 @@ export class TaskTimerExporter {
 		}
 
 		let importedCount = 0;
-		let activeCount = 0;
 
 		for (const timerData of data.timers) {
 			try {
@@ -354,7 +350,6 @@ export class TaskTimerExporter {
 						activeList.push(timerData.taskId);
 					}
 
-					activeCount++;
 					importedCount++;
 				} else if (timerData.status === "idle" || timerData.endTime) {
 					// Store completed timers as historical data
@@ -383,9 +378,6 @@ export class TaskTimerExporter {
 			JSON.stringify(activeList)
 		);
 
-		console.log(
-			`Successfully imported ${importedCount} timer records (${activeCount} active)`
-		);
 		return importedCount > 0;
 	}
 

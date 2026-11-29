@@ -110,8 +110,6 @@ export class FileSource {
 		if (this.isInitialized) return;
 		if (!this.config.isEnabled()) return;
 
-		console.log("[FileSource] Initializing FileSource...");
-
 		// Subscribe to configuration changes
 		this.config.onChange((newConfig) => {
 			this.handleConfigChange(newConfig);
@@ -128,12 +126,6 @@ export class FileSource {
 		} catch (error) {
 			console.error("[FileSource] Initial scan failed", error);
 		}
-
-		console.log(
-			`[FileSource] Initialized with strategies: ${this.config
-				.getEnabledStrategies()
-				.join(", ")}`
-		);
 	}
 
 	/**
@@ -473,9 +465,6 @@ export class FileSource {
 			switch (config.matchMode) {
 				case "prefix":
 					if (normalizedPath.startsWith(normalizedPattern)) {
-						console.log(
-							`[FileSource] Path matches prefix pattern: ${pattern} for ${filePath}`
-						);
 						return true;
 					}
 					break;
@@ -484,9 +473,6 @@ export class FileSource {
 					try {
 						const regex = new RegExp(normalizedPattern);
 						if (regex.test(normalizedPath)) {
-							console.log(
-								`[FileSource] Path matches regex pattern: ${pattern} for ${filePath}`
-							);
 							return true;
 						}
 					} catch (e) {
@@ -501,9 +487,6 @@ export class FileSource {
 					if (
 						this.matchGlobPattern(normalizedPath, normalizedPattern)
 					) {
-						console.log(
-							`[FileSource] Path matches glob pattern: ${pattern} for ${filePath}`
-						);
 						return true;
 					}
 					break;
@@ -620,8 +603,6 @@ export class FileSource {
 			timestamp: Date.now(),
 			seq,
 		});
-
-		console.log(`[FileSource] Removed file task: ${filePath}`);
 	}
 
 	/**
@@ -671,13 +652,6 @@ export class FileSource {
 			rawStatus,
 			config.fileTaskProperties.defaultStatus
 		);
-
-		// Log status mapping if conversion occurred
-		if (rawStatus && status !== rawStatus) {
-			console.log(
-				`[FileSource] Mapped status '${rawStatus}' to '${status}' for ${filePath}`
-			);
-		}
 
 		// Create the file task
 		const fileTask: Task<FileSourceTaskMetadata> = {
@@ -1033,12 +1007,6 @@ export class FileSource {
 			}
 		}
 
-		if (projectValue) {
-			console.log(
-				`[FileSource] Extracted project from tag: ${projectValue}`
-			);
-		}
-
 		return { project: projectValue, matchedTags };
 	}
 
@@ -1235,8 +1203,6 @@ export class FileSource {
 			timestamp: Date.now(),
 			seq,
 		});
-
-		console.log(`[FileSource] File task ${action}: ${task.filePath}`);
 	}
 
 	/**
@@ -1270,69 +1236,23 @@ export class FileSource {
 	 * Perform initial scan of existing files
 	 */
 	private async performInitialScan(): Promise<void> {
-		console.log("[FileSource] Performing initial scan...");
-
 		const mdFiles = this.app.vault.getMarkdownFiles();
-		console.log(
-			`[FileSource] Found ${mdFiles.length} markdown files to check`
-		);
-
-		let scannedCount = 0;
-		let taskCount = 0;
-		let relevantCount = 0;
 
 		for (const file of mdFiles) {
 			if (this.isRelevantFile(file.path)) {
-				relevantCount++;
 				try {
 					const shouldBeTask = await this.shouldCreateFileTask(
 						file.path
 					);
 					if (shouldBeTask) {
-						const task = await this.createFileTask(file.path);
-						if (task) {
-							taskCount++;
-						}
+						await this.createFileTask(file.path);
 					}
-					scannedCount++;
 				} catch (error) {
 					console.error(
 						`[FileSource] Error scanning ${file.path}:`,
 						error
 					);
 				}
-			}
-		}
-
-		console.log(
-			`[FileSource] Initial scan complete: ${mdFiles.length} total files, ${relevantCount} relevant, ${scannedCount} scanned, ${taskCount} file tasks created`
-		);
-
-		if (taskCount === 0 && relevantCount > 0) {
-			console.log(
-				`[FileSource] No file tasks created. Check if your files match the configured recognition strategies:`
-			);
-			const config = this.config.getConfig();
-			if (config.recognitionStrategies.metadata.enabled) {
-				console.log(
-					`[FileSource] - Metadata strategy: requires frontmatter with fields: ${config.recognitionStrategies.metadata.taskFields.join(
-						", "
-					)}`
-				);
-			}
-			if (config.recognitionStrategies.tags.enabled) {
-				console.log(
-					`[FileSource] - Tag strategy: requires tags: ${config.recognitionStrategies.tags.taskTags.join(
-						", "
-					)}`
-				);
-			}
-			if (config.recognitionStrategies.paths.enabled) {
-				console.log(
-					`[FileSource] - Path strategy: requires files in paths: ${config.recognitionStrategies.paths.taskPaths.join(
-						", "
-					)}`
-				);
 			}
 		}
 	}
@@ -1355,7 +1275,6 @@ export class FileSource {
 
 		// Configuration changed while active - might need to rescan
 		// This is a Phase 2 enhancement
-		console.log("[FileSource] Configuration updated");
 	}
 
 	/**
@@ -1428,8 +1347,6 @@ export class FileSource {
 	destroy(): void {
 		if (!this.isInitialized) return;
 
-		console.log("[FileSource] Destroying FileSource...");
-
 		// Clear all debouncing timeouts
 		for (const timeout of this.pendingUpdates.values()) {
 			window.clearTimeout(timeout);
@@ -1463,8 +1380,6 @@ export class FileSource {
 		});
 
 		this.isInitialized = false;
-
-		console.log("[FileSource] Cleanup complete");
 	}
 
 	/**
@@ -1492,7 +1407,5 @@ export class FileSource {
 		// Reset state
 		this.isInitialized = false;
 		this.stats.initialized = false;
-
-		console.log("[FileSource] Cleaned up and stopped");
 	}
 }

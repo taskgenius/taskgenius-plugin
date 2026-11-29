@@ -455,7 +455,6 @@ export class OnCompletionConfigurator extends Component {
 			) {
 				this.isUserConfiguring = true; // Mark as user configuring
 				this.currentConfig.targetFile = value || undefined;
-				console.log(this.currentConfig, "currentConfig", value);
 				this.updateValue();
 			}
 		});

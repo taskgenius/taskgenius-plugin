@@ -94,41 +94,33 @@ describe('FileSource', () => {
     });
 
     it('should not initialize when disabled', () => {
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-      
       fileSource.initialize();
-      
-      expect(consoleSpy).not.toHaveBeenCalledWith(expect.stringContaining('[FileSource] Initializing'));
-      
-      consoleSpy.mockRestore();
+
+      expect(fileSource.getStats().initialized).toBe(false);
     });
 
     it('should initialize when enabled', () => {
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-      
       // Enable FileSource
       fileSource.updateConfiguration({ enabled: true });
       fileSource.initialize();
-      
-      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('[FileSource] Initializing'));
-      
-      consoleSpy.mockRestore();
+
+      expect(fileSource.getStats().initialized).toBe(true);
     });
 
     it('should not initialize twice', () => {
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-      
+      const scanSpy = jest.spyOn(
+        fileSource as unknown as { performInitialScan(): Promise<void> },
+        'performInitialScan'
+      );
+
       fileSource.updateConfiguration({ enabled: true });
       fileSource.initialize();
       fileSource.initialize(); // Second call
-      
-      // Should only log once
-      const initLogs = consoleSpy.mock.calls.filter((call: any[]) => 
-        call[0]?.includes('[FileSource] Initializing')
-      );
-      expect(initLogs).toHaveLength(1);
-      
-      consoleSpy.mockRestore();
+
+      // Should only run the initial scan once
+      expect(scanSpy).toHaveBeenCalledTimes(1);
+
+      scanSpy.mockRestore();
     });
   });
 

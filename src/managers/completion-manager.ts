@@ -38,8 +38,6 @@ export class OnCompletionManager extends Component {
 				this.handleTaskCompleted.bind(this),
 			),
 		);
-
-		console.log("OnCompletionManager loaded");
 	}
 
 	private initializeExecutors() {
@@ -70,8 +68,6 @@ export class OnCompletionManager extends Component {
 	}
 
 	private async handleTaskCompleted(task: Task) {
-		console.log("handleTaskCompleted", task);
-
 		// Auto-stop timer when task is completed (if timer is enabled)
 		await this.autoStopTimerForCompletedTask(task);
 
@@ -86,8 +82,6 @@ export class OnCompletionManager extends Component {
 			const parseResult = this.parseOnCompletion(
 				task.metadata.onCompletion || "",
 			);
-
-			console.log("parseResult", parseResult);
 
 			if (!parseResult.isValid || !parseResult.config) {
 				console.warn(
@@ -289,9 +283,6 @@ export class OnCompletionManager extends Component {
 				const duration = timerManager.completeTimer(timer.taskId);
 
 				if (duration) {
-					console.log(
-						`[OnCompletionManager] Timer auto-stopped for completed task. Duration: ${duration}`,
-					);
 					new Notice(t("Timer stopped") + `: ${duration}`);
 				}
 			}
@@ -305,6 +296,5 @@ export class OnCompletionManager extends Component {
 
 	onunload() {
 		this.executors.clear();
-		console.log("OnCompletionManager unloaded");
 	}
 }

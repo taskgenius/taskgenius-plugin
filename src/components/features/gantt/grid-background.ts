@@ -34,12 +34,10 @@ export class GridBackgroundComponent extends Component {
 	}
 
 	onload() {
-		console.log("GridBackgroundComponent loaded.");
 		// Initial render happens when updateParams is called
 	}
 
 	onunload() {
-		console.log("GridBackgroundComponent unloaded.");
 		this.svgGroupEl.empty(); // Clear the grid group
 	}
 

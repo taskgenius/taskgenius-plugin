@@ -290,8 +290,6 @@ export class TaskBasesView extends BasesView {
 			return;
 		}
 
-		console.log(config, "based config");
-
 		// Ensure forced view mode stays in sync with the saved config
 		this.applyForcedViewModeConfig(config);
 
@@ -684,20 +682,6 @@ export class TaskBasesView extends BasesView {
 			} catch {
 				// ignore
 			}
-
-			console.log("[TaskBasesView] Debug task conversion:", {
-				content,
-				rawStatusValue,
-				statusSymbol,
-				isCompleted,
-				taskStatusProp: this.taskStatusProp,
-				statusMapping: this.plugin.settings.fileSource?.statusMapping,
-				metadataMappings:
-					this.plugin.settings.fileSource?.metadataMappings,
-				entryFile: entry.file.path,
-				debugValues,
-				task,
-			});
 		}
 
 		return task;

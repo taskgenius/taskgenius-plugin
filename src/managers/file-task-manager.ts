@@ -107,19 +107,8 @@ export class FileTaskManagerImpl implements FileTaskManager {
 		entry: BasesEntry,
 		mapping: FileTaskPropertyMapping = DEFAULT_FILE_TASK_MAPPING,
 	): FileTask {
-		const properties = entry.properties || {};
-
 		// Generate unique ID based on file path
 		const id = `file-task-${entry.file.path}`;
-
-		// Log available properties for debugging (only for first few entries)
-		if (Math.random() < 0.1) {
-			// Log 10% of entries to avoid spam
-			console.log(
-				`[FileTaskManager] Available properties for ${entry.file.name}:`,
-				Object.keys(properties),
-			);
-		}
 
 		// Extract content from the specified property or use file name without extension
 		let content = this.getPropertyValue(entry, mapping.contentProperty);
@@ -385,11 +374,6 @@ export class FileTaskManagerImpl implements FileTaskManager {
 			contentHandledSeparately,
 		);
 
-		console.log(
-			`[FileTaskManager] Updating file task ${task.content} with properties:`,
-			propertyUpdates,
-		);
-
 		// Update properties through the source entry
 		for (const [key, value] of Object.entries(propertyUpdates)) {
 			try {
@@ -499,9 +483,6 @@ export class FileTaskManagerImpl implements FileTaskManager {
 				await Promise.resolve(
 					task.sourceEntry.updateProperty("title", newTitle),
 				);
-				console.log(
-					`[FileTaskManager] Updated frontmatter title for ${task.filePath} to: ${newTitle}`,
-				);
 			} else {
 				throw new Error(
 					"updateProperty method not available on source entry",
@@ -566,10 +547,6 @@ export class FileTaskManagerImpl implements FileTaskManager {
 
 			const newContent = lines.join("\n");
 			await this.app.vault.modify(file, newContent);
-
-			console.log(
-				`[FileTaskManager] Updated H1 heading for ${task.filePath} to: ${newHeading}`,
-			);
 		} catch (error) {
 			console.error(
 				`[FileTaskManager] Failed to update H1 heading:`,
@@ -592,9 +569,6 @@ export class FileTaskManagerImpl implements FileTaskManager {
 			if (typeof task.sourceEntry.updateProperty === "function") {
 				await Promise.resolve(
 					task.sourceEntry.updateProperty(fieldName, newContent),
-				);
-				console.log(
-					`[FileTaskManager] Updated custom field '${fieldName}' for ${task.filePath} to: ${newContent}`,
 				);
 			} else {
 				throw new Error(
@@ -647,9 +621,6 @@ export class FileTaskManagerImpl implements FileTaskManager {
 					await this.app.fileManager.renameFile(file, newPath);
 					// Update the task's filePath to reflect the new path
 					task.filePath = newPath;
-					console.log(
-						`[FileTaskManager] Renamed file from ${currentPath} to ${newPath}`,
-					);
 				}
 			}
 		} catch (error) {
@@ -691,10 +662,6 @@ export class FileTaskManagerImpl implements FileTaskManager {
 				return false;
 			}
 		});
-
-		console.log(
-			`[FileTaskManager] Filtered ${entries.length} entries to ${markdownEntries.length} markdown files`,
-		);
 
 		return markdownEntries.map((entry) =>
 			this.entryToFileTask(entry, mapping),

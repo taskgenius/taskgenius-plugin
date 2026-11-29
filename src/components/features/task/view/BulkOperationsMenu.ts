@@ -490,8 +490,6 @@ async function executeBulkStatusChange(
 		plugin,
 	);
 
-	console.log(result, tasks);
-
 	showOperationResult(result, `Changed status to "${statusName}"`);
 	selectionManager.exitSelectionMode("operation_complete");
 	onOperationComplete();

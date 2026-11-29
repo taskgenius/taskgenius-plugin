@@ -25,8 +25,6 @@ export class ArchiveActionExecutor extends BaseActionExecutor {
 		const archiveConfig = config as OnCompletionArchiveConfig;
 		const { task, app } = context;
 
-		console.log("executeForCanvas", context, config, task);
-
 		try {
 			// Get task content as markdown and clean it
 			let taskContent =
@@ -215,7 +213,6 @@ export class ArchiveActionExecutor extends BaseActionExecutor {
 			// Get or create the archive file
 			let archiveFile = app.vault.getFileByPath(archiveFilePath);
 
-			console.log("archiveFile", archiveFile, archiveFilePath);
 			if (!archiveFile) {
 				// Try to create the archive file if it doesn't exist
 				try {

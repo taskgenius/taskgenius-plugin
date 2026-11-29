@@ -447,10 +447,6 @@ export class TableView extends Component {
 				sortCriteria,
 				this.plugin.settings
 			);
-
-			console.log("sort tasks", this.filteredTasks, sortCriteria);
-
-			console.log(this.filteredTasks);
 		}
 	}
 
@@ -769,13 +765,6 @@ export class TableView extends Component {
 		this.applyFiltersAndSort();
 		this.refreshDisplay();
 		this.updateSortIndicators();
-
-		// Debug logging to help identify sorting issues
-		console.log(
-			`Table sorted by ${this.currentSortField} (${this.currentSortOrder})`
-		);
-		console.log(`Filtered tasks count: ${this.filteredTasks.length}`);
-		console.log(`Displayed rows count: ${this.displayedRows.length}`);
 
 		// Fallback: If the table doesn't seem to be updating properly, force a complete refresh
 		// This is a safety net for any edge cases in the rendering logic

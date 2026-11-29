@@ -18,9 +18,6 @@ export async function createDataflow(
   plugin: TaskProgressBarPlugin,
   projectOptions?: Partial<ProjectConfigManagerOptions>
 ): Promise<DataflowOrchestrator> {
-  const startTime = Date.now();
-  console.log("[createDataflow] Creating dataflow orchestrator...");
-  
   const orchestrator = new DataflowOrchestrator(
     app,
     vault,
@@ -31,11 +28,8 @@ export async function createDataflow(
   // Expose orchestrator immediately so early consumers can subscribe to events
   plugin.dataflowOrchestrator = orchestrator;
   
-  console.log("[createDataflow] Initializing dataflow orchestrator...");
   try {
     await orchestrator.initialize();
-    const elapsed = Date.now() - startTime;
-    console.log(`[createDataflow] Dataflow orchestrator ready (took ${elapsed}ms)`);
   } catch (error) {
     console.error("[createDataflow] Failed to initialize orchestrator:", error);
     if (plugin.dataflowOrchestrator === orchestrator) {

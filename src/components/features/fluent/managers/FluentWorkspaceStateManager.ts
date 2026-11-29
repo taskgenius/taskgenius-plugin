@@ -180,7 +180,6 @@ export class FluentWorkspaceStateManager extends Component {
 				filters,
 				selectedProject,
 				viewMode,
-				searchQuery,
 				advancedFilter,
 			} = payload;
 
@@ -201,24 +200,8 @@ export class FluentWorkspaceStateManager extends Component {
 				effectiveSettings.fluentActiveViewId = activeViewId;
 			}
 
-			console.log("[FluentWorkspace] saveFilterStateToWorkspace", {
-				workspaceId,
-				viewId,
-				activeViewId,
-				searchQuery,
-				selectedProject,
-				hasAdvanced: !!advancedFilter,
-				groups: advancedFilter?.filterGroups?.length ?? 0,
-			});
-
 			this.plugin.workspaceManager
 				.saveOverridesQuietly(workspaceId, effectiveSettings)
-				.then(() =>
-					console.log("[FluentWorkspace] overrides saved quietly", {
-						workspaceId,
-						viewId,
-					}),
-				)
 				.catch((e) => {
 					console.error(
 						"[FluentWorkspace] failed to save overrides",
@@ -284,21 +267,11 @@ export class FluentWorkspaceStateManager extends Component {
 			effectiveSettings.fluentActiveViewId = activeViewId;
 		}
 
-		console.log("[FluentWorkspace] saveFilterStateImmediately", {
-			workspaceId,
-			viewId,
-			activeViewId,
-		});
-
 		try {
 			await this.plugin.workspaceManager.saveOverridesQuietly(
 				workspaceId,
 				effectiveSettings,
 			);
-			console.log("[FluentWorkspace] immediate save completed", {
-				workspaceId,
-				viewId,
-			});
 		} catch (e) {
 			console.error("[FluentWorkspace] immediate save failed", e);
 			new Notice(

@@ -192,8 +192,6 @@ export class FileMetadataTaskParser {
 			fileCache
 		);
 
-		console.log("metadata", metadata);
-
 		const task: Task = {
 			id: taskId,
 			content: taskContent,

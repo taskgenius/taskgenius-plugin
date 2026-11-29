@@ -378,7 +378,6 @@ export class TimerStatisticsPanel extends Component {
 			}
 			if (this.onTaskContextMenu) {
 				this.registerDomEvent(timerEl, "contextmenu", (event) => {
-					console.log("contextmenu", event);
 					event.preventDefault();
 					event.stopPropagation();
 					this.onTaskContextMenu?.(event, task ?? null);

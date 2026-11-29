@@ -164,14 +164,6 @@ export class WorkspaceManager {
 
 		// Return from cache if available
 
-		console.log("[TG-WORKSPACE] getEffectiveSettings:start", {
-			requestId: workspaceId || null,
-			configActive: config.activeWorkspaceId,
-			defaultId: config.defaultWorkspaceId,
-			resolvedId: id,
-			cached: this.effectiveCache.has(id),
-		});
-
 		if (this.effectiveCache.has(id)) {
 			return this.effectiveCache.get(id)!;
 		}
@@ -308,11 +300,6 @@ export class WorkspaceManager {
 
 	// Set active workspace
 	public async setActiveWorkspace(workspaceId: string): Promise<void> {
-		console.log("[TG-WORKSPACE] setActiveWorkspace:start", {
-			from: this.getActiveWorkspace()?.id,
-			to: workspaceId,
-		});
-
 		const config = this.getWorkspacesConfig();
 		const previousId = config.activeWorkspaceId;
 
@@ -322,10 +309,6 @@ export class WorkspaceManager {
 		}
 
 		if (config.activeWorkspaceId === workspaceId) {
-			console.log(
-				"[TG-WORKSPACE] setActiveWorkspace:noop (already active)",
-				{ id: workspaceId },
-			);
 			return; // Already active
 		}
 
@@ -333,10 +316,6 @@ export class WorkspaceManager {
 		this.clearCache(previousId, workspaceId);
 
 		await this.plugin.saveSettings();
-
-		console.log("[TG-WORKSPACE] setActiveWorkspace:done", {
-			active: config.activeWorkspaceId,
-		});
 
 		emitWorkspaceSwitched(this.app, workspaceId);
 	}
@@ -514,10 +493,6 @@ export class WorkspaceManager {
 					ws.updatedAt = Date.now();
 					changedKeys.push("fluentActiveViewId");
 				}
-				console.log("[TG-WORKSPACE] saveOverrides(default)", {
-					workspaceId,
-					changedKeys,
-				});
 				this.clearCache();
 				await this.plugin.saveSettings();
 				// Emit overrides saved for UI to react; also emit SETTINGS_CHANGED for global changes
@@ -539,10 +514,6 @@ export class WorkspaceManager {
 			const overrides = this.toOverrides(effective);
 			const changedKeys = Object.keys(overrides);
 
-			console.log("[TG-WORKSPACE] saveOverrides", {
-				workspaceId,
-				changedKeys,
-			});
 			workspace.settings = overrides;
 			workspace.updatedAt = Date.now();
 
@@ -593,12 +564,6 @@ export class WorkspaceManager {
 				);
 				ws.updatedAt = Date.now();
 			}
-			console.log("[TG-WORKSPACE] saveOverridesQuietly(default)", {
-				workspaceId,
-				keys: WORKSPACE_SCOPED_KEYS.filter(
-					(k) => effective[k] !== undefined,
-				),
-			});
 			this.clearCache();
 			await this.plugin.saveSettings();
 			return;
@@ -611,10 +576,6 @@ export class WorkspaceManager {
 
 		// Calculate overrides
 		const overrides = this.toOverrides(effective);
-		console.log("[TG-WORKSPACE] saveOverridesQuietly", {
-			workspaceId,
-			keys: Object.keys(overrides),
-		});
 
 		workspace.settings = overrides;
 		workspace.updatedAt = Date.now();

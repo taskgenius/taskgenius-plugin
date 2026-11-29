@@ -28,7 +28,6 @@ export function calculateEventLayout(
 	timeRangeStart?: Date,
 	timeRangeEnd?: Date
 ): EventLayout[] {
-	console.log("Calculating event layout (stub)", events);
 	// Basic Stub: Return simple layout (no overlap calculation yet)
 	return events.map((event, index) => ({
 		id: event.id,

@@ -220,7 +220,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 	private iconsDeferred = false;
 
 	async onload() {
-		console.time("[Task Genius] onload");
 		await initializeTranslations();
 		await this.loadSettings();
 
@@ -333,8 +332,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 		);
 
 		this.app.workspace.onLayoutReady(async () => {
-			console.time("[Task Genius] onLayoutReady");
-
 			await this.initializeDeferredStartup();
 
 			// Update workspace leaves when layout is ready
@@ -450,15 +447,11 @@ export default class TaskProgressBarPlugin extends Plugin {
 
 			await this.checkAndShowOnboarding();
 			this.maybeShowChangelog();
-
-			console.timeEnd("[Task Genius] onLayoutReady");
 		});
 
 		await this.migratePresetTaskFiltersIfNeeded();
 
 		this.registerCoreCommands();
-
-		console.timeEnd("[Task Genius] onload");
 	}
 
 	private async initializeDeferredStartup(): Promise<void> {
@@ -466,8 +459,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 			this.scheduleExtendedCommands();
 			return;
 		}
-
-		console.time("[Task Genius] initializeIndexer");
 
 		this.registerTaskViews();
 		this.installWorkspaceGuards();
@@ -477,7 +468,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 		const dataflowInitialized = await this.initializeDataflowOrchestrator();
 		if (!dataflowInitialized) {
 			this.scheduleExtendedCommands();
-			console.timeEnd("[Task Genius] initializeIndexer");
 			return;
 		}
 
@@ -498,8 +488,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 		}
 
 		this.scheduleExtendedCommands();
-
-		console.timeEnd("[Task Genius] initializeIndexer");
 	}
 
 	private async ensureFluentIntegration(): Promise<void> {
@@ -547,13 +535,13 @@ export default class TaskProgressBarPlugin extends Plugin {
 		try {
 			registerTaskGeniusBasesViews(this);
 		} catch (error) {
-			console.log("Failed to register Bases views:", error);
+			console.error("Failed to register Bases views:", error);
 		}
 
 		try {
 			registerWidgetViews(this);
 		} catch (error) {
-			console.log("Failed to register Widget views:", error);
+			console.error("Failed to register Widget views:", error);
 		}
 	}
 
@@ -612,13 +600,13 @@ export default class TaskProgressBarPlugin extends Plugin {
 		try {
 			registerWidgetCommands(this);
 		} catch (error) {
-			console.log("Failed to register Widget commands:", error);
+			console.error("Failed to register Widget commands:", error);
 		}
 
 		try {
 			registerWidgetCodeBlock(this);
 		} catch (error) {
-			console.log(
+			console.error(
 				"Failed to register Widget codeblock processor:",
 				error,
 			);
@@ -757,7 +745,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 		}
 		this.onCompletionManager = new OnCompletionManager(this.app, this);
 		this.addChild(this.onCompletionManager);
-		console.log("[Plugin] OnCompletionManager initialized");
 	}
 
 	private initializeRewardManager(): void {
@@ -855,7 +842,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 			return;
 		}
 
-		console.time("[Task Genius] migratePresetTaskFilters");
 		this.settings.taskFilter.presetTaskFilters = presets.map(
 			(preset) => {
 				if (preset.options) {
@@ -865,7 +851,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 			},
 		);
 		await this.saveSettings();
-		console.timeEnd("[Task Genius] migratePresetTaskFilters");
 	}
 
 	registerCommands() {
@@ -887,9 +872,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 			// 				this.dataflowOrchestrator
 			// 			) {
 			// 				// Use dataflow orchestrator for refresh
-			// 				console.log(
-			// 					"[Command] Refreshing task index via dataflow",
-			// 				);
 
 			// 				// Re-scan all files to refresh the index
 			// 				const files = this.app.vault.getMarkdownFiles();
@@ -947,9 +929,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 							this.dataflowOrchestrator
 						) {
 							// Use dataflow orchestrator for force reindex
-							console.log(
-								"[Command] Force reindexing via dataflow",
-							);
 							new Notice(
 								t(
 									"Clearing task cache and rebuilding index...",
@@ -1182,11 +1161,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 				// in a half-migrated state. Behavior is identical to before W1.
 				migrateSettings(this.settings);
 				this.migrateInheritanceSettings(savedData);
-			} else if (result.changed) {
-				console.log(
-					"[Task Genius] Migrations applied:",
-					Object.values(result.results).flatMap((r) => r.details),
-				);
 			}
 		} finally {
 			delete (this.settings as SettingsWithTransientSavedData)
@@ -1455,10 +1429,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 				await this.versionManager.checkVersionChange();
 
 			if (versionResult.requiresRebuild) {
-				console.log(
-					`Task Genius (Dataflow): ${versionResult.rebuildReason}`,
-				);
-
 				// Get all supported files for progress tracking
 				const allFiles = this.app.vault
 					.getFiles()
@@ -1494,11 +1464,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 
 				// Mark version as processed
 				await this.versionManager.markVersionProcessed();
-			} else {
-				// No rebuild needed, dataflow already initialized during creation
-				console.log(
-					"Task Genius (Dataflow): No rebuild needed, using existing cache",
-				);
 			}
 		} catch (error) {
 			console.error(
@@ -1541,10 +1506,6 @@ export default class TaskProgressBarPlugin extends Plugin {
 
 				// Store current version
 				await this.versionManager.markVersionProcessed();
-
-				console.log(
-					"Emergency dataflow rebuild completed successfully",
-				);
 			} catch (emergencyError) {
 				console.error(
 					"Emergency dataflow rebuild failed:",

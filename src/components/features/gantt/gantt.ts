@@ -227,7 +227,6 @@ export class GanttComponent extends Component {
 	}
 
 	onload() {
-		console.log("GanttComponent loaded.");
 			this.applyEffectiveConfig();
 
 		this.createBaseSVG(); // Creates SVG and groups
@@ -287,7 +286,6 @@ export class GanttComponent extends Component {
 	}
 
 	onunload() {
-		console.log("GanttComponent unloaded.");
 		this.debouncedRender.cancel();
 		this.debouncedHeaderUpdate.cancel();
 
@@ -1114,7 +1112,6 @@ export class GanttComponent extends Component {
 
 	// --- Public API ---
 	public refresh() {
-		console.log("GanttComponent refresh triggered.");
 		// Force recalculation of date range and re-render
 		this.calculateDateRange(true);
 		this.prepareTasksForRender(); // Prepare tasks with new date range
@@ -1130,7 +1127,6 @@ export class GanttComponent extends Component {
 
 	// --- Filtering Logic ---
 	private applyFiltersAndRender(activeFilters: ActiveFilter[]) {
-		console.log("Applying filters: ", activeFilters);
 		if (activeFilters.length === 0) {
 			this.tasks = [...this.allTasks]; // Show all tasks if no filters
 		} else {
@@ -1176,8 +1172,6 @@ export class GanttComponent extends Component {
 				});
 			});
 		}
-
-		console.log("Filtered tasks count:", this.tasks.length);
 
 		// Recalculate date range based on filtered tasks and prepare for render
 		this.calculateDateRange(true); // Force recalculate based on filtered tasks

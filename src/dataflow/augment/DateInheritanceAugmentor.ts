@@ -364,7 +364,7 @@ export class DateInheritanceAugmentor {
 		const updatedMetadata: EnhancedStandardTaskMetadata = { ...task.metadata };
 
 		// Update date fields with resolved dates
-		for (const { type, date, timeComponent, result } of resolvedDates) {
+		for (const { type, date, timeComponent } of resolvedDates) {
 			const timestamp = date.getTime();
 
 			switch (type) {
@@ -416,9 +416,6 @@ export class DateInheritanceAugmentor {
 					updatedMetadata.enhancedDates.scheduledDateTime = combinedDateTime;
 					break;
 			}
-
-			// Log successful resolution for debugging
-			console.log(`[DateInheritanceAugmentor] Resolved ${type} for task ${task.id}: ${date.toISOString()} (${result.source}, confidence: ${result.confidence})`);
 		}
 
 		updatedTask.metadata = updatedMetadata;

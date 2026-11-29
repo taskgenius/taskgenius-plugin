@@ -99,9 +99,6 @@ export class TaskTreeItemComponent extends Component {
 				if (this.onTaskUpdate) {
 					try {
 						await this.onTaskUpdate(originalTask, updatedTask);
-						console.log(
-							"treeItem onTaskUpdate completed successfully"
-						);
 						// Don't update task reference here - let onContentEditFinished handle it
 					} catch (error) {
 						console.error("Error in treeItem onTaskUpdate:", error);

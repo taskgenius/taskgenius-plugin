@@ -76,9 +76,6 @@ export class Storage {
 	constructor(appId: string, version?: string) {
 		this.currentVersion = version || "1.0.0"; // Use stable version instead of "unknown"
 		this.cache = new LocalStorageCache(appId, this.currentVersion);
-		console.log(
-			`[Storage] Initialized with appId: ${appId}, version: ${this.currentVersion}`
-		);
 	}
 
 	/**
@@ -269,7 +266,6 @@ export class Storage {
 		};
 
 		await this.cache.storeFile(Keys.icsEvents(), record);
-		console.log(`[Storage] Stored ${events.length} ICS events`);
 	}
 
 	/**
@@ -309,7 +305,6 @@ export class Storage {
 		};
 
 		await this.cache.storeFile(Keys.fileTasks(), record);
-		console.log(`[Storage] Stored ${tasks.size} file tasks`);
 	}
 
 	/**
@@ -348,24 +343,15 @@ export class Storage {
 					"taskIndex"
 				);
 			if (!cached || !cached.data) {
-				console.log("[Storage] No consolidated cache found");
 				return null;
 			}
 
 			// Check version compatibility
 			if (!this.isVersionValid(cached.data)) {
-				console.log(
-					"[Storage] Consolidated cache version mismatch, clearing..."
-				);
 				await this.cache.removeFile(Keys.consolidated());
 				return null;
 			}
 
-			console.log(
-				`[Storage] Loaded consolidated cache with ${
-					cached.data.data ? Object.keys(cached.data.data).length : 0
-				} entries`
-			);
 			return cached.data;
 		} catch (error) {
 			console.error("[Storage] Error loading consolidated index:", error);
@@ -383,10 +369,6 @@ export class Storage {
 			schema: this.schemaVersion,
 			data: taskCache,
 		};
-		const count = taskCache ? Object.keys(taskCache).length : 0;
-		console.log(
-			`[Storage] Storing consolidated cache with ${count} entries`
-		);
 		await this.cache.storeConsolidatedCache("taskIndex", record);
 	}
 

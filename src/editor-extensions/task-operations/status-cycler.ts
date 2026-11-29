@@ -106,11 +106,6 @@ function isValidTaskMarkerReplacement(
 		return false;
 	}
 
-	// Log successful validation for debugging
-	console.log(
-		`Valid task marker replacement detected. No user selection or selection doesn't cover replacement range. Original: '${originalText}' -> New: '${insertedText}' at position ${fromA}-${toA}`,
-	);
-
 	return true;
 }
 
@@ -252,14 +247,10 @@ export function findTaskStatusChanges(
 
 			// Check if this is a new task creation with a newline
 			if (insertedText.includes("\n")) {
-				console.log(
-					"New task creation detected with newline, skipping",
-				);
 				return;
 			}
 
 			if (insertedText.includes("[[") || insertedText.includes("]]")) {
-				console.log("Link detected, skipping");
 				return;
 			}
 
@@ -381,20 +372,10 @@ export function findTaskStatusChanges(
 									);
 
 								if (!isValidReplacement) {
-									console.log(
-										`Detected invalid task marker replacement (fromA=${fromA}, toA=${toA}). User manually input '${insertedText}' (original: '${originalText}'), skipping automatic cycling.`,
-									);
 									return; // Skip this change, don't add to taskChanges
 								}
-
-								console.log(
-									`Detected valid task marker replacement (fromA=${fromA}, toA=${toA}). Original: '${originalText}' -> New: '${insertedText}', proceeding with automatic cycling.`,
-								);
 							} else {
 								// Fallback to original logic for backwards compatibility
-								console.log(
-									`Detected replacement operation (fromA=${fromA}, toA=${toA}). User manually input '${insertedText}', skipping automatic cycling.`,
-								);
 								return; // Skip this change, don't add to taskChanges
 							}
 						}
@@ -711,7 +692,6 @@ export function handleCycleCompleteStatusTransaction(
 			taskStatusInfo;
 
 		if (tasksInfo?.isTaskChange) {
-			console.log(tasksInfo);
 			continue;
 		}
 
@@ -760,17 +740,9 @@ export function handleCycleCompleteStatusTransaction(
 			nextMark = marks[nextStatus] || " ";
 		}
 
-		// Log the cycle calculation for debugging
-		console.log(
-			`[Status Cycler] Calculated cycle: '${currentMark}' → '${nextMark}' (${nextStatus})`,
-		);
-
 		// Check if the current mark is the same as what would be the next mark in the cycle
 		// If they are the same, we don't need to process this further
 		if (currentMark === nextMark) {
-			console.log(
-				`Current mark '${currentMark}' is already the next mark in the cycle. Skipping processing.`,
-			);
 			continue;
 		}
 
@@ -788,9 +760,6 @@ export function handleCycleCompleteStatusTransaction(
 
 		// If user's input already matches the next mark, don't cycle
 		if (userInputMark === nextMark) {
-			console.log(
-				`User input '${userInputMark}' already matches the next mark '${nextMark}' in the cycle. Skipping processing.`,
-			);
 			continue;
 		}
 
@@ -838,9 +807,6 @@ export function handleCycleCompleteStatusTransaction(
 			// Don't cycle newly created empty tasks, even if alwaysCycleNewTasks is true
 			// This prevents unexpected data loss when creating a task
 			if (isNewEmptyTask || isManualTaskCreation) {
-				console.log(
-					`New empty task detected with mark ' ', leaving as is regardless of alwaysCycleNewTasks setting`,
-				);
 				continue;
 			}
 
@@ -857,25 +823,14 @@ export function handleCycleCompleteStatusTransaction(
 
 		// Check if the mark position is within the current line and valid
 		if (markPosition < lineAtMark.from || markPosition >= lineEnd) {
-			console.log(
-				`Mark position ${markPosition} is beyond the current line range ${lineAtMark.from}-${lineEnd}, skipping processing`,
-			);
 			continue;
 		}
 
 		// Ensure the modification range doesn't exceed the current line
 		const validTo = Math.min(markPosition + 1, lineEnd);
 		if (validTo <= markPosition) {
-			console.log(
-				`Invalid modification range ${markPosition}-${validTo}, skipping processing`,
-			);
 			continue;
 		}
-
-		// Log the status cycle for debugging
-		console.log(
-			`[Status Cycler] Cycling at position ${markPosition}: '${currentMark}' → '${nextMark}'`,
-		);
 
 		// Always use the calculated nextMark for consistent cycling behavior
 		newChanges.push({
@@ -887,14 +842,6 @@ export function handleCycleCompleteStatusTransaction(
 
 	// If we found any changes to make, create a new transaction
 	if (newChanges.length > 0) {
-		console.log(`  - ✅ Returning ${newChanges.length} status changes:`);
-		newChanges.forEach((change, i) => {
-			console.log(
-				`    [${i}] Position ${change.from}-${change.to} → "${change.insert}"`,
-			);
-		});
-		console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-
 		return {
 			changes: newChanges,
 			selection: tr.selection,
@@ -903,8 +850,6 @@ export function handleCycleCompleteStatusTransaction(
 	}
 
 	// If no changes were made, return the original transaction
-	console.log("  - ❌ No changes to apply");
-	console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
 	return tr;
 }
 

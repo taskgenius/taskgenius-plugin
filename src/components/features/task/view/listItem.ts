@@ -91,12 +91,8 @@ export class TaskListItemComponent extends Component {
 		const editorOptions: InlineEditorOptions = {
 			onTaskUpdate: async (originalTask: Task, updatedTask: Task) => {
 				if (this.onTaskUpdate) {
-					console.log(originalTask.content, updatedTask.content);
 					try {
 						await this.onTaskUpdate(originalTask, updatedTask);
-						console.log(
-							"listItem onTaskUpdate completed successfully"
-						);
 						// Don't update task reference here - let onContentEditFinished handle it
 					} catch (error) {
 						console.error("Error in listItem onTaskUpdate:", error);
@@ -184,8 +180,6 @@ export class TaskListItemComponent extends Component {
 		}
 
 		this.registerDomEvent(this.element, "contextmenu", (event) => {
-			console.log("contextmenu", event, this.task);
-
 			// Check if we have multiple selections
 			if (
 				this.selectionManager &&

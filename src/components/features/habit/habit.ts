@@ -46,7 +46,6 @@ export class Habit extends Component {
 	}
 
 	onunload() {
-		console.log("HabitView unloaded.");
 		this.containerEl.empty(); // Clear the container on unload
 	}
 
@@ -90,7 +89,6 @@ export class Habit extends Component {
 	}
 
 	renderHabitList(habits: HabitProps[]) {
-		console.log("renderHabitList", habits);
 		const listContainer = this.containerEl.createDiv({
 			cls: "habit-list-container",
 		});
