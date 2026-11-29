@@ -1028,7 +1028,7 @@ export function renderMcpIntegrationSettingsTab(
 
 	const toolsGrid = toolsSection.createDiv("mcp-tools-grid");
 	const toolsInfo = toolsSection.createDiv("mcp-tools-info");
-	toolsInfo.setText(t("Loading tools...") as string);
+	toolsInfo.setText(t("Loading tools..."));
 
 	async function renderDynamicTools() {
 		try {
@@ -1081,7 +1081,7 @@ export function renderMcpIntegrationSettingsTab(
 
 			toolsInfo.setText("");
 			if (!tools.length) {
-				toolsInfo.setText(t("No tools available") as string);
+				toolsInfo.setText(t("No tools available"));
 				return;
 			}
 
@@ -1100,7 +1100,7 @@ export function renderMcpIntegrationSettingsTab(
 		} catch (e) {
 			console.error("[MCP Tools] Failed to load tools:", e);
 			toolsInfo.setText(
-				t("Failed to load tools. Is the MCP server running?") as string
+				t("Failed to load tools. Is the MCP server running?"),
 			);
 		}
 	}

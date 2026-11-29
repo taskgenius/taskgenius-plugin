@@ -36,6 +36,7 @@ import type {
 	ExtendedCalendarConfig,
 	EventRenderContext,
 	DateCellContext,
+	ViewConfig,
 } from "@taskgenius/calendar";
 import * as dateFns from "date-fns";
 import { addDays, startOfDay, differenceInDays, isBefore } from "date-fns";
@@ -74,9 +75,9 @@ type AgendaCalendarConfig = CustomCalendarViewConfig["calendarConfig"] &
 	Pick<AgendaViewOptions, "daysToShow" | "showEmptyDays">;
 
 // Calendar config with the top-level maxEventsPerRow key set for month-based custom views
-type CustomViewCalendarConfig = ExtendedCalendarConfig & {
+interface CustomViewCalendarConfig extends ExtendedCalendarConfig {
 	maxEventsPerRow?: number;
-};
+}
 
 // Metadata patch passed to WriteAPI.updateTask, which merges it into the task's metadata
 type TaskMetadataUpdates = { metadata: Partial<StandardTaskMetadata> };
@@ -109,7 +110,7 @@ export class CalendarComponent extends Component {
 	private plugin: TaskProgressBarPlugin;
 
 	// @taskgenius/calendar instance (for all views including agenda/year)
-	private tgCalendar: Calendar | null = null;
+	private tgCalendar?: Calendar;
 
 	// View registry for custom views (agenda, year, and user-defined)
 	private viewRegistry: ViewRegistry = new ViewRegistry();
@@ -248,7 +249,7 @@ export class CalendarComponent extends Component {
 		// Clean up @taskgenius/calendar
 		if (this.tgCalendar) {
 			this.tgCalendar.destroy();
-			this.tgCalendar = null;
+			this.tgCalendar = undefined;
 		}
 
 		this.containerEl.empty();
@@ -597,7 +598,7 @@ export class CalendarComponent extends Component {
 		// Clean up previous views
 		if (this.tgCalendar) {
 			this.tgCalendar.destroy();
-			this.tgCalendar = null;
+			this.tgCalendar = undefined;
 		}
 
 		// Update view class
@@ -731,7 +732,7 @@ export class CalendarComponent extends Component {
 
 		// Build dayFilter based on config
 		// The filter functions return DayFilterResult which is accepted by the view config
-		let dayFilter: ReturnType<typeof hideWeekends> | undefined;
+		let dayFilter: ViewConfig["dayFilter"];
 		if (cc.dayFilter) {
 			switch (cc.dayFilter.type) {
 				case "hideWeekends":
@@ -754,7 +755,7 @@ export class CalendarComponent extends Component {
 
 		// Build timeFilter based on config (only for week/day views)
 		// The filter functions return TimeFilterResult which is accepted by the view config
-		let timeFilter: ReturnType<typeof workingHours> | undefined;
+		let timeFilter: ViewConfig["timeFilter"];
 		if (
 			cc.timeFilter?.enabled &&
 			(customConfig.baseViewType === "week" ||

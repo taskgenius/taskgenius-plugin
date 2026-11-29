@@ -128,9 +128,7 @@ export class TGAgendaView<T = unknown> extends BaseView<T> {
 		const currentDate = this.context.adapter.create(
 			this.context.currentDate,
 		);
-		const rangeStart = moment(currentDate as unknown as Date).startOf(
-			"day",
-		);
+		const rangeStart = moment(currentDate).startOf("day");
 		const rangeEnd = rangeStart
 			.clone()
 			.add(this.daysToShow - 1, "days")
@@ -160,14 +158,16 @@ export class TGAgendaView<T = unknown> extends BaseView<T> {
 	 * Convert TGCalendarEvent to CalendarEvent
 	 */
 	protected convertEvents(events: TGCalendarEvent[]): CalendarEvent[] {
-		return events.map((e) => ({
+		// The TG events are built from tasks, so the results carry every task field
+		const converted: unknown = events.map((e) => ({
 			...e,
 			start: new Date(e.start),
 			end: e.end ? new Date(e.end) : undefined,
 			// Preserve original allDay value; default to true if not specified (most tasks are date-only)
 			allDay: (e as unknown as CalendarEvent).allDay ?? true,
 			metadata: e.metadata as CalendarEvent["metadata"],
-		})) as unknown as CalendarEvent[];
+		}));
+		return converted as CalendarEvent[];
 	}
 
 	/**
@@ -350,7 +350,7 @@ export class TGAgendaView<T = unknown> extends BaseView<T> {
 		const currentDate = this.context.adapter.create(
 			this.context.currentDate,
 		);
-		const start = moment(currentDate as unknown as Date);
+		const start = moment(currentDate);
 		const end = start.clone().add(this.daysToShow - 1, "days");
 
 		if (start.isSame(end, "month")) {

@@ -121,7 +121,7 @@ export class TGYearView<T = unknown> extends BaseView<T> {
 		const currentDate = this.context.adapter.create(
 			this.context.currentDate,
 		);
-		const year = moment(currentDate as unknown as Date).year();
+		const year = moment(currentDate).year();
 
 		container.empty();
 		container.addClass("view-year", "tg-year-view");
@@ -168,14 +168,16 @@ export class TGYearView<T = unknown> extends BaseView<T> {
 	 * Convert TGCalendarEvent to CalendarEvent
 	 */
 	protected convertEvents(events: TGCalendarEvent[]): CalendarEvent[] {
-		return events.map((e) => ({
+		// The TG events are built from tasks, so the results carry every task field
+		const converted: unknown = events.map((e) => ({
 			...e,
 			start: new Date(e.start),
 			end: e.end ? new Date(e.end) : undefined,
 			// Preserve original allDay value; default to true if not specified (most tasks are date-only)
 			allDay: (e as unknown as CalendarEvent).allDay ?? true,
 			metadata: e.metadata as CalendarEvent["metadata"],
-		})) as unknown as CalendarEvent[];
+		}));
+		return converted as CalendarEvent[];
 	}
 
 	/**
@@ -550,7 +552,7 @@ export class TGYearView<T = unknown> extends BaseView<T> {
 		const currentDate = this.context.adapter.create(
 			this.context.currentDate,
 		);
-		return moment(currentDate as unknown as Date).format("YYYY");
+		return moment(currentDate).format("YYYY");
 	}
 
 	/**
