@@ -159,7 +159,6 @@ export function updateProgressBarInElement({
 	// 检查是否需要根据heading显示progress bar
 	if (plugin.settings.showProgressBarBasedOnHeading?.trim()) {
 		const sectionInfo = ctx.getSectionInfo(element);
-		console.log(sectionInfo);
 		if (sectionInfo) {
 			// Read the original text to get the content of the current section
 			const lines = sectionInfo.text.split("\n");

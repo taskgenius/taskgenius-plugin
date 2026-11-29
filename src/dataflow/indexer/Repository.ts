@@ -64,13 +64,8 @@ export class Repository {
 	 * Initialize the repository (load persisted data if available)
 	 */
 	async initialize(): Promise<void> {
-		console.log("[Repository] Initializing repository...");
-
 		try {
 			// Try to load consolidated index from storage
-			console.log(
-				"[Repository] Attempting to load consolidated index from storage..."
-			);
 			const consolidated = await this.storage.loadConsolidated();
 
 			if (consolidated && consolidated.data) {
@@ -80,16 +75,10 @@ export class Repository {
 						? consolidated.data.tasks.size
 						: Object.keys(consolidated.data.tasks).length
 					: 0;
-				console.log(
-					`[Repository] Found persisted snapshot with ${snapshotTaskCount} tasks, restoring...`
-				);
 				await this.indexer.restoreFromSnapshot(consolidated.data);
 				await this.normalizeRestoredProjects();
 
 				const taskCount = await this.indexer.getTotalTaskCount();
-				console.log(
-					`[Repository] Index restored successfully with ${taskCount} tasks`
-				);
 
 				// Emit cache ready event
 				emit(this.app, Events.CACHE_READY, {
@@ -97,32 +86,19 @@ export class Repository {
 					timestamp: Date.now(),
 					seq: Seq.next(),
 				});
-			} else {
-				console.log(
-					"[Repository] No persisted data found, starting with empty index"
-				);
 			}
 
 			// Load ICS events from storage
-			console.log("[Repository] Loading ICS events from storage...");
 			this.icsEvents = await this.storage.loadIcsEvents();
-			console.log(
-				`[Repository] Loaded ${this.icsEvents.length} ICS events from storage`
-			);
 
 			// Load file tasks from storage
-			console.log("[Repository] Loading file tasks from storage...");
 			this.fileTasks = await this.storage.loadFileTasks();
 			for (const [path, task] of this.fileTasks) {
 				this.fileTasks.set(path, normalizeTaskProject(task));
 			}
-			console.log(
-				`[Repository] Loaded ${this.fileTasks.size} file tasks from storage`
-			);
 		} catch (error) {
 			console.error("[Repository] Error during initialization:", error);
 			// Continue with empty index on error
-			console.log("[Repository] Continuing with empty index after error");
 		}
 	}
 
@@ -250,9 +226,6 @@ export class Repository {
 			if (persist && hasActualChanges) {
 				// Persist the consolidated index after batch updates
 				await this.persist();
-				console.log(
-					`[Repository] Persisted index after batch update of ${changedFiles.length} files with changes`
-				);
 			}
 
 			// If forced emit but no changedFiles computed, include all update keys
@@ -272,10 +245,6 @@ export class Repository {
 				seq: this.lastSequence,
 				sourceSeq: sourceSeq || 0, // Include source sequence for loop detection
 			});
-		} else {
-			console.log(
-				`[Repository] Batch update completed with no actual changes - skipping event emission`
-			);
 		}
 	}
 
@@ -376,8 +345,6 @@ export class Repository {
 	 * Update ICS events in the repository
 	 */
 	async updateIcsEvents(events: Task[], sourceSeq?: number): Promise<void> {
-		console.log(`[Repository] Updating ${events.length} ICS events`);
-
 		// Store the new ICS events
 		this.icsEvents = events;
 
@@ -595,7 +562,6 @@ export class Repository {
 
 		if (this.persistQueue.size > 0) {
 			const queueSize = this.persistQueue.size;
-			console.log(`[Repository] Persisting after ${queueSize} changes`);
 			await this.persist();
 			this.persistQueue.clear();
 			this.lastPersistTime = Date.now();
@@ -748,10 +714,6 @@ export class Repository {
 		const filePath = updatedTask.filePath;
 		if (!filePath) return;
 
-		console.log(
-			`[Repository] Updating single task: ${updatedTask.id} in ${filePath}`
-		);
-
 		// Load existing augmented tasks for the file
 		const existingAugmented = await this.storage.loadAugmented(filePath);
 		if (!existingAugmented) {
@@ -794,9 +756,5 @@ export class Repository {
 			seq: this.lastSequence,
 			sourceSeq: undefined,
 		});
-
-		console.log(
-			`[Repository] Single task ${updatedTask.id} updated successfully`
-		);
 	}
 }

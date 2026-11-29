@@ -243,12 +243,10 @@ export class QueryAPI {
 	 */
 	async ensureCache(): Promise<void> {
 		if (!this.taskCache) {
-			console.log("[QueryAPI] Populating initial cache...");
 			try {
 				const tasks = await this.repository.all();
 				this.taskCache = tasks;
 				this.cacheTimestamp = Date.now();
-				console.log(`[QueryAPI] Cache populated with ${tasks.length} tasks`);
 			} catch (error) {
 				console.error("[QueryAPI] Failed to populate initial cache:", error);
 			}

@@ -416,16 +416,6 @@ export class MarkdownTaskParser {
 					const [key, value, newRemaining] = bracketMatch;
 					metadata[key] = value;
 
-					// Debug: Log dataview metadata extraction, especially priority
-					if (key === "priority") {
-						// Always log for debugging
-						console.log("[Parser] Dataview priority found:", {
-							key,
-							value,
-							remaining: remaining.substring(0, 50),
-						});
-					}
-
 					remaining = newRemaining;
 					foundMatch = true;
 					continue;

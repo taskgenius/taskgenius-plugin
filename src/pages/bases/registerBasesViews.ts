@@ -155,8 +155,6 @@ export function registerTaskGeniusBasesViews(plugin: TaskProgressBarPlugin) {
 				},
 				options: createViewOptions(viewType),
 			});
-
-			console.log(`Registered Bases view: ${viewType.name} (${viewType.id})`);
 		} catch (error) {
 			console.error(`Failed to register Bases view ${viewType.id}:`, error);
 		}

@@ -718,12 +718,6 @@ export class WriteAPI {
 								// Best-effort cleanup; ignore regex issues
 							}
 
-							console.log(
-								"edit content",
-								taskContent,
-								afterCheckbox,
-							);
-
 							const mergedMd = {
 								...originalTask.metadata,
 								...args.updates.metadata,
@@ -787,9 +781,6 @@ export class WriteAPI {
 
 						// Insert the new task line after the current task
 						lines.splice(originalTask.line + 1, 0, newTaskLine);
-						console.log(
-							`Created new recurring task after line ${originalTask.line}`,
-						);
 					}
 				} catch (error) {
 					console.error("Error creating recurring task:", error);
@@ -957,9 +948,6 @@ export class WriteAPI {
 						// Use custom field name if mapped
 						const statusKey = getFrontmatterKey("status");
 						fm[statusKey] = statusValue;
-						console.log(
-							`[WriteAPI][FileSource] Updated ${statusKey}: ${originalTask.status} -> ${statusValue} (symbol: ${updates.status})`,
-						);
 					}
 
 					// Handle metadata updates
@@ -1092,10 +1080,6 @@ export class WriteAPI {
 						}
 					}
 				});
-
-				console.log(
-					`[WriteAPI][FileSource] Updated frontmatter for file-source task: ${file.path}`,
-				);
 			} catch (error) {
 				console.error(
 					"WriteAPI: Error updating file-source task frontmatter:",
@@ -1126,16 +1110,8 @@ export class WriteAPI {
 								fm.title = updates.content;
 							},
 						);
-						console.log(
-							"[WriteAPI][FileSource] wrote fm.title (branch: title)",
-							{ title: updates.content },
-						);
 						const cacheAfter =
 							this.app.metadataCache.getFileCache(file);
-						console.log(
-							"[WriteAPI][FileSource] cache fm.title after write (branch: title)",
-							{ title: cacheAfter?.frontmatter?.title },
-						);
 						break;
 					}
 					case "h1": {
@@ -1150,24 +1126,8 @@ export class WriteAPI {
 									fm[customContentField] = updates.content;
 								},
 							);
-							console.log(
-								"[WriteAPI][FileSource] wrote fm[customContentField] (branch: custom)",
-								{
-									field: customContentField,
-									value: updates.content,
-								},
-							);
 							const cacheAfter =
 								this.app.metadataCache.getFileCache(file);
-							console.log(
-								"[WriteAPI][FileSource] cache fm[customContentField] after write (branch: custom)",
-								{
-									field: customContentField,
-									value: cacheAfter?.frontmatter?.[
-										customContentField
-									],
-								},
-							);
 						} else if (preferFrontmatterTitle) {
 							await this.app.fileManager.processFrontMatter(
 								file,
@@ -1175,24 +1135,12 @@ export class WriteAPI {
 									fm.title = updates.content;
 								},
 							);
-							console.log(
-								"[WriteAPI][FileSource] wrote fm.title (branch: custom fallback)",
-								{ title: updates.content },
-							);
 							const cacheAfter2 =
 								this.app.metadataCache.getFileCache(file);
-							console.log(
-								"[WriteAPI][FileSource] cache fm.title after write (branch: custom fallback)",
-								{ title: cacheAfter2?.frontmatter?.title },
-							);
 						} else {
 							newFilePath = await this.renameFile(
 								file,
 								updates.content,
-							);
-							console.log(
-								"[WriteAPI][FileSource] renamed file (branch: custom fallback)",
-								{ newFilePath },
 							);
 						}
 						break;
@@ -1206,24 +1154,12 @@ export class WriteAPI {
 									fm.title = updates.content;
 								},
 							);
-							console.log(
-								"[WriteAPI][FileSource] wrote fm.title (branch: filename/default)",
-								{ title: updates.content },
-							);
 							const cacheAfter =
 								this.app.metadataCache.getFileCache(file);
-							console.log(
-								"[WriteAPI][FileSource] cache fm.title after write (branch: filename/default)",
-								{ title: cacheAfter?.frontmatter?.title },
-							);
 						} else {
 							newFilePath = await this.renameFile(
 								file,
 								updates.content,
-							);
-							console.log(
-								"[WriteAPI][FileSource] renamed file (branch: filename/default)",
-								{ newFilePath },
 							);
 						}
 						break;
@@ -2894,9 +2830,6 @@ export class WriteAPI {
 				}
 			} catch {
 				// rrulestr failed, fall back to simple parsing
-				console.log(
-					`Failed to parse recurrence '${task.metadata.recurrence}' with rrule. Falling back to simple logic.`,
-				);
 			}
 
 			// --- Fallback Simple Parsing Logic ---
@@ -3205,10 +3138,6 @@ export class WriteAPI {
 			if (result.event) {
 				(updatedTask as Partial<IcsTask>).icsEvent = result.event;
 			}
-
-			console.log(
-				`[WriteAPI] Successfully updated ICS task ${originalTask.id}`,
-			);
 
 			return { success: true, task: updatedTask };
 		} catch (error) {

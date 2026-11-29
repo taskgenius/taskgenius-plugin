@@ -416,9 +416,6 @@ export class DateInheritanceAugmentor {
 					updatedMetadata.enhancedDates.scheduledDateTime = combinedDateTime;
 					break;
 			}
-
-			// Log successful resolution for debugging
-			console.log(`[DateInheritanceAugmentor] Resolved ${type} for task ${task.id}: ${date.toISOString()} (${result.source}, confidence: ${result.confidence})`);
 		}
 
 		updatedTask.metadata = updatedMetadata;

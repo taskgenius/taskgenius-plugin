@@ -499,13 +499,6 @@ export function handleWorkflowTransaction(
 	}
 
 	if (newChanges.length > 0) {
-		// Log only if processing with existing changes
-		if (hasExistingChanges) {
-			console.log(
-				`[WorkflowHandler] Applied ${newChanges.length} changes (adjusted for existing changes)`
-			);
-		}
-
 		// Rebuild a single combined change list relative to the ORIGINAL doc
 		// 1) Take the original transaction's changes as specs (relative to startState)
 		const baseChangeSpecs: { from: number; to: number; insert: string }[] =

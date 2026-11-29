@@ -90,20 +90,11 @@ class TaskTimerWidget extends WidgetType {
 			this.currentTaskStatus &&
 			this.currentTaskStatus !== currentStatus
 		) {
-			console.log(
-				"[TaskTimer] Task status changed from",
-				this.currentTaskStatus,
-				"to",
-				currentStatus
-			);
 			return false;
 		}
 
 		// Force widget recreation if task becomes completed
 		if (currentStatus === "completed") {
-			console.log(
-				"[TaskTimer] Task is completed, forcing widget removal"
-			);
 			return false;
 		}
 
@@ -127,16 +118,6 @@ class TaskTimerWidget extends WidgetType {
 		// Get and store current task status
 		const line = this.state.doc.lineAt(this.lineFrom);
 		this.currentTaskStatus = this.getTaskStatus(line.text);
-
-		// Add debug info
-		console.log(
-			"[TaskTimer] Creating widget for line",
-			this.lineFrom,
-			"status:",
-			this.currentTaskStatus,
-			"blockId:",
-			this.existingBlockId
-		);
 
 		// Load timer state if we have a block ID
 		if (this.existingBlockId) {
@@ -198,10 +179,6 @@ class TaskTimerWidget extends WidgetType {
 		const line = this.state.doc.lineAt(this.lineFrom);
 		const taskStatus = this.getTaskStatus(line.text);
 		this.currentTaskStatus = taskStatus; // Update stored status
-		console.log(
-			"[TaskTimer] createContent - current task status:",
-			taskStatus
-		);
 
 		// Don't show timer for completed tasks
 		if (taskStatus === "completed") {
@@ -214,9 +191,6 @@ class TaskTimerWidget extends WidgetType {
 			this.timerState &&
 			this.timerState.status !== "idle"
 		) {
-			console.log(
-				"[TaskTimer] Found active timer for task with block ID"
-			);
 			// Show timer based on existing state
 			// Get total duration from timer manager
 			const taskId = this.getTaskId();
@@ -292,9 +266,6 @@ class TaskTimerWidget extends WidgetType {
 				this.addActionLink("Reset", () => this.resetTimer());
 			} else {
 				// Task is in-progress with block ID but no timer state - auto-start timer
-				console.log(
-					"[TaskTimer] In-progress task with block ID but no timer state, auto-starting"
-				);
 				this.startTimer();
 				// Timer will be shown after state update
 				return;
@@ -306,7 +277,6 @@ class TaskTimerWidget extends WidgetType {
 			startSpan.addEventListener("click", (e) => {
 				e.preventDefault();
 				e.stopPropagation();
-				console.log("[TaskTimer] Start button clicked");
 				this.startTimer();
 			});
 		} else {
@@ -367,7 +337,6 @@ class TaskTimerWidget extends WidgetType {
 		// Try to get from state field first
 		const view = this.state.field(editorEditorField, false);
 		if (view) {
-			console.log("[TaskTimer] Got EditorView from editorEditorField");
 			return view;
 		}
 
@@ -380,16 +349,10 @@ class TaskTimerWidget extends WidgetType {
 					EditorWithCmView;
 				// For CM6 editor
 				if (editor.cm) {
-					console.log(
-						"[TaskTimer] Got EditorView from activeView.editor.cm"
-					);
 					return editor.cm;
 				}
 				// Some versions might have it as cm6
 				if (editor.cm6) {
-					console.log(
-						"[TaskTimer] Got EditorView from activeView.editor.cm6"
-					);
 					return editor.cm6;
 				}
 			}
@@ -403,11 +366,9 @@ class TaskTimerWidget extends WidgetType {
 			const editor = activeLeaf.view.editor;
 			// Check for CodeMirror 6
 			if (editor.cm) {
-				console.log("[TaskTimer] Got EditorView from editor.cm");
 				return editor.cm;
 			}
 			if (editor.cm6) {
-				console.log("[TaskTimer] Got EditorView from editor.cm6");
 				return editor.cm6;
 			}
 		}
@@ -420,7 +381,6 @@ class TaskTimerWidget extends WidgetType {
 					Element & { cmView?: { view: EditorView } }
 				>(".cm-editor");
 				if (cmEditor && cmEditor.cmView) {
-					console.log("[TaskTimer] Got EditorView from DOM element");
 					return cmEditor.cmView.view;
 				}
 			}
@@ -451,13 +411,8 @@ class TaskTimerWidget extends WidgetType {
 		// Replace task status marker - match any character(s) inside brackets
 		const updatedText = lineText.replace(/\[([^\]]*)\]/, newStatus);
 
-		console.log(`[TaskTimer] updateTaskStatus - original: "${lineText}"`);
-		console.log(`[TaskTimer] updateTaskStatus - newStatus: "${newStatus}"`);
-		console.log(`[TaskTimer] updateTaskStatus - updated: "${updatedText}"`);
-
 		if (updatedText === lineText) {
 			// No change needed
-			console.log("[TaskTimer] updateTaskStatus - no change needed");
 			return false;
 		}
 
@@ -510,7 +465,6 @@ class TaskTimerWidget extends WidgetType {
 
 				// Get EditorView using our helper method
 				const view = this.getEditorView();
-				console.log("[TaskTimer] EditorView:", view);
 
 				if (view) {
 					const line = this.state.doc.lineAt(this.lineFrom);
@@ -526,10 +480,6 @@ class TaskTimerWidget extends WidgetType {
 						lineText
 							.replace(/\[([^\]]+)\]/, `[${inProgressMarker}]`)
 							.trimEnd() + blockRef;
-
-					console.log(`[TaskTimer] Updating line ${line.number}`);
-					console.log("[TaskTimer] Original text:", lineText);
-					console.log("[TaskTimer] Updated text:", updatedText);
 
 					try {
 						// Replace the entire line with updated status and block reference
@@ -547,9 +497,6 @@ class TaskTimerWidget extends WidgetType {
 						this.existingBlockId = blockId;
 
 						// Start the timer after inserting block ID
-						console.log(
-							`[TaskTimer] Starting timer for newly created task with blockId: ${blockId}`
-						);
 						this.timerManager.startTimer(this.filePath, blockId);
 						this.startRealtimeUpdates();
 						this.updateTimerState();
@@ -568,7 +515,6 @@ class TaskTimerWidget extends WidgetType {
 					console.error("[TaskTimer] No EditorView available");
 					// Fallback: try to get editor from editorInfoField
 					const editorInfo = this.state.field(editorInfoField);
-					console.log("[TaskTimer] Trying editorInfo:", editorInfo);
 
 					if (editorInfo?.editor) {
 						const line = this.state.doc.lineAt(this.lineFrom);
@@ -598,9 +544,6 @@ class TaskTimerWidget extends WidgetType {
 							this.existingBlockId = blockId;
 
 							// Start timer for the fallback path as well
-							console.log(
-								`[TaskTimer] Starting timer for newly created task (fallback) with blockId: ${blockId}`
-							);
 							this.timerManager.startTimer(
 								this.filePath,
 								blockId
@@ -639,16 +582,12 @@ class TaskTimerWidget extends WidgetType {
 				}
 
 				// Start or resume the timer
-				console.log(
-					`[TaskTimer] Starting/resuming timer for task: ${taskId}`
-				);
 				this.timerManager.startTimer(
 					this.filePath,
 					this.existingBlockId
 				);
 				this.updateTimerState();
 				this.refreshUI(); // This will start real-time updates if needed
-				console.log("[TaskTimer] Timer started successfully");
 			}
 		} catch (error) {
 			console.error("[TaskTimer] Error starting timer:", error);
@@ -677,21 +616,16 @@ class TaskTimerWidget extends WidgetType {
 				return;
 			}
 
-			console.log(`[TaskTimer] Pausing timer for task: ${taskId}`);
 			this.timerManager.pauseTimer(taskId);
 
 			// DON'T update task status - just pause the timer
 			// The timer state is stored in localStorage and will persist
 			// This avoids conflicts with autoDateManager and other plugins
-			console.log(
-				"[TaskTimer] Timer paused without changing task status"
-			);
 
 			// Stop updates immediately
 			this.stopRealtimeUpdates();
 			this.updateTimerState();
 			this.refreshUI(); // Refresh UI to show paused state
-			console.log("[TaskTimer] Timer paused successfully");
 		} catch (error) {
 			console.error("[TaskTimer] Error pausing timer:", error);
 			this.updateTimerState();
@@ -719,19 +653,14 @@ class TaskTimerWidget extends WidgetType {
 				return;
 			}
 
-			console.log(`[TaskTimer] Resuming timer for task: ${taskId}`);
 			this.timerManager.resumeTimer(taskId);
 
 			// DON'T update task status - just resume the timer
 			// The user can manually change status if needed
-			console.log(
-				"[TaskTimer] Timer resumed without changing task status"
-			);
 
 			this.startRealtimeUpdates();
 			this.updateTimerState();
 			this.refreshUI(); // Refresh UI to show running state immediately
-			console.log("[TaskTimer] Timer resumed successfully");
 		} catch (error) {
 			console.error("[TaskTimer] Error resuming timer:", error);
 			this.stopRealtimeUpdates();
@@ -752,17 +681,14 @@ class TaskTimerWidget extends WidgetType {
 				return;
 			}
 
-			console.log(`[TaskTimer] Resetting timer for task: ${taskId}`);
 			this.timerManager.resetTimer(taskId);
 
 			// DON'T update task status - just reset the timer
 			// Let user manually manage task status
-			console.log("[TaskTimer] Timer reset without changing task status");
 
 			this.stopRealtimeUpdates();
 			this.updateTimerState();
 			this.refreshUI(); // Refresh UI to show reset state
-			console.log("[TaskTimer] Timer reset successfully");
 		} catch (error) {
 			console.error("[TaskTimer] Error resetting timer:", error);
 			this.updateTimerState();
@@ -789,8 +715,6 @@ class TaskTimerWidget extends WidgetType {
 				);
 				return;
 			}
-
-			console.log(`[TaskTimer] Completing timer for task: ${taskId}`);
 
 			// Get the timer state before completing
 			const timerState = this.timerManager.getTimerState(taskId);
@@ -842,15 +766,6 @@ class TaskTimerWidget extends WidgetType {
 					);
 				}
 
-				console.log(
-					"[TaskTimer] Completing task - original:",
-					lineText
-				);
-				console.log(
-					"[TaskTimer] Completing task - updated:",
-					updatedText
-				);
-
 				try {
 					// Use dispatch to replace the entire line
 					view.dispatch({
@@ -879,9 +794,6 @@ class TaskTimerWidget extends WidgetType {
 
 			this.stopRealtimeUpdates();
 			this.updateTimerState();
-			console.log(
-				`[TaskTimer] Timer completed successfully: ${formattedDuration}`
-			);
 		} catch (error) {
 			console.error("[TaskTimer] Error completing timer:", error);
 			this.updateTimerState();
@@ -899,13 +811,6 @@ class TaskTimerWidget extends WidgetType {
 		if (taskId) {
 			this.timerState = this.timerManager.getTimerState(taskId);
 			if (this.timerState) {
-				console.log(
-					"[TaskTimer] Loaded timer state for",
-					this.filePath,
-					this.existingBlockId,
-					":",
-					this.timerState
-				);
 				// If timer is running, start real-time updates immediately
 				if (this.timerState.status === "running") {
 					this.startRealtimeUpdates();
@@ -1022,27 +927,21 @@ const taskTimerStateField = StateField.define<DecorationSet>({
 function createTaskTimerDecorations(state: EditorState): DecorationSet {
 	// Get configuration from facet
 	const timerConfig = state.facet(taskTimerConfigFacet);
-	console.log("[TaskTimer] Creating decorations, timerConfig:", timerConfig);
 
 	if (!timerConfig?.settings?.enabled) {
-		console.log("[TaskTimer] Timer not enabled or no config");
 		return Decoration.none;
 	}
 
 	// Get editor info to access app and file information
 	const editorInfo = state.field(editorInfoField);
 	if (!editorInfo?.app) {
-		console.log("[TaskTimer] No editor info or app");
 		return Decoration.none;
 	}
 
 	const file = editorInfo.app.workspace.getActiveFile();
 	if (!file) {
-		console.log("[TaskTimer] No active file");
 		return Decoration.none;
 	}
-
-	console.log("[TaskTimer] Processing file:", file.path);
 
 	const metadataDetector = new TaskTimerMetadataDetector(
 		timerConfig.settings,
@@ -1050,17 +949,12 @@ function createTaskTimerDecorations(state: EditorState): DecorationSet {
 	);
 
 	if (!metadataDetector.isTaskTimerEnabled(file)) {
-		console.log("[TaskTimer] Timer not enabled for file:", file.path);
 		return Decoration.none;
 	}
-
-	console.log("[TaskTimer] Timer enabled for file, processing...");
 
 	const timerManager = new TaskTimerManager(timerConfig.settings);
 	const decorations: Range<Decoration>[] = [];
 	const doc = state.doc;
-
-	console.log("[TaskTimer] Document has", doc.lines, "lines");
 
 	// First pass: find the minimum indentation level among all tasks
 	let minIndentLevel = Infinity;
@@ -1077,8 +971,6 @@ function createTaskTimerDecorations(state: EditorState): DecorationSet {
 		}
 	}
 
-	console.log("[TaskTimer] Minimum indent level found:", minIndentLevel);
-
 	// Process all lines in the document
 	for (let i = 1; i <= doc.lines; i++) {
 		const line = doc.line(i);
@@ -1086,8 +978,6 @@ function createTaskTimerDecorations(state: EditorState): DecorationSet {
 
 		// Check if this line contains a task
 		if (isTaskLine(lineText)) {
-			console.log("[TaskTimer] Found task line:", lineText.trim());
-
 			// Check if this is a first-level task
 			const currentIndent = lineText.match(/^(\s*)/)?.[1].length || 0;
 			const isFirstLevel = currentIndent === minIndentLevel;
@@ -1109,10 +999,6 @@ function createTaskTimerDecorations(state: EditorState): DecorationSet {
 					const completedMarkers = taskStatuses.completed.split("|");
 
 					if (completedMarkers.includes(statusChar)) {
-						console.log(
-							"[TaskTimer] Skipping completed task at line",
-							i
-						);
 						continue;
 					}
 
@@ -1121,20 +1007,12 @@ function createTaskTimerDecorations(state: EditorState): DecorationSet {
 					if (abandonedMarkers.includes(statusChar)) {
 						const blockId = extractBlockRef(lineText);
 						if (!blockId) {
-							console.log(
-								"[TaskTimer] Skipping abandoned task without block ID at line",
-								i
-							);
 							continue;
 						}
 						// If abandoned task has a block ID, let it continue to show timer
-						console.log(
-							"[TaskTimer] Abandoned task with block ID found, checking for timer state"
-						);
 					}
 				}
 
-				console.log("[TaskTimer] Found first-level task at line", i);
 				// Extract existing block reference if present
 				const existingBlockId = extractBlockRef(lineText);
 
@@ -1156,15 +1034,10 @@ function createTaskTimerDecorations(state: EditorState): DecorationSet {
 
 				// Add decoration at the start of the line (this will appear above the task)
 				decorations.push(timerDeco.range(line.from));
-				console.log(
-					"[TaskTimer] Added timer decoration for first-level task at line:",
-					i
-				);
 			}
 		}
 	}
 
-	console.log("[TaskTimer] Created", decorations.length, "timer decorations");
 	return Decoration.set(decorations, true);
 }
 
@@ -1247,42 +1120,17 @@ function handleTaskStatusChange(transaction: Transaction): void {
 				const taskId = `taskTimer_${file.path}#${blockId}`;
 				const existingTimer = timerManager.getTimerState(taskId);
 
-				console.log(
-					`[TaskTimer] Status change detected: "${statusChar}" for task ${taskId}`
-				);
-				console.log(`[TaskTimer] Existing timer:`, existingTimer);
-
 				if (inProgressMarkers.includes(statusChar)) {
 					// Task is now in progress
 					if (!existingTimer || existingTimer.status === "idle") {
-						console.log(
-							"[TaskTimer] Status -> In Progress: Starting new timer"
-						);
 						timerManager.startTimer(file.path, blockId);
 					} else if (existingTimer.status === "paused") {
-						console.log(
-							"[TaskTimer] Status -> In Progress: Resuming paused timer"
-						);
 						timerManager.resumeTimer(taskId);
-					} else if (existingTimer.status === "running") {
-						console.log(
-							"[TaskTimer] Status -> In Progress: Timer already running"
-						);
 					}
 				} else if (abandonedMarkers.includes(statusChar)) {
 					// Task is now abandoned - pause timer if running
 					if (existingTimer && existingTimer.status === "running") {
-						console.log(
-							"[TaskTimer] Status -> Abandoned: Pausing running timer"
-						);
 						timerManager.pauseTimer(taskId);
-					} else if (
-						existingTimer &&
-						existingTimer.status === "paused"
-					) {
-						console.log(
-							"[TaskTimer] Status -> Abandoned: Timer already paused"
-						);
 					}
 				} else if (completedMarkers.includes(statusChar)) {
 					// Task is completed - finalize timer and record duration
@@ -1291,21 +1139,12 @@ function handleTaskStatusChange(transaction: Transaction): void {
 						(existingTimer.status === "running" ||
 							existingTimer.status === "paused")
 					) {
-						console.log(
-							"[TaskTimer] Status -> Completed: Finalizing timer and recording duration"
-						);
 						// Complete the timer - this calculates final duration and removes from active list
 						const duration = timerManager.completeTimer(taskId);
-						console.log(
-							`[TaskTimer] Timer completed with duration: ${duration}`
-						);
 					}
 				} else if (notStartedMarkers.includes(statusChar)) {
 					// Task is reset to not started - reset timer
 					if (existingTimer) {
-						console.log(
-							"[TaskTimer] Status -> Not Started: Resetting timer"
-						);
 						timerManager.resetTimer(taskId);
 					}
 				}

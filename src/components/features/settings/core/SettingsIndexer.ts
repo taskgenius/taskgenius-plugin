@@ -41,11 +41,6 @@ export class SettingsIndexer {
 		}
 
 		const endTime = performance.now();
-		console.log(
-			`[SettingsIndexer] Index built in ${(endTime - startTime).toFixed(
-				2
-			)}ms with ${this.index.items.length} items`
-		);
 
 		this.isInitialized = true;
 	}

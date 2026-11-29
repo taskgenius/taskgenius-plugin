@@ -83,9 +83,6 @@ export class QuadrantColumnComponent extends Component {
 		// Additional fallback - force load after a longer delay if still not loaded
 		window.setTimeout(() => {
 			if (!this.isContentLoaded && this.tasks.length > 0) {
-				console.log(
-					`Fallback loading for ${this.quadrant.id} - forcing content load`
-				);
 				void this.loadContent();
 			}
 		}, 500);
@@ -97,9 +94,6 @@ export class QuadrantColumnComponent extends Component {
 				this.tasks.length > 0 &&
 				this.tasks.length <= this.pageSize
 			) {
-				console.log(
-					`Extra aggressive fallback for small task count in ${this.quadrant.id}`
-				);
 				void this.loadContent();
 			}
 		}, 1000);
@@ -206,9 +200,6 @@ export class QuadrantColumnComponent extends Component {
 	private checkInitialVisibility() {
 		// Force load content if the column is visible in viewport
 		if (!this.isContentLoaded && this.isElementVisible()) {
-			console.log(
-				`Force loading content for quadrant: ${this.quadrant.id}`
-			);
 			void this.loadContent();
 		}
 	}
@@ -241,18 +232,12 @@ export class QuadrantColumnComponent extends Component {
 
 		// For small task counts, be more aggressive and load immediately
 		if (this.tasks.length <= this.pageSize) {
-			console.log(
-				`Small task count detected (${this.tasks.length}), loading immediately for ${this.quadrant.id}`
-			);
 			void this.loadContent();
 			return;
 		}
 
 		// First, try immediate loading if element is visible
 		if (this.isElementVisible()) {
-			console.log(
-				`Immediately loading content for visible quadrant: ${this.quadrant.id}`
-			);
 			void this.loadContent();
 			return;
 		}
@@ -262,9 +247,6 @@ export class QuadrantColumnComponent extends Component {
 			(entries) => {
 				entries.forEach((entry) => {
 					if (entry.isIntersecting && !this.isContentLoaded) {
-						console.log(
-							`Intersection triggered for quadrant: ${this.quadrant.id}`
-						);
 						void this.loadContent();
 					}
 				});
@@ -296,9 +278,6 @@ export class QuadrantColumnComponent extends Component {
 						!this.isLoadingMore &&
 						this.isContentLoaded
 					) {
-						console.log(
-							"Triggering loadMoreTasks - intersection detected"
-						);
 						void this.loadMoreTasks();
 					}
 				});
@@ -410,15 +389,8 @@ export class QuadrantColumnComponent extends Component {
 
 
 	public setTasks(tasks: Task[]) {
-		console.log(
-			`setTasks called for ${this.quadrant.id} with ${tasks.length} tasks`
-		);
-
 		// Check if tasks have actually changed to avoid unnecessary re-renders
 		if (this.areTasksEqual(this.tasks, tasks)) {
-			console.log(
-				`Tasks unchanged for ${this.quadrant.id}, skipping setTasks`
-			);
 			return;
 		}
 
@@ -438,9 +410,6 @@ export class QuadrantColumnComponent extends Component {
 			} else {
 				// For small task counts, load immediately without lazy loading
 				if (tasks.length <= this.pageSize) {
-					console.log(
-						`Small task count (${tasks.length}), loading immediately for ${this.quadrant.id}`
-					);
 					// Force immediate loading for small task counts
 					window.setTimeout(() => {
 						void this.loadContent();
@@ -450,9 +419,6 @@ export class QuadrantColumnComponent extends Component {
 					// since the quadrant view is typically small enough to show all columns
 					window.setTimeout(() => {
 						if (!this.isContentLoaded) {
-							console.log(
-								`Force loading content for ${this.quadrant.id} after setTasks (aggressive)`
-							);
 							void this.loadContent();
 						}
 					}, 100);
@@ -541,10 +507,6 @@ export class QuadrantColumnComponent extends Component {
 	 * Force update tasks even if they appear to be the same
 	 */
 	public forceSetTasks(tasks: Task[]) {
-		console.log(
-			`forceSetTasks called for ${this.quadrant.id} with ${tasks.length} tasks`
-		);
-
 		this.tasks = tasks;
 		this.updateCount();
 
@@ -577,7 +539,6 @@ export class QuadrantColumnComponent extends Component {
 
 		// Check if the task actually changed
 		if (this.areTasksContentEqual(this.tasks[taskIndex], updatedTask)) {
-			console.log(`Task ${updatedTask.id} unchanged, skipping update`);
 			return;
 		}
 
@@ -603,10 +564,6 @@ export class QuadrantColumnComponent extends Component {
 				cardComponent.updateTask(updatedTask);
 			}
 		}
-
-		console.log(
-			`Updated task ${updatedTask.id} in quadrant ${this.quadrant.id}`
-		);
 	}
 
 	/**
@@ -632,8 +589,6 @@ export class QuadrantColumnComponent extends Component {
 			this.renderedTasks.push(task);
 			void this.renderSingleTask(task);
 		}
-
-		console.log(`Added task ${task.id} to quadrant ${this.quadrant.id}`);
 	}
 
 	/**
@@ -677,8 +632,6 @@ export class QuadrantColumnComponent extends Component {
 		if (this.tasks.length === 0 && this.isContentLoaded) {
 			this.showEmptyState();
 		}
-
-		console.log(`Removed task ${taskId} from quadrant ${this.quadrant.id}`);
 	}
 
 	/**
@@ -885,7 +838,6 @@ export class QuadrantColumnComponent extends Component {
 	}
 
 	public forceLoadContent() {
-		console.log(`forceLoadContent called for ${this.quadrant.id}`);
 		if (!this.isContentLoaded) {
 			void this.loadContent();
 		}
@@ -895,7 +847,6 @@ export class QuadrantColumnComponent extends Component {
 		// Force load all remaining tasks (useful for drag operations)
 		if (!this.hasMoreTasks) return;
 
-		console.log("Loading all remaining tasks asynchronously");
 		this.hasMoreTasks = false;
 		this.hideLoadMoreIndicator();
 
@@ -914,8 +865,6 @@ export class QuadrantColumnComponent extends Component {
 				await new Promise((resolve) => window.setTimeout(resolve, 10));
 			}
 		}
-
-		console.log("Finished loading all tasks");
 	}
 
 	public getQuadrantId(): string {

@@ -421,7 +421,6 @@ export abstract class TwoColumnViewBase<T extends string> extends Component {
 		const countText = `${this.filteredTasks.length} ${t("tasks")}`;
 		this.updateTaskListHeader(title, countText);
 
-		console.log("filteredTasks", this.filteredTasks, this.isTreeView);
 		this.allTasksMap = new Map(
 			this.allTasks.map((task) => [task.id, task]),
 		);

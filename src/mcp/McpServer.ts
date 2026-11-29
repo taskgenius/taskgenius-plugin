@@ -428,7 +428,6 @@ export class McpServer {
 				queryAPI,
 				writeAPI,
 			);
-			console.log("MCP Server: Using DataflowBridge");
 		} catch (error) {
 			console.error(
 				"MCP Server: Failed to initialize DataflowBridge",
@@ -1636,7 +1635,6 @@ export class McpServer {
 
 	async start(): Promise<void> {
 		if (this.isRunning) {
-			console.log("MCP Server is already running");
 			return;
 		}
 		// Node's http and url modules exist in the desktop app only
@@ -1806,14 +1804,6 @@ export class McpServer {
 					});
 
 					req.on("end", () => void (async () => {
-						// Debug: log received body for UTF-8 validation
-						if (body.includes("content")) {
-							console.log(
-								"[MCP Debug] Received body:",
-								body.substring(0, 300),
-							);
-						}
-
 						let request: JsonRpcRequest;
 						try {
 							request = JSON.parse(body) as JsonRpcRequest;
@@ -2029,10 +2019,6 @@ export class McpServer {
 						>;
 						this.actualPort = address?.port || this.config.port;
 
-						console.log(
-							`MCP Server started on ${this.config.host}:${this.actualPort}`,
-						);
-
 						// Clean up old sessions periodically
 						window.setInterval(() => {
 							const now = Date.now();
@@ -2074,7 +2060,6 @@ export class McpServer {
 		return new Promise((resolve) => {
 			this.httpServer!.close(() => {
 				this.isRunning = false;
-				console.log("MCP Server stopped");
 				resolve();
 			});
 		});

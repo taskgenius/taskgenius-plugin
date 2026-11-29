@@ -279,9 +279,6 @@ export class QuadrantComponent extends Component {
 				newSortOption.field !== this.sortOption.field ||
 				newSortOption.order !== this.sortOption.order
 			) {
-				console.log(
-					`Sort option changed from ${this.sortOption.field}-${this.sortOption.order} to ${newSortOption.field}-${newSortOption.order}`
-				);
 				this.sortOption = newSortOption;
 				// Force refresh all columns since sorting affects all quadrants
 				this.forceRefreshAll();
@@ -395,16 +392,12 @@ export class QuadrantComponent extends Component {
 
 		// You could implement custom ordering logic here
 		// For example, updating a custom order field in task metadata
-		console.log(
-			`Reordered task ${taskId} from position ${evt.oldIndex} to ${evt.newIndex} in quadrant ${quadrant.id}`
-		);
 	}
 
 	private async handleSortEnd(
 		event: Sortable.SortableEvent,
 		sourceQuadrant: QuadrantDefinition
 	) {
-		console.log("Quadrant sort end:", event.oldIndex, event.newIndex);
 		const taskId = event.item.dataset.taskId;
 		const dropTargetColumnContent = event.to;
 		const sourceColumnContent = event.from;
@@ -427,9 +420,6 @@ export class QuadrantComponent extends Component {
 			if (targetQuadrant && actualSourceQuadrant) {
 				// Handle cross-quadrant moves
 				if (targetQuadrantId !== sourceQuadrantId) {
-					console.log(
-						`Moving task ${taskId} from ${sourceQuadrantId} to ${targetQuadrantId}`
-					);
 					await this.updateTaskQuadrant(
 						taskId,
 						targetQuadrant,
@@ -437,9 +427,6 @@ export class QuadrantComponent extends Component {
 					);
 				} else if (event.oldIndex !== event.newIndex) {
 					// Handle reordering within the same quadrant
-					console.log(
-						`Reordering task ${taskId} within ${targetQuadrantId}`
-					);
 					this.handleTaskReorder(event, targetQuadrant);
 				}
 			}
@@ -721,10 +708,6 @@ export class QuadrantComponent extends Component {
 
 			// Check if tasks have actually changed for this column
 			if (this.hasTasksChanged(currentTasks, newTasks)) {
-				console.log(
-					`Tasks changed for quadrant ${quadrantId}, updating...`
-				);
-
 				// Sort tasks within each quadrant
 				const sortedTasks = this.sortTasks(newTasks);
 
@@ -744,10 +727,6 @@ export class QuadrantComponent extends Component {
 						column.forceLoadContent();
 					}, 50);
 				}
-			} else {
-				console.log(
-					`No changes for quadrant ${quadrantId}, skipping update`
-				);
 			}
 		});
 	}
@@ -867,7 +846,6 @@ export class QuadrantComponent extends Component {
 	 * Force refresh all columns (fallback for when selective refresh isn't sufficient)
 	 */
 	public forceRefreshAll() {
-		console.log("Force refreshing all columns");
 		if (!this.columns.length) return;
 
 		// Categorize tasks by quadrant
@@ -899,7 +877,6 @@ export class QuadrantComponent extends Component {
 	}
 
 	private forceLoadAllColumns() {
-		console.log("Force loading all columns");
 		this.columns.forEach((column) => {
 			if (!column.isEmpty()) {
 				column.forceLoadContent();
@@ -941,10 +918,6 @@ export class QuadrantComponent extends Component {
 		} else {
 			column.setVisibility(true);
 		}
-
-		console.log(
-			`Updated quadrant ${quadrantId} with ${sortedTasks.length} tasks`
-		);
 	}
 
 	/**
@@ -958,10 +931,6 @@ export class QuadrantComponent extends Component {
 
 	private sortTasks(tasks: Task[]): Task[] {
 		const sortedTasks = [...tasks];
-
-		console.log(
-			`Sorting ${tasks.length} tasks by ${this.sortOption.field} (${this.sortOption.order})`
-		);
 
 		sortedTasks.sort((a, b) => {
 			let aValue: number, bValue: number;
@@ -997,20 +966,6 @@ export class QuadrantComponent extends Component {
 				return aValue < bValue ? 1 : aValue > bValue ? -1 : 0;
 			}
 		});
-
-		// Log first few tasks for debugging
-		if (sortedTasks.length > 0) {
-			console.log(
-				`First 3 sorted tasks:`,
-				sortedTasks.slice(0, 3).map((t) => ({
-					id: t.id,
-					content: t.content.substring(0, 50),
-					priority: this.getTaskPriorityValue(t),
-					dueDate: t.metadata?.dueDate,
-					scheduledDate: t.metadata?.scheduledDate,
-				}))
-			);
-		}
 
 		return sortedTasks;
 	}

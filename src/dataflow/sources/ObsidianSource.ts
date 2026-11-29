@@ -58,8 +58,6 @@ export class ObsidianSource extends Component {
 	 * Initialize event subscriptions
 	 */
 	initialize(): void {
-		console.log("ObsidianSource: Initializing event subscriptions");
-
 		this.registerEvent(
 			on(this.app, Events.WRITE_OPERATION_START, ({ path }) => {
 				this.skipNextModify.add(path);
@@ -84,10 +82,6 @@ export class ObsidianSource extends Component {
 
 		this.registerEvent(this.metadataCache.on("changed", this.onMetadataChange.bind(this)))
 		this.registerEvent(this.metadataCache.on("resolve", this.onMetadataResolve.bind(this)))
-
-		console.log(
-			`ObsidianSource: Subscribed to ${this.eventRefs.length} event types`
-		);
 	}
 
 	/**
@@ -101,8 +95,6 @@ export class ObsidianSource extends Component {
 		if (!this.isRelevantFile(file)) {
 			return;
 		}
-
-		console.log(`ObsidianSource: File created - ${file.path}`);
 
 		// Emit immediate event for file creation
 		emit(this.app, Events.FILE_UPDATED, {
@@ -124,9 +116,6 @@ export class ObsidianSource extends Component {
 		// The WriteAPI will emit WRITE_OPERATION_COMPLETE event which is handled by Orchestrator
 		if (this.skipNextModify.has(file.path)) {
 			this.skipNextModify.delete(file.path);
-			console.log(
-				`ObsidianSource: Skipping modify event for ${file.path} (handled by WriteAPI)`
-			);
 			return;
 		}
 
@@ -153,8 +142,6 @@ export class ObsidianSource extends Component {
 			return;
 		}
 
-		console.log(`ObsidianSource: File deleted - ${file.path}`);
-
 		// Clear any pending debounced action for this file (drop reference)
 		if (this.pendingFileChanges.has(file.path)) {
 			this.pendingFileChanges.delete(file.path);
@@ -175,10 +162,6 @@ export class ObsidianSource extends Component {
 		if (!this.isRelevantFile(file)) {
 			return;
 		}
-
-		console.log(
-			`ObsidianSource: File renamed - ${oldPath} -> ${file.path}`
-		);
 
 		// Clear any pending debounced action for the old path (drop reference)
 		if (this.pendingFileChanges.has(oldPath)) {
@@ -210,9 +193,6 @@ export class ObsidianSource extends Component {
 		// Skip if this metadata change is from WriteAPI
 		// WriteAPI operations can trigger metadata changes, but we handle them via TASK_UPDATED
 		if (this.skipNextModify.has(file.path)) {
-			console.log(
-				`ObsidianSource: Skipping metadata change for ${file.path} (handled by WriteAPI)`
-			);
 			return;
 		}
 
@@ -271,10 +251,6 @@ export class ObsidianSource extends Component {
 		const files = Array.from(this.pendingBatch);
 		this.pendingBatch.clear();
 
-		console.log(
-			`ObsidianSource: Processing batch of ${files.length} files`
-		);
-
 		// Emit batch update event
 		emit(this.app, Events.TASK_CACHE_UPDATED, {
 			changedFiles: files,
@@ -294,10 +270,6 @@ export class ObsidianSource extends Component {
 		filePath: string,
 		reason: "modify" | "frontmatter" | "create" | "delete" | "rename"
 	): void {
-		console.log(
-			`ObsidianSource: Emitting file update - ${filePath} (${reason})`
-		);
-
 		emit(this.app, Events.FILE_UPDATED, {
 			path: filePath,
 			reason,
@@ -356,10 +328,6 @@ export class ObsidianSource extends Component {
 			return;
 		}
 
-		console.log(
-			`ObsidianSource: Manual batch trigger for ${filePaths.length} files`
-		);
-
 		emit(this.app, Events.TASK_CACHE_UPDATED, {
 			changedFiles: filePaths,
 			stats: {
@@ -375,8 +343,6 @@ export class ObsidianSource extends Component {
 	 * Force flush all pending debounced changes
 	 */
 	flush(): void {
-		console.log("ObsidianSource: Flushing all pending changes");
-
 		// Process all pending file changes (invoke immediately and drop references)
 		for (const filePath of Array.from(this.pendingFileChanges.keys())) {
 			this.pendingFileChanges.delete(filePath);
@@ -409,15 +375,11 @@ export class ObsidianSource extends Component {
 	 * Cleanup resources and unsubscribe from events
 	 */
 	destroy(): void {
-		console.log("ObsidianSource: Cleaning up event subscriptions");
-
 		// Drop references to all pending debounced actions
 		this.pendingFileChanges.clear();
 		this.pendingMetadataChanges.clear();
 		this.debouncedBatch = null;
 		this.pendingBatch.clear();
-
-		console.log("ObsidianSource: Cleanup complete");
 
 
 		this.unload();

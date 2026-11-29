@@ -228,9 +228,6 @@ export class CalendarAuthManager extends Component {
 		plugin.registerObsidianProtocolHandler(PROTOCOL_ACTION, (params) => {
 			void this.handleOAuthCallback(params);
 		});
-		console.log(
-			`[CalendarAuthManager] Registered legacy protocol handler: ${LEGACY_REDIRECT_URI}`,
-		);
 	}
 
 	/**
@@ -319,10 +316,6 @@ export class CalendarAuthManager extends Component {
 
 			// Open browser
 			window.open(authUrl);
-
-			console.log(
-				`[CalendarAuthManager] Started OAuth flow for ${provider} with redirect: ${redirectUri}`,
-			);
 		} catch (error) {
 			console.error(
 				`[CalendarAuthManager] Failed to start OAuth flow:`,
@@ -390,9 +383,6 @@ export class CalendarAuthManager extends Component {
 					this.callbackServer = server;
 					this.callbackPort = port;
 					const redirectUri = `http://${OAUTH_CALLBACK_HOST}:${port}${OAUTH_CALLBACK_PATH}`;
-					console.log(
-						`[CalendarAuthManager] Callback server started on ${redirectUri}`,
-					);
 					resolve(redirectUri);
 				});
 			};
@@ -410,9 +400,6 @@ export class CalendarAuthManager extends Component {
 				this.callbackServer!.close(() => {
 					this.callbackServer = null;
 					this.callbackPort = 0;
-					console.log(
-						"[CalendarAuthManager] Callback server stopped",
-					);
 					resolve();
 				});
 			});
@@ -501,11 +488,6 @@ export class CalendarAuthManager extends Component {
 	private async handleOAuthCallback(
 		params: Record<string, string>,
 	): Promise<void> {
-		console.log(
-			`[CalendarAuthManager] Received OAuth callback:`,
-			Object.keys(params),
-		);
-
 		// Check for error response
 		if (params.error) {
 			const errorDescription = params.error_description || params.error;
@@ -622,13 +604,6 @@ export class CalendarAuthManager extends Component {
 			body.set("client_secret", config.clientSecret);
 		}
 
-		console.log("[CalendarAuthManager] Token exchange request:", {
-			url: tokenUrl,
-			clientId: clientId.substring(0, 20) + "...",
-			redirectUri,
-			codeVerifierLength: codeVerifier.length,
-		});
-
 		let response;
 		try {
 			response = await requestUrl({
@@ -650,11 +625,6 @@ export class CalendarAuthManager extends Component {
 				error instanceof Error ? error.message : String(error);
 			throw new Error(`Token exchange network error: ${errMsg}`);
 		}
-
-		console.log(
-			"[CalendarAuthManager] Token exchange response status:",
-			response.status,
-		);
 
 		if (response.status !== 200) {
 			let errorData;

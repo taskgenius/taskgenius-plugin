@@ -223,20 +223,10 @@ export class FluentActionHandlers extends Component {
 		task: Task,
 		newStatusMark: string
 	): Promise<void> {
-		console.log(
-			`[FluentActionHandlers] Processing kanban status update for task ${task.id}`
-		);
-		console.log(
-			`[FluentActionHandlers] Status change: ${task.status} -> ${newStatusMark}`
-		);
-
 		const isCompleted = this.isCompletedMark(newStatusMark);
 		const completedDate = isCompleted ? Date.now() : undefined;
 
 		if (task.status !== newStatusMark || task.completed !== isCompleted) {
-			console.log(
-				"[FluentActionHandlers] Status change detected, calling handleTaskUpdate..."
-			);
 			await this.handleTaskUpdate(task, {
 				...task,
 				status: newStatusMark,
@@ -246,11 +236,6 @@ export class FluentActionHandlers extends Component {
 					completedDate: completedDate,
 				},
 			});
-			console.log("[FluentActionHandlers] handleTaskUpdate completed");
-		} else {
-			console.log(
-				"[FluentActionHandlers] No status change needed, skipping update"
-			);
 		}
 	}
 
@@ -1083,7 +1068,6 @@ export class FluentActionHandlers extends Component {
 		if (viewId === "new-task") {
 			new QuickCaptureModal(this.app, this.plugin).open();
 		} else {
-			console.log(`[FluentAction] handleNavigate to ${viewId}`);
 			this.onNavigateToView?.(viewId);
 		}
 	}
@@ -1099,7 +1083,6 @@ export class FluentActionHandlers extends Component {
 	 * Handle project selection
 	 */
 	handleProjectSelect(projectId: string, includeSubprojects = false): void {
-		console.log(`[FluentAction] Project selected: ${projectId}`);
 		this.onProjectSelected?.(projectId, includeSubprojects);
 	}
 

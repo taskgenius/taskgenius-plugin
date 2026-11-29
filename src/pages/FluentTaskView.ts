@@ -172,12 +172,10 @@ export class FluentTaskView extends ItemView {
 				!leafId.startsWith("view-config-") &&
 				leafId !== "global-filter"
 			) {
-				console.log("[Task Genius] Filter changed from live component");
 				this.liveFilterState = filterState;
 				this.currentFilterState = filterState;
 			} else if (!leafId) {
 				// No leafId means it's also a live filter change
-				console.log("[Task Genius] Filter changed (no leafId)");
 				this.liveFilterState = filterState;
 				this.currentFilterState = filterState;
 			}
@@ -296,18 +294,12 @@ export class FluentTaskView extends ItemView {
 	 * Main initialization method
 	 */
 	async onOpen() {
-		console.log("[Task Genius] onOpen started");
 		this.isInitializing = true;
 
 		try {
 			// ====================
 			// PHASE 1-4: UI Setup, Managers, Structure, Events
 			// ====================
-			if (this.DEBUG_MODE) {
-				console.log(
-					"[Task Genius] Initializing UI, managers, structure, and events..."
-				);
-			}
 
 			this.contentEl.empty();
 			this.contentEl.toggleClass(
@@ -344,29 +336,15 @@ export class FluentTaskView extends ItemView {
 			// Subscribe to workspace and global events
 			this.registerEvents();
 
-			if (this.DEBUG_MODE) {
-				console.log(
-					"[Task Genius] ✅ UI, managers, structure, and events initialized"
-				);
-			}
-
 			// ====================
 			// PHASE 5: Restore Workspace State
 			// ====================
-			if (this.DEBUG_MODE) {
-				console.log("[Task Genius] Restoring workspace state...");
-			}
 
 			const savedWorkspaceId =
 				this.workspaceStateManager.getSavedWorkspaceId();
 			if (savedWorkspaceId && savedWorkspaceId !== this.workspaceId) {
 				this.workspaceId = savedWorkspaceId;
 				this.viewState.currentWorkspace = savedWorkspaceId;
-				if (this.DEBUG_MODE) {
-					console.log(
-						`[Task Genius] Restored workspace ID: ${savedWorkspaceId}`
-					);
-				}
 			}
 
 			// Apply workspace settings and restore filter state
@@ -430,12 +408,8 @@ export class FluentTaskView extends ItemView {
 			// ====================
 			// PHASE 6: Load Data (KEY PHASE)
 			// ====================
-			console.log("[Task Genius] Loading tasks...");
 			await this.dataManager.loadTasks(false); // Will trigger onTasksLoaded callback
 			await this.dataManager.registerDataflowListeners();
-			console.log(
-				`[Task Genius] ✅ Loaded ${this.tasks.length} tasks, ${this.filteredTasks.length} after filters`
-			);
 
 			// ====================
 			// PHASE 7-8: Initial Render & Responsive Adjustments
@@ -444,9 +418,6 @@ export class FluentTaskView extends ItemView {
 			this.updateView();
 
 			// Check window size and auto-collapse sidebar if needed
-			if (this.DEBUG_MODE) {
-				console.log("[Task Genius] Checking sidebar collapse...");
-			}
 			this.layoutManager.checkAndCollapseSidebar();
 		} catch (error) {
 			console.error("[Task Genius] ❌ Initialization error:", error);
@@ -457,19 +428,10 @@ export class FluentTaskView extends ItemView {
 			// ====================
 			// PHASE 9: Finalization (CRITICAL - Always Executes)
 			// ====================
-			if (this.DEBUG_MODE) {
-				console.log(
-					`[Task Genius] Finalizing (isInitializing was ${this.isInitializing})`
-				);
-			}
 
 			this.isInitializing = false;
 
-			if (this.DEBUG_MODE) {
-				console.log("[Task Genius] Calling final updateView()...");
-			}
 			this.updateView();
-			console.log("[Task Genius] ✅ Initialization complete");
 		}
 	}
 
@@ -524,9 +486,6 @@ export class FluentTaskView extends ItemView {
 				}
 			},
 			onUpdateNeeded: (source) => {
-				console.log(
-					`[Task Genius] Update needed from source: ${source}`
-				);
 				// Re-apply filters and update view
 				this.filteredTasks = this.dataManager.applyFilters(this.tasks);
 				this.updateView();
@@ -584,20 +543,15 @@ export class FluentTaskView extends ItemView {
 				this.updateView();
 			},
 			onNavigateToView: (viewId) => {
-				console.log(`[Task Genius] onNavigateToView called with viewId: ${viewId}, previous: ${this.currentViewId}`);
 				this.recordViewModeForView(
 					this.currentViewId,
 					this.viewState.viewMode
 				);
 				this.currentViewId = viewId;
-				console.log(`[Task Genius] currentViewId updated to: ${this.currentViewId}`);
 
 				// When navigating to projects view directly, clear project selection
 				// This enables the full project overview mode
 				if (viewId === "projects") {
-					console.log(
-						"[Task Genius] Navigating to projects overview - clearing project selection"
-					);
 					this.viewState.selectedProject = undefined;
 
 					// Clear project filter from filter state
@@ -659,7 +613,6 @@ export class FluentTaskView extends ItemView {
 				this.updateView();
 			},
 			onProjectSelected: (projectId, includeSubprojects) => {
-				console.log(`[Task Genius] Project selected: ${projectId}`);
 				this.viewState.selectedProject = projectId;
 
 				// Switch to projects view
@@ -788,16 +741,12 @@ export class FluentTaskView extends ItemView {
 
 		// Trigger initial workspace leaf width update
 		this.updateWorkspaceLeafWidth();
-
-		console.log("[Task Genius] Managers initialized");
 	}
 
 	/**
 	 * Build UI structure - MUST match original DOM structure for CSS
 	 */
 	private async buildUIStructure() {
-		console.log("[Task Genius] Building UI structure");
-
 		// Create layout structure (exact same as original)
 		const layoutContainer = this.rootContainerEl.createDiv({
 			cls: "tg-fluent-layout",
@@ -885,9 +834,6 @@ export class FluentTaskView extends ItemView {
 			}
 		} else {
 			sidebarEl.hide();
-			console.log(
-				"[Task Genius] Using workspace side leaves: skip in-view sidebar"
-			);
 		}
 
 		// Initialize with empty modes first, will be updated in updateView
@@ -909,7 +855,6 @@ export class FluentTaskView extends ItemView {
 		this.addChild(this.topNavigation);
 
 		// Initialize view components
-		console.log("[Task Genius] Initializing view components");
 		this.componentManager = new FluentComponentManager(
 			this.app,
 			this.plugin,
@@ -932,18 +877,8 @@ export class FluentTaskView extends ItemView {
 					this.actionHandlers.handleTaskContextMenu(event, task);
 				},
 				onKanbanTaskStatusUpdate: (taskId, newStatusMark) => {
-					console.log(
-						`[FluentTaskView] Kanban status update callback received: taskId=${taskId}, mark=${newStatusMark}`
-					);
-					console.log(
-						`[FluentTaskView] Current task list size: ${this.tasks.length}`
-					);
-
 					const task = this.tasks.find((t) => t.id === taskId);
 					if (task) {
-						console.log(
-							"[FluentTaskView] Task found, delegating to action handler"
-						);
 						void this.actionHandlers.handleKanbanTaskStatusUpdate(
 							task,
 							newStatusMark
@@ -969,10 +904,8 @@ export class FluentTaskView extends ItemView {
 
 		// Set TopNavigation reference in ComponentManager
 		this.componentManager.setTopNavigation(this.topNavigation);
-		console.log("[Task Genius] TopNavigation reference passed to ComponentManager");
 
 		// Sidebar toggle in header and responsive collapse
-		console.log("[Task Genius] Creating sidebar toggle");
 		this.layoutManager.createSidebarToggle();
 
 		// Create task count mark
@@ -995,10 +928,7 @@ export class FluentTaskView extends ItemView {
 		});
 
 		// Create action buttons in Obsidian view header
-		console.log("[Task Genius] Creating action buttons");
 		this.layoutManager.createActionButtons();
-
-		console.log("[Task Genius] UI structure built");
 	}
 
 	/**
@@ -1178,13 +1108,8 @@ export class FluentTaskView extends ItemView {
 	 */
 	private updateView() {
 		if (this.isInitializing) {
-			console.log("[Task Genius] Skip update during initialization");
 			return;
 		}
-
-		console.log(
-			`[Task Genius] Proceeding with view update for ${this.currentViewId}`
-		);
 
 		// Update top navigation available modes based on current view
 		const availableModes =
@@ -1286,8 +1211,6 @@ export class FluentTaskView extends ItemView {
 	 * Reset all active filters
 	 */
 	private resetCurrentFilter(): void {
-		console.log("[Task Genius] Resetting filter");
-
 		// Clear filter states
 		this.liveFilterState = null;
 		this.currentFilterState = null;
@@ -1363,8 +1286,6 @@ export class FluentTaskView extends ItemView {
 	 * Clean up on close
 	 */
 	async onClose() {
-		console.log("[Task Genius] onClose started");
-
 		// Save workspace layout before closing
 		this.workspaceStateManager.saveWorkspaceLayout();
 
@@ -1375,7 +1296,5 @@ export class FluentTaskView extends ItemView {
 
 		// Clear selection
 		this.actionHandlers.clearSelection();
-
-		console.log("[Task Genius] onClose completed");
 	}
 }

@@ -155,7 +155,6 @@ export class TaskDetailsComponent extends Component {
 	}
 
 	public showTaskDetails(task: Task) {
-		console.log("showTaskDetails", task);
 		if (!task) {
 			this.currentTask = null;
 			this.showEmptyState();
@@ -346,7 +345,6 @@ export class TaskDetailsComponent extends Component {
 			t("Task Title")
 		);
 		const contentInput = new TextComponent(contentField);
-		console.log("contentInput", contentInput, task.content);
 		contentInput.setValue(clearAllMarks(task.content));
 		contentInput.inputEl.addClass("details-edit-content");
 
@@ -822,7 +820,6 @@ export class TaskDetailsComponent extends Component {
 			{
 				initialValue: task.metadata.onCompletion || "",
 				onChange: (value) => {
-					console.log(value, "onCompletion value changed");
 					// Use smarter save logic: allow basic configurations to save immediately
 					// and allow partial configurations for complex types
 					const config = onCompletionConfigurator.getConfig();

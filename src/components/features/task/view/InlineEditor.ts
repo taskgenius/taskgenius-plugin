@@ -1113,12 +1113,6 @@ export class InlineEditor extends Component {
 
 		this.isSaving = true;
 		try {
-			console.log(
-				"[InlineEditor] Calling onTaskUpdate:",
-				this.originalTask.content,
-				"->",
-				this.task.content
-			);
 			await this.options.onTaskUpdate(this.originalTask, this.task);
 			this.originalTask = {
 				...this.task,
@@ -1196,7 +1190,6 @@ export class InlineEditor extends Component {
 	private async finishContentEdit(targetEl: HTMLElement): Promise<void> {
 		// Prevent multiple concurrent saves
 		if (this.isSaving) {
-			console.log("Save already in progress, waiting...");
 			// Wait for current save to complete
 			while (this.isSaving) {
 				await new Promise((resolve) => window.setTimeout(resolve, 50));
@@ -1212,8 +1205,6 @@ export class InlineEditor extends Component {
 
 		// Save the task and wait for completion
 		const saveSuccess = await this.saveTask();
-
-		console.log("save success", saveSuccess);
 
 		if (!saveSuccess) {
 			console.error("Failed to save task, not finishing edit");
@@ -1267,7 +1258,6 @@ export class InlineEditor extends Component {
 	): Promise<void> {
 		// Prevent multiple concurrent saves
 		if (this.isSaving) {
-			console.log("Save already in progress, waiting...");
 			while (this.isSaving) {
 				await new Promise((resolve) => window.setTimeout(resolve, 50));
 			}

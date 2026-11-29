@@ -224,14 +224,6 @@ export class SuggestManager {
 	}
 
 	/**
-	 * Debug: Log current suggest order
-	 */
-	debugLogSuggestOrder(): void {
-		console.log("Current suggest order:", (this.app.workspace as WorkspaceWithEditorSuggest).editorSuggest.suggests);
-		console.log("Managed suggests:", Array.from(this.activeSuggests.keys()));
-	}
-
-	/**
 	 * Cleanup method for proper disposal
 	 */
 	cleanup(): void {

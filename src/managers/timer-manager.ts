@@ -114,12 +114,6 @@ export class TaskTimerManager {
 	 */
 	startTimer(filePath: string, existingBlockId?: string): string {
 		try {
-			console.log(
-				`[TaskTimerManager] Starting timer for file: ${filePath}, blockId: ${
-					existingBlockId || "new"
-				}`
-			);
-
 			const blockId = existingBlockId || this.generateBlockId();
 			const taskId = this.getStorageKey(filePath, blockId);
 			const now = Date.now();
@@ -135,9 +129,6 @@ export class TaskTimerManager {
 			const existingTimer = this.getTimerState(taskId);
 
 			if (existingTimer) {
-				console.log(
-					`[TaskTimerManager] Found existing timer with status: ${existingTimer.status}`
-				);
 				// Resume existing timer
 				if (existingTimer.status === "paused") {
 					this.resumeTimer(taskId);
@@ -163,9 +154,6 @@ export class TaskTimerManager {
 			try {
 				this.saveToStorage(taskId, JSON.stringify(timerState));
 				this.addToActiveList(taskId);
-				console.log(
-					`[TaskTimerManager] Successfully created new timer: ${taskId}`
-				);
 			} catch (storageError) {
 				console.error(
 					"[TaskTimerManager] Failed to save timer to localStorage:",
@@ -263,8 +251,6 @@ export class TaskTimerManager {
 	 */
 	completeTimer(taskId: string): string {
 		try {
-			console.log(`[TaskTimerManager] Completing timer: ${taskId}`);
-
 			const timerState = this.getTimerState(taskId);
 			if (!timerState) {
 				console.warn(
@@ -287,9 +273,6 @@ export class TaskTimerManager {
 
 			// Calculate total duration from all segments
 			const totalDuration = this.calculateTotalDuration(timerState);
-			console.log(
-				`[TaskTimerManager] Total duration from ${timerState.segments.length} segments: ${totalDuration}ms`
-			);
 
 			// Validate duration
 			if (totalDuration < 0) {
@@ -313,9 +296,6 @@ export class TaskTimerManager {
 			// Remove from storage
 			try {
 				this.removeTimer(taskId);
-				console.log(
-					`[TaskTimerManager] Successfully removed completed timer from storage`
-				);
 			} catch (removalError) {
 				console.error(
 					"[TaskTimerManager] Failed to remove timer from storage:",
@@ -326,9 +306,6 @@ export class TaskTimerManager {
 
 			// Format and return duration
 			const formattedDuration = this.formatDuration(totalDuration);
-			console.log(
-				`[TaskTimerManager] Timer completed successfully, duration: ${formattedDuration}`
-			);
 			return formattedDuration;
 		} catch (error) {
 			console.error(
@@ -356,9 +333,6 @@ export class TaskTimerManager {
 
 			// Check if this is a legacy format that needs migration
 			if (this.isLegacyFormat(parsed)) {
-				console.log(
-					`[TaskTimerManager] Migrating legacy timer state for ${taskId}`
-				);
 				const migrated = this.migrateLegacyState(
 					parsed as LegacyTimerState
 				);

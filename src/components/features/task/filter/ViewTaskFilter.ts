@@ -64,7 +64,6 @@ export class TaskFilterComponent extends Component {
 				)
 			: this.app.loadLocalStorage("task-genius-view-filter");
 
-		console.log("savedState", savedState, this.leafId);
 		if (
 			savedState &&
 			typeof savedState.rootCondition === "string" &&
@@ -1141,10 +1140,6 @@ export class TaskFilterComponent extends Component {
 			this.plugin,
 			"save",
 			this.getFilterState(),
-			(config) => {
-				// Optional: Handle successful save
-				console.log("Filter configuration saved:", config.name);
-			},
 		);
 		modal.open();
 	}
@@ -1161,7 +1156,6 @@ export class TaskFilterComponent extends Component {
 			(config) => {
 				// Load the configuration
 				this.loadFilterState(config.filterState);
-				console.log("Filter configuration loaded:", config.name);
 			},
 		);
 		modal.open();

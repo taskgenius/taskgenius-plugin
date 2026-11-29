@@ -112,8 +112,6 @@ export function renderQuickCaptureSettingsTab(
 							const dailyNotesSettings =
 								dailyNotesPlugin.instance?.options || {};
 
-							console.log(dailyNotesSettings);
-
 							settingTab.plugin.settings.quickCapture.dailyNoteSettings =
 								{
 									format:

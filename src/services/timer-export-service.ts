@@ -182,9 +182,6 @@ export class TaskTimerExporter {
 				JSON.stringify(activeList)
 			);
 
-			console.log(
-				`Restored ${backup.activeTimers.length} timers from backup`
-			);
 			return true;
 		} catch (error) {
 			console.error("Error restoring from backup:", error);
@@ -383,9 +380,6 @@ export class TaskTimerExporter {
 			JSON.stringify(activeList)
 		);
 
-		console.log(
-			`Successfully imported ${importedCount} timer records (${activeCount} active)`
-		);
 		return importedCount > 0;
 	}
 

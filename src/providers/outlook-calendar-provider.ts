@@ -685,10 +685,6 @@ export class OutlookCalendarProvider extends CalendarProviderBase<OutlookCalenda
 
 			// Handle 401 - try token refresh once
 			if (response.status === 401) {
-				console.log(
-					"[OutlookCalendarProvider] Received 401, attempting token refresh...",
-				);
-
 				if (await this.connect()) {
 					// Retry with new token
 					headers.Authorization = `Bearer ${this.config.auth.accessToken}`;
@@ -879,10 +875,6 @@ export class OutlookCalendarProvider extends CalendarProviderBase<OutlookCalenda
 				true,
 			);
 
-			console.log(
-				`[OutlookCalendarProvider] Created event: ${createdEvent.providerEventId}`,
-			);
-
 			return { success: true, event: createdEvent };
 		} catch (error) {
 			const errorMessage =
@@ -976,10 +968,6 @@ export class OutlookCalendarProvider extends CalendarProviderBase<OutlookCalenda
 				true,
 			);
 
-			console.log(
-				`[OutlookCalendarProvider] Updated event: ${updatedEvent.providerEventId}`,
-			);
-
 			return { success: true, event: updatedEvent };
 		} catch (error) {
 			const errorMessage =
@@ -1030,9 +1018,6 @@ export class OutlookCalendarProvider extends CalendarProviderBase<OutlookCalenda
 
 			// 204 No Content is success for DELETE
 			if (response.status === 204 || response.status === 200) {
-				console.log(
-					`[OutlookCalendarProvider] Deleted event: ${eventId}`,
-				);
 				return { success: true };
 			}
 

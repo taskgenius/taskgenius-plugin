@@ -341,13 +341,7 @@ export function renderMcpIntegrationSettingsTab(
 				button.setButtonText(t("Testing..."));
 
 				try {
-					console.log("[MCP Test] Starting connection test...");
-					console.log("[MCP Test] Server URL:", serverUrl);
-					console.log("[MCP Test] Auth Token:", authToken);
-					console.log("[MCP Test] App ID:", appId);
-
 					// Test 1: Basic connectivity
-					console.log("[MCP Test] Test 1: Basic connectivity...");
 					const healthRes = await requestUrl({
 						url: `http://${
 							plugin.settings.mcpIntegration?.host || "127.0.0.1"
@@ -363,12 +357,8 @@ export function renderMcpIntegrationSettingsTab(
 					if (!healthRes || healthRes.status !== 200) {
 						throw new Error(`Health check failed`);
 					}
-					console.log("[MCP Test] Health check passed");
 
 					// Test 2: MCP initialize with Method B (combined bearer)
-					console.log(
-						"[MCP Test] Test 2: MCP initialize with Method B..."
-					);
 					const initRes = await requestUrl({
 						url: serverUrl,
 						method: "POST",
@@ -396,8 +386,6 @@ export function renderMcpIntegrationSettingsTab(
 
 					// Obsidian's requestUrl returns json directly
 					const initJson = initRes.json;
-					console.log("[MCP Test] Initialize response:", initJson);
-					console.log("[MCP Test] Headers:", initRes.headers);
 
 					if (initJson.error) {
 						throw new Error(`MCP error: ${initJson.error.message}`);
@@ -415,10 +403,7 @@ export function renderMcpIntegrationSettingsTab(
 						throw new Error("No session ID returned");
 					}
 
-					console.log("[MCP Test] Got session ID:", sessionId);
-
 					// Test 3: Tools list
-					console.log("[MCP Test] Test 3: Listing tools...");
 					const toolsRes = await requestUrl({
 						url: serverUrl,
 						method: "POST",
@@ -438,7 +423,6 @@ export function renderMcpIntegrationSettingsTab(
 
 					// Obsidian's requestUrl returns json directly
 					const toolsJson = toolsRes.json;
-					console.log("[MCP Test] Tools response:", toolsJson);
 
 					if (toolsJson.error) {
 						throw new Error(
@@ -449,7 +433,6 @@ export function renderMcpIntegrationSettingsTab(
 					new Notice(
 						t("Connection test successful! MCP server is working.")
 					);
-					console.log("[MCP Test] All tests passed!");
 				} catch (error) {
 					console.error("[MCP Test] Test failed:", error);
 					new Notice(
@@ -1093,8 +1076,6 @@ export function renderMcpIntegrationSettingsTab(
 					method: "tools/list",
 				}),
 			});
-
-			console.log("MCP tools", listRes);
 
 			const tools = listRes?.json.result?.tools || [];
 

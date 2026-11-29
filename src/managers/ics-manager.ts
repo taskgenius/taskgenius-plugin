@@ -115,8 +115,6 @@ export class IcsManager extends Component {
 			this.startBackgroundRefresh();
 		}
 
-		console.log("ICS Manager initialized");
-
 		// Notify listeners (e.g., IcsSource) that ICS is ready/config updated
 		// try {
 		// 	this.plugin.app?.workspace?.trigger?.(
@@ -198,30 +196,20 @@ export class IcsManager extends Component {
 	getAllEvents(): IcsEvent[] {
 		const allEvents: IcsEvent[] = [];
 
-		console.log("getAllEvents: cache size", this.cache.size);
-		console.log("getAllEvents: config sources", this.config.sources);
-
 		for (const [sourceId, cacheEntry] of this.cache) {
 			const source = this.config.sources.find((s) => s.id === sourceId);
-			console.log("source", source, "sourceId", sourceId);
-			console.log("cacheEntry events count", cacheEntry.events.length);
 
 			// Process all enabled sources (URL-based and OAuth-based)
 			if (source?.enabled) {
-				console.log("Source is enabled, applying filters");
 				// Apply filters if configured
 				const filteredEvents = this.applyFilters(
 					cacheEntry.events,
 					source,
 				);
-				console.log("filteredEvents count", filteredEvents.length);
 				allEvents.push(...filteredEvents);
-			} else {
-				console.log("Source not enabled or not found", source?.enabled);
 			}
 		}
 
-		console.log("getAllEvents: total events", allEvents.length);
 		return allEvents;
 	}
 
@@ -231,25 +219,8 @@ export class IcsManager extends Component {
 	getAllEventsWithHolidayDetection(): IcsEventWithHoliday[] {
 		const allEvents: IcsEventWithHoliday[] = [];
 
-		console.log(
-			"getAllEventsWithHolidayDetection: cache size",
-			this.cache.size,
-		);
-		console.log(
-			"getAllEventsWithHolidayDetection: config sources",
-			this.config.sources,
-		);
-
 		for (const [sourceId, cacheEntry] of this.cache) {
 			const source = this.config.sources.find((s) => s.id === sourceId);
-
-			console.log(
-				"Processing source:",
-				sourceId,
-				"enabled:",
-				source?.enabled,
-			);
-			console.log("Cache entry events count:", cacheEntry.events.length);
 
 			// Process all enabled sources (URL-based and OAuth-based)
 			if (source?.enabled) {
@@ -258,8 +229,6 @@ export class IcsManager extends Component {
 					cacheEntry.events,
 					source,
 				);
-
-				console.log("Filtered events count:", filteredEvents.length);
 
 				// Apply holiday detection if configured (only available on URL/legacy sources)
 				let processedEvents: IcsEventWithHoliday[];
@@ -282,15 +251,10 @@ export class IcsManager extends Component {
 					}));
 				}
 
-				console.log("Processed events count:", processedEvents.length);
 				allEvents.push(...processedEvents);
 			}
 		}
 
-		console.log(
-			"getAllEventsWithHolidayDetection: total events",
-			allEvents.length,
-		);
 		return allEvents;
 	}
 
@@ -308,21 +272,17 @@ export class IcsManager extends Component {
 
 		// If there's already a sync in progress, wait for it
 		if (this.syncPromise) {
-			console.log("ICS: Waiting for existing sync to complete");
 			await this.syncPromise;
 			return this.getAllEvents();
 		}
 
 		// Only sync if enough time has passed since last sync
 		if (now - this.lastSyncTime > this.SYNC_DEBOUNCE_MS) {
-			console.log("ICS: Starting sync (debounced)");
 			this.syncPromise = this.syncAllSources().finally(() => {
 				this.syncPromise = null;
 			});
 			await this.syncPromise;
 			this.lastSyncTime = now;
-		} else {
-			console.log("ICS: Skipping sync (debounced)");
 		}
 
 		// Return all events after sync
@@ -837,8 +797,6 @@ export class IcsManager extends Component {
 		try {
 			const result = await this.fetchIcsData(source);
 
-			console.log("syncSource: result", result);
-
 			if (result.success && result.data) {
 				// Update cache
 				const cacheEntry: IcsCacheEntry = {
@@ -972,17 +930,9 @@ export class IcsManager extends Component {
 			const end = new Date(now);
 			end.setDate(now.getDate() + 90);
 
-			console.log(
-				`[IcsManager] Syncing OAuth source ${source.id} (${source.type})...`,
-			);
-
 			const events = await provider.getEvents({
 				range: { start, end },
 			});
-
-			console.log(
-				`[IcsManager] Fetched ${events.length} events from OAuth source ${source.id}`,
-			);
 
 			// Update cache
 			const timestamp = Date.now();
@@ -1249,27 +1199,15 @@ export class IcsManager extends Component {
 		source: AnyCalendarSource,
 	): IcsEvent[] {
 		let filteredEvents = [...events];
-		console.log("applyFilters: initial events count", events.length);
-		console.log("applyFilters: source config", {
-			showAllDayEvents: source.showAllDayEvents,
-			showTimedEvents: source.showTimedEvents,
-			filters: "filters" in source ? source.filters : undefined,
-		});
 
 		// Apply event type filters
 		if (!source.showAllDayEvents) {
 			const beforeFilter = filteredEvents.length;
 			filteredEvents = filteredEvents.filter((event) => !event.allDay);
-			console.log(
-				`Filtered out all-day events: ${beforeFilter} -> ${filteredEvents.length}`,
-			);
 		}
 		if (!source.showTimedEvents) {
 			const beforeFilter = filteredEvents.length;
 			filteredEvents = filteredEvents.filter((event) => event.allDay);
-			console.log(
-				`Filtered out timed events: ${beforeFilter} -> ${filteredEvents.length}`,
-			);
 		}
 
 		// Apply custom filters (only for URL-based sources that have filters)
@@ -1371,12 +1309,8 @@ export class IcsManager extends Component {
 			filteredEvents = filteredEvents
 				.sort((a, b) => b.dtstart.getTime() - a.dtstart.getTime()) // 倒序：最新的事件在前
 				.slice(0, this.config.maxEventsPerSource);
-			console.log(
-				`Limited events: ${beforeLimit} -> ${filteredEvents.length} (max: ${this.config.maxEventsPerSource}) - keeping newest events`,
-			);
 		}
 
-		console.log("applyFilters: final events count", filteredEvents.length);
 		return filteredEvents;
 	}
 

@@ -479,10 +479,6 @@ export class TopNavigation extends Component {
 			buttonEl: buttonContainer,
 			config: config,
 		});
-
-		console.log(
-			`[FluentTopNavigation] Registered custom button: ${config.id}`,
-		);
 	}
 
 	/**
@@ -499,8 +495,6 @@ export class TopNavigation extends Component {
 
 		// Remove from map
 		this.customButtons.delete(id);
-
-		console.log(`[FluentTopNavigation] Unregistered custom button: ${id}`);
 	}
 
 	/**
@@ -518,8 +512,6 @@ export class TopNavigation extends Component {
 
 		// Clear map
 		this.customButtons.clear();
-
-		console.log("[FluentTopNavigation] Cleared all custom buttons");
 	}
 
 	/**

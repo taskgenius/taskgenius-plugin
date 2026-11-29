@@ -300,15 +300,6 @@ export class ViewComponentManager extends Component {
 		const viewConfig = getViewSettingOrDefault(this.plugin, viewId);
 		const specificViewType = viewConfig.specificConfig?.viewType;
 
-		console.log(
-			"isSpecialView",
-			viewId,
-			specificViewType,
-			["calendar", "kanban", "gantt", "forecast", "table"].includes(
-				viewId,
-			),
-		);
-
 		return !!(
 			specificViewType ||
 			["calendar", "kanban", "gantt", "forecast", "table"].includes(

@@ -264,7 +264,6 @@ export class DatePickerComponent extends Component {
 	}
 
 	private navigateMonth(direction: number): void {
-		console.log(`Navigating month: ${direction}`);
 		this.currentViewDate.add(direction, "month");
 		this.render();
 	}

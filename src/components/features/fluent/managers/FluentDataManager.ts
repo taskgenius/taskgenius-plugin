@@ -88,37 +88,18 @@ export class FluentDataManager extends Component {
 	 */
 	async loadTasks(showLoading = true): Promise<void> {
 		try {
-			console.log(
-				"[FluentData] loadTasks started, showLoading:",
-				showLoading,
-			);
-
 			// Notify loading state
 			if (showLoading && !this.isInitializing()) {
-				console.log("[FluentData] Notifying loading state");
 				this.onLoadingStateChanged?.(true);
 			}
 
 			let loadedTasks: Task[] = [];
 
 			if (this.plugin.dataflowOrchestrator) {
-				console.log(
-					"[FluentData] Using dataflow orchestrator to load tasks",
-				);
 				const queryAPI = this.plugin.dataflowOrchestrator.getQueryAPI();
-				console.log("[FluentData] Getting all tasks from queryAPI...");
 				loadedTasks = await queryAPI.getAllTasks();
-				console.log(
-					`[FluentData] Loaded ${loadedTasks.length} tasks from dataflow`,
-				);
 			} else {
-				console.log(
-					"[FluentData] Dataflow not available, using preloaded tasks",
-				);
 				loadedTasks = this.plugin.preloadedTasks || [];
-				console.log(
-					`[FluentData] Loaded ${loadedTasks.length} preloaded tasks`,
-				);
 			}
 
 			// Return loaded tasks via callback
@@ -131,7 +112,6 @@ export class FluentDataManager extends Component {
 			this.onTasksLoaded?.([], errorMessage);
 		} finally {
 			// Always notify loading complete
-			console.log("[FluentData] loadTasks complete");
 			this.onLoadingStateChanged?.(false);
 		}
 	}
@@ -144,8 +124,6 @@ export class FluentDataManager extends Component {
 	applyFilters(tasks: Task[]): Task[] {
 		const viewId = this.getCurrentViewId();
 		const filterState = this.getCurrentFilterState();
-
-		console.log(`[FluentData] applyFilters called for viewId: ${viewId}, total tasks: ${tasks.length}`);
 
 		// Build filter options
 		const filterOptions: {
@@ -160,7 +138,6 @@ export class FluentDataManager extends Component {
 		// Always enable v2Filters for Working-on so the special filter runs
 		if (viewId === "working-on") {
 			filterOptions.v2Filters = filterOptions.v2Filters || {};
-			console.log("[FluentData] Working-on view detected, will apply special filter");
 		}
 
 		// Apply advanced filters from the filter popover/modal
@@ -169,7 +146,6 @@ export class FluentDataManager extends Component {
 			filterState.currentFilterState.filterGroups &&
 			filterState.currentFilterState.filterGroups.length > 0
 		) {
-			console.log("[FluentData] Applying advanced filters");
 			filterOptions.advancedFilter = filterState.currentFilterState;
 		}
 
@@ -199,9 +175,7 @@ export class FluentDataManager extends Component {
 
 		// Always apply working-on filter when in that view, regardless of v2Filters
 		if (viewId === "working-on") {
-			console.log(`[FluentData] Before applyWorkingOnFilter: ${filteredTasks.length} tasks`);
 			filteredTasks = this.applyWorkingOnFilter(filteredTasks);
-			console.log(`[FluentData] After applyWorkingOnFilter: ${filteredTasks.length} tasks`);
 		}
 
 		// Apply additional fluent-specific filters if needed (but skip working-on duplicate filter)
@@ -211,10 +185,6 @@ export class FluentDataManager extends Component {
 				filterOptions.v2Filters,
 			);
 		}
-
-		console.log(
-			`[FluentData] Final filtered result: ${filteredTasks.length} tasks from ${tasks.length} total for viewId: ${viewId}`,
-		);
 
 		// Apply sorting (global default first, then view-specific)
 		filteredTasks = this.applySorting(filteredTasks, viewId);
@@ -335,8 +305,6 @@ export class FluentDataManager extends Component {
 	 * @returns Filtered tasks for Working-on view
 	 */
 	private applyWorkingOnFilter(tasks: Task[]): Task[] {
-		console.log(`[FluentData] applyWorkingOnFilter called with ${tasks.length} tasks`);
-		
 		// Get in-progress status marks from settings
 		const inProgressMarks = (
 			this.plugin.settings.taskStatuses.inProgress || ">|/"
@@ -344,8 +312,6 @@ export class FluentDataManager extends Component {
 			.split("|")
 			.map((m) => m.trim())
 			.filter(Boolean);
-
-		console.log(`[FluentData] In-progress marks: ${inProgressMarks.join(", ")}`);
 
 		// Get timer manager instance if timer feature is enabled
 		let timerManager: TaskTimerManager | null = null;
@@ -356,7 +322,6 @@ export class FluentDataManager extends Component {
 
 			// Get all active timers and build a set of block IDs
 			const activeTimers = timerManager.getAllActiveTimers();
-			console.log(`[FluentData] Active timers count: ${activeTimers.length}`);
 			for (const timer of activeTimers) {
 				if (timer.status === "running" || timer.status === "paused") {
 					activeTimerBlockIds.add(timer.blockId);
@@ -373,7 +338,6 @@ export class FluentDataManager extends Component {
 			),
 		);
 		
-		console.log(`[FluentData] applyWorkingOnFilter result: ${result.length} tasks after filter`);
 		return result;
 	}
 
@@ -401,9 +365,6 @@ export class FluentDataManager extends Component {
 
 		// Apply sorting if criteria exist
 		if (mergedCriteria.length > 0) {
-			console.log(
-				`[FluentData] Applying ${mergedCriteria.length} sort criteria to ${result.length} tasks`,
-			);
 			result = sortTasks(result, mergedCriteria, this.plugin.settings);
 		}
 
@@ -417,13 +378,8 @@ export class FluentDataManager extends Component {
 	async registerDataflowListeners(): Promise<void> {
 		// Add debounced view update to prevent rapid successive refreshes
 		const debouncedViewUpdate = debounce(async () => {
-			console.log("[FluentData] debouncedViewUpdate triggered");
-
 			// Skip update during batch operation to prevent list flashing
 			if (this.isBatchOperating) {
-				console.log(
-					"[FluentData] Skipping update during batch operation",
-				);
 				return;
 			}
 
@@ -456,9 +412,6 @@ export class FluentDataManager extends Component {
 			// Listen for batch operation start
 			this.registerEvent(
 				on(this.plugin.app, Events.BATCH_OPERATION_START, (payload: BatchOperationStartPayload) => {
-					console.log(
-						`[FluentData] Batch operation started: ${payload.count} tasks`,
-					);
 					this.isBatchOperating = true;
 				}),
 			);
@@ -469,9 +422,6 @@ export class FluentDataManager extends Component {
 					this.plugin.app,
 					Events.BATCH_OPERATION_COMPLETE,
 					(payload: BatchOperationCompletePayload) => void (async () => {
-						console.log(
-							`[FluentData] Batch operation complete: ${payload.successCount} succeeded, ${payload.failCount} failed`,
-						);
 						this.isBatchOperating = false;
 
 						// Immediately refresh view after batch operation (skip debounce)
@@ -520,9 +470,6 @@ export class FluentDataManager extends Component {
 						(!leafId.startsWith("view-config-") &&
 							leafId !== "global-filter")
 					) {
-						console.log(
-							"[FluentData] Filter changed, notifying update needed",
-						);
 						debouncedApplyFilter();
 					}
 				},
@@ -539,9 +486,6 @@ export class FluentDataManager extends Component {
 						return;
 					}
 
-					console.log(
-						`[FluentData] View config changed (reason: ${payload?.reason ?? "unknown"})`,
-					);
 					scheduleFilterRefresh();
 				},
 			),
@@ -550,9 +494,6 @@ export class FluentDataManager extends Component {
 		// Listen for global settings changes (e.g., default sort criteria updates)
 		this.registerEvent(
 			on(this.plugin.app, Events.SETTINGS_CHANGED, () => {
-				console.log(
-					"[FluentData] Settings changed event received, scheduling resort",
-				);
 				scheduleFilterRefresh();
 			}),
 		);

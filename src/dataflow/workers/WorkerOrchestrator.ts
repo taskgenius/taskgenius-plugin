@@ -252,9 +252,6 @@ export class WorkerOrchestrator {
 					// Exponential backoff: wait 1s, 2s, 4s, etc.
 					const delay = this.retryDelayMs * Math.pow(2, attempt - 1);
 					await new Promise((resolve) => setTimeout(resolve, delay));
-					console.log(
-						`WorkerOrchestrator: Retrying ${operationName}, attempt ${attempt}/${maxRetries}`
-					);
 				}
 
 				return await operation();
@@ -295,9 +292,6 @@ export class WorkerOrchestrator {
 
 			// Re-enable workers after 30 seconds
 			setTimeout(() => {
-				console.log(
-					"WorkerOrchestrator: Re-enabling workers after cooldown period"
-				);
 				this.workersDisabled = false;
 				this.workerFailureCount = 0;
 			}, 30000);
@@ -345,12 +339,7 @@ export class WorkerOrchestrator {
 	 */
 	setWorkerProcessingEnabled(enabled: boolean): void {
 		this.enableWorkerProcessing = enabled;
-		if (!enabled) {
-			console.log(
-				"WorkerOrchestrator: Worker processing disabled, will use main thread parsing"
-			);
-		} else {
-			console.log("WorkerOrchestrator: Worker processing enabled");
+		if (enabled) {
 			// Reset circuit breaker if re-enabling
 			if (
 				this.workersDisabled &&
@@ -358,7 +347,6 @@ export class WorkerOrchestrator {
 			) {
 				this.workersDisabled = false;
 				this.workerFailureCount = 0;
-				console.log("WorkerOrchestrator: Circuit breaker reset");
 			}
 		}
 	}

@@ -87,8 +87,6 @@ const loadCache = (app: App): ChangelogCachePayload => {
 			return {};
 		}
 
-		console.log("[ChangelogCache]", raw);
-
 		return sanitizeCachePayload(raw);
 	} catch (error) {
 		console.warn(

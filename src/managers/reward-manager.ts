@@ -43,7 +43,6 @@ export class RewardManager extends Component {
 		}
 
 		const eligibleRewards = this.getEligibleRewards(task);
-		console.log("eligibleRewards", eligibleRewards);
 		if (!eligibleRewards.length) {
 			return; // No rewards match the conditions or inventory is depleted
 		}
@@ -221,9 +220,6 @@ export class RewardManager extends Component {
 				this.plugin.settings.rewards.rewardItems[rewardIndex]
 					.inventory--;
 				await this.plugin.saveSettings();
-				console.log(
-					`Reward accepted: ${acceptedReward.name}. Inventory updated to: ${this.plugin.settings.rewards.rewardItems[rewardIndex].inventory}`
-				);
 			} else if (currentInventory !== -1) {
 				// Log if we somehow tried to accept a reward with 0 inventory (shouldn't happen)
 				console.warn(
@@ -242,6 +238,5 @@ export class RewardManager extends Component {
 	 */
 	public updateSettings(): void {
 		this.settings = this.plugin.settings.rewards;
-		console.log("RewardManager settings updated.");
 	}
 }

@@ -42,8 +42,6 @@ export interface WorkerPoolOptions {
 	maxWorkers: number;
 	/** Target CPU utilization (0.1 to 1.0) */
 	cpuUtilization: number;
-	/** Whether to enable debug logging */
-	debug?: boolean;
 	/**
 	 * Per-task timeout in milliseconds. If a worker doesn't post a response
 	 * within this window the worker is terminated, the active task's promise
@@ -89,7 +87,6 @@ export const DEFAULT_TASK_WORKER_TIMEOUT_MS = 8000;
 export const DEFAULT_WORKER_OPTIONS: WorkerPoolOptions = {
 	maxWorkers: 1, // Reduced from 2 to 1 to minimize total worker count
 	cpuUtilization: 0.75,
-	debug: false,
 	settings: {
 		preferMetadataFormat: "tasks",
 		useDailyNotePathAsDate: false,
@@ -296,13 +293,11 @@ export class TaskWorkerManager extends Component {
 	private initializeWorkers(): void {
 		// Prevent multiple initialization
 		if (this.initialized) {
-			this.log("Workers already initialized, skipping initialization");
 			return;
 		}
 
 		// Ensure any existing workers are cleaned up first
 		if (this.workers.size > 0) {
-			this.log("Cleaning up existing workers before re-initialization");
 			this.cleanupWorkers();
 		}
 
@@ -315,16 +310,12 @@ export class TaskWorkerManager extends Component {
 			try {
 				const worker = this.newWorker();
 				this.workers.set(worker.id, worker);
-				this.log(`Initialized worker #${worker.id}`);
 			} catch (error) {
 				console.error("Failed to initialize worker:", error);
 			}
 		}
 
 		this.initialized = true;
-		this.log(
-			`Initialized ${this.workers.size} workers (requested ${workerCount})`
-		);
 
 		// Check if we have any workers
 		if (this.workers.size === 0) {
@@ -366,11 +357,6 @@ export class TaskWorkerManager extends Component {
 
 				if (retries < this.maxRetries) {
 					// Retry the task
-					this.log(
-						`Retrying task for ${file.path} (attempt ${
-							retries + 1
-						})`
-					);
 					this.queueTaskWithPriority(
 						file,
 						promise,
@@ -476,9 +462,6 @@ export class TaskWorkerManager extends Component {
 			if (cachedTasks) {
 				this.stats.filesSkipped++;
 				this.updateCacheHitRatio();
-				this.log(
-					`Using cached tasks for ${file.path} (${cachedTasks.length} tasks)`
-				);
 				return Promise.resolve(cachedTasks);
 			}
 		}
@@ -539,16 +522,6 @@ export class TaskWorkerManager extends Component {
 			filesToProcess.push(file);
 		}
 
-		this.log(
-			`Batch processing: ${cachedCount} files from cache, ${
-				filesToProcess.length
-			} files to process (cache hit ratio: ${
-				cachedCount > 0
-					? ((cachedCount / files.length) * 100).toFixed(1)
-					: 0
-			}%)`
-		);
-
 		if (filesToProcess.length === 0) {
 			return resultMap; // All files were cached
 		}
@@ -556,10 +529,6 @@ export class TaskWorkerManager extends Component {
 		this.isProcessingBatch = true;
 		this.processedFiles = 0;
 		this.totalFilesToProcess = filesToProcess.length;
-
-		this.log(
-			`Processing batch of ${filesToProcess.length} files (${cachedCount} cached)`
-		);
 
 		try {
 			// 将文件分成更小的批次，避免一次性提交太多任务
@@ -630,9 +599,6 @@ export class TaskWorkerManager extends Component {
 						progress % 10 === 0 ||
 						this.processedFiles === this.totalFilesToProcess
 					) {
-						this.log(
-							`Batch progress: ${progress}% (${this.processedFiles}/${this.totalFilesToProcess})`
-						);
 					}
 				});
 
@@ -648,9 +614,6 @@ export class TaskWorkerManager extends Component {
 			console.error("Error during batch processing:", error);
 		} finally {
 			this.isProcessingBatch = false;
-			this.log(
-				`Completed batch processing of ${files.length} files (${cachedCount} from cache, ${filesToProcess.length} processed)`
-			);
 		}
 
 		return resultMap;
@@ -841,7 +804,6 @@ export class TaskWorkerManager extends Component {
 		}
 
 		if (!worker.active) {
-			console.log("Received a stale worker message. Ignoring.", data);
 			return;
 		}
 
@@ -853,9 +815,6 @@ export class TaskWorkerManager extends Component {
 			const errorResult = data;
 
 			if (retries < this.maxRetries) {
-				this.log(
-					`Retrying task for ${file.path} due to error: ${errorResult.error}`
-				);
 				this.queueTaskWithPriority(
 					file,
 					promise,
@@ -983,8 +942,6 @@ export class TaskWorkerManager extends Component {
 			worker.active[1].reject(new Error("Terminated"));
 			worker.active = undefined;
 		}
-
-		this.log(`Terminated worker #${worker.id}`);
 	}
 
 	/**
@@ -1034,9 +991,6 @@ export class TaskWorkerManager extends Component {
 			try {
 				const replacement = this.newWorker();
 				this.workers.set(replacement.id, replacement);
-				this.log(
-					`Spawned replacement worker #${replacement.id} after timeout`,
-				);
 			} catch (e) {
 				console.error(
 					"[TaskWorkerManager] Failed to spawn replacement worker after timeout:",
@@ -1069,8 +1023,6 @@ export class TaskWorkerManager extends Component {
 				}
 			}
 		}
-
-		this.log("Cleaned up existing workers");
 	}
 
 	/**
@@ -1109,8 +1061,6 @@ export class TaskWorkerManager extends Component {
 
 		// Reset initialization flag to allow re-initialization if needed
 		this.initialized = false;
-
-		this.log("Worker pool shut down");
 	}
 
 	/**
@@ -1180,14 +1130,5 @@ export class TaskWorkerManager extends Component {
 	 */
 	public isProcessingBatchTask(): boolean {
 		return this.isProcessingBatch;
-	}
-
-	/**
-	 * Log a message if debugging is enabled
-	 */
-	private log(message: string): void {
-		if (this.options.debug) {
-			console.log(`[TaskWorkerManager] ${message}`);
-		}
 	}
 }

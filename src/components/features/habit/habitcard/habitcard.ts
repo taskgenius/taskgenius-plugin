@@ -247,8 +247,6 @@ export class HabitCard extends Component {
 	}
 
 	toggleHabitCompletion(habitId: string, data?: HabitToggleData) {
-		console.log(`Toggling completion for ${habitId}`, data);
-
 		// 1. Get current habit state (use a deep copy to avoid mutation issues)
 		const currentHabits = this.getHabitData(); // In real scenario, fetch from indexer
 		const habitIndex = currentHabits.findIndex((h) => h.id === habitId);

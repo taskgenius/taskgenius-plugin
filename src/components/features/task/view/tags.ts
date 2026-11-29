@@ -489,7 +489,6 @@ export class TagsComponent extends Component {
 		}
 
 		// Get tasks that have ANY of the selected tags (OR logic)
-		console.log(this.selectedTags.tags);
 		const taskSets: Set<string>[] = this.selectedTags.tags.map((tag) => {
 			// For each selected tag, include tasks from child tags
 			const matchingTasks = new Set<string>();
@@ -509,7 +508,6 @@ export class TagsComponent extends Component {
 
 			return matchingTasks;
 		});
-		console.log(taskSets, this.allTagsMap);
 
 		if (taskSets.length === 0) {
 			this.filteredTasks = [];

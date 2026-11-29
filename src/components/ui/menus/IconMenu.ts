@@ -27,7 +27,6 @@ export const attachIconMenu = (
 	}
 
 	const showMenu = () => {
-		console.log("showMenu", availableIcons.length);
 		if (!availableIcons.length) {
 			new Notice("Icon list unavailable.");
 			return;
@@ -113,11 +112,8 @@ export const attachIconMenu = (
 			if (isSearchActive) return;
 
 			if (scrollHeight - scrollTop - clientHeight < 50) {
-				// console.log("Near bottom detected");
 				if (currentBatch * ICONS_PER_BATCH < availableIcons.length) {
 					renderIcons(availableIcons, false);
-				} else {
-					// console.log("No more icons to lazy load.");
 				}
 			}
 		};

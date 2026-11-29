@@ -132,7 +132,6 @@ export class HabitManager extends Component {
 		const dailyNotes = await this.getDailyNotes();
 		const processedHabits = await this.processHabits(dailyNotes);
 
-		console.log("processedHabits", processedHabits);
 		this.habits = processedHabits;
 
 		this.plugin.app.workspace.trigger(
@@ -641,7 +640,6 @@ export class HabitManager extends Component {
 		const app: App = this.plugin.app;
 		const momentDate = moment(date, "YYYY-MM-DD").set("hour", 12);
 
-		console.log(momentDate);
 		if (!momentDate.isValid()) {
 			console.error(
 				`Invalid date format provided: ${date}. Expected YYYY-MM-DD.`
@@ -667,7 +665,6 @@ export class HabitManager extends Component {
 
 		let dailyNote: TFile | null = null;
 		try {
-			console.log(getAllDailyNotes());
 			dailyNote = getDailyNote(momentDate, getAllDailyNotes());
 
 			if (!dailyNote) {
@@ -695,8 +692,6 @@ export class HabitManager extends Component {
 					);
 
 					this.plugin.app.commands.executeCommandById("daily-notes");
-
-					console.log(getAllDailyNotes());
 
 					dailyNote = getDailyNote(momentDate, getAllDailyNotes());
 				}

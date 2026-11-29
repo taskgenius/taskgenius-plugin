@@ -117,9 +117,6 @@ export function renderWorkspaceSettingsTab(
 					button.setButtonText(t("Active")).setDisabled(true);
 				} else {
 					button.setButtonText(t("Switch")).onClick(async () => {
-						console.log("[TG-WORKSPACE] settings:switch", {
-							to: workspace.id,
-						});
 						await settingTab.plugin.workspaceManager!.setActiveWorkspace(
 							workspace.id,
 						);
@@ -197,9 +194,6 @@ function showWorkspaceSelector(
 					await settingTab.plugin.workspaceManager?.setActiveWorkspace(
 						workspace.id,
 					);
-					console.log("[TG-WORKSPACE] settings:menu switch", {
-						to: workspace.id,
-					});
 
 					this.display();
 				});
@@ -551,9 +545,6 @@ function showHiddenModulesConfig(
 		workspace,
 		() => {
 			// Update callback - trigger any necessary refreshes
-			console.log(
-				`[WorkspaceSettings] Hidden modules updated for workspace ${workspace.id}`,
-			);
 		},
 	);
 }

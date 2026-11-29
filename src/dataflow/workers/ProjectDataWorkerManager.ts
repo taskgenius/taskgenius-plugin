@@ -80,32 +80,19 @@ export class ProjectDataWorkerManager {
 	private initializeWorkers(): void {
 		// Prevent multiple initialization
 		if (this.initialized) {
-			console.log(
-				"ProjectDataWorkerManager: Workers already initialized, skipping initialization"
-			);
 			return;
 		}
 
 		if (!this.enableWorkers) {
-			console.log(
-				"ProjectDataWorkerManager: Workers disabled, using cache-only optimization"
-			);
 			return;
 		}
 
 		// Ensure any existing workers are cleaned up first
 		if (this.workers.length > 0) {
-			console.log(
-				"ProjectDataWorkerManager: Cleaning up existing workers before re-initialization"
-			);
 			this.cleanupWorkers();
 		}
 
 		try {
-			console.log(
-				`ProjectDataWorkerManager: Initializing ${this.maxWorkers} workers`
-			);
-
 			for (let i = 0; i < this.maxWorkers; i++) {
 				const worker = new ProjectWorker();
 
@@ -124,9 +111,6 @@ export class ProjectDataWorkerManager {
 			this.updateWorkerConfig();
 
 			this.initialized = true;
-			console.log(
-				`ProjectDataWorkerManager: Successfully initialized ${this.workers.length} workers`
-			);
 		} catch (error) {
 			console.warn(
 				"ProjectDataWorkerManager: Failed to initialize workers, falling back to synchronous processing",
@@ -161,8 +145,6 @@ export class ProjectDataWorkerManager {
 				console.warn("Failed to update worker config:", error);
 			}
 		}
-
-		console.log("ProjectDataWorkerManager: Updated worker configuration");
 	}
 
 	/**
@@ -286,10 +268,6 @@ export class ProjectDataWorkerManager {
 			return result;
 		}
 
-		console.log(
-			`ProjectDataWorkerManager: Computing project data for ${filePaths.length} files using ${this.workers.length} workers`
-		);
-
 		try {
 			// Prepare file data for workers
 			const files = await Promise.all(
@@ -360,10 +338,6 @@ export class ProjectDataWorkerManager {
 					}
 				}
 			}
-
-			console.log(
-				`ProjectDataWorkerManager: Successfully processed ${result.size}/${filePaths.length} files with workers`
-			);
 		} catch (error) {
 			console.warn(
 				"Failed to compute batch project data with workers:",
@@ -462,10 +436,6 @@ export class ProjectDataWorkerManager {
 		filePaths: string[]
 	): Promise<Map<string, CachedProjectData>> {
 		const result = new Map<string, CachedProjectData>();
-
-		console.log(
-			`ProjectDataWorkerManager: Computing project data for ${filePaths.length} files using fallback method`
-		);
 
 		// Process files in parallel using Promise.all for better performance than sequential
 		const dataPromises = filePaths.map(async (filePath) => {
@@ -706,8 +676,6 @@ export class ProjectDataWorkerManager {
 			reject(new Error("Workers being reinitialized"));
 		}
 		this.pendingRequests.clear();
-
-		console.log("ProjectDataWorkerManager: Cleaned up existing workers");
 	}
 
 	/**
@@ -719,7 +687,5 @@ export class ProjectDataWorkerManager {
 
 		// Reset initialization flag
 		this.initialized = false;
-
-		console.log("ProjectDataWorkerManager: Destroyed");
 	}
 }

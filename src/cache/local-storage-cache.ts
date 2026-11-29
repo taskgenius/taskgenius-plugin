@@ -106,9 +106,6 @@ export class LocalStorageCache {
 				// to keep noise down on first load after an upgrade with thousands
 				// of cache entries.
 				if (!LocalStorageCache._versionMismatchLogged) {
-					console.log(
-						`[LocalStorageCache] Cache version mismatch (cached=${data.version}, current=${this.currentVersion}); treating as cache miss and pruning stale entries on access.`,
-					);
 					LocalStorageCache._versionMismatchLogged = true;
 				}
 				// Prune the stale entry so we don't keep paying the read cost.

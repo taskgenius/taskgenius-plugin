@@ -74,7 +74,6 @@ export class McpServerManager {
 	async initialize(): Promise<void> {
 		// Only initialize on desktop
 		if (!Platform.isDesktopApp) {
-			console.log("MCP Server is only available on desktop");
 			return;
 		}
 
@@ -122,9 +121,6 @@ export class McpServerManager {
 			// Auto-restart logic for transient errors only
 			if (this.autoRestartAttempts < this.maxAutoRestartAttempts) {
 				this.autoRestartAttempts++;
-				console.log(
-					`Attempting auto-restart (${this.autoRestartAttempts}/${this.maxAutoRestartAttempts})`
-				);
 				window.setTimeout(() => void this.start(), 5000);
 			}
 		}

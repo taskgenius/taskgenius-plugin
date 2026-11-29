@@ -1655,14 +1655,8 @@ export class ViewConfigModal extends Modal {
 			)
 			.addToggle((toggle) => {
 				const hasAdvancedFilter = !!this.viewFilterRule.advancedFilter;
-				console.log(
-					"Initial advanced filter state:",
-					hasAdvancedFilter,
-					this.viewFilterRule.advancedFilter,
-				);
 				toggle.setValue(hasAdvancedFilter);
 				toggle.onChange((value) => {
-					console.log("Advanced filter toggle changed to:", value);
 					if (value) {
 						// Enable advanced filtering
 						if (!this.viewFilterRule.advancedFilter) {
@@ -1670,15 +1664,10 @@ export class ViewConfigModal extends Modal {
 								rootCondition: "any",
 								filterGroups: [],
 							};
-							console.log(
-								"Created new advanced filter:",
-								this.viewFilterRule.advancedFilter,
-							);
 						}
 						this.setupAdvancedFilter();
 					} else {
 						// Disable advanced filtering
-						console.log("Disabling advanced filter");
 						delete this.viewFilterRule.advancedFilter;
 						this.cleanupAdvancedFilter();
 					}
@@ -2019,8 +2008,6 @@ export class ViewConfigModal extends Modal {
 	private setupAdvancedFilter() {
 		if (!this.advancedFilterContainer) return;
 
-		console.log("Setting up advanced filter...");
-
 		// Clean up existing component if any
 		this.cleanupAdvancedFilter();
 
@@ -2032,8 +2019,6 @@ export class ViewConfigModal extends Modal {
 			this.plugin,
 		);
 
-		console.log("TaskFilterComponent created:", this.taskFilterComponent);
-
 		// 保存现有的过滤器状态
 		const existingFilterState = this.viewFilterRule.advancedFilter
 			? JSON.parse(JSON.stringify(this.viewFilterRule.advancedFilter))
@@ -2041,8 +2026,6 @@ export class ViewConfigModal extends Modal {
 					rootCondition: "any" as const,
 					filterGroups: [],
 				};
-
-		console.log("Filter state for view config:", existingFilterState);
 
 		// 预先保存空的筛选器状态到localStorage，防止加载意外的状态
 		this.app.saveLocalStorage(
@@ -2053,10 +2036,7 @@ export class ViewConfigModal extends Modal {
 		// 手动调用 onload
 		this.taskFilterComponent.onload();
 
-		console.log("TaskFilterComponent onload called");
-
 		// 立即加载视图配置的过滤器状态
-		console.log("Loading view config filter state:", existingFilterState);
 		this.taskFilterComponent.loadFilterState(existingFilterState);
 
 		// Set up event listener for filter changes
@@ -2069,10 +2049,6 @@ export class ViewConfigModal extends Modal {
 				this.taskFilterComponent &&
 				leafId === `view-config-${this.viewConfig.id}`
 			) {
-				console.log(
-					"Filter changed in view config modal:",
-					filterState,
-				);
 				this.viewFilterRule.advancedFilter = filterState;
 				this.checkForChanges();
 			}
@@ -2085,7 +2061,6 @@ export class ViewConfigModal extends Modal {
 
 		// Show the container
 		this.advancedFilterContainer.show();
-		console.log("Advanced filter container should now be visible");
 	}
 
 	private cleanupAdvancedFilter() {

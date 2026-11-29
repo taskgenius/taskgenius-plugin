@@ -102,7 +102,6 @@ export class CanvasTaskUpdater {
 
 			// Write the updated Canvas content back to the file
 			const updatedContent = JSON.stringify(canvasData, null, 2);
-			console.log("updatedContent", updatedContent);
 
 			// Notify about write operation to trigger data flow update
 			if (this.plugin.app) {

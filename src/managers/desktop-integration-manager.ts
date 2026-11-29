@@ -128,7 +128,6 @@ export class DesktopIntegrationManager extends Component {
 	}
 
 	onunload(): void {
-		console.log("[TrayDebug] onunload called");
 		if (this.dailyTimeout) window.clearTimeout(this.dailyTimeout);
 		if (this.midnightTimeout) window.clearTimeout(this.midnightTimeout);
 
@@ -136,7 +135,6 @@ export class DesktopIntegrationManager extends Component {
 		this.midnightTimeout = null;
 		this.notifiedKeys.clear();
 		if (this.statusBarItem) {
-			console.log("[TrayDebug] Detaching status bar item");
 			this.statusBarItem.detach();
 			this.statusBarItem = null;
 		}
@@ -155,19 +153,16 @@ export class DesktopIntegrationManager extends Component {
 		const g = window as unknown as TraySingletonHost;
 
 		if (this.electronTray) {
-			console.log("[TrayDebug] Cleaning up electron tray");
 			try {
 				// Remove all listeners first
 				this.electronTray.removeAllListeners?.();
 
 				// Only destroy if we own this tray
 				if (g[globalKey]?.owner === this.trayOwnerToken) {
-					console.log("[TrayDebug] Destroying owned tray");
 					this.electronTray.destroy?.();
 					// Clear the global reference since we destroyed it
 					delete g[globalKey];
 				} else {
-					console.log("[TrayDebug] Not destroying tray - not owner");
 					// If we don't own it, replace context menu with an empty one to drop closures referencing this instance
 					try {
 						const electron = this.getElectron();
@@ -201,12 +196,10 @@ export class DesktopIntegrationManager extends Component {
 
 	// Called when settings change
 	public async reloadSettings(): Promise<void> {
-		console.log("[TrayDebug] reloadSettings called");
 		this.onunload();
 		// Add a small delay to ensure cleanup completes
 		await new Promise((resolve) => window.setTimeout(resolve, 100));
 		await this.onloadAsync();
-		console.log("[TrayDebug] reloadSettings completed");
 	}
 
 	// External nudge when task cache updates
@@ -248,10 +241,8 @@ export class DesktopIntegrationManager extends Component {
 
 	private async createOrAdoptElectronTray(): Promise<boolean> {
 		try {
-			console.log("[TrayDebug] createOrAdoptElectronTray called");
 			const electron = this.getElectron();
 			if (!electron) {
-				console.log("[TrayDebug] No electron available");
 				return false;
 			}
 			// Prefer creating tray in main process via remote when available
@@ -259,7 +250,6 @@ export class DesktopIntegrationManager extends Component {
 			const nativeImage =
 				electron.remote?.nativeImage || electron.nativeImage;
 			if (!Tray || !nativeImage) {
-				console.log("[TrayDebug] Tray or nativeImage not available");
 				return false;
 			}
 
@@ -267,19 +257,14 @@ export class DesktopIntegrationManager extends Component {
 			const globalKey = "__tg_tray_singleton__" + this.plugin.app.appId;
 			const g = window as unknown as TraySingletonHost;
 			if (g[globalKey]?.tray && g[globalKey]?.owner) {
-				console.log("[TrayDebug] Checking existing tray...");
 				// Check if the tray is still valid (not destroyed)
 				try {
 					// Try to access a property to check if tray is alive
 					const isDestroyed =
 						g[globalKey].tray.isDestroyed?.() ?? false;
 					if (isDestroyed) {
-						console.log(
-							"[TrayDebug] Existing tray is destroyed, cleaning up"
-						);
 						delete g[globalKey];
 					} else {
-						console.log("[TrayDebug] Adopting existing valid tray");
 						// Adopt existing tray - don't recreate
 						this.electronTray = g[globalKey].tray;
 						this.trayOwnerToken = g[globalKey].owner;
@@ -312,7 +297,6 @@ export class DesktopIntegrationManager extends Component {
 			}
 
 			// Create a new tray and apply theme-based icon
-			console.log("[TrayDebug] Creating new tray");
 			this.electronTray = new Tray(nativeImage.createEmpty());
 			try {
 				this.electronTray.setToolTip("Task Genius");
@@ -352,7 +336,6 @@ export class DesktopIntegrationManager extends Component {
 				clickHandler: this.trayClickHandler,
 			};
 			this.trayOwnerToken = owner;
-			console.log("[TrayDebug] New tray created and saved globally");
 
 			// Done
 			return true;
@@ -390,7 +373,6 @@ export class DesktopIntegrationManager extends Component {
 	private async applyThemeToTray(
 		nativeImage: ElectronNativeImageStatic
 	): Promise<void> {
-		console.log(this.electronTray, "tray");
 		if (!this.electronTray) return;
 
 		// For macOS, always use black and let Template Image handle theme
@@ -427,7 +409,6 @@ export class DesktopIntegrationManager extends Component {
 				}
 			}
 			const handler = () => {
-				console.log("[TrayDebug] Theme changed, updating tray icon");
 				this.applyThemeToTray(nativeImage).catch(() => {});
 			};
 			this.nativeThemeHandler = handler;
@@ -500,7 +481,6 @@ export class DesktopIntegrationManager extends Component {
 			// Set as template image if requested (macOS)
 			try {
 				if (useTemplateImage && ni.setTemplateImage) {
-					console.log("[TrayDebug] Setting as template image");
 					ni.setTemplateImage(true);
 				}
 			} catch {

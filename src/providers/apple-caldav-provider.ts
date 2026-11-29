@@ -432,10 +432,6 @@ export class AppleCaldavProvider extends CalendarProviderBase<AppleCaldavSourceC
 				const newEtag =
 					response.headers["etag"] || response.headers["ETag"];
 
-				console.log(
-					`[AppleCaldavProvider] Created event: ${event.uid}`,
-				);
-
 				return {
 					success: true,
 					event: {
@@ -541,10 +537,6 @@ export class AppleCaldavProvider extends CalendarProviderBase<AppleCaldavSourceC
 				const newEtag =
 					response.headers["etag"] || response.headers["ETag"];
 
-				console.log(
-					`[AppleCaldavProvider] Updated event: ${event.uid}`,
-				);
-
 				return {
 					success: true,
 					event: {
@@ -634,7 +626,6 @@ export class AppleCaldavProvider extends CalendarProviderBase<AppleCaldavSourceC
 			});
 
 			if (response.status === 204 || response.status === 200) {
-				console.log(`[AppleCaldavProvider] Deleted event: ${eventId}`);
 				return { success: true };
 			} else if (response.status === 404) {
 				// Already deleted - consider success

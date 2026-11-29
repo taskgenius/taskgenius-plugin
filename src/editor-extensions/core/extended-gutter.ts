@@ -181,7 +181,6 @@ const gutterView = ViewPlugin.fromClass(
 				this.dom.addClass("task-gutter-fixed");
 			}
 			this.syncGutters(false);
-			console.log(view);
 			view.contentDOM.parentElement?.appendChild(this.dom);
 		}
 

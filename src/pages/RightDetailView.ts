@@ -66,11 +66,9 @@ export class RightDetailView extends ItemView {
 		this.registerEvent(
 			onTaskSelected(this.app, (payload: TaskSelectionPayload) => void (async () => {
 				// Filter by active workspace correctly
-				console.log(this.app, payload);
 				try {
 					const activeId =
 						this.plugin.workspaceManager?.getActiveWorkspace().id;
-					console.log(activeId, payload.workspaceId);
 					if (
 						payload.workspaceId &&
 						activeId &&
@@ -94,7 +92,6 @@ export class RightDetailView extends ItemView {
 					const task =
 						repo && (await repo.getTaskById(payload.taskId));
 
-					console.log(task);
 					if (task) this.details.showTaskDetails(task);
 				} catch (e) {
 					console.warn("[TG] RightDetailView failed to load task", e);

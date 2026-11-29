@@ -246,17 +246,11 @@ export class VersionManager extends Component {
 	 */
 	public async recoverFromCorruptedVersion(): Promise<void> {
 		try {
-			console.log("Attempting to recover from corrupted version data");
-
 			// Clear the corrupted version data
 			await this.clearVersionInfo();
 
 			// Store the current version as if it's a fresh install
 			await this.storeCurrentVersion();
-
-			console.log(
-				`Version recovery complete, set to ${this.currentVersion}`,
-			);
 		} catch (error) {
 			console.error("Error during version recovery:", error);
 			throw new Error(

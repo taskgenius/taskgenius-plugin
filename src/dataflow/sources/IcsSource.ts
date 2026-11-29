@@ -26,8 +26,6 @@ export class IcsSource {
 	async initialize(): Promise<void> {
 		if (this.isInitialized) return;
 
-		console.log("[IcsSource] Initializing ICS event source...");
-
 		// Subscribe to ICS manager updates first so we don't miss early signals
 		this.subscribeToIcsUpdates();
 
@@ -60,13 +58,11 @@ export class IcsSource {
 	private subscribeToIcsUpdates(): void {
 		// Listen for ICS cache updates
 		this.app.workspace.on("task-genius:ics-cache-updated", () => {
-			console.log("[IcsSource] ICS cache updated, reloading events...");
 			void this.loadAndEmitIcsEvents();
 		});
 
 		// Listen for ICS configuration changes
 		// this.app.workspace.on("task-genius:ics-config-changed", () => {
-		// 	console.log("[IcsSource] ICS config changed, reloading events...");
 		// 	this.loadAndEmitIcsEvents();
 		// });
 	}
@@ -77,7 +73,6 @@ export class IcsSource {
 	private async loadAndEmitIcsEvents(): Promise<void> {
 		const icsManager = this.getIcsManager();
 		if (!icsManager) {
-			console.log("[IcsSource] No ICS manager available");
 			return;
 		}
 
@@ -87,8 +82,6 @@ export class IcsSource {
 
 			// Convert ICS events to IcsTask format via manager to ensure proper shape
 			const icsTasks: Task[] = icsManager.convertEventsToTasks(icsEvents);
-
-			console.log(`[IcsSource] Loaded ${icsTasks.length} ICS events`);
 
 			// Generate sequence for this update
 			this.lastIcsUpdateSeq = Seq.next();
@@ -139,7 +132,6 @@ export class IcsSource {
 	 * Refresh ICS events manually
 	 */
 	async refresh(): Promise<void> {
-		console.log("[IcsSource] Manual refresh triggered");
 		await this.loadAndEmitIcsEvents();
 	}
 
@@ -164,8 +156,6 @@ export class IcsSource {
 	 * Cleanup and destroy the source
 	 */
 	destroy(): void {
-		console.log("[IcsSource] Destroying ICS source...");
-
 		// Clear event listeners
 		for (const ref of this.eventRefs) {
 			this.app.vault.offref(ref);

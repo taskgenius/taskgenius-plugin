@@ -162,7 +162,6 @@ export class TaskSpecificView extends ItemView {
 			// 从状态恢复的过滤器应该被视为实时过滤器
 			this.liveFilterState = specificState?.filterState || null;
 			this.currentFilterState = specificState?.filterState || null;
-			console.log("TaskSpecificView setState:", specificState);
 
 			if (!this.rootContainerEl) {
 				this.app.workspace.onLayoutReady(() => {
@@ -242,19 +241,11 @@ export class TaskSpecificView extends ItemView {
 			this.app.workspace.on(
 				"task-genius:filter-changed",
 				(filterState: RootFilterState, leafId?: string) => {
-					console.log(
-						"TaskSpecificView 过滤器实时变更:",
-						filterState,
-						"leafId:",
-						leafId,
-					);
-
 					// 只处理来自当前视图的过滤器变更
 					if (leafId === this.leaf.id) {
 						// 这是来自当前视图的实时过滤器组件的变更
 						this.liveFilterState = filterState;
 						this.currentFilterState = filterState;
-						console.log("更新 TaskSpecificView 实时过滤器状态");
 						this.debouncedApplyFilter();
 					}
 					// 忽略来自其他leafId的变更，包括基础过滤器（view-config-开头）
@@ -268,7 +259,6 @@ export class TaskSpecificView extends ItemView {
 		// 3. 获取初始视图状态
 		const state = this.leaf.getViewState().state;
 		const specificState = state as unknown as TaskSpecificViewState;
-		console.log("TaskSpecificView initial state:", specificState);
 		this.currentViewId = specificState?.viewId || "inbox"; // Fallback if state is missing
 		this.currentProject = specificState?.project;
 		this.currentFilterState = specificState?.filterState || null;
@@ -708,7 +698,6 @@ export class TaskSpecificView extends ItemView {
 	) {
 		this.currentViewId = viewId;
 		this.currentProject = project;
-		console.log("Switching view to:", viewId, "Project:", project);
 
 		// Hide all components first
 		this.contentComponent.containerEl.hide();
@@ -806,10 +795,6 @@ export class TaskSpecificView extends ItemView {
 		}
 
 		if (targetComponent) {
-			console.log(
-				`Activating component for view ${viewId}`,
-				targetComponent.constructor.name,
-			);
 			targetComponent.containerEl.show();
 			if (typeof targetComponent.setTasks === "function") {
 				// 使用高级过滤器状态，确保传递有效的过滤器
@@ -822,7 +807,6 @@ export class TaskSpecificView extends ItemView {
 					this.currentFilterState.filterGroups &&
 					this.currentFilterState.filterGroups.length > 0
 				) {
-					console.log("应用高级筛选器到视图:", viewId);
 					filterOptions.advancedFilter = this.currentFilterState;
 				}
 
@@ -858,7 +842,6 @@ export class TaskSpecificView extends ItemView {
 					this.currentFilterState.filterGroups &&
 					this.currentFilterState.filterGroups.length > 0
 				) {
-					console.log("应用高级筛选器到表格视图:", viewId);
 					filterOptions.advancedFilter = this.currentFilterState;
 				}
 
@@ -868,9 +851,6 @@ export class TaskSpecificView extends ItemView {
 			}
 
 			if (typeof targetComponent.setViewMode === "function") {
-				console.log(
-					`Setting view mode for ${viewId} to ${modeForComponent} with project ${project}`,
-				);
 				targetComponent.setViewMode(modeForComponent, project);
 			}
 
@@ -1186,14 +1166,8 @@ export class TaskSpecificView extends ItemView {
 			this.tasks = [];
 		} else {
 			try {
-				console.log(
-					"[TaskSpecificView] Loading tasks from dataflow orchestrator...",
-				);
 				const queryAPI = this.plugin.dataflowOrchestrator.getQueryAPI();
 				this.tasks = await queryAPI.getAllTasks();
-				console.log(
-					`[TaskSpecificView] Loaded ${this.tasks.length} tasks from dataflow`,
-				);
 			} catch (error) {
 				console.error(
 					"[TaskSpecificView] Error loading tasks from dataflow:",
@@ -1226,15 +1200,9 @@ export class TaskSpecificView extends ItemView {
 			this.tasks = [];
 		} else {
 			try {
-				console.log(
-					"[TaskSpecificView] Loading tasks fast from dataflow orchestrator...",
-				);
 				const queryAPI = this.plugin.dataflowOrchestrator.getQueryAPI();
 				// For fast loading, use regular getAllTasks (it should be cached)
 				this.tasks = await queryAPI.getAllTasks();
-				console.log(
-					`[TaskSpecificView] Loaded ${this.tasks.length} tasks (fast from dataflow)`,
-				);
 			} catch (error) {
 				console.error(
 					"[TaskSpecificView] Error loading tasks fast from dataflow:",
@@ -1269,9 +1237,6 @@ export class TaskSpecificView extends ItemView {
 			const tasks = await queryAPI.getAllTasks();
 			if (tasks.length !== this.tasks.length || tasks.length === 0) {
 				this.tasks = tasks;
-				console.log(
-					`TaskSpecificView updated with ${this.tasks.length} tasks (dataflow sync)`,
-				);
 				// Don't trigger view update here as it will be handled by events
 			}
 		} catch (error) {
@@ -1281,11 +1246,6 @@ export class TaskSpecificView extends ItemView {
 
 	// 添加应用当前过滤器状态的方法
 	private applyCurrentFilter() {
-		console.log(
-			"应用 TaskSpecificView 当前过滤状态:",
-			this.liveFilterState ? "有实时筛选器" : "无实时筛选器",
-			this.currentFilterState ? "有过滤器" : "无过滤器",
-		);
 		// 通过 loadTasks 重新加载任务
 		void this.loadTasks();
 	}
@@ -1387,16 +1347,6 @@ export class TaskSpecificView extends ItemView {
 			return;
 		}
 
-		console.log(
-			"handleTaskUpdate",
-			originalTask.content,
-			updatedTask.content,
-			originalTask.id,
-			updatedTask.id,
-			updatedTask,
-			originalTask,
-		);
-
 		try {
 			// Extract only the changed fields
 			const updates = this.extractChangedFields(
@@ -1417,10 +1367,6 @@ export class TaskSpecificView extends ItemView {
 			if (writeResult.task) {
 				updatedTask = writeResult.task;
 			}
-
-			console.log(
-				`Task ${updatedTask.id} updated successfully via handleTaskUpdate.`,
-			);
 
 			// Update local task list immediately
 			const index = this.tasks.findIndex((t) => t.id === originalTask.id);
@@ -1482,7 +1428,6 @@ export class TaskSpecificView extends ItemView {
 			if (writeResult.task) {
 				updatedTask = writeResult.task;
 			}
-			console.log(`Task ${updatedTask.id} updated successfully.`);
 
 			// 立即更新本地任务列表
 			const index = this.tasks.findIndex((t) => t.id === originalTask.id);
@@ -1561,11 +1506,9 @@ export class TaskSpecificView extends ItemView {
 			this.rootContainerEl.empty();
 			this.rootContainerEl.detach();
 		}
-		console.log("TaskSpecificView closed");
 	}
 
 	onSettingsUpdate() {
-		console.log("TaskSpecificView received settings update notification.");
 		// No sidebar to update
 		// Re-trigger view update to reflect potential setting changes (e.g., filters, status marks)
 		void this.triggerViewUpdate();
@@ -1577,9 +1520,6 @@ export class TaskSpecificView extends ItemView {
 		taskId: string,
 		newStatusMark: string,
 	) => {
-		console.log(
-			`TaskSpecificView handling Kanban status update request for ${taskId} to mark ${newStatusMark}`,
-		);
 		const taskToUpdate = this.tasks.find((t) => t.id === taskId);
 
 		if (taskToUpdate) {
@@ -1605,19 +1545,12 @@ export class TaskSpecificView extends ItemView {
 
 					// Use updateTask to ensure consistency and UI updates
 					await this.updateTask(taskToUpdate, updatedTaskData);
-					console.log(
-						`Task ${taskId} status update processed by TaskSpecificView.`,
-					);
 				} catch (error) {
 					console.error(
 						`TaskSpecificView failed to update task status from Kanban callback for task ${taskId}:`,
 						error,
 					);
 				}
-			} else {
-				console.log(
-					`Task ${taskId} status (${newStatusMark}) already matches, no update needed.`,
-				);
 			}
 		} else {
 			console.warn(
@@ -1628,7 +1561,6 @@ export class TaskSpecificView extends ItemView {
 
 	// 添加重置筛选器的方法
 	public resetCurrentFilter() {
-		console.log("重置 TaskSpecificView 实时筛选器");
 		this.liveFilterState = null;
 		this.currentFilterState = null;
 		this.app.saveLocalStorage(

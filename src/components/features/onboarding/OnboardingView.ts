@@ -122,7 +122,6 @@ export class OnboardingView extends ItemView {
 	 */
 	private renderCurrentStep() {
 		const step = this.controller.getCurrentStep();
-		console.log("Rendering step:", OnboardingStep[step]);
 
 		// Clear header and content - ensure complete clearing
 		this.layout.clearHeader();
@@ -307,11 +306,6 @@ export class OnboardingView extends ItemView {
 
 		// Navigate to next step
 		const success = await this.controller.next();
-		console.log("handleNext - Navigation result:", success);
-		console.log(
-			"handleNext - New step:",
-			OnboardingStep[this.controller.getCurrentStep()],
-		);
 	}
 
 	/**
