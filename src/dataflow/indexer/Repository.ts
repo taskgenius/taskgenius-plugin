@@ -70,15 +70,8 @@ export class Repository {
 
 			if (consolidated && consolidated.data) {
 				// Restore the index from persisted data
-				const snapshotTaskCount = consolidated.data?.tasks
-					? consolidated.data.tasks instanceof Map
-						? consolidated.data.tasks.size
-						: Object.keys(consolidated.data.tasks).length
-					: 0;
 				await this.indexer.restoreFromSnapshot(consolidated.data);
 				await this.normalizeRestoredProjects();
-
-				const taskCount = await this.indexer.getTotalTaskCount();
 
 				// Emit cache ready event
 				emit(this.app, Events.CACHE_READY, {
@@ -561,7 +554,6 @@ export class Repository {
 		}
 
 		if (this.persistQueue.size > 0) {
-			const queueSize = this.persistQueue.size;
 			await this.persist();
 			this.persistQueue.clear();
 			this.lastPersistTime = Date.now();

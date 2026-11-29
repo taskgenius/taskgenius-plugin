@@ -364,7 +364,7 @@ export class DateInheritanceAugmentor {
 		const updatedMetadata: EnhancedStandardTaskMetadata = { ...task.metadata };
 
 		// Update date fields with resolved dates
-		for (const { type, date, timeComponent, result } of resolvedDates) {
+		for (const { type, date, timeComponent } of resolvedDates) {
 			const timestamp = date.getTime();
 
 			switch (type) {

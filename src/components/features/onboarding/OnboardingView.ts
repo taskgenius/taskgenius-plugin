@@ -305,7 +305,7 @@ export class OnboardingView extends ItemView {
 		}
 
 		// Navigate to next step
-		const success = await this.controller.next();
+		await this.controller.next();
 	}
 
 	/**

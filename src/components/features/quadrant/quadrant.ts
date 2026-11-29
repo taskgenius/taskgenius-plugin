@@ -377,10 +377,7 @@ export class QuadrantComponent extends Component {
 		this.sortableInstances.push(sortable);
 	}
 
-	private handleTaskReorder(
-		evt: Sortable.SortableEvent,
-		quadrant: QuadrantDefinition
-	) {
+	private handleTaskReorder(evt: Sortable.SortableEvent) {
 		const taskEl = evt.item;
 		const taskId = taskEl.getAttribute("data-task-id");
 
@@ -427,7 +424,7 @@ export class QuadrantComponent extends Component {
 					);
 				} else if (event.oldIndex !== event.newIndex) {
 					// Handle reordering within the same quadrant
-					this.handleTaskReorder(event, targetQuadrant);
+					this.handleTaskReorder(event);
 				}
 			}
 		}

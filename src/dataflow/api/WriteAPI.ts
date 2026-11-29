@@ -1110,8 +1110,6 @@ export class WriteAPI {
 								fm.title = updates.content;
 							},
 						);
-						const cacheAfter =
-							this.app.metadataCache.getFileCache(file);
 						break;
 					}
 					case "h1": {
@@ -1126,8 +1124,6 @@ export class WriteAPI {
 									fm[customContentField] = updates.content;
 								},
 							);
-							const cacheAfter =
-								this.app.metadataCache.getFileCache(file);
 						} else if (preferFrontmatterTitle) {
 							await this.app.fileManager.processFrontMatter(
 								file,
@@ -1135,8 +1131,6 @@ export class WriteAPI {
 									fm.title = updates.content;
 								},
 							);
-							const cacheAfter2 =
-								this.app.metadataCache.getFileCache(file);
 						} else {
 							newFilePath = await this.renameFile(
 								file,
@@ -1154,8 +1148,6 @@ export class WriteAPI {
 									fm.title = updates.content;
 								},
 							);
-							const cacheAfter =
-								this.app.metadataCache.getFileCache(file);
 						} else {
 							newFilePath = await this.renameFile(
 								file,

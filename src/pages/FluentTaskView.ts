@@ -61,12 +61,6 @@ export class FluentTaskView extends ItemView {
 	private plugin: TaskProgressBarPlugin;
 
 	// ====================
-	// DEBUG CONFIGURATION
-	// ====================
-	// Set to false in production to reduce console output
-	private readonly DEBUG_MODE = false;
-
-	// ====================
 	// MANAGERS (added via addChild for lifecycle management)
 	// ====================
 	private dataManager: FluentDataManager;
@@ -485,7 +479,7 @@ export class FluentTaskView extends ItemView {
 					this.componentManager?.renderLoadingState();
 				}
 			},
-			onUpdateNeeded: (source) => {
+			onUpdateNeeded: () => {
 				// Re-apply filters and update view
 				this.filteredTasks = this.dataManager.applyFilters(this.tasks);
 				this.updateView();

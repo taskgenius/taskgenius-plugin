@@ -1140,7 +1140,7 @@ function handleTaskStatusChange(transaction: Transaction): void {
 							existingTimer.status === "paused")
 					) {
 						// Complete the timer - this calculates final duration and removes from active list
-						const duration = timerManager.completeTimer(taskId);
+						timerManager.completeTimer(taskId);
 					}
 				} else if (notStartedMarkers.includes(statusChar)) {
 					// Task is reset to not started - reset timer

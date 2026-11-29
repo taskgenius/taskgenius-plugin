@@ -1238,24 +1238,15 @@ export class FileSource {
 	private async performInitialScan(): Promise<void> {
 		const mdFiles = this.app.vault.getMarkdownFiles();
 
-		let scannedCount = 0;
-		let taskCount = 0;
-		let relevantCount = 0;
-
 		for (const file of mdFiles) {
 			if (this.isRelevantFile(file.path)) {
-				relevantCount++;
 				try {
 					const shouldBeTask = await this.shouldCreateFileTask(
 						file.path
 					);
 					if (shouldBeTask) {
-						const task = await this.createFileTask(file.path);
-						if (task) {
-							taskCount++;
-						}
+						await this.createFileTask(file.path);
 					}
-					scannedCount++;
 				} catch (error) {
 					console.error(
 						`[FileSource] Error scanning ${file.path}:`,
@@ -1263,10 +1254,6 @@ export class FileSource {
 					);
 				}
 			}
-		}
-
-		if (taskCount === 0 && relevantCount > 0) {
-			const config = this.config.getConfig();
 		}
 	}
 

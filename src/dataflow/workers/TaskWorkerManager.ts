@@ -508,14 +508,12 @@ export class TaskWorkerManager extends Component {
 		// Pre-filter files: separate cached from uncached
 		const filesToProcess: TFile[] = [];
 		const resultMap = new Map<string, Task[]>();
-		let cachedCount = 0;
 
 		for (const file of files) {
 			if (!this.shouldProcessFile(file)) {
 				const cachedTasks = this.getCachedTasksForFile(file.path);
 				if (cachedTasks) {
 					resultMap.set(file.path, cachedTasks);
-					cachedCount++;
 					continue;
 				}
 			}
@@ -592,14 +590,6 @@ export class TaskWorkerManager extends Component {
 
 					// 更新进度
 					this.processedFiles += results.length;
-					const progress = Math.round(
-						(this.processedFiles / this.totalFilesToProcess) * 100
-					);
-					if (
-						progress % 10 === 0 ||
-						this.processedFiles === this.totalFilesToProcess
-					) {
-					}
 				});
 
 				// 启动处理队列

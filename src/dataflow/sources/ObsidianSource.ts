@@ -4,7 +4,6 @@ import {
 	type TFile,
 	type Vault,
 	type MetadataCache,
-	type EventRef,
 	Component,
 } from "obsidian";
 import { Events, emit, on } from "../events/Events";
@@ -22,9 +21,6 @@ export class ObsidianSource extends Component {
 	private app: App;
 	private vault: Vault;
 	private metadataCache: MetadataCache;
-
-	// Event references for cleanup
-	private eventRefs: EventRef[] = [];
 
 	// Debouncing configuration
 	private readonly DEBOUNCE_DELAY = 300; // ms

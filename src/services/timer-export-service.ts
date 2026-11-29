@@ -304,7 +304,6 @@ export class TaskTimerExporter {
 		}
 
 		let importedCount = 0;
-		let activeCount = 0;
 
 		for (const timerData of data.timers) {
 			try {
@@ -351,7 +350,6 @@ export class TaskTimerExporter {
 						activeList.push(timerData.taskId);
 					}
 
-					activeCount++;
 					importedCount++;
 				} else if (timerData.status === "idle" || timerData.endTime) {
 					// Store completed timers as historical data

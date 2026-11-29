@@ -115,7 +115,6 @@ export class KanbanComponent extends Component {
 		if (isChanged) {
 			// Refresh derived state from effective config (sort/hide/column order)
 			this.loadKanbanConfig();
-			const eff = this.getEffectiveKanbanConfig();
 			if (this.columnContainerEl) {
 				// Rebuild columns with the new configuration so changes like groupBy
 				// take effect immediately without requiring a data refresh.

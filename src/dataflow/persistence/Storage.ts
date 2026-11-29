@@ -369,7 +369,6 @@ export class Storage {
 			schema: this.schemaVersion,
 			data: taskCache,
 		};
-		const count = taskCache ? Object.keys(taskCache).length : 0;
 		await this.cache.storeConsolidatedCache("taskIndex", record);
 	}
 

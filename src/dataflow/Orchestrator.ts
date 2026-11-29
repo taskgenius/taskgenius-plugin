@@ -259,8 +259,6 @@ export class DataflowOrchestrator {
 	 * Initialize the orchestrator (load persisted data)
 	 */
 	async initialize(): Promise<void> {
-		const startTime = Date.now();
-
 		try {
 			// Initialize or sync FileFilterManager from settings (do not recreate if already exists)
 			const ffSettings = this.plugin.settings?.fileFilter;
@@ -319,9 +317,6 @@ export class DataflowOrchestrator {
 
 				// Persist the initial index
 				await this.repository.persist();
-
-				const finalTaskCount = (await this.queryAPI.getAllTasks())
-					.length;
 			} else {
 				// The cache may still hold files removed while Obsidian was closed
 				await this.repository.removeMissingFiles();
@@ -357,8 +352,6 @@ export class DataflowOrchestrator {
 				timestamp: Date.now(),
 				seq: Seq.next(),
 			});
-
-			const elapsed = Date.now() - startTime;
 		} catch (error) {
 			console.error(
 				"[DataflowOrchestrator] Initialization failed:",
@@ -468,7 +461,7 @@ export class DataflowOrchestrator {
 		// Listen for task deletion events
 		this.eventRefs.push(
 			on(this.app, Events.TASK_DELETED, (payload: TaskDeletedPayload) => void (async () => {
-				const { taskId, filePath, deletedTaskIds, mode } = payload;
+				const { filePath, deletedTaskIds } = payload;
 
 				// Remove deleted tasks from repository
 				if (deletedTaskIds && deletedTaskIds.length > 0) {
@@ -892,10 +885,6 @@ export class DataflowOrchestrator {
 
 		if (fileFilterChanged) {
 			const newEnabled = Boolean(settings?.fileFilter?.enabled);
-			const rulesCount = Array.isArray(settings?.fileFilter?.rules)
-				? settings.fileFilter.rules.filter((r) => r?.enabled)
-						.length
-				: 0;
 			this.lastFileFilterEnabled = newEnabled;
 
 			// Plan B: Always prune then restore (debounced) on any fileFilter change
@@ -919,10 +908,8 @@ export class DataflowOrchestrator {
 	private async pruneByFilter(): Promise<void> {
 		if (!this.fileFilterManager) return;
 		try {
-			const start = Date.now();
 			const files = await this.repository.getIndexedFilePaths();
 			const toClear = new Map<string, Task[]>();
-			let prunedInline = 0;
 			for (const p of files) {
 				const includeInline = this.fileFilterManager.shouldIncludePath(
 					p,
@@ -940,11 +927,9 @@ export class DataflowOrchestrator {
 				});
 				for (const p of toClear.keys()) {
 					this.suppressedInline.add(p);
-					prunedInline++;
 				}
 			}
 			const fileTaskPaths = this.repository.getFileTaskPaths?.() || [];
-			let prunedFileTasks = 0;
 			for (const p of fileTaskPaths) {
 				const includeFile = this.fileFilterManager.shouldIncludePath(
 					p,
@@ -953,7 +938,6 @@ export class DataflowOrchestrator {
 				if (!includeFile) {
 					await this.repository.removeFileTask(p);
 					this.suppressedFileTasks.add(p);
-					prunedFileTasks++;
 				}
 			}
 			// Persist suppressed sets for cross-restart restore capability (after updates)
@@ -972,7 +956,6 @@ export class DataflowOrchestrator {
 					e,
 				);
 			}
-			const elapsed = Date.now() - start;
 		} catch (e) {
 			console.warn("[DataflowOrchestrator] pruneByFilter failed", e);
 		}
@@ -987,7 +970,6 @@ export class DataflowOrchestrator {
 	private async restoreByFilter(): Promise<void> {
 		if (!this.fileFilterManager) return;
 		try {
-			const start = Date.now();
 			let inlineCandidates: string[] = Array.from(
 				this.suppressedInline,
 			).filter((p) =>
@@ -1027,10 +1009,6 @@ export class DataflowOrchestrator {
 				}
 			}
 
-			let restoredFromAugmented = 0;
-			let restoredFromRaw = 0;
-			let reparsed = 0;
-
 			const processInlineBatch = async (batch: string[]) => {
 				for (const path of batch) {
 					try {
@@ -1049,7 +1027,6 @@ export class DataflowOrchestrator {
 								undefined,
 								{ forceEmit: true },
 							);
-							restoredFromAugmented++;
 							this.suppressedInline.delete(path);
 							continue;
 						}
@@ -1076,13 +1053,11 @@ export class DataflowOrchestrator {
 								path,
 								augmentedTasks,
 							);
-							restoredFromRaw++;
 							this.suppressedInline.delete(path);
 							continue;
 						}
 						// Fallback: single-file parse
 						await this.processFileImmediate(file, false);
-						reparsed++;
 						this.suppressedInline.delete(path);
 					} catch (e) {
 						// Persist updated suppressed sets for cross-restart recovery
@@ -1144,8 +1119,6 @@ export class DataflowOrchestrator {
 					);
 				}
 			}
-
-			const elapsed = Date.now() - start;
 		} catch (e) {
 			console.warn("[DataflowOrchestrator] restoreByFilter failed", e);
 		}

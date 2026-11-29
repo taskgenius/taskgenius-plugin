@@ -4,12 +4,7 @@ import { Task } from "@/types/task";
 import { filterTasks } from "@/utils/task/task-filter-utils";
 import { RootFilterState } from "@/components/features/task/filter/ViewTaskFilter";
 import { isDataflowEnabled } from "@/dataflow/createDataflow";
-import {
-	BatchOperationCompletePayload,
-	BatchOperationStartPayload,
-	Events,
-	on,
-} from "@/dataflow/events/Events";
+import { Events, on } from "@/dataflow/events/Events";
 import { sortTasks } from "@/commands/sortTaskCommands";
 import { TaskTimerManager } from "@/managers/timer-manager";
 import {
@@ -411,7 +406,7 @@ export class FluentDataManager extends Component {
 		if (isDataflowEnabled(this.plugin)) {
 			// Listen for batch operation start
 			this.registerEvent(
-				on(this.plugin.app, Events.BATCH_OPERATION_START, (payload: BatchOperationStartPayload) => {
+				on(this.plugin.app, Events.BATCH_OPERATION_START, () => {
 					this.isBatchOperating = true;
 				}),
 			);
@@ -421,7 +416,7 @@ export class FluentDataManager extends Component {
 				on(
 					this.plugin.app,
 					Events.BATCH_OPERATION_COMPLETE,
-					(payload: BatchOperationCompletePayload) => void (async () => {
+					() => void (async () => {
 						this.isBatchOperating = false;
 
 						// Immediately refresh view after batch operation (skip debounce)

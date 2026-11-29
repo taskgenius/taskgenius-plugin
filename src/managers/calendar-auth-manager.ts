@@ -113,9 +113,7 @@ const OAUTH_CALLBACK_PATH = "/oauth/callback";
 /**
  * Legacy Obsidian protocol URI for OAuth callback (fallback)
  */
-const OBSIDIAN_PROTOCOL = "obsidian";
 const PROTOCOL_ACTION = "task-genius-oauth";
-const LEGACY_REDIRECT_URI = `${OBSIDIAN_PROTOCOL}://${PROTOCOL_ACTION}`;
 
 // ============================================================================
 // Event Types

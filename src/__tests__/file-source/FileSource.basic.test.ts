@@ -108,7 +108,10 @@ describe('FileSource', () => {
     });
 
     it('should not initialize twice', () => {
-      const scanSpy = jest.spyOn(fileSource as any, 'performInitialScan');
+      const scanSpy = jest.spyOn(
+        fileSource as unknown as { performInitialScan(): Promise<void> },
+        'performInitialScan'
+      );
 
       fileSource.updateConfiguration({ enabled: true });
       fileSource.initialize();

@@ -107,8 +107,6 @@ export class FileTaskManagerImpl implements FileTaskManager {
 		entry: BasesEntry,
 		mapping: FileTaskPropertyMapping = DEFAULT_FILE_TASK_MAPPING,
 	): FileTask {
-		const properties = entry.properties || {};
-
 		// Generate unique ID based on file path
 		const id = `file-task-${entry.file.path}`;
 

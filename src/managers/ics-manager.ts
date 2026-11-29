@@ -1202,11 +1202,9 @@ export class IcsManager extends Component {
 
 		// Apply event type filters
 		if (!source.showAllDayEvents) {
-			const beforeFilter = filteredEvents.length;
 			filteredEvents = filteredEvents.filter((event) => !event.allDay);
 		}
 		if (!source.showTimedEvents) {
-			const beforeFilter = filteredEvents.length;
 			filteredEvents = filteredEvents.filter((event) => event.allDay);
 		}
 
@@ -1305,7 +1303,6 @@ export class IcsManager extends Component {
 
 		// Limit number of events
 		if (filteredEvents.length > this.config.maxEventsPerSource) {
-			const beforeLimit = filteredEvents.length;
 			filteredEvents = filteredEvents
 				.sort((a, b) => b.dtstart.getTime() - a.dtstart.getTime()) // 倒序：最新的事件在前
 				.slice(0, this.config.maxEventsPerSource);
