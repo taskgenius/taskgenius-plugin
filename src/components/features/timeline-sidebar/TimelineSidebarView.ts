@@ -695,7 +695,7 @@ export class TimelineSidebarView extends ItemView {
 							: `${minutes}m`;
 						timeEl.setAttribute("data-duration", duration);
 					}
-				} catch (_) {
+				} catch {
 					// The duration badge is optional; skip it if the times can't be compared
 				}
 			} else {

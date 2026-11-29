@@ -86,10 +86,12 @@ export class DuplicateActionExecutor extends BaseActionExecutor {
 			// Determine target file (default to same file if not specified)
 			let targetFile: TFile;
 			if (duplicateConfig.targetFile) {
-				targetFile = app.vault.getFileByPath(
+				const existingTarget = app.vault.getFileByPath(
 					duplicateConfig.targetFile,
-				) as TFile;
-				if (!(targetFile instanceof TFile)) {
+				);
+				if (existingTarget instanceof TFile) {
+					targetFile = existingTarget;
+				} else {
 					// Try to create the target file if it doesn't exist
 					try {
 						targetFile = await app.vault.create(

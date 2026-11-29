@@ -443,7 +443,7 @@ export class DesktopIntegrationManager extends Component {
 	): Promise<ElectronNativeImage> {
 		try {
 			const size = Platform.isMacOS ? 14 : 24;
-			const canvas = document.createElement("canvas");
+			const canvas = createEl("canvas");
 			canvas.width = size;
 			canvas.height = size;
 			const ctx = canvas.getContext("2d");

@@ -239,7 +239,7 @@ export function renderTaskStatusSettingsTab(
 								notStarted: [],
 								planned: [],
 							};
-							for (const [symbol, _, type] of statuses) {
+							for (const [symbol, , type] of statuses) {
 								if (type in statusMap) {
 									statusMap[type].push(symbol);
 								}
@@ -838,7 +838,7 @@ export function renderTaskStatusSettingsTab(
 									notStarted: [],
 									planned: [],
 								};
-								for (const [symbol, _, type] of statuses) {
+								for (const [symbol, , type] of statuses) {
 									if (type in statusMap) {
 										statusMap[type].push(symbol);
 									}
