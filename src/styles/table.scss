@@ -186,7 +186,7 @@
 	gap: 4px; 
 }
 
-.task-table-cell:has(.task-table-expand-btn) {
+.task-table-cell.has-expand-btn {
 	padding-left: 0;
 }
 

@@ -464,7 +464,7 @@
 	opacity: 0.25;
 }
 
-.heatmap-cell.has-custom-content:has(.pie-dot-container) {
+.heatmap-cell.has-custom-content.has-pie-dot {
 	background: transparent;
 	border: unset;
 }

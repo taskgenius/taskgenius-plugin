@@ -373,9 +373,14 @@ export class TaskView extends ItemView {
 					});
 			},
 		);
+		// Side splits hide the status container that holds the button
+		this.leaf.tabHeaderStatusContainerEl.addClass("has-task-genius-action");
 
 		this.register(() => {
 			this.tabActionButton.detach();
+			this.leaf.tabHeaderStatusContainerEl.removeClass(
+				"has-task-genius-action",
+			);
 		});
 
 		this.checkAndCollapseSidebar();

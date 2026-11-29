@@ -165,6 +165,10 @@ export class HabitCard extends Component {
 					cell.setText(customContent);
 				} else if (customContent.instanceOf(HTMLElement)) {
 					cell.appendChild(customContent);
+					cell.toggleClass(
+						"has-pie-dot",
+						cell.querySelector(".pie-dot-container") !== null,
+					);
 				}
 			} else if (isFilled) {
 				cell.addClass("filled");
@@ -237,6 +241,10 @@ export class HabitCard extends Component {
 					cell.setText(customContent);
 				} else if (customContent.instanceOf(HTMLElement)) {
 					cell.appendChild(customContent);
+					cell.toggleClass(
+						"has-pie-dot",
+						cell.querySelector(".pie-dot-container") !== null,
+					);
 				}
 			} else if (isFilled) {
 				cell.addClass("filled");

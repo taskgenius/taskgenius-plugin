@@ -98,6 +98,12 @@ export class CalendarEventComponent extends Component {
 		// --- View-Specific Rendering ---
 		this.renderByViewType();
 
+		// Lets the stylesheet lay out the checkbox and the title in a row
+		this.eventEl.toggleClass(
+			"has-task-checkbox",
+			this.eventEl.querySelector(".task-list-item-checkbox") !== null,
+		);
+
 		// --- Common Click Handler ---
 		this.registerEventListeners();
 	}

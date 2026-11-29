@@ -359,19 +359,20 @@
 	display: block; /* Ensure it takes full width available */
 }
 
-.full-calendar-container .calendar-event:has(.task-list-item-checkbox) {
+/* .has-task-checkbox is set by the event renderer */
+.full-calendar-container .calendar-event.has-task-checkbox {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
 }
 
 .full-calendar-container
-	.calendar-event:has(.task-list-item-checkbox).calendar-event-week-allday {
+	.calendar-event.has-task-checkbox.calendar-event-week-allday {
 	display: flex;
 }
 
 .full-calendar-container
-	.calendar-event:has(.task-list-item-checkbox).calendar-event-month {
+	.calendar-event.has-task-checkbox.calendar-event-month {
 	display: flex;
 }
 

@@ -309,9 +309,8 @@
 	position: absolute;
 }
 
-.is-phone
-	.forecast-header:has(.forecast-sidebar-toggle)
-	.forecast-title-container {
+/* The sidebar toggle sits before the title in the forecast header */
+.is-phone .forecast-sidebar-toggle ~ .forecast-title-container {
 	padding-left: var(--size-4-10);
 }
 
@@ -361,7 +360,7 @@
 }
 
 /* Add overlay when left column is visible on mobile */
-.is-phone .task-genius-container:has(.forecast-left-column.is-visible)::before {
+.is-phone .task-genius-container.is-forecast-left-column-visible::before {
 	content: "";
 	position: absolute;
 	top: 0;

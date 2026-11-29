@@ -1,10 +1,12 @@
 /* Onboarding Component Previews Styles */
 
-.onboarding-view:has(.component-showcase) .onboarding-content {
+/* OnboardingLayout.updateStepClasses() sets the .has-* classes on the view */
+.onboarding-view.has-component-showcase .onboarding-content {
 	overflow-y: hidden;
 }
 
-.onboarding-view:has(.component-showcase, .intro-line) .onboarding-header {
+.onboarding-view.has-component-showcase .onboarding-header,
+.onboarding-view.has-intro-line .onboarding-header {
 	padding: calc(var(--onboarding-spacing) * 2) var(--onboarding-spacing)
 		var(--size-4-2) var(--onboarding-spacing);
 }
@@ -21,11 +23,8 @@
 	width: 100%;
 }
 
-.component-showcase:has(
-		.tg-fluent-container.component-preview-sidebar
-			+ .tg-fluent-container.component-preview-topnav
-	)
-	.tg-fluent-container {
+/* Overview step: sidebar and top navigation previews side by side */
+.component-showcase.has-sidebar-and-topnav .tg-fluent-container {
 	background: var(--background-primary);
 }
 
@@ -303,9 +302,7 @@
 	z-index: 1;
 }
 
-.component-showcase:has(.fluent-top-navigation):not(
-		:has(.component-preview-sidebar)
-	) {
+.component-showcase.is-topnav-only {
 	flex-direction: column;
 }
 
@@ -318,17 +315,11 @@
 	outline: unset;
 }
 
-.component-showcase-preview:has(
-		.component-preview-sidebar + .component-preview-topnav
-	)
-	.component-preview-sidebar {
+.component-showcase.has-sidebar-and-topnav .component-preview-sidebar {
 	border-top: unset;
 }
 
-.component-showcase:has(
-		.tg-fluent-container.component-preview-sidebar
-			+ .tg-fluent-container.component-preview-topnav
-	)
+.component-showcase.has-sidebar-and-topnav
 	.tg-fluent-container.component-preview-topnav {
 	border-top: unset;
 	background: var(--background-primary);

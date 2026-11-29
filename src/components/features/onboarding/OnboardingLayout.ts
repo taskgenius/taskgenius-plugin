@@ -194,6 +194,21 @@ export class OnboardingLayout extends Component {
 	}
 
 	/**
+	 * Flag the view after a step renders, so the stylesheet can adjust the
+	 * header and content spacing for component previews and intro text
+	 */
+	updateStepClasses() {
+		this.container.toggleClass(
+			"has-component-showcase",
+			this.container.querySelector(".component-showcase") !== null,
+		);
+		this.container.toggleClass(
+			"has-intro-line",
+			this.container.querySelector(".intro-line") !== null,
+		);
+	}
+
+	/**
 	 * Show/hide footer
 	 */
 	setFooterVisible(visible: boolean) {

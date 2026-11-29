@@ -1279,8 +1279,16 @@ export class ForecastComponent extends Component {
 	onunload() {
 		// Renderers are children, handled by Obsidian unload.
 		// No need to manually remove DOM event listeners registered with this.registerDomEvent
+		this.setViewOverlayVisible(false);
 		this.containerEl.empty();
 		this.containerEl.remove();
+	}
+
+	// The view container dims the rest of the view while the left column is open on phones
+	private setViewOverlayVisible(visible: boolean) {
+		this.containerEl
+			.closest(".task-genius-container")
+			?.toggleClass("is-forecast-left-column-visible", visible);
 	}
 
 	// Toggle left column visibility with animation support
@@ -1289,6 +1297,8 @@ export class ForecastComponent extends Component {
 			// Toggle based on current state
 			visible = !this.leftColumnEl.hasClass("is-visible");
 		}
+
+		this.setViewOverlayVisible(visible);
 
 		if (visible) {
 			this.leftColumnEl.addClass("is-visible");

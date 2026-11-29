@@ -302,7 +302,7 @@
 	}
 
 	/* Ensure event title doesn't overlap with checkbox */
-	.tg-event:has(.task-checkbox-overlay) .tg-event-title {
+	.tg-event.has-checkbox-overlay .tg-event-title {
 		padding-left: 22px;
 	}
 

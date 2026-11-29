@@ -1208,6 +1208,9 @@ export class ReviewComponent extends Component {
 			visible = !this.leftColumnEl.hasClass("is-visible");
 		}
 
+		// The container dims the rest of the view while the column is open
+		this.containerEl.toggleClass("is-left-column-visible", visible);
+
 		if (visible) {
 			this.leftColumnEl.addClass("is-visible");
 			this.leftColumnEl.show();

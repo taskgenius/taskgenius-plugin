@@ -410,13 +410,14 @@
 	display: none;
 }
 
+/* .has-task-genius-action is set while the container holds the capture button */
 .mod-left-split
-	.workspace-tab-header-status-container:has(.task-genius-action-btn) {
+	.workspace-tab-header-status-container.has-task-genius-action {
 	display: none;
 }
 
 .mod-right-split
-	.workspace-tab-header-status-container:has(.task-genius-action-btn) {
+	.workspace-tab-header-status-container.has-task-genius-action {
 	display: none;
 }
 

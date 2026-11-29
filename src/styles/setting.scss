@@ -409,16 +409,8 @@
 	display: none;
 }
 
-/* Hide categorized tabs container when any non-general tab is active */
 .task-genius-settings .settings-tabs-categorized-container {
 	display: flex;
-}
-
-.task-genius-settings:has(
-		.settings-tab-section-active:not([data-tab-id="general"])
-	)
-	.settings-tabs-categorized-container {
-	display: none;
 }
 
 /* Legacy tabs container visibility (fallback) */
@@ -426,22 +418,9 @@
 	display: none;
 }
 
-/* Show legacy tabs when general tab is active (fallback behavior) */
-.task-genius-settings:has(.settings-tab-active[data-tab-id="general"])
-	.settings-tabs-container {
-	display: grid;
-}
-
-/* Settings header visibility - hide when non-general tab is active */
+/* Settings header visibility */
 .task-genius-settings-header {
 	display: block;
-}
-
-.task-genius-settings:has(
-		.settings-tab-section-active:not([data-tab-id="general"])
-	)
-	.task-genius-settings-header {
-	display: none;
 }
 
 /* Expression examples in settings */
@@ -1859,17 +1838,12 @@
 	margin-right: var(--size-2-1);
 }
 
-/* Disabled cycle styling */
-.status-cycle-card:has(
-	.setting-item-control .checkbox-container:not(.is-enabled)
-) {
+/* Disabled cycle styling (.is-cycle-disabled follows the card's enable toggle) */
+.status-cycle-card.is-cycle-disabled {
 	opacity: 0.6;
 }
 
-.status-cycle-card:has(
-		.setting-item-control .checkbox-container:not(.is-enabled)
-	)
-	.status-cycle-body {
+.status-cycle-card.is-cycle-disabled .status-cycle-body {
 	pointer-events: none;
 }
 

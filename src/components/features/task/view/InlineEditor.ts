@@ -53,6 +53,8 @@ export class InlineEditor extends Component {
 	private activeInput: HTMLInputElement | HTMLSelectElement | null = null;
 	private activeSuggest: ProjectSuggest | TagSuggest | ContextSuggest | null =
 		null;
+	// Element whose metadata is being edited with a text input
+	private metadataTargetEl: HTMLElement | null = null;
 
 	// Debounced save function - only created when needed
 	private debouncedSave: (() => void) | null = null;
@@ -323,6 +325,13 @@ export class InlineEditor extends Component {
 				this.createIdEditor(editorContainer, currentValue);
 				break;
 		}
+
+		// Text inputs drop the editor box and restyle the element around them
+		const hasInput = editorContainer.querySelector("input") !== null;
+		editorContainer.toggleClass("has-input", hasInput);
+		this.metadataTargetEl?.removeClass("has-inline-input");
+		targetEl.toggleClass("has-inline-input", hasInput);
+		this.metadataTargetEl = hasInput ? targetEl : null;
 	}
 
 	/**
@@ -1442,6 +1451,9 @@ export class InlineEditor extends Component {
 
 		this.activeInput = null;
 		this.contentInput = null;
+
+		this.metadataTargetEl?.removeClass("has-inline-input");
+		this.metadataTargetEl = null;
 
 		// Clean up debounced save function
 		this.debouncedSave = null;

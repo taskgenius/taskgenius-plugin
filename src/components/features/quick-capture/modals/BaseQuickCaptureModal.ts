@@ -353,10 +353,15 @@ export abstract class BaseQuickCaptureModal extends Modal {
 			});
 		}
 
-		if (!(this.fileModeAvailable && this.inlineModeAvailable)) {
+		const tabsHidden = !(
+			this.fileModeAvailable && this.inlineModeAvailable
+		);
+		if (tabsHidden) {
 			tabContainer.classList.add("is-hidden");
 			tabContainer.setAttribute("aria-hidden", "true");
 		}
+		// The stylesheet hides the title bar when the tabs are hidden
+		this.headerContainer.toggleClass("has-hidden-tabs", tabsHidden);
 
 		// Right side: Clear button with improved styling
 		if (this.fileModeAvailable && this.inlineModeAvailable) {

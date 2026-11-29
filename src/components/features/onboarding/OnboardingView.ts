@@ -247,6 +247,8 @@ export class OnboardingView extends ItemView {
 					CompleteStep.render(headerEl, contentEl, this.controller);
 					break;
 			}
+
+			this.layout.updateStepClasses();
 		});
 	}
 
@@ -327,6 +329,7 @@ export class OnboardingView extends ItemView {
 				},
 				state.userHasChanges,
 			);
+			this.layout.updateStepClasses();
 		});
 	}
 

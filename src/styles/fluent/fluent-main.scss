@@ -621,7 +621,9 @@ button.fluent-new-task-btn:hover {
 
 .bases-view .tg-kanban-filters,
 .tg-fluent-content .content-header,
-.tg-fluent-main-container:has(.fluent-top-navigation:not(.other-view))
+.tg-fluent-main-container
+	> .fluent-top-navigation:not(.other-view)
+	~ .tg-fluent-content-wrapper
 	.tg-fluent-content
 	.tg-kanban-filters {
 	display: none;
@@ -930,7 +932,7 @@ button.fluent-new-task-btn:hover {
 	transform: translateX(0);
 }
 
-.view-content:has(.tg-right-detail-view) {
+.workspace-leaf-content[data-type="tg-right-detail"] .view-content {
 	padding-left: 0;
 	padding-right: 0;
 	padding-top: 0;

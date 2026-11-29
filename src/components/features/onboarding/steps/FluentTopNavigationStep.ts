@@ -20,7 +20,10 @@ export class FluentTopNavigationStep {
 			cls: "onboarding-subtitle",
 		});
 
-		const showcase = contentEl.createDiv({ cls: "component-showcase" });
+		// A top navigation preview without a sidebar stacks above its description
+		const showcase = contentEl.createDiv({
+			cls: "component-showcase is-topnav-only",
+		});
 		const preview = showcase.createDiv({
 			cls: "component-showcase-preview focus-mode",
 		});

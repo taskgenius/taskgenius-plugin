@@ -153,7 +153,8 @@
 }
 
 @media (max-width: 1400px) {
-	.task-genius-container:has(.task-details.visible)
+	/* The view sets .details-visible on its container while the details panel is open */
+	.task-genius-container.details-visible
 		.mini-calendar-container
 		.forecast-left-column {
 		display: none;
