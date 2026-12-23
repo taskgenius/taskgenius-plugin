@@ -7,7 +7,7 @@ By submitting a contribution (pull request, issue, comment, or any other form of
 ### License Grant
 
 1.  **Grant of Rights**: You grant Quorafind the perpetual, worldwide, non-exclusive, royalty-free, irrevocable right to use, reproduce, modify, and distribute your contributions under one or more licenses, including but not limited to:
-    * (a) The Project's Public License: The project's primary public-facing license, which is currently the **Functional Source License 1.1 (FSL 1.1)**, and the subsequent **Apache License 2.0** it is converted to.
+    * (a) The Project's Public License: The project's primary public-facing license, which is the **Apache License 2.0**.
     * (b) Proprietary Commercial Licenses: Any other proprietary license of Quorafind's choosing. This allows us to offer the software to commercial customers under terms different from the public license if needed in the future.
 
 2.  **Original Work**: You confirm that:

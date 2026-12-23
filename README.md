@@ -74,6 +74,6 @@ Join our active community for help, tips, and feature discussions:
 
 ## License
 
-[FSL-1.1-ALv2](./LICENSE)
+[Apache-2.0](./LICENSE)
 
 Feel free to use any part in the `src/components`, such as the Inline Markdown Editor or the Kanban component.

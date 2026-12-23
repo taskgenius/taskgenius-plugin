@@ -282,7 +282,7 @@ By submitting a contribution (pull request, issue, comment, or any other form of
 ### License Grant
 
 1.  **Grant of Rights**: You grant Quorafind the perpetual, worldwide, non-exclusive, royalty-free, irrevocable right to use, reproduce, modify, and distribute your contributions under one or more licenses, including but not limited to:
-    * (a) The Project's Public License: The project's primary public-facing license, which is currently the **Functional Source License 1.1 (FSL 1.1)**, and the subsequent **Apache License 2.0** it is converted to.
+    * (a) The Project's Public License: The project's primary public-facing license, which is the **Apache License 2.0**.
     * (b) Proprietary Commercial Licenses: Any other proprietary license of Quorafind's choosing. This allows us to offer the software to commercial customers under terms different from the public license if needed in the future.
 
 2.  **Original Work**: You confirm that:
@@ -295,12 +295,10 @@ By submitting a contribution (pull request, issue, comment, or any other form of
 
 ### Why We Need This
 
-Our mission is to build the best task management tool for Obsidian and keep it free for everyone. To achieve this sustainably, our project operates under a specific licensing model, and your agreement is essential.
+Our mission is to build the best task management tool for Obsidian and keep it open and free for everyone.
 
-* **Commitment to Free Use:** The compiled, ready-to-use Task Genius plugin is and will remain **free for all users**, including for commercial purposes. We want everyone to benefit from it without a paywall.
-* **Protecting the Source Code:** To ensure the project's long-term health and fund its development, we release the **source code** under the Functional Source License 1.1 (FSL 1.1). This prevents others from simply taking our code, rebranding it, and selling it as a competing product.
-
-* **Your Role as a Contributor:** This CLA is the bridge between your contribution and our project. It grants us the legal clarity to incorporate your code into our BSL-licensed project. This single agreement allows us to continue developing, maintaining, and distributing the plugin for the benefit of the entire community.
+* **Open Source License:** Task Genius is released under the **Apache License 2.0** (an OSI-approved open source license), making the plugin and its source code freely available to use, modify, and distribute.
+* **Your Role as a Contributor:** This CLA gives the project clear legal rights to incorporate and distribute your contributions under Apache License 2.0 and maintain the project sustainably for the community.
 
 By signing, you help us protect the project's future while keeping the plugin itself free for all. Thank you for your contribution!
 
